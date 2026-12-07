@@ -1,12 +1,10 @@
 package com.senzing.listener.communication.rabbitmq;
 
 import com.senzing.listener.service.MessageProcessor;
-
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import uk.org.webcompere.systemstubs.stream.SystemErr;
-
 import javax.json.Json;
 import javax.json.JsonObject;
 import javax.json.JsonObjectBuilder;
@@ -17,29 +15,32 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Unit tests for {@link RabbitMQConsumer} using a mock RabbitMQ connection backed by SQLite.
+ * Unit tests for {@link RabbitMQConsumer} using
+ * a mock RabbitMQ connection backed by SQLite.
  */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @Execution(ExecutionMode.SAME_THREAD)
-class RabbitMQConsumerTest {
-
+class RabbitMQConsumerTest
+{
     private MockConnectionFactory mockFactory;
     private MockRabbitMQChannel mockChannel;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp()
+        throws Exception
+    {
         // Create a fresh mock factory and channel for each test
         mockChannel = new MockRabbitMQChannel(30);
         mockFactory = new MockConnectionFactory(mockChannel);
     }
 
     @AfterEach
-    void tearDown() {
+    void tearDown()
+    {
         if (mockFactory != null && mockFactory.getMockConnection() != null) {
             try {
                 mockFactory.getMockConnection().close();
@@ -55,7 +56,9 @@ class RabbitMQConsumerTest {
 
     @Test
     @Order(100)
-    void testRabbitMQConsumerInit() throws Exception {
+    void testRabbitMQConsumerInit()
+        throws Exception
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add(RabbitMQConsumer.MQ_HOST_KEY, "localhost");
         builder.add(RabbitMQConsumer.MQ_QUEUE_KEY, "test-queue");
@@ -70,7 +73,9 @@ class RabbitMQConsumerTest {
 
     @Test
     @Order(200)
-    void testRabbitMQConsumerInitWithAllParameters() throws Exception {
+    void testRabbitMQConsumerInitWithAllParameters()
+        throws Exception
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add(RabbitMQConsumer.MQ_HOST_KEY, "rabbitmq.example.com");
         builder.add(RabbitMQConsumer.MQ_PORT_KEY, 5673);
@@ -89,7 +94,8 @@ class RabbitMQConsumerTest {
 
     @Test
     @Order(300)
-    void testRabbitMQConsumerInitMissingHost() {
+    void testRabbitMQConsumerInitMissingHost()
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add(RabbitMQConsumer.MQ_QUEUE_KEY, "test-queue");
         // Missing MQ_HOST_KEY
@@ -103,7 +109,8 @@ class RabbitMQConsumerTest {
 
     @Test
     @Order(400)
-    void testRabbitMQConsumerInitMissingQueue() {
+    void testRabbitMQConsumerInitMissingQueue()
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add(RabbitMQConsumer.MQ_HOST_KEY, "localhost");
         // Missing MQ_QUEUE_KEY
@@ -117,7 +124,8 @@ class RabbitMQConsumerTest {
 
     @Test
     @Order(500)
-    void testRabbitMQConsumerInitUserWithoutPassword() {
+    void testRabbitMQConsumerInitUserWithoutPassword()
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add(RabbitMQConsumer.MQ_HOST_KEY, "localhost");
         builder.add(RabbitMQConsumer.MQ_QUEUE_KEY, "test-queue");
@@ -133,7 +141,8 @@ class RabbitMQConsumerTest {
 
     @Test
     @Order(600)
-    void testRabbitMQConsumerInitPasswordWithoutUser() {
+    void testRabbitMQConsumerInitPasswordWithoutUser()
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add(RabbitMQConsumer.MQ_HOST_KEY, "localhost");
         builder.add(RabbitMQConsumer.MQ_QUEUE_KEY, "test-queue");
@@ -153,7 +162,9 @@ class RabbitMQConsumerTest {
 
     @Test
     @Order(1000)
-    void testConsumeMessages() throws Exception {
+    void testConsumeMessages()
+        throws Exception
+    {
         // Set up the mock with messages
         mockChannel.enqueueMessage("{\"id\": 1}");
         mockChannel.enqueueMessage("{\"id\": 2}");
@@ -169,7 +180,8 @@ class RabbitMQConsumerTest {
         consumer.init(config);
 
         // Track processed messages
-        List<JsonObject> processedMessages = Collections.synchronizedList(new ArrayList<>());
+        List<JsonObject> processedMessages
+            = Collections.synchronizedList(new ArrayList<>());
         CountDownLatch latch = new CountDownLatch(3);
 
         MessageProcessor processor = (message) -> {
@@ -182,7 +194,8 @@ class RabbitMQConsumerTest {
 
         // Wait for messages to be processed
         boolean completed = latch.await(30, TimeUnit.SECONDS);
-        assertTrue(completed, "All messages should be processed within timeout");
+        assertTrue(completed,
+                   "All messages should be processed within timeout");
 
         assertEquals(3, processedMessages.size());
 
@@ -194,7 +207,9 @@ class RabbitMQConsumerTest {
 
     @Test
     @Order(1100)
-    void testConsumeNoMessages() throws Exception {
+    void testConsumeNoMessages()
+        throws Exception
+    {
         // Don't enqueue any messages
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add(RabbitMQConsumer.MQ_HOST_KEY, "localhost");
@@ -224,13 +239,14 @@ class RabbitMQConsumerTest {
 
         // Wait for consumer to start
         startedLatch.await(5, TimeUnit.SECONDS);
-        Thread.sleep(1000); // Let it poll once
+        Thread.sleep(1000);  // Let it poll once
 
         // Destroy the consumer
         consumer.destroy();
         consumeThread.join(5000);
 
-        assertEquals(0, processedCount.get(), "No messages should be processed");
+        assertEquals(0, processedCount.get(),
+                     "No messages should be processed");
     }
 
     // ========================================================================
@@ -239,7 +255,9 @@ class RabbitMQConsumerTest {
 
     @Test
     @Order(2000)
-    void testConsumeManyMessages() throws Exception {
+    void testConsumeManyMessages()
+        throws Exception
+    {
         // Enqueue many messages
         int messageCount = 20;
         for (int i = 0; i < messageCount; i++) {
@@ -255,7 +273,8 @@ class RabbitMQConsumerTest {
         consumer.setInjectedConnectionFactory(mockFactory);
         consumer.init(config);
 
-        List<JsonObject> processedMessages = Collections.synchronizedList(new ArrayList<>());
+        List<JsonObject> processedMessages
+            = Collections.synchronizedList(new ArrayList<>());
         CountDownLatch latch = new CountDownLatch(messageCount);
 
         MessageProcessor processor = (message) -> {
@@ -267,7 +286,8 @@ class RabbitMQConsumerTest {
         consumer.consume(processor);
 
         boolean completed = latch.await(60, TimeUnit.SECONDS);
-        assertTrue(completed, "All messages should be processed within timeout");
+        assertTrue(completed,
+                   "All messages should be processed within timeout");
         assertEquals(messageCount, processedMessages.size());
 
         consumer.destroy();
@@ -275,7 +295,9 @@ class RabbitMQConsumerTest {
 
     @Test
     @Order(2100)
-    void testConsumeMessagesWithProcessingDelay() throws Exception {
+    void testConsumeMessagesWithProcessingDelay()
+        throws Exception
+    {
         // Set up messages
         mockChannel.enqueueMessage("{\"id\": 1}");
         mockChannel.enqueueMessage("{\"id\": 2}");
@@ -289,13 +311,15 @@ class RabbitMQConsumerTest {
         consumer.setInjectedConnectionFactory(mockFactory);
         consumer.init(config);
 
-        List<JsonObject> processedMessages = Collections.synchronizedList(new ArrayList<>());
+        List<JsonObject> processedMessages
+            = Collections.synchronizedList(new ArrayList<>());
         CountDownLatch latch = new CountDownLatch(2);
 
         MessageProcessor processor = (message) -> {
             try {
-                Thread.sleep(100); // Simulate processing delay
-            } catch (InterruptedException ignore) {}
+                Thread.sleep(100);  // Simulate processing delay
+            } catch (InterruptedException ignore) {
+            }
             processedMessages.add(message);
             latch.countDown();
         };
@@ -304,7 +328,8 @@ class RabbitMQConsumerTest {
         consumer.consume(processor);
 
         boolean completed = latch.await(30, TimeUnit.SECONDS);
-        assertTrue(completed, "All messages should be processed within timeout");
+        assertTrue(completed,
+                   "All messages should be processed within timeout");
         assertEquals(2, processedMessages.size());
 
         consumer.destroy();
@@ -316,7 +341,8 @@ class RabbitMQConsumerTest {
 
     @Test
     @Order(3000)
-    void testGenerateRabbitMQConsumer() {
+    void testGenerateRabbitMQConsumer()
+    {
         RabbitMQConsumer consumer = RabbitMQConsumer.generateRabbitMQConsumer();
         assertNotNull(consumer);
     }
@@ -327,7 +353,9 @@ class RabbitMQConsumerTest {
 
     @Test
     @Order(3500)
-    void testConnectionFactoryConfigurationMinimal() throws Exception {
+    void testConnectionFactoryConfigurationMinimal()
+        throws Exception
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add(RabbitMQConsumer.MQ_HOST_KEY, "test-host.example.com");
         builder.add(RabbitMQConsumer.MQ_QUEUE_KEY, "test-queue");
@@ -342,7 +370,8 @@ class RabbitMQConsumerTest {
         Thread consumeThread = new Thread(() -> {
             startedLatch.countDown();
             try {
-                consumer.consume((msg) -> {});
+                consumer.consume((msg) -> {
+                });
             } catch (Exception ignore) {
             }
         });
@@ -353,9 +382,12 @@ class RabbitMQConsumerTest {
         // Verify factory was configured correctly
         assertEquals("test-host.example.com", mockFactory.getConfiguredHost());
         assertNull(mockFactory.getConfiguredPort(), "Port should not be set");
-        assertNull(mockFactory.getConfiguredVirtualHost(), "Virtual host should not be set");
-        assertNull(mockFactory.getConfiguredUsername(), "Username should not be set");
-        assertNull(mockFactory.getConfiguredPassword(), "Password should not be set");
+        assertNull(mockFactory.getConfiguredVirtualHost(),
+                   "Virtual host should not be set");
+        assertNull(mockFactory.getConfiguredUsername(),
+                   "Username should not be set");
+        assertNull(mockFactory.getConfiguredPassword(),
+                   "Password should not be set");
         assertEquals(1, mockFactory.getNewConnectionCallCount());
 
         consumer.destroy();
@@ -364,7 +396,9 @@ class RabbitMQConsumerTest {
 
     @Test
     @Order(3600)
-    void testConnectionFactoryConfigurationFull() throws Exception {
+    void testConnectionFactoryConfigurationFull()
+        throws Exception
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add(RabbitMQConsumer.MQ_HOST_KEY, "rabbitmq.example.com");
         builder.add(RabbitMQConsumer.MQ_PORT_KEY, 5673);
@@ -383,7 +417,8 @@ class RabbitMQConsumerTest {
         Thread consumeThread = new Thread(() -> {
             startedLatch.countDown();
             try {
-                consumer.consume((msg) -> {});
+                consumer.consume((msg) -> {
+                });
             } catch (Exception ignore) {
             }
         });
@@ -409,7 +444,9 @@ class RabbitMQConsumerTest {
 
     @Test
     @Order(4000)
-    void testMockChannelMessageCount() throws Exception {
+    void testMockChannelMessageCount()
+        throws Exception
+    {
         assertEquals(0, mockChannel.getMessageCount());
 
         mockChannel.enqueueMessage("{\"test\": 1}");
@@ -421,11 +458,14 @@ class RabbitMQConsumerTest {
 
     @Test
     @Order(4100)
-    void testMockChannelBasicPublish() throws Exception {
+    void testMockChannelBasicPublish()
+        throws Exception
+    {
         assertEquals(0, mockChannel.getMessageCount());
 
         // Use basicPublish to add a message
-        mockChannel.basicPublish("", "test-queue", null, "{\"published\": true}".getBytes());
+        mockChannel.basicPublish("", "test-queue", null,
+                                 "{\"published\": true}".getBytes());
         assertEquals(1, mockChannel.getMessageCount());
     }
 
@@ -435,7 +475,9 @@ class RabbitMQConsumerTest {
 
     @Test
     @Order(5000)
-    void testMockConnectionCreateChannel() throws Exception {
+    void testMockConnectionCreateChannel()
+        throws Exception
+    {
         MockRabbitMQConnection mockConnection = mockFactory.getMockConnection();
         assertNotNull(mockConnection.createChannel());
         assertEquals(mockChannel, mockConnection.createChannel());
@@ -443,7 +485,9 @@ class RabbitMQConsumerTest {
 
     @Test
     @Order(5100)
-    void testMockConnectionIsOpen() throws Exception {
+    void testMockConnectionIsOpen()
+        throws Exception
+    {
         MockRabbitMQConnection mockConnection = mockFactory.getMockConnection();
         assertTrue(mockConnection.isOpen());
         mockConnection.close();
@@ -452,7 +496,9 @@ class RabbitMQConsumerTest {
 
     @Test
     @Order(5200)
-    void testMockConnectionProperties() throws Exception {
+    void testMockConnectionProperties()
+        throws Exception
+    {
         MockRabbitMQConnection mockConnection = mockFactory.getMockConnection();
         assertEquals(5672, mockConnection.getPort());
         assertEquals("mock-connection", mockConnection.getClientProvidedName());
@@ -466,7 +512,9 @@ class RabbitMQConsumerTest {
 
     @Test
     @Order(6000)
-    void testMockChannelIsOpen() throws Exception {
+    void testMockChannelIsOpen()
+        throws Exception
+    {
         MockRabbitMQChannel channel = new MockRabbitMQChannel();
         assertTrue(channel.isOpen());
         channel.close();
@@ -475,22 +523,29 @@ class RabbitMQConsumerTest {
 
     @Test
     @Order(6100)
-    void testMockChannelQueueDeclare() throws Exception {
-        var result = mockChannel.queueDeclare("test-queue", true, false, false, null);
+    void testMockChannelQueueDeclare()
+        throws Exception
+    {
+        var result = mockChannel.queueDeclare("test-queue", true,
+                                              false, false, null);
         assertNotNull(result);
         assertEquals("test-queue", result.getQueue());
     }
 
     @Test
     @Order(6200)
-    void testMockChannelExchangeDeclare() throws Exception {
+    void testMockChannelExchangeDeclare()
+        throws Exception
+    {
         var result = mockChannel.exchangeDeclare("test-exchange", "direct");
         assertNotNull(result);
     }
 
     @Test
     @Order(6300)
-    void testMockChannelTransactions() throws Exception {
+    void testMockChannelTransactions()
+        throws Exception
+    {
         assertNotNull(mockChannel.txSelect());
         assertNotNull(mockChannel.txCommit());
         assertNotNull(mockChannel.txRollback());
@@ -498,7 +553,9 @@ class RabbitMQConsumerTest {
 
     @Test
     @Order(6400)
-    void testMockChannelConfirm() throws Exception {
+    void testMockChannelConfirm()
+        throws Exception
+    {
         assertNotNull(mockChannel.confirmSelect());
         assertTrue(mockChannel.waitForConfirms());
         assertTrue(mockChannel.waitForConfirms(1000));
@@ -510,7 +567,9 @@ class RabbitMQConsumerTest {
 
     @Test
     @Order(7000)
-    void testRabbitMQConsumerInitEmptyUser() throws Exception {
+    void testRabbitMQConsumerInitEmptyUser()
+        throws Exception
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add(RabbitMQConsumer.MQ_HOST_KEY, "localhost");
         builder.add(RabbitMQConsumer.MQ_QUEUE_KEY, "test-queue");
@@ -526,7 +585,9 @@ class RabbitMQConsumerTest {
 
     @Test
     @Order(7100)
-    void testRabbitMQConsumerInitBlankUser() throws Exception {
+    void testRabbitMQConsumerInitBlankUser()
+        throws Exception
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add(RabbitMQConsumer.MQ_HOST_KEY, "localhost");
         builder.add(RabbitMQConsumer.MQ_QUEUE_KEY, "test-queue");
@@ -546,7 +607,9 @@ class RabbitMQConsumerTest {
 
     @Test
     @Order(8000)
-    void testThrottleConsumptionTriggered() throws Exception {
+    void testThrottleConsumptionTriggered()
+        throws Exception
+    {
         // Enqueue many messages to trigger throttling
         for (int i = 0; i < 20; i++) {
             mockChannel.enqueueMessage("{\"id\": " + i + "}");
@@ -559,7 +622,7 @@ class RabbitMQConsumerTest {
 
         TestableRabbitMQConsumer consumer = new TestableRabbitMQConsumer();
         consumer.setInjectedConnectionFactory(mockFactory);
-        consumer.setMaximumPendingCount(5); // Low threshold to trigger throttling
+        consumer.setMaximumPendingCount(5);  // Low threshold to trigger throttling
         consumer.init(config);
 
         // Block all workers deterministically until we observe throttling.
@@ -587,20 +650,23 @@ class RabbitMQConsumerTest {
         // the test on slower CI runners.
         long deadline = System.currentTimeMillis() + 10_000;
         while (mockChannel.getBasicCancelCallCount() == 0
-                && System.currentTimeMillis() < deadline) {
+                && System.currentTimeMillis() < deadline)
+        {
             Thread.sleep(50);
         }
         int cancelDuringThrottle = mockChannel.getBasicCancelCallCount();
-        assertTrue(cancelDuringThrottle >= 1,
-                "basicCancel should be called when pending queue "
-                + "exceeds the threshold (throttling).  Actual: "
-                + cancelDuringThrottle);
+        assertTrue(
+            cancelDuringThrottle >= 1,
+            "basicCancel should be called when pending queue "
+            + "exceeds the threshold (throttling).  Actual: "
+            + cancelDuringThrottle);
 
         // Release the workers and let all messages drain.
         blockWorkers.countDown();
-        assertTrue(processedAll.await(30, TimeUnit.SECONDS),
-                "All 20 messages should be processed after the "
-                + "throttle is released.");
+        assertTrue(
+            processedAll.await(30, TimeUnit.SECONDS),
+            "All 20 messages should be processed after the "
+            + "throttle is released.");
         assertEquals(20, processedCount.get());
 
         consumer.destroy();
@@ -608,7 +674,9 @@ class RabbitMQConsumerTest {
 
     @Test
     @Order(8100)
-    void testThrottleConsumptionWithVerySlowProcessor() throws Exception {
+    void testThrottleConsumptionWithVerySlowProcessor()
+        throws Exception
+    {
         // Enqueue messages
         for (int i = 0; i < 10; i++) {
             mockChannel.enqueueMessage("{\"id\": " + i + "}");
@@ -621,23 +689,26 @@ class RabbitMQConsumerTest {
 
         TestableRabbitMQConsumer consumer = new TestableRabbitMQConsumer();
         consumer.setInjectedConnectionFactory(mockFactory);
-        consumer.setMaximumPendingCount(3); // Very low threshold
+        consumer.setMaximumPendingCount(3);  // Very low threshold
         consumer.init(config);
 
         CountDownLatch latch = new CountDownLatch(10);
-        List<JsonObject> processedMessages = Collections.synchronizedList(new ArrayList<>());
+        List<JsonObject> processedMessages
+            = Collections.synchronizedList(new ArrayList<>());
 
         MessageProcessor processor = (message) -> {
             try {
-                Thread.sleep(300); // Very slow processing
-            } catch (InterruptedException ignore) {}
+                Thread.sleep(300);  // Very slow processing
+            } catch (InterruptedException ignore) {
+            }
             processedMessages.add(message);
             latch.countDown();
         };
 
         consumer.consume(processor);
         boolean completed = latch.await(90, TimeUnit.SECONDS);
-        assertTrue(completed, "All messages should be processed within timeout");
+        assertTrue(completed,
+                   "All messages should be processed within timeout");
         assertEquals(10, processedMessages.size());
 
         consumer.destroy();
@@ -649,7 +720,9 @@ class RabbitMQConsumerTest {
 
     @Test
     @Order(9000)
-    void testBasicConsumeIOExceptionInDoConsume() throws Exception {
+    void testBasicConsumeIOExceptionInDoConsume()
+        throws Exception
+    {
         // Set up channel to throw on basicConsume
         mockChannel.setThrowOnBasicConsume(true);
 
@@ -664,14 +737,20 @@ class RabbitMQConsumerTest {
 
         // Suppress console output from exception logging
         new SystemErr().execute(() -> {
-            // Consume should throw MessageConsumerSetupException wrapping the IOException
-            assertThrows(Exception.class, () -> consumer.consume((msg) -> {}));
+            // Consume should throw
+            // MessageConsumerSetupException wrapping the IOException
+            assertThrows(
+                Exception.class,
+                () -> consumer.consume((msg) -> {
+                }));
         });
     }
 
     @Test
     @Order(9100)
-    void testBasicCancelIOExceptionInThrottleConsumption() throws Exception {
+    void testBasicCancelIOExceptionInThrottleConsumption()
+        throws Exception
+    {
         // Enqueue messages to trigger throttling
         for (int i = 0; i < 15; i++) {
             mockChannel.enqueueMessage("{\"id\": " + i + "}");
@@ -698,7 +777,8 @@ class RabbitMQConsumerTest {
             }
             try {
                 Thread.sleep(150);
-            } catch (InterruptedException ignore) {}
+            } catch (InterruptedException ignore) {
+            }
             latch.countDown();
         };
 
@@ -713,7 +793,8 @@ class RabbitMQConsumerTest {
             });
             consumeThread.start();
 
-            // Wait for some messages to be processed (exception should be logged but not stop processing)
+            // Wait for some messages to be processed
+            // (exception should be logged but not stop processing)
             latch.await(60, TimeUnit.SECONDS);
 
             // Disable the exception for cleanup
@@ -723,12 +804,16 @@ class RabbitMQConsumerTest {
         });
 
         // Verify that processing continued despite the exception
-        assertTrue(processedCount.get() >= 10, "Should have processed messages despite basicCancel exception");
+        assertTrue(
+            processedCount.get() >= 10,
+            "Should have processed messages despite basicCancel exception");
     }
 
     @Test
     @Order(9200)
-    void testBasicAckIOExceptionInDisposeMessage() throws Exception {
+    void testBasicAckIOExceptionInDisposeMessage()
+        throws Exception
+    {
         // Enqueue a message
         mockChannel.enqueueMessage("{\"id\": 1}");
 
@@ -766,7 +851,8 @@ class RabbitMQConsumerTest {
             // Wait for the message to be processed
             latch.await(30, TimeUnit.SECONDS);
 
-            // Give time for disposeMessage to be called (which will log but not throw)
+            // Give time for disposeMessage to be
+            // called (which will log but not throw)
             Thread.sleep(500);
 
             mockChannel.setThrowOnBasicAck(false);
@@ -780,7 +866,9 @@ class RabbitMQConsumerTest {
 
     @Test
     @Order(9300)
-    void testBasicCancelIOExceptionInDoDestroy() throws Exception {
+    void testBasicCancelIOExceptionInDoDestroy()
+        throws Exception
+    {
         // Enqueue a message
         mockChannel.enqueueMessage("{\"id\": 1}");
 
@@ -817,7 +905,8 @@ class RabbitMQConsumerTest {
             // Enable basicCancel exception before destroy
             mockChannel.setThrowOnBasicCancel(true);
 
-            // Destroy should handle the exception gracefully (log warning but not throw)
+            // Destroy should handle the exception
+            // gracefully (log warning but not throw)
             assertDoesNotThrow(() -> consumer.destroy());
             consumeThread.join(5000);
         });
@@ -825,7 +914,9 @@ class RabbitMQConsumerTest {
 
     @Test
     @Order(9400)
-    void testQueueDeclareRetryOnFirstFailure() throws Exception {
+    void testQueueDeclareRetryOnFirstFailure()
+        throws Exception
+    {
         // Configure channel to fail on first queueDeclare, succeed on second
         mockChannel.setThrowOnQueueDeclareCount(1);
 
@@ -845,7 +936,8 @@ class RabbitMQConsumerTest {
             Thread consumeThread = new Thread(() -> {
                 startedLatch.countDown();
                 try {
-                    consumer.consume((msg) -> {});
+                    consumer.consume((msg) -> {
+                    });
                 } catch (Exception ignore) {
                 }
             });
@@ -853,9 +945,10 @@ class RabbitMQConsumerTest {
             startedLatch.await(5, TimeUnit.SECONDS);
             Thread.sleep(500);
 
-            // Verify queueDeclare was called twice (first failed, second succeeded)
+            // Verify queueDeclare was called
+            // twice (first failed, second succeeded)
             assertEquals(2, mockChannel.getQueueDeclareCallCount(),
-                    "queueDeclare should be called twice due to retry");
+                         "queueDeclare should be called twice due to retry");
 
             consumer.destroy();
             consumeThread.join(5000);
@@ -864,7 +957,9 @@ class RabbitMQConsumerTest {
 
     @Test
     @Order(9500)
-    void testBasicConsumeIOExceptionInThrottleResumeThread() throws Exception {
+    void testBasicConsumeIOExceptionInThrottleResumeThread()
+        throws Exception
+    {
         // Enqueue messages to trigger throttling
         for (int i = 0; i < 20; i++) {
             mockChannel.enqueueMessage("{\"id\": " + i + "}");
@@ -885,14 +980,16 @@ class RabbitMQConsumerTest {
 
         MessageProcessor processor = (message) -> {
             int count = processedCount.incrementAndGet();
-            // After initial processing triggers throttle, set up for resume failure
+            // After initial processing triggers
+            // throttle, set up for resume failure
             if (count == 5) {
                 // Next basicConsume (in the throttle resume thread) will fail
                 mockChannel.setThrowOnBasicConsume(true);
             }
             try {
                 Thread.sleep(200);
-            } catch (InterruptedException ignore) {}
+            } catch (InterruptedException ignore) {
+            }
             processedLatch.countDown();
         };
 
@@ -909,15 +1006,17 @@ class RabbitMQConsumerTest {
 
             // Wait for initial messages and throttle to trigger
             processedLatch.await(60, TimeUnit.SECONDS);
-            Thread.sleep(2000); // Allow throttle resume thread to run and fail
+            Thread.sleep(2000);  // Allow throttle resume thread to run and fail
 
             mockChannel.setThrowOnBasicConsume(false);
             consumer.destroy();
             consumeThread.join(5000);
         });
 
-        // Should have processed some messages before the throttle resume failure
-        assertTrue(processedCount.get() >= 5, "Should have processed initial messages");
+        // Should have processed some messages
+        // before the throttle resume failure
+        assertTrue(processedCount.get() >= 5,
+                   "Should have processed initial messages");
     }
 
     // ========================================================================
@@ -926,7 +1025,9 @@ class RabbitMQConsumerTest {
 
     @Test
     @Order(10000)
-    void testGetMessageCountWithEmptyQueue() throws Exception {
+    void testGetMessageCountWithEmptyQueue()
+        throws Exception
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add(RabbitMQConsumer.MQ_HOST_KEY, "localhost");
         builder.add(RabbitMQConsumer.MQ_QUEUE_KEY, "test-queue");
@@ -941,18 +1042,20 @@ class RabbitMQConsumerTest {
         Thread consumeThread = new Thread(() -> {
             startedLatch.countDown();
             try {
-                consumer.consume((msg) -> {});
+                consumer.consume((msg) -> {
+                });
             } catch (Exception ignore) {
             }
         });
         consumeThread.start();
 
         assertTrue(startedLatch.await(5, TimeUnit.SECONDS),
-            "Consumer thread should start");
-        Thread.sleep(500); // Allow channel to be established
+                   "Consumer thread should start");
+        Thread.sleep(500);  // Allow channel to be established
 
         Long messageCount = consumer.getMessageCount();
-        assertEquals(Long.valueOf(0L), messageCount, "Message count should be 0 for empty queue");
+        assertEquals(Long.valueOf(0L), messageCount,
+                     "Message count should be 0 for empty queue");
 
         consumer.destroy();
         consumeThread.join(5000);
@@ -960,7 +1063,9 @@ class RabbitMQConsumerTest {
 
     @Test
     @Order(10100)
-    void testGetMessageCountWithQueuedMessages() throws Exception {
+    void testGetMessageCountWithQueuedMessages()
+        throws Exception
+    {
         // Add messages to the mock channel
         mockChannel.enqueueMessage("{\"id\": 1}");
         mockChannel.enqueueMessage("{\"id\": 2}");
@@ -975,13 +1080,17 @@ class RabbitMQConsumerTest {
         consumer.setInjectedConnectionFactory(mockFactory);
         consumer.init(config);
 
-        // Start consuming to establish the channel - use slow processor to keep messages
+        // Start consuming to establish the
+        // channel - use slow processor to keep messages
         CountDownLatch startedLatch = new CountDownLatch(1);
         Thread consumeThread = new Thread(() -> {
             startedLatch.countDown();
             try {
                 consumer.consume((msg) -> {
-                    try { Thread.sleep(100); } catch (InterruptedException ignore) {}
+                    try {
+                        Thread.sleep(100);
+                    } catch (InterruptedException ignore) {
+                    }
                 });
             } catch (Exception ignore) {
             }
@@ -989,12 +1098,13 @@ class RabbitMQConsumerTest {
         consumeThread.start();
 
         assertTrue(startedLatch.await(5, TimeUnit.SECONDS),
-            "Consumer thread should start");
-        Thread.sleep(200); // Allow channel to be established
+                   "Consumer thread should start");
+        Thread.sleep(200);  // Allow channel to be established
 
         Long messageCount = consumer.getMessageCount();
         assertNotNull(messageCount, "Message count should not be null");
-        // Note: exact count may vary depending on what's been dequeued vs pending
+        // Note: exact count may vary
+        // depending on what's been dequeued vs pending
         assertTrue(messageCount >= 0, "Message count should be >= 0");
 
         consumer.destroy();
@@ -1003,7 +1113,9 @@ class RabbitMQConsumerTest {
 
     @Test
     @Order(10200)
-    void testGetLastMessageNanoTimeBeforeConsumption() throws Exception {
+    void testGetLastMessageNanoTimeBeforeConsumption()
+        throws Exception
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add(RabbitMQConsumer.MQ_HOST_KEY, "localhost");
         builder.add(RabbitMQConsumer.MQ_QUEUE_KEY, "test-queue");
@@ -1014,13 +1126,18 @@ class RabbitMQConsumerTest {
         consumer.init(config);
 
         long lastMessageTime = consumer.getLastMessageNanoTime();
-        assertEquals(-1L, lastMessageTime,
-            "Last message nano time should be -1 before any messages are dequeued");
+        assertEquals(
+            -1L,
+            lastMessageTime,
+            "Last message nano time should be -1 before any messages "
+            + "are dequeued");
     }
 
     @Test
     @Order(10300)
-    void testGetLastMessageNanoTimeAfterConsumption() throws Exception {
+    void testGetLastMessageNanoTimeAfterConsumption()
+        throws Exception
+    {
         mockChannel.enqueueMessage("{\"test\": \"nanotime\"}");
 
         JsonObjectBuilder builder = Json.createObjectBuilder();
@@ -1041,14 +1158,17 @@ class RabbitMQConsumerTest {
 
         consumer.consume(processor);
 
-        assertTrue(latch.await(30, TimeUnit.SECONDS), "Message should be processed");
+        assertTrue(latch.await(30, TimeUnit.SECONDS),
+                   "Message should be processed");
 
         long afterConsumption = System.nanoTime();
         long lastMessageTime = consumer.getLastMessageNanoTime();
 
-        assertTrue(lastMessageTime >= beforeConsumption,
+        assertTrue(
+            lastMessageTime >= beforeConsumption,
             "Last message time should be >= time before consumption started");
-        assertTrue(lastMessageTime <= afterConsumption,
+        assertTrue(
+            lastMessageTime <= afterConsumption,
             "Last message time should be <= time after consumption completed");
 
         consumer.destroy();
@@ -1056,23 +1176,28 @@ class RabbitMQConsumerTest {
 
     @Test
     @Order(10400)
-    void testChannelMessageCountMethod() throws Exception {
-        // Test the channel's messageCount method directly (used by getQueueMessageCount)
+    void testChannelMessageCountMethod()
+        throws Exception
+    {
+        // Test the channel's messageCount method
+        // directly (used by getQueueMessageCount)
         assertEquals(0, mockChannel.messageCount("test-queue"),
-            "Initial message count should be 0");
+                     "Initial message count should be 0");
 
         mockChannel.enqueueMessage("{\"test\": 1}");
         assertEquals(1, mockChannel.messageCount("test-queue"),
-            "Message count should be 1 after enqueue");
+                     "Message count should be 1 after enqueue");
 
         mockChannel.enqueueMessage("{\"test\": 2}");
         assertEquals(2, mockChannel.messageCount("test-queue"),
-            "Message count should be 2 after second enqueue");
+                     "Message count should be 2 after second enqueue");
     }
 
     @Test
     @Order(10500)
-    void testGetLastMessageNanoTimeUpdatesOnSubsequentMessages() throws Exception {
+    void testGetLastMessageNanoTimeUpdatesOnSubsequentMessages()
+        throws Exception
+    {
         mockChannel.enqueueMessage("{\"id\": 1}");
 
         JsonObjectBuilder builder = Json.createObjectBuilder();
@@ -1090,7 +1215,10 @@ class RabbitMQConsumerTest {
 
         MessageProcessor processor = (message) -> {
             if (firstLatch.getCount() > 0) {
-                try { Thread.sleep(50); } catch (InterruptedException ignore) {}
+                try {
+                    Thread.sleep(50);
+                } catch (InterruptedException ignore) {
+                }
                 firstMessageTime.set(consumer.getLastMessageNanoTime());
                 firstLatch.countDown();
             }
@@ -1100,7 +1228,8 @@ class RabbitMQConsumerTest {
         consumer.consume(processor);
 
         // Wait for first message
-        assertTrue(firstLatch.await(30, TimeUnit.SECONDS), "First message should be processed");
+        assertTrue(firstLatch.await(30, TimeUnit.SECONDS),
+                   "First message should be processed");
 
         // Small delay before adding second message
         Thread.sleep(100);
@@ -1109,12 +1238,14 @@ class RabbitMQConsumerTest {
         mockChannel.enqueueMessage("{\"id\": 2}");
 
         // Wait for second message
-        assertTrue(secondLatch.await(30, TimeUnit.SECONDS), "Second message should be processed");
+        assertTrue(secondLatch.await(30, TimeUnit.SECONDS),
+                   "Second message should be processed");
         Thread.sleep(100);
 
         // Last message time should have been updated
         long finalMessageTime = consumer.getLastMessageNanoTime();
-        assertTrue(finalMessageTime >= firstMessageTime.get(),
+        assertTrue(
+            finalMessageTime >= firstMessageTime.get(),
             "Last message time should be updated for subsequent messages");
 
         consumer.destroy();

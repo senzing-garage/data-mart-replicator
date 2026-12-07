@@ -1,13 +1,13 @@
 package com.senzing.datamart.reports.model;
 
 import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.*;
 
-class SzRelationCountsTest {
-
+class SzRelationCountsTest
+{
     @Test
-    void testDefaultConstructor() {
+    void testDefaultConstructor()
+    {
         SzRelationCounts counts = new SzRelationCounts();
 
         assertNull(counts.getMatchKey());
@@ -18,7 +18,8 @@ class SzRelationCountsTest {
     }
 
     @Test
-    void testConstructorWithMatchKeyAndPrinciple() {
+    void testConstructorWithMatchKeyAndPrinciple()
+    {
         SzRelationCounts counts = new SzRelationCounts("NAME+DOB", "MFF");
 
         assertEquals("NAME+DOB", counts.getMatchKey());
@@ -29,7 +30,8 @@ class SzRelationCountsTest {
     }
 
     @Test
-    void testConstructorWithNullMatchKey() {
+    void testConstructorWithNullMatchKey()
+    {
         SzRelationCounts counts = new SzRelationCounts(null, "MFF");
 
         assertNull(counts.getMatchKey());
@@ -37,7 +39,8 @@ class SzRelationCountsTest {
     }
 
     @Test
-    void testConstructorWithNullPrinciple() {
+    void testConstructorWithNullPrinciple()
+    {
         SzRelationCounts counts = new SzRelationCounts("NAME+DOB", null);
 
         assertEquals("NAME+DOB", counts.getMatchKey());
@@ -45,7 +48,8 @@ class SzRelationCountsTest {
     }
 
     @Test
-    void testSetAndGetEntityCount() {
+    void testSetAndGetEntityCount()
+    {
         SzRelationCounts counts = new SzRelationCounts();
         counts.setEntityCount(100L);
 
@@ -53,7 +57,8 @@ class SzRelationCountsTest {
     }
 
     @Test
-    void testSetAndGetRecordCount() {
+    void testSetAndGetRecordCount()
+    {
         SzRelationCounts counts = new SzRelationCounts();
         counts.setRecordCount(500L);
 
@@ -61,7 +66,8 @@ class SzRelationCountsTest {
     }
 
     @Test
-    void testSetAndGetRelationCount() {
+    void testSetAndGetRelationCount()
+    {
         SzRelationCounts counts = new SzRelationCounts();
         counts.setRelationCount(250L);
 
@@ -69,13 +75,15 @@ class SzRelationCountsTest {
     }
 
     @Test
-    void testEqualsWithSameReference() {
+    void testEqualsWithSameReference()
+    {
         SzRelationCounts counts = new SzRelationCounts("NAME+DOB", "MFF");
         assertEquals(counts, counts);
     }
 
     @Test
-    void testEqualsWithEqualObjects() {
+    void testEqualsWithEqualObjects()
+    {
         SzRelationCounts counts1 = new SzRelationCounts("NAME+DOB", "MFF");
         counts1.setEntityCount(100L);
         counts1.setRecordCount(500L);
@@ -91,7 +99,8 @@ class SzRelationCountsTest {
     }
 
     @Test
-    void testEqualsWithDifferentMatchKey() {
+    void testEqualsWithDifferentMatchKey()
+    {
         SzRelationCounts counts1 = new SzRelationCounts("NAME+DOB", "MFF");
         SzRelationCounts counts2 = new SzRelationCounts("ADDRESS", "MFF");
 
@@ -99,7 +108,8 @@ class SzRelationCountsTest {
     }
 
     @Test
-    void testEqualsWithDifferentPrinciple() {
+    void testEqualsWithDifferentPrinciple()
+    {
         SzRelationCounts counts1 = new SzRelationCounts("NAME+DOB", "MFF");
         SzRelationCounts counts2 = new SzRelationCounts("NAME+DOB", "MFS");
 
@@ -107,7 +117,8 @@ class SzRelationCountsTest {
     }
 
     @Test
-    void testEqualsWithDifferentEntityCount() {
+    void testEqualsWithDifferentEntityCount()
+    {
         SzRelationCounts counts1 = new SzRelationCounts("NAME+DOB", "MFF");
         counts1.setEntityCount(100L);
 
@@ -118,7 +129,8 @@ class SzRelationCountsTest {
     }
 
     @Test
-    void testEqualsWithDifferentRecordCount() {
+    void testEqualsWithDifferentRecordCount()
+    {
         SzRelationCounts counts1 = new SzRelationCounts("NAME+DOB", "MFF");
         counts1.setRecordCount(100L);
 
@@ -129,7 +141,8 @@ class SzRelationCountsTest {
     }
 
     @Test
-    void testEqualsWithDifferentRelationCount() {
+    void testEqualsWithDifferentRelationCount()
+    {
         SzRelationCounts counts1 = new SzRelationCounts("NAME+DOB", "MFF");
         counts1.setRelationCount(100L);
 
@@ -140,19 +153,22 @@ class SzRelationCountsTest {
     }
 
     @Test
-    void testEqualsWithNull() {
+    void testEqualsWithNull()
+    {
         SzRelationCounts counts = new SzRelationCounts("NAME+DOB", "MFF");
         assertNotEquals(null, counts);
     }
 
     @Test
-    void testEqualsWithDifferentClass() {
+    void testEqualsWithDifferentClass()
+    {
         SzRelationCounts counts = new SzRelationCounts("NAME+DOB", "MFF");
         assertNotEquals(counts, "not counts");
     }
 
     @Test
-    void testHashCodeConsistency() {
+    void testHashCodeConsistency()
+    {
         SzRelationCounts counts1 = new SzRelationCounts("NAME+DOB", "MFF");
         counts1.setEntityCount(100L);
         counts1.setRecordCount(500L);
@@ -167,7 +183,8 @@ class SzRelationCountsTest {
     }
 
     @Test
-    void testToString() {
+    void testToString()
+    {
         SzRelationCounts counts = new SzRelationCounts("NAME+DOB", "MFF");
         counts.setEntityCount(100L);
         counts.setRecordCount(500L);
@@ -184,14 +201,16 @@ class SzRelationCountsTest {
     }
 
     @Test
-    void testToStringWithNullValues() {
+    void testToStringWithNullValues()
+    {
         SzRelationCounts counts = new SzRelationCounts(null, null);
 
         assertDoesNotThrow(() -> counts.toString());
     }
 
     @Test
-    void testSerializable() {
+    void testSerializable()
+    {
         SzRelationCounts counts = new SzRelationCounts("NAME+DOB", "MFF");
         assertTrue(counts instanceof java.io.Serializable);
     }

@@ -4,9 +4,7 @@ import java.io.Serializable;
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
-
 import java.util.Objects;
-
 import static com.senzing.io.IOUtilities.*;
 
 /**
@@ -38,7 +36,7 @@ public class SzReportKey implements Serializable
      * Constructs with the specified parameters.
      *
      * @param reportCode The report code for the report.
-     * @param statistic  The statistic for the report key.
+     * @param statistic The statistic for the report key.
      */
     public SzReportKey(SzReportCode reportCode, String statistic)
     {
@@ -49,12 +47,12 @@ public class SzReportKey implements Serializable
      * Constructs with the specified parameters.
      *
      * @param reportCode The report code for the report.
-     * @param statistic  The statistic for the report key.
+     * @param statistic The statistic for the report key.
      */
     public SzReportKey(SzReportCode reportCode, Number statistic)
     {
-        this(reportCode, 
-             (statistic == null ? null : statistic.toString()), 
+        this(reportCode,
+             (statistic == null ? null : statistic.toString()),
              null,
              null);
     }
@@ -62,13 +60,13 @@ public class SzReportKey implements Serializable
      * Constructs with the specified parameters.
      *
      * @param reportCode The report code for the report.
-     * @param statistic  The statistic for the report key.
+     * @param statistic The statistic for the report key.
      * @param dataSource The data source, or <code>null</code> if no data
      *                   source.
      */
     public SzReportKey(SzReportCode reportCode,
                        String       statistic,
-                       String       dataSource) 
+                       String       dataSource)
     {
         this(reportCode, statistic, dataSource, null);
     }
@@ -76,8 +74,8 @@ public class SzReportKey implements Serializable
     /**
      * Constructs with the specified parameters.
      *
-     * @param reportCode  The report code for the report.
-     * @param statistic   The statistic for the report key.
+     * @param reportCode The report code for the report.
+     * @param statistic The statistic for the report key.
      * @param dataSource1 The first data source, or <code>null</code> if no
      *                    first data source.
      * @param dataSource2 The second data source, or <code>null</code> if no
@@ -86,14 +84,14 @@ public class SzReportKey implements Serializable
     public SzReportKey(SzReportCode reportCode,
                        String       statistic,
                        String       dataSource1,
-                       String       dataSource2) 
+                       String       dataSource2)
     {
         if (dataSource1 == null && dataSource2 != null) {
             throw new IllegalArgumentException(
                 "A second data source cannot be specified if the "
-                    + "first data source is null.  reportCode=[ " + reportCode
-                    + " ], statistic=[ " + statistic + "], dataSource1=[ "
-                    + dataSource1 + " ], dataSource2=[ " + dataSource2 + " ]");
+                + "first data source is null.  reportCode=[ " + reportCode
+                + " ], statistic=[ " + statistic + "], dataSource1=[ "
+                + dataSource1 + " ], dataSource2=[ " + dataSource2 + " ]");
         }
         this.reportCode = reportCode;
         this.statistic = statistic;
@@ -105,7 +103,7 @@ public class SzReportKey implements Serializable
      * Constructs with the specified parameters.
      *
      * @param reportCode The report code for the report.
-     * @param statistic  The statistic for the report key.
+     * @param statistic The statistic for the report key.
      */
     public SzReportKey(SzReportCode reportCode, SzReportStatistic statistic)
     {
@@ -115,8 +113,8 @@ public class SzReportKey implements Serializable
     /**
      * Constructs with the specified parameters.
      *
-     * @param reportCode  The report code for the report.
-     * @param statistic   The statistic for the report key.
+     * @param reportCode The report code for the report.
+     * @param statistic The statistic for the report key.
      * @param dataSource1 The first data source, or <code>null</code> if no
      *                    first data source.
      * @param dataSource2 The second data source, or <code>null</code> if no
@@ -125,11 +123,11 @@ public class SzReportKey implements Serializable
     public SzReportKey(SzReportCode         reportCode,
                        SzReportStatistic    statistic,
                        String               dataSource1,
-                       String               dataSource2) 
+                       String               dataSource2)
     {
-        this(reportCode, 
-             (statistic == null ? null : statistic.toString()), 
-             dataSource1, 
+        this(reportCode,
+             (statistic == null ? null : statistic.toString()),
+             dataSource1,
              dataSource2);
     }
 
@@ -178,50 +176,42 @@ public class SzReportKey implements Serializable
     /**
      * Overridden to return <code>true</code> if and only if the specified
      * parameter is an instance of the same class with equivalent properties.
-     * 
+     *
      * @param o The object to compare with.
      * @return <code>true</code> if the specified parameter is an instance of
-     *                           the same class with equivalent properties,
-     *                           otherwise <code>false</code>.
+     *         the same class with equivalent
+     *         properties, otherwise <code>false</code>.
      */
     @Override
     public boolean equals(Object o)
     {
-        if (this == o) {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
         SzReportKey that = (SzReportKey) o;
-        return this.getReportCode().equals(that.getReportCode()) 
-                && this.getStatistic().equals(that.getStatistic())
-                && Objects.equals(this.getDataSource1(), 
-                                  that.getDataSource1())
-                && Objects.equals(this.getDataSource2(),
-                                  that.getDataSource2());
+        return this.getReportCode().equals(that.getReportCode())
+            && this.getStatistic().equals(that.getStatistic())
+            && Objects.equals(this.getDataSource1(), that.getDataSource1())
+            && Objects.equals(this.getDataSource2(), that.getDataSource2());
     }
 
     /**
      * Overridden to return a hash code consistent with the
      * {@link #equals(Object)} implementation.
-     * 
+     *
      * @return The hash code for this instance.
      */
     @Override
     public int hashCode()
     {
-        return Objects.hash(this.getReportCode(),
-                            this.getStatistic(),
-                            this.getDataSource1(),
-                            this.getDataSource2());
+        return Objects.hash(this.getReportCode(), this.getStatistic(),
+                            this.getDataSource1(), this.getDataSource2());
     }
 
     /**
      * Implemented to format this instance as a {@link String} in the format for
      * persistent database storage and that can be parsed via {@link
      * #parse(String)}.
-     * 
+     *
      * @return The formatted report key.
      */
     @Override
@@ -244,10 +234,9 @@ public class SzReportKey implements Serializable
                 }
             }
             return sb.toString();
-
         } catch (UnsupportedEncodingException e) {
-            throw new IllegalStateException(
-                "UTF-8 encoding is not supported", e);
+            throw new IllegalStateException("UTF-8 encoding is not supported",
+                                            e);
         }
     }
 
@@ -257,7 +246,7 @@ public class SzReportKey implements Serializable
      *
      * @param keyText The encoded text to parse.
      * @return The newly created {@link SzReportKey} decoded from the specified
-     *             text.
+     *         text.
      * @throws IllegalArgumentException If the specified text is not formatted
      *                                  as expected.
      */
@@ -273,23 +262,18 @@ public class SzReportKey implements Serializable
             SzReportCode code = SzReportCode.lookup(tokens[0]);
             String stat = URLDecoder.decode(tokens[1], UTF_8);
 
-            if (tokens.length == 2) {
-                return new SzReportKey(code, stat);
-            }
+            if (tokens.length == 2) return new SzReportKey(code, stat);
 
             String src1 = URLDecoder.decode(tokens[2], UTF_8);
 
-            if (tokens.length == 3) {
-                return new SzReportKey(code, stat, src1);
-            }
+            if (tokens.length == 3) return new SzReportKey(code, stat, src1);
 
             String src2 = URLDecoder.decode(tokens[3], UTF_8);
 
             return new SzReportKey(code, stat, src1, src2);
-
         } catch (UnsupportedEncodingException e) {
-            throw new IllegalStateException(
-                "UTF-8 encoding is not supported", e);
+            throw new IllegalStateException("UTF-8 encoding is not supported",
+                                            e);
         }
     }
 }

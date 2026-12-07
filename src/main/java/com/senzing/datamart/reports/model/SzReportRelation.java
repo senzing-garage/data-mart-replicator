@@ -2,9 +2,7 @@ package com.senzing.datamart.reports.model;
 
 import java.io.Serializable;
 import java.util.Objects;
-
 import com.fasterxml.jackson.annotation.JsonInclude;
-
 import static com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL;
 
 /**
@@ -53,9 +51,9 @@ public class SzReportRelation implements Serializable
     /**
      * Gets the {@link SzReportEntity} describing the first entity in the
      * relationship.
-     * 
+     *
      * @return The {@link SzReportEntity} describing the first entity in the
-     *             relationship.
+     *         relationship.
      */
     public SzReportEntity getEntity()
     {
@@ -65,7 +63,7 @@ public class SzReportRelation implements Serializable
     /**
      * Sets the {@link SzReportEntity} describing the first entity in the
      * relationship.
-     * 
+     *
      * @param entity The {@link SzReportEntity} describing the first entity in
      *               the relationship.
      */
@@ -77,9 +75,9 @@ public class SzReportRelation implements Serializable
     /**
      * Gets the {@link SzReportEntity} describing the second entity in the
      * relationship.
-     * 
+     *
      * @return The {@link SzReportEntity} describing the second entity in the
-     *             relationship.
+     *         relationship.
      */
     public SzReportEntity getRelatedEntity()
     {
@@ -89,7 +87,7 @@ public class SzReportRelation implements Serializable
     /**
      * Sets the {@link SzReportEntity} describing the second entity in the
      * relationship.
-     * 
+     *
      * @param related The {@link SzReportEntity} describing the second entity in
      *                the relationship.
      */
@@ -101,9 +99,9 @@ public class SzReportRelation implements Serializable
     /**
      * Gets the {@link SzRelationType} describing the relationship type for the
      * relation.
-     * 
+     *
      * @return The {@link SzRelationType} describing the relationship type for
-     *             the relation.
+     *         the relation.
      */
     @JsonInclude(NON_NULL)
     public SzRelationType getRelationType()
@@ -114,7 +112,7 @@ public class SzReportRelation implements Serializable
     /**
      * Sets the {@link SzRelationType} describing the relationship type for the
      * relation.
-     * 
+     *
      * @param relationType The {@link SzRelationType} describing the
      *                     relationship type for the relation.
      */
@@ -125,7 +123,7 @@ public class SzReportRelation implements Serializable
 
     /**
      * Gets the match key for the relation.
-     * 
+     *
      * @return The match key for the relation.
      */
     @JsonInclude(NON_NULL)
@@ -136,7 +134,7 @@ public class SzReportRelation implements Serializable
 
     /**
      * Sets the match key for the relation.
-     * 
+     *
      * @param matchKey The match key for the relation.
      */
     public void setMatchKey(String matchKey)
@@ -146,7 +144,7 @@ public class SzReportRelation implements Serializable
 
     /**
      * Gets the principle for the relation.
-     * 
+     *
      * @return The principle for the relation.
      */
     @JsonInclude(NON_NULL)
@@ -157,7 +155,7 @@ public class SzReportRelation implements Serializable
 
     /**
      * Sets the principle for the relation.
-     * 
+     *
      * @param principle The principle for the relation.
      */
     public void setPrinciple(String principle)
@@ -168,58 +166,52 @@ public class SzReportRelation implements Serializable
     /**
      * Overridden to return a diagnostic {@link String} describing this
      * instance.
-     * 
+     *
      * @return A diagnostic {@link String} describing this instance.
      */
     @Override
     public String toString()
     {
-        return "entity=[ " + this.getEntity() 
-                + " ], relatedEntity=[ " + this.getRelatedEntity()
-                + " ], relationType=[ " + this.getRelationType()
-                + " ], matchKey=[ " + this.getMatchKey()
-                + " ], principle=[ " + this.getPrinciple() + " ]";
+        return "entity=[ " + this.getEntity()
+            + " ], relatedEntity=[ " + this.getRelatedEntity()
+            + " ], relationType=[ " + this.getRelationType()
+            + " ], matchKey=[ " + this.getMatchKey()
+            + " ], principle=[ " + this.getPrinciple()
+            + " ]";
     }
 
     /**
      * Overridden to return a hash code consistent with the {@link
      * #equals(Object)} implementation.
-     * 
+     *
      * @return The hash code for this instance.
      */
     @Override
     public int hashCode()
     {
         return Objects.hash(entity, relatedEntity,
-                            relationType, matchKey,
-                            principle);
+                            relationType, matchKey, principle);
     }
 
     /**
      * Overridden to return <code>true</code> if and only if the specified
      * parameter is an instance of the same class with equivalent properties.
-     * 
+     *
      * @param obj The object to compare with.
      * @return <code>true</code> if the specified parameter is an instance of
-     *                           the same class with equivalent properties,
-     *                           otherwise <code>false</code>.
+     *         the same class with equivalent
+     *         properties, otherwise <code>false</code>.
      */
     @Override
     public boolean equals(Object obj)
     {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null || this.getClass() != obj.getClass()) {
-            return false;
-        }
+        if (this == obj) return true;
+        if (obj == null || this.getClass() != obj.getClass()) return false;
         SzReportRelation other = (SzReportRelation) obj;
         return Objects.equals(entity, other.entity)
-                && Objects.equals(
-                    relatedEntity, other.relatedEntity)
-                && relationType == other.relationType
-                && Objects.equals(
-                    matchKey, other.matchKey)
-                && Objects.equals(principle, other.principle);
+            && Objects.equals(relatedEntity, other.relatedEntity)
+            && relationType == other.relationType
+            && Objects.equals(matchKey, other.matchKey)
+            && Objects.equals(principle, other.principle);
     }
 }

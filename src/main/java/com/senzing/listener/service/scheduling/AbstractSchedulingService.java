@@ -10,7 +10,6 @@ import com.senzing.util.AsyncWorkerPool;
 import com.senzing.util.AsyncWorkerPool.AsyncResult;
 import com.senzing.util.JsonUtilities;
 import com.senzing.util.Timers;
-
 import javax.json.Json;
 import javax.json.JsonArrayBuilder;
 import javax.json.JsonObject;
@@ -18,7 +17,6 @@ import javax.json.JsonObjectBuilder;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
-
 import static com.senzing.util.JsonUtilities.*;
 import static com.senzing.listener.service.scheduling.SchedulingService.State.*;
 import static com.senzing.listener.service.ServiceUtilities.*;
@@ -156,8 +154,8 @@ public abstract class AbstractSchedulingService implements SchedulingService
         = ProcessScopeLockingService.class.getName();
 
     /**
-     * The initialization parameter referencing a JSON object or 
-     * {@link String} that represents the configuration for the 
+     * The initialization parameter referencing a JSON object or
+     * {@link String} that represents the configuration for the
      * {@link LockingService} instance created by the default implementation
      * of {@link #initLockingService(JsonObject)} using the {@link
      * #LOCKING_SERVICE_CLASS_KEY} init parameter. If the default implementation
@@ -497,8 +495,8 @@ public abstract class AbstractSchedulingService implements SchedulingService
          * The time spent (in milliseconds) in the synchronization wait of
          * {@link #dequeueTask()} waiting for a task to become available for
          * processing.
-         * 
-         * This should be the majority of the time spent in {@link 
+         *
+         * This should be the majority of the time spent in {@link
          * #dequeueTaskWaitLoop}, but isolates the non-busy sleeping time
          * awaiting notification of task arrival.
          */
@@ -586,7 +584,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
 
         /**
          * Constructs the statistic instance with the associated units.
-         * 
+         *
          * @param units The units that the statistic is measured in.
          */
         Stat(String units)
@@ -939,8 +937,8 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * Flag to use to suppress checking if already handling tasks when
      * backgrounding task handling.
      */
-    private static final ThreadLocal<Boolean>
-        SUPPRESS_HANDLING_CHECK = new ThreadLocal<>();
+    private static final ThreadLocal<Boolean> SUPPRESS_HANDLING_CHECK
+        = new ThreadLocal<>();
 
     /**
      * Default constructor.
@@ -983,7 +981,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * until task handling ceases.
      *
      * @return <code>true</code> if this instance is still handling tasks,
-     *                           otherwise <code>false</code>.
+     *         otherwise <code>false</code>.
      *
      */
     protected synchronized boolean isHandlingTasks()
@@ -996,7 +994,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * statistics in a thread-safe manner.
      *
      * @return The {@link Object} to synchronize on when computing and recording
-     *             statistics in a thread-safe manner.
+     *         statistics in a thread-safe manner.
      */
     protected final Object getStatisticsMonitor()
     {
@@ -1009,7 +1007,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * greater than or equal to one (1).
      *
      * @return The concurrency of the scheduler (i.e.: the number of threads it
-     *             will use to handle tasks).
+     *         will use to handle tasks).
      */
     public int getConcurrency()
     {
@@ -1041,8 +1039,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * to contention.
      *
      * @return The number of milliseconds to sleep between checks on the locks
-     *             required for tasks that have been postponed due to
-     *             contention.
+     *         required for tasks that have been postponed due to contention.
      */
     public long getPostponedTimeout()
     {
@@ -1051,7 +1048,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
 
     /**
      * Gets the default postponed timeout with which to Stat.initialize if one
-     * is not specified in the initialization configuration via the {@link 
+     * is not specified in the initialization configuration via the {@link
      * #POSTPONED_TIMEOUT_KEY} initialization parameter. By default, this
      * returns {@link #DEFAULT_POSTPONED_TIMEOUT}, but it may be overridden to
      * return something more sensible for a derived implementation.
@@ -1076,7 +1073,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * been reached.
      *
      * @return The number of milliseconds to delay before attempting to execute
-     *             a follow-up task.
+     *         a follow-up task.
      */
     public long getFollowUpDelay()
     {
@@ -1084,11 +1081,11 @@ public abstract class AbstractSchedulingService implements SchedulingService
     }
 
     /**
-     * Gets the default follow-up delay with which to Stat.initialize if one
-     * is not specified in the initialization configuration via the {@link
-     * #FOLLOW_UP_DELAY_KEY} initialization parameter. By default, this
-     * returns {@link #DEFAULT_FOLLOW_UP_DELAY}, but it may be overridden to
-     * return something more sensible for a derived implementation.
+     * Gets the default follow-up delay with which to Stat.initialize if one is
+     * not specified in the initialization configuration via the {@link
+     * #FOLLOW_UP_DELAY_KEY} initialization parameter. By default, this returns
+     * {@link #DEFAULT_FOLLOW_UP_DELAY}, but it may be overridden to return
+     * something more sensible for a derived implementation.
      *
      * @return The default follow-up delay with which to initialize.
      *
@@ -1102,11 +1099,11 @@ public abstract class AbstractSchedulingService implements SchedulingService
     }
 
     /**
-     * The maximum number of milliseconds to defer a follow-up task. Once a
-     * follow-up task has been deferred this number of milliseconds it will no
-     * longer be purposely delayed to wait for additional duplicates to be
-     * scheduled and collapsed. It may be delayed because of a lack of
-     * resources to handle it.
+     * The maximum number of milliseconds to defer a follow-up
+     * task. Once a follow-up task has been deferred this number of
+     * milliseconds it will no longer be purposely delayed to wait
+     * for additional duplicates to be scheduled and collapsed. It
+     * may be delayed because of a lack of resources to handle it.
      *
      * @return The maximum number of milliseconds to defer a follow-up task.
      */
@@ -1134,13 +1131,13 @@ public abstract class AbstractSchedulingService implements SchedulingService
     }
 
     /**
-     * Gets the number of milliseconds to lease follow-up messages for
-     * handling before they become available to be obtained again. The
-     * default implementation returns twice the {@linkplain 
-     * #getFollowUpTimeout() follow-up timeout}.
+     * Gets the number of milliseconds to lease follow-up
+     * messages for handling before they become available to be
+     * obtained again. The default implementation returns twice
+     * the {@linkplain #getFollowUpTimeout() follow-up timeout}.
      *
      * @return The number of milliseconds to lease follow-up messages for
-     *             handling before they become available to be obtained again.
+     *         handling before they become available to be obtained again.
      */
     public long getFollowUpLeaseTime()
     {
@@ -1155,7 +1152,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * handled or their retrieval is renewed within the allotted time.
      *
      * @return The configured maximum number of follow-up tasks to retrieve from
-     *             persistent storage on a single retrieval.
+     *         persistent storage on a single retrieval.
      */
     public int getFollowUpFetchCount()
     {
@@ -1186,8 +1183,8 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * tasks due to contention.
      *
      * @return The number of milliseconds to sleep between checking to see if
-     *             task handling should cease. This timeout is used when there
-     *             are no postponed tasks due to contention.
+     *         task handling should cease. This timeout is used when there are
+     *         no postponed tasks due to contention.
      */
     public long getStandardTimeout()
     {
@@ -1195,12 +1192,11 @@ public abstract class AbstractSchedulingService implements SchedulingService
     }
 
     /**
-     * Gets the default standard timeout with which to Stat.initialize if
-     * one is not specified in the initialization configuration via the
+     * Gets the default standard timeout with which to Stat.initialize if one is
+     * not specified in the initialization configuration via the
      * {@link #STANDARD_TIMEOUT_KEY} initialization parameter. By default,
-     * this returns {@link #DEFAULT_STANDARD_TIMEOUT}, but it may be 
-     * overridden to return something more sensible for a derived
-     * implementation.
+     * this returns {@link #DEFAULT_STANDARD_TIMEOUT}, but it may be overridden
+     * to return something more sensible for a derived implementation.
      *
      * @return The default standard timeout with which to initialize.
      *
@@ -1265,7 +1261,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * return something more sensible for a derived implementation.
      *
      * @return The default {@link LockingService} class name with which to
-     *             initialize.
+     *         initialize.
      *
      * @see #initLockingService(JsonObject)
      * @see #getDefaultLockingServiceConfig()
@@ -1287,7 +1283,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * something more sensible for a derived implementation.
      *
      * @return The default {@link JsonObject} configuration with which to
-     *             Stat.initialize the backing {@link LockingService}.
+     *         Stat.initialize the backing {@link LockingService}.
      *
      * @see #initLockingService(JsonObject)
      * @see #getDefaultLockingServiceClassName()
@@ -1324,8 +1320,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * @param task The {@link ScheduledTask} for which to create the follow-up
      *             scheduler.
      * @return The follow-up {@link Scheduler} or <code>null</code> if follow-up
-     *             tasks are not allowed for the specified {@link
-     *             ScheduledTask}.
+     *         tasks are not allowed for the specified {@link ScheduledTask}.
      */
     protected Scheduler createFollowUpScheduler(ScheduledTask task)
     {
@@ -1350,11 +1345,10 @@ public abstract class AbstractSchedulingService implements SchedulingService
         synchronized (this) {
             State state = this.getState();
             if (state != READY && state != ACTIVE) {
-                throw new IllegalStateException(
-                        "Cannot schedule tasks if "
-                        + "not in the " + READY
-                        + " or " + ACTIVE
-                        + " state: " + state);
+                throw new IllegalStateException("Cannot schedule tasks if "
+                                                + "not in the " + READY
+                                                + " or " + ACTIVE + " state: "
+                                                + state);
             }
         }
 
@@ -1386,17 +1380,13 @@ public abstract class AbstractSchedulingService implements SchedulingService
                 if (task.isAllowingCollapse()) {
                     // check for existing tasks by the same signature
                     ScheduledTask scheduledTask
-                        = this.taskCollapseLookup
-                            .get(signature);
+                        = this.taskCollapseLookup.get(signature);
                     if (scheduledTask != null) {
-                        logDebug("SCHEDULING TASK: ",
-                                 task,
-                                 "COLLAPSING WITH: ",
-                                 scheduledTask);
+                        logDebug("SCHEDULING TASK: ", task,
+                                 "COLLAPSING WITH: ", scheduledTask);
 
                         // simply collapse with the existing scheduled task
                         scheduledTask.collapseWith(task);
-
                     } else {
                         // create a scheduled task and add to the pending queue
                         scheduledTask = new ScheduledTask(task);
@@ -1404,7 +1394,6 @@ public abstract class AbstractSchedulingService implements SchedulingService
                         this.pendingTasks.add(scheduledTask);
                         this.taskCollapseLookup.put(signature, scheduledTask);
                     }
-
                 } else {
                     // the specified task cannot be collapsed with another
                     logDebug("SCHEDULING NON-COLLAPSING TASK: ", task);
@@ -1454,31 +1443,27 @@ public abstract class AbstractSchedulingService implements SchedulingService
             hit = false;
 
             // toggle the timers
-            this.toggleActiveAndWaitingTimers(
-                this.pendingTasks.size(),
-                this.postponedTasks.size(),
-                this.workerPool.isBusy());
+            this.toggleActiveAndWaitingTimers(this.pendingTasks.size(),
+                                              this.postponedTasks.size(),
+                                              this.workerPool.isBusy());
 
             // determine if postponed tasks exist
             boolean postponed = (this.getPostponedTaskCount() > 0);
 
             // determine how long to wait
             long timeout = (postponed)
-                ? Math.min(
-                    this.getPostponedTimeout(),
-                    this.getStandardTimeout())
+                ? Math.min(this.getPostponedTimeout(),
+                           this.getStandardTimeout())
                 : this.getStandardTimeout();
 
             // wait for the designated duration
             this.timerStart(Stat.dequeueTaskWait);
             try {
-                logDebug("SLEEPING BEFORE RETRIEVING "
-                        + (postponed
-                           ? "POSTPONED"
-                           : "FOLLOW-UP")
-                        + " TASK: " + timeout);
+                logDebug("SLEEPING BEFORE RETRIEVING " + (postponed
+                                                          ? "POSTPONED"
+                                                          : "FOLLOW-UP")
+                         + " TASK: " + timeout);
                 this.wait(timeout);
-
             } catch (InterruptedException ignore) {
                 // ignore the interruption
             } finally {
@@ -1495,72 +1480,66 @@ public abstract class AbstractSchedulingService implements SchedulingService
             taskType = this.taskTypeOrder.get(this.taskTypeIndex++);
             this.taskTypeIndex = this.taskTypeIndex % taskTypeCount;
             switch (taskType) {
-            case PENDING:
-                this.timerStart(Stat.checkPending);
-                try {
-                    task = this.getReadyPendingTask();
-                } catch (Exception e) {
-                    logWarning(
-                        e,
-                        "FAILED TO OBTAIN A TASK "
-                        + "FROM THE PENDING QUEUE");
-                } finally {
-                    this.timerPause(Stat.checkPending);
-                }
-                break;
+                case PENDING:
+                    this.timerStart(Stat.checkPending);
+                    try {
+                        task = this.getReadyPendingTask();
+                    } catch (Exception e) {
+                        logWarning(
+                            e,
+                            "FAILED TO OBTAIN A TASK "
+                            + "FROM THE PENDING QUEUE");
+                    } finally {
+                        this.timerPause(Stat.checkPending);
+                    }
+                    break;
 
-            case POSTPONED:
-                this.timerStart(Stat.checkPostponed);
-                try {
-                    task = this.getReadyPostponedTask();
-                } catch (Exception e) {
-                    logWarning(
-                        e,
-                        "FAILED TO OBTAIN A "
-                        + "POSTPONED TASK, DEFERRING"
-                        + " POSTPONED TASKS FOR"
-                        + " NOW");
-                } finally {
-                    this.timerPause(Stat.checkPostponed);
-                }
-                break;
+                case POSTPONED:
+                    this.timerStart(Stat.checkPostponed);
+                    try {
+                        task = this.getReadyPostponedTask();
+                    } catch (Exception e) {
+                        logWarning(
+                            e,
+                            "FAILED TO OBTAIN A "
+                            + "POSTPONED TASK, DEFERRING"
+                            + " POSTPONED TASKS FOR" + " NOW");
+                    } finally {
+                        this.timerPause(Stat.checkPostponed);
+                    }
+                    break;
 
-            case FOLLOW_UP:
-                this.timerStart(Stat.checkFollowUp);
-                try {
-                    task = this.getReadyFollowUpTask();
-                } catch (ServiceExecutionException e) {
-                    // we don't want to check again
-                    // right away if we got an error
-                    this.followUpNanoTime
-                        = System.nanoTime();
-                    logWarning(
-                        e,
-                        "FAILED TO OBTAIN A "
-                        + "FOLLOW-UP TASK, DEFERRING"
-                        + " FOLLOW-UP TASKS FOR"
-                        + " NOW");
-                } finally {
-                    this.timerPause(Stat.checkFollowUp);
-                }
-                break;
+                case FOLLOW_UP:
+                    this.timerStart(Stat.checkFollowUp);
+                    try {
+                        task = this.getReadyFollowUpTask();
+                    } catch (ServiceExecutionException e) {
+                        // we don't want to check again
+                        // right away if we got an error
+                        this.followUpNanoTime = System.nanoTime();
+                        logWarning(
+                            e,
+                            "FAILED TO OBTAIN A "
+                            + "FOLLOW-UP TASK, DEFERRING"
+                            + " FOLLOW-UP TASKS FOR" + " NOW");
+                    } finally {
+                        this.timerPause(Stat.checkFollowUp);
+                    }
+                    break;
 
-            default:
-                throw new IllegalStateException(
-                    "Unrecognized task type: "
-                    + taskType);
+                default:
+                    throw new IllegalStateException("Unrecognized task type: "
+                                                    + taskType);
             }
         }
 
         // if not null then return the task
         if (task != null) {
             // update the last-activity timestamp here
-            this.lastTaskActivityNanoTime.set(
-                System.nanoTime());
+            this.lastTaskActivityNanoTime.set(System.nanoTime());
 
             // ensure the timers toggled correctly
-            this.timerPause(Stat.waitingOnPostponed,
-                            Stat.waitingForTasks);
+            this.timerPause(Stat.waitingOnPostponed, Stat.waitingForTasks);
             this.timerStart(Stat.activelyHandling);
             this.updateDequeueHitRatio(hit);
 
@@ -1570,19 +1549,14 @@ public abstract class AbstractSchedulingService implements SchedulingService
             }
 
             // check if we need to remove from the collapse lookup
-            if (!task.isFollowUp()
-                && task.isAllowingCollapse())
-            {
+            if (!task.isFollowUp() && task.isAllowingCollapse()) {
                 ScheduledTask collapse
-                    = this.taskCollapseLookup
-                        .remove(task.getSignature());
+                    = this.taskCollapseLookup.remove(task.getSignature());
                 if (task != collapse) {
                     throw new IllegalStateException(
                         "Collapse lookup table did "
-                        + "not contain the same task "
-                        + "as was dequeued.  "
-                        + "expected=[ " + task
-                        + " ], actual=[ " + collapse
+                        + "not contain the same task " + "as was dequeued.  "
+                        + "expected=[ " + task + " ], actual=[ " + collapse
                         + " ]");
                 }
             }
@@ -1591,10 +1565,9 @@ public abstract class AbstractSchedulingService implements SchedulingService
             return task;
         }
 
-        this.toggleActiveAndWaitingTimers(
-            this.pendingTasks.size(),
-            this.postponedTasks.size(),
-            this.workerPool.isBusy());
+        this.toggleActiveAndWaitingTimers(this.pendingTasks.size(),
+                                          this.postponedTasks.size(),
+                                          this.workerPool.isBusy());
         this.updateDequeueHitRatio(false);
 
         // update the state
@@ -1608,7 +1581,6 @@ public abstract class AbstractSchedulingService implements SchedulingService
             // to return the user (e.g.: follow-up tasks), go from ACTIVE to
             // READY
             this.setState(READY);
-
         } else if (this.getState() == READY) {
             // we are either busy handling tasks or we have pending or postponed
             // tasks
@@ -1627,7 +1599,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * pending task could be found then <code>null</code> is returned.
      *
      * @return The next pending {@link ScheduledTask} that is now ready to try,
-     *             or <code>null</code> if none are ready to try.
+     *         or <code>null</code> if none are ready to try.
      */
     protected synchronized ScheduledTask getReadyPendingTask()
     {
@@ -1639,9 +1611,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
                 ScheduledTask task = this.pendingTasks.remove(0);
 
                 // check if the task is aborted
-                if (this.skipIfAborted(task)) {
-                    continue;
-                }
+                if (this.skipIfAborted(task)) continue;
 
                 // attempt to lock the task resources
                 this.timerStart(Stat.obtainLocks);
@@ -1649,9 +1619,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
                 this.timerPause(Stat.obtainLocks);
 
                 // if the lock was obtained, return the task
-                if (locked) {
-                    return task;
-                }
+                if (locked) return task;
 
                 // if not locked then postpone the task
                 this.postponedTasks.add(task);
@@ -1669,7 +1637,6 @@ public abstract class AbstractSchedulingService implements SchedulingService
 
             // if we get here then return null
             return null;
-
         } finally {
             this.timerPause(Stat.dequeueCheckLocked);
         }
@@ -1688,7 +1655,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * readiness criteria, then <code>null</code> is returned.
      *
      * @return The next postponed {@link ScheduledTask} that is now ready to
-     *             try.
+     *         try.
      */
     protected synchronized ScheduledTask getReadyPostponedTask()
     {
@@ -1698,9 +1665,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
         long elapsedMillis = elapsedNanos / ONE_MILLION;
 
         // check the timestamp
-        if (elapsedMillis < this.getPostponedTimeout()) {
-            return null;
-        }
+        if (elapsedMillis < this.getPostponedTimeout()) return null;
 
         // check if there are no postponed messages
         if (this.postponedTasks.size() == 0) {
@@ -1734,7 +1699,6 @@ public abstract class AbstractSchedulingService implements SchedulingService
                     return task;
                 }
             }
-
         } finally {
             // check if we checked all the messages
             if (!iter.hasNext()) {
@@ -1759,8 +1723,8 @@ public abstract class AbstractSchedulingService implements SchedulingService
     @Override
     public synchronized Long getRemainingTasksCount()
     {
-        return Long.valueOf(this.inProgressTaskCount.get() 
-                            + this.pendingTasks.size() 
+        return Long.valueOf(this.inProgressTaskCount.get()
+                            + this.pendingTasks.size()
                             + this.postponedTasks.size());
     }
 
@@ -1771,7 +1735,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
     @Override
     public synchronized Long getRemainingFollowUpTasksCount()
     {
-        return Long.valueOf(this.inProgressFollowUpCount.get() 
+        return Long.valueOf(this.inProgressFollowUpCount.get()
                             + this.countScheduledFollowUpTasks());
     }
 
@@ -1779,10 +1743,10 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * Implement this to count the number of scheduled follow-up tasks and
      * return the count. This may return <code>null</code> if the count cannot
      * be determined or an error occurs in obtaining the count.
-     * 
+     *
      * @return The count of the number of scheduled follow-up tasks, or
-     *             <code>null</code> if the count cannot be determined.
-     *         
+     *         <code>null</code> if the count cannot be determined.
+     *
      */
     protected abstract Long countScheduledFollowUpTasks();
 
@@ -1799,8 +1763,8 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * @param task The {@link ScheduledTask} to check if fully aborted and
      *             remove aborted tasks from.
      * @return <code>true</code> if the specified {@link ScheduledTask} should
-     *                           be skipped because it is fully aborted,
-     *                           otherwise <code>false</code>.
+     *         be skipped because it is fully
+     *         aborted, otherwise <code>false</code>.
      */
     protected boolean skipIfAborted(ScheduledTask task)
     {
@@ -1812,16 +1776,13 @@ public abstract class AbstractSchedulingService implements SchedulingService
         if (task.getMultiplicity() == 0) {
             if (task.isAllowingCollapse()) {
                 ScheduledTask collapse
-                    = this.taskCollapseLookup
-                        .get(task.getSignature());
+                    = this.taskCollapseLookup.get(task.getSignature());
                 if (collapse == task) {
-                    this.taskCollapseLookup
-                        .remove(task.getSignature());
+                    this.taskCollapseLookup.remove(task.getSignature());
                 } else {
                     throw new IllegalStateException(
                         "Unexpected collapsing task "
-                        + "in lookup.  expected=[ "
-                        + task + " ], found=[ "
+                        + "in lookup.  expected=[ " + task + " ], found=[ "
                         + collapse + " ]");
                 }
             }
@@ -1839,14 +1800,12 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * performed within the configured postponed timeout.
      *
      * @return <code>true</code> if it is time to perform a postponed task
-     *                           readiness check, otherwise <code>false</code>.
+     *         readiness check, otherwise <code>false</code>.
      */
     protected synchronized boolean isPostponedReadyCheckTime()
     {
         // no need to do a ready check if no postponed messages
-        if (this.postponedTasks.size() == 0) {
-            return false;
-        }
+        if (this.postponedTasks.size() == 0) return false;
 
         // get the elapsed time and update the timestamp
         long now = System.nanoTime();
@@ -1872,7 +1831,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * criteria, then <code>null</code> is returned.
      *
      * @return The next postponed {@link ScheduledTask} that is now ready to
-     *             try.
+     *         try.
      * @throws ServiceExecutionException If a failure occurs in obtaining a
      *                                   follow-up task.
      */
@@ -1886,14 +1845,12 @@ public abstract class AbstractSchedulingService implements SchedulingService
         if (this.followUpTasks.size() <= 1) {
             // we have no follow-up tasks in the cache, let's get some
             List<ScheduledTask> tasks
-                = this.dequeueFollowUpTasks(
-                    this.getFollowUpFetchCount());
+                = this.dequeueFollowUpTasks(this.getFollowUpFetchCount());
 
             // add the follow-up tasks
             this.followUpTasks.addAll(tasks);
-            this.followUpRenewNanos = now
-                + ((this.getFollowUpLeaseTime() / 2)
-                   * ONE_MILLION);
+            this.followUpRenewNanos
+                = now + ((this.getFollowUpLeaseTime() / 2) * ONE_MILLION);
 
             // check if we still have no follow-up tasks
             if (this.followUpTasks.size() == 0) {
@@ -1935,7 +1892,6 @@ public abstract class AbstractSchedulingService implements SchedulingService
                     return task;
                 }
             }
-
         } finally {
             // check if we checked all the messages
             if (!iter.hasNext()) {
@@ -1959,7 +1915,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * performed within the configured follow-up timeout.
      *
      * @return <code>true</code> if it is time to perform a postponed task
-     *                           readiness check, otherwise <code>false</code>.
+     *         readiness check, otherwise <code>false</code>.
      */
     protected synchronized boolean isFollowUpReadyCheckTime()
     {
@@ -1980,8 +1936,8 @@ public abstract class AbstractSchedulingService implements SchedulingService
      *
      * @param task The follow-up {@link Task} to enqueue.
      *
-     * @throws IllegalArgumentException  If any of the specified {@link Task}
-     *                                   belongs to a {@link TaskGroup}.
+     * @throws IllegalArgumentException If any of the specified {@link Task}
+     *                                  belongs to a {@link TaskGroup}.
      *
      * @throws ServiceExecutionException If a failure occurs in persisting the
      *                                   specified {@link Task} instances
@@ -2002,7 +1958,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
      *              persistent storage.
      *
      * @return The {@link List} of follow-up {@link Task} instances retrieved
-     *             from persistent storage.
+     *         from persistent storage.
      *
      * @throws ServiceExecutionException If a failure occurs in persisting the
      *                                   specified {@link Task} instances
@@ -2049,22 +2005,20 @@ public abstract class AbstractSchedulingService implements SchedulingService
         synchronized (this) {
             // check if not "READY"
             if (this.getState() != READY && this.getState() != ACTIVE) {
-                throw new IllegalStateException(
-                        "Cannot call "
-                        + "backgroundHandleTasks() "
-                        + "if not in the " + READY
-                        + " or " + ACTIVE
-                        + " state.  Current state is "
-                        + this.getState());
+                throw new IllegalStateException("Cannot call "
+                                                + "backgroundHandleTasks() "
+                                                + "if not in the " + READY
+                                                + " or " + ACTIVE
+                                                + " state.  Current state is "
+                                                + this.getState());
             }
 
             // check if already handling tasks
             if (this.handlingTasks) {
-                throw new IllegalStateException(
-                        "Cannot call handleTasks() "
-                        + "when it has already been "
-                        + "called and is still "
-                        + "handling tasks.");
+                throw new IllegalStateException("Cannot call handleTasks() "
+                                                + "when it has already been "
+                                                + "called and is still "
+                                                + "handling tasks.");
             }
 
             // set the handling tasks flag
@@ -2074,8 +2028,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
                 // verify the handling thread is null
                 if (this.taskHandlingThread != null) {
                     throw new IllegalStateException(
-                        "Task handling thread seems "
-                        + "to already exist.");
+                        "Task handling thread seems " + "to already exist.");
                 }
 
                 // create the thread
@@ -2089,55 +2042,46 @@ public abstract class AbstractSchedulingService implements SchedulingService
                         try {
                             do {
                                 if (count > 0) {
-                                    logInfo(
-                                        "****** STILL WAITING"
-                                        + " ON TASK HANDLER"
-                                        + " READINESS");
+                                    logInfo("****** STILL WAITING"
+                                            + " ON TASK HANDLER"
+                                            + " READINESS");
                                 }
                                 count++;
-                                ready = taskHandler
-                                    .waitUntilReady(
-                                        READY_TIMEOUT);
+                                ready
+                                    = taskHandler.waitUntilReady(READY_TIMEOUT);
                             } while (FALSE.equals(ready));
-
                         } catch (InterruptedException e) {
-                            logWarning(
-                                "****** INTERRUPTED WHILE"
-                                + " WAITING ON TASK"
-                                + " HANDLER READINESS");
+                            logWarning("****** INTERRUPTED WHILE"
+                                       + " WAITING ON TASK"
+                                       + " HANDLER READINESS");
+                            System.err.println(e.getMessage());
                             System.err.println(
-                                e.getMessage());
-                            System.err.println(
-                                formatStackTrace(
-                                    e.getStackTrace()));
+                                formatStackTrace(e.getStackTrace()));
                             return;
                         }
 
                         // check if ready state indicates
                         // a failure
                         if (ready == null) {
-                            logWarning(
-                                "****** TASK HANDLER HAS"
-                                + " INDICATED A FAILURE"
-                                + " PREVENTING READINESS"
-                                + " (CHECK LOGS)");
+                            logWarning("****** TASK HANDLER HAS"
+                                       + " INDICATED A FAILURE"
+                                       + " PREVENTING READINESS"
+                                       + " (CHECK LOGS)");
                             return;
                         }
 
                         // check if ready state is false
                         // (should not get here)
                         if (FALSE.equals(ready)) {
-                            logWarning(
-                                "****** TASK HANDLER"
-                                + " NEVER BECAME READY"
-                                + " TO HANDLE TASKS");
+                            logWarning("****** TASK HANDLER"
+                                       + " NEVER BECAME READY"
+                                       + " TO HANDLE TASKS");
                             return;
                         }
 
                         SUPPRESS_HANDLING_CHECK.set(true);
                         success = true;
                         this.handleTasks();
-
                     } finally {
                         if (!success) {
                             synchronized (this) {
@@ -2150,7 +2094,6 @@ public abstract class AbstractSchedulingService implements SchedulingService
 
                 // start the thread
                 this.taskHandlingThread.start();
-
             } finally {
                 // check if we never got the thread going
                 if (this.taskHandlingThread == null
@@ -2182,24 +2125,18 @@ public abstract class AbstractSchedulingService implements SchedulingService
             if (!SUPPRESS_HANDLING_CHECK.get()) {
                 synchronized (this) {
                     if (this.getState().isAvailable()) {
-                        throw new IllegalStateException(
-                                "Cannot call "
-                                + "handleTasks() if not "
-                                + "in the " + READY
-                                + " or " + ACTIVE
-                                + " state.  Current "
-                                + "state is "
-                                + this.getState());
+                        throw new IllegalStateException("Cannot call "
+                            + "handleTasks() if not " + "in the " + READY
+                            + " or " + ACTIVE + " state.  Current "
+                            + "state is " + this.getState());
                     }
 
                     // check if already handling tasks
                     if (this.handlingTasks) {
-                        throw new IllegalStateException(
-                                "Cannot call "
-                                + "handleTasks() when it "
-                                + "has already been called "
-                                + "and tasks are still "
-                                + "being handled.");
+                        throw new IllegalStateException("Cannot call "
+                            + "handleTasks() when it "
+                            + "has already been called "
+                            + "and tasks are still " + "being handled.");
                     }
 
                     // set the handling tasks flag
@@ -2239,83 +2176,53 @@ public abstract class AbstractSchedulingService implements SchedulingService
                     // prep a task reference for the
                     final ScheduledTask currentTask = task;
                     final Timers timers = new Timers();
-                    this.lastTaskActivityNanoTime.set(
-                        System.nanoTime());
-                    timers.start(
-                        Stat.waitForWorker.toString());
-                    AsyncResult<TaskResult> result
-                        = this.workerPool.execute(
-                            () ->
-                    {
+                    this.lastTaskActivityNanoTime.set(System.nanoTime());
+                    timers.start(Stat.waitForWorker.toString());
+                    AsyncWorkerPool.Task<TaskResult> execTask = () -> {
                         try {
-                            this.lastTaskActivityNanoTime
-                                .set(System.nanoTime());
+                            this.lastTaskActivityNanoTime.set(
+                                System.nanoTime());
                             // handle the task
-                            timers.start(
-                                Stat.handleTask.toString());
+                            timers.start(Stat.handleTask.toString());
                             currentTask.beginHandling();
                             taskHandler.handleTask(
                                 currentTask.getAction(),
-                                currentTask
-                                    .getParameters(),
-                                currentTask
-                                    .getMultiplicity(),
-                                this
-                                    .createFollowUpScheduler(
-                                        currentTask));
-                            timers.pause(
-                                Stat.handleTask.toString());
+                                currentTask.getParameters(),
+                                currentTask.getMultiplicity(),
+                                this.createFollowUpScheduler(currentTask));
+                            timers.pause(Stat.handleTask.toString());
 
                             // mark it as handled
-                            timers.start(
-                                Stat.markComplete.toString());
+                            timers.start(Stat.markComplete.toString());
                             currentTask.succeeded();
-                            timers.pause(
-                                Stat.markComplete.toString());
-
+                            timers.pause(Stat.markComplete.toString());
                         } catch (Exception e) {
                             // mark it as failed
-                            timers.start(
-                                Stat.markComplete.toString());
+                            timers.start(Stat.markComplete.toString());
                             currentTask.failed(e);
-                            timers.pause(
-                                Stat.markComplete.toString());
-
+                            timers.pause(Stat.markComplete.toString());
                         } finally {
                             // remove from persistent store (mark completed)
                             if (currentTask.isFollowUp()) {
-                                timers.start(
-                                    Stat.completeFollowUp
-                                        .toString());
+                                timers.start(Stat.completeFollowUp.toString());
                                 synchronized (this) {
-                                    this
-                                        .inProgressFollowUpTasks
-                                        .remove(currentTask);
-                                }
-                                this
-                                    .completeFollowUpTask(
+                                    this.inProgressFollowUpTasks.remove(
                                         currentTask);
-                                timers.pause(
-                                    Stat.completeFollowUp
-                                        .toString());
+                                }
+                                this.completeFollowUpTask(currentTask);
+                                timers.pause(Stat.completeFollowUp.toString());
                             }
 
                             // release any associated
                             // locks on the resources
                             try {
-                                timers.start(
-                                    Stat.releaseLocks
-                                        .toString());
+                                timers.start(Stat.releaseLocks.toString());
                                 currentTask.releaseLocks(
-                                    this
-                                        .getLockingService());
-                                timers.pause(
-                                    Stat.releaseLocks
-                                        .toString());
+                                    this.getLockingService());
+                                timers.pause(Stat.releaseLocks.toString());
 
                                 // record statistics
                                 this.recordStatistics(task, timers);
-
                             } finally {
                                 // ensure we decrement the counts
                                 if (task.isFollowUp()) {
@@ -2328,20 +2235,18 @@ public abstract class AbstractSchedulingService implements SchedulingService
                         }
 
                         return new TaskResult(currentTask, timers);
-                    });
+                    };
+
+                    AsyncResult<TaskResult> result
+                        = this.workerPool.execute(execTask);
 
                     this.handleAsyncResult(result);
                 }
                 this.timerStart(Stat.betweenTasks);
             }
-
         } catch (Exception e) {
-            System.err.println(
-                e.getMessage());
-            System.err.println(
-                formatStackTrace(
-                    e.getStackTrace()));
-
+            System.err.println(e.getMessage());
+            System.err.println(formatStackTrace(e.getStackTrace()));
         } finally {
             // when done, close out the worker pool
             try {
@@ -2358,11 +2263,8 @@ public abstract class AbstractSchedulingService implements SchedulingService
                     }
                 }
             } finally {
-                this.timerPause(
-                    Stat.taskHandling,
-                    Stat.activelyHandling,
-                    Stat.waitingForTasks,
-                    Stat.waitingOnPostponed);
+                this.timerPause(Stat.taskHandling, Stat.activelyHandling,
+                                Stat.waitingForTasks, Stat.waitingOnPostponed);
 
                 synchronized (this) {
                     this.handlingTasks = false;
@@ -2385,14 +2287,11 @@ public abstract class AbstractSchedulingService implements SchedulingService
      */
     protected void handleAsyncResult(AsyncResult<TaskResult> result)
     {
-        if (result == null) {
-            return;
-        }
+        if (result == null) return;
         TaskResult taskResult = null;
 
         try {
             taskResult = result.getValue();
-
         } catch (Exception cannotHappen) {
             // exceptions should be logged and consumed during processing and
             // used
@@ -2427,18 +2326,16 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * and using the specified {@link Timers} instance.
      *
      * @param scheduledTask The {@link ScheduledTask} that was completed.
-     * @param timers        The {@link Timers} associated with the specified
-     *                      {@link ScheduledTask}.
+     * @param timers The {@link Timers} associated with the specified {@link
+     *               ScheduledTask}.
      */
     protected void recordStatistics(
             ScheduledTask scheduledTask,
             Timers        timers)
     {
         if (scheduledTask.isSuccessful() == null) {
-            logWarning(
-                "Statistics recorded for "
-                + "incomplete task: ",
-                scheduledTask);
+            logWarning("Statistics recorded for " + "incomplete task: ",
+                       scheduledTask);
             return;
         }
         synchronized (this.getStatisticsMonitor()) {
@@ -2483,7 +2380,8 @@ public abstract class AbstractSchedulingService implements SchedulingService
             scheduledTask.getBackingTasks().forEach(task -> {
                 TaskGroup taskGroup = task.getTaskGroup();
 
-                // if we have a task group then handle group statistics
+                // if we have a task group
+                // then handle group statistics
                 if (taskGroup != null) {
                     boolean concluding = taskGroup.isConcludingTask(task);
                     if (concluding) {
@@ -2508,41 +2406,39 @@ public abstract class AbstractSchedulingService implements SchedulingService
 
                 // handle task statistics
                 if (followUp) {
-                    // since follow-up tasks are collapsed into a single backing
+                    // since follow-up tasks are
+                    // collapsed into a single backing
                     // task
-                    // then we need to add the multiplicity instead
+                    // then we need to add
+                    // the multiplicity instead
                     this.followUpCompleteCount += multiplicity;
                     switch (task.getState()) {
-                    case SUCCESSFUL:
-                        this.followUpSuccessCount += multiplicity;
-                        break;
-                    case FAILED:
-                        this.followUpFailureCount += multiplicity;
-                        break;
-                    default:
-                        logWarning(
-                            "UNEXPECTED "
-                            + "POST-COMPLETION "
-                            + "TASK STATE: "
-                            + task.getState(),
-                            task);
+                        case SUCCESSFUL:
+                            this.followUpSuccessCount += multiplicity;
+                            break;
+                        case FAILED:
+                            this.followUpFailureCount += multiplicity;
+                            break;
+                        default:
+                            logWarning(
+                                "UNEXPECTED " + "POST-COMPLETION "
+                                + "TASK STATE: " + task.getState(),
+                                task);
                     }
                 } else {
                     this.taskCompleteCount++;
                     switch (task.getState()) {
-                    case SUCCESSFUL:
-                        this.taskSuccessCount++;
-                        break;
-                    case FAILED:
-                        this.taskFailureCount++;
-                        break;
-                    default:
-                        logWarning(
-                            "UNEXPECTED "
-                            + "POST-COMPLETION "
-                            + "TASK STATE: "
-                            + task.getState(),
-                            task);
+                        case SUCCESSFUL:
+                            this.taskSuccessCount++;
+                            break;
+                        case FAILED:
+                            this.taskFailureCount++;
+                            break;
+                        default:
+                            logWarning(
+                                "UNEXPECTED " + "POST-COMPLETION "
+                                + "TASK STATE: " + task.getState(),
+                                task);
                     }
 
                     long taskTime = task.getRoundTripTime();
@@ -2594,7 +2490,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * State#UNINITIALIZED} and that the service transitions to the
      * {@link State#READY} state at its conclusion.
      *
-     * @param config      The {@link JsonObject} describing the configuration.
+     * @param config The {@link JsonObject} describing the configuration.
      * @param taskHandler The {@link TaskHandler} to use for handling tasks.
      * @throws ServiceSetupException If a failure occurs.
      */
@@ -2604,17 +2500,13 @@ public abstract class AbstractSchedulingService implements SchedulingService
             TaskHandler taskHandler)
         throws ServiceSetupException
     {
-        Objects.requireNonNull(
-            taskHandler,
-            "The specified TaskHandler cannot "
-            + "be null");
+        Objects.requireNonNull(taskHandler,
+                               "The specified TaskHandler cannot " + "be null");
         synchronized (this) {
             if (this.getState() != UNINITIALIZED) {
                 throw new IllegalStateException(
-                        "Cannot Stat.initialize if not "
-                        + "in the " + UNINITIALIZED
-                        + " state: "
-                        + this.getState());
+                    "Cannot Stat.initialize if not " + "in the "
+                    + UNINITIALIZED + " state: " + this.getState());
             }
             this.timerStart(Stat.initialize);
             this.setState(INITIALIZING);
@@ -2630,70 +2522,57 @@ public abstract class AbstractSchedulingService implements SchedulingService
                 this.lockingService = this.initLockingService(config);
                 this.setTaskHandler(taskHandler);
 
-                this.concurrency
-                    = getConfigInteger(
-                        config,
-                        CONCURRENCY_KEY,
-                        1,
-                        this.getDefaultConcurrency());
+                this.concurrency = getConfigInteger(
+                    config, CONCURRENCY_KEY, 1, this.getDefaultConcurrency());
 
                 // get the postponed timeout
-                this.postponedTimeout
-                    = getConfigLong(
-                        config,
-                        POSTPONED_TIMEOUT_KEY,
-                        0L,
-                        this.getDefaultPostponedTimeout());
+                this.postponedTimeout = getConfigLong(
+                    config,
+                    POSTPONED_TIMEOUT_KEY,
+                    0L,
+                    this.getDefaultPostponedTimeout());
 
                 // get the standard timeout
-                this.standardTimeout
-                    = getConfigLong(
-                        config,
-                        STANDARD_TIMEOUT_KEY,
-                        0L,
-                        this.getDefaultStandardTimeout());
+                this.standardTimeout = getConfigLong(
+                    config,
+                    STANDARD_TIMEOUT_KEY,
+                    0L,
+                    this.getDefaultStandardTimeout());
 
                 // get the follow-up delay
-                this.followUpDelay
-                    = getConfigLong(
-                        config,
-                        FOLLOW_UP_DELAY_KEY,
-                        0L,
-                        this.getDefaultFollowUpDelay());
+                this.followUpDelay = getConfigLong(
+                    config,
+                    FOLLOW_UP_DELAY_KEY,
+                    0L,
+                    this.getDefaultFollowUpDelay());
 
                 // get the follow-up timeout
-                this.followUpTimeout
-                    = getConfigLong(
-                        config,
-                        FOLLOW_UP_TIMEOUT_KEY,
-                        0L,
-                        this.getDefaultFollowUpTimeout());
+                this.followUpTimeout = getConfigLong(
+                    config,
+                    FOLLOW_UP_TIMEOUT_KEY,
+                    0L,
+                    this.getDefaultFollowUpTimeout());
 
                 // get the follow-up fetch
-                this.followUpFetch
-                    = getConfigInteger(
-                        config,
-                        FOLLOW_UP_FETCH_KEY,
-                        1,
-                        this.getDefaultFollowUpFetchCount());
+                this.followUpFetch = getConfigInteger(
+                    config,
+                    FOLLOW_UP_FETCH_KEY,
+                    1,
+                    this.getDefaultFollowUpFetchCount());
 
                 // check that the follow-up timeout
                 // is greater than follow-up delay
-                if (this.followUpTimeout
-                    < this.followUpDelay)
-                {
-                    throw new ServiceSetupException(
-                        "The configured value for "
-                        + FOLLOW_UP_TIMEOUT_KEY
-                        + " ("
-                        + this.followUpTimeout
-                        + ") cannot be less than "
-                        + "the configured value "
-                        + "for "
-                        + FOLLOW_UP_DELAY_KEY
-                        + " ("
-                        + this.followUpDelay
-                        + ").");
+                if (this.followUpTimeout < this.followUpDelay) {
+                    throw new ServiceSetupException("The configured value for "
+                                                    + FOLLOW_UP_TIMEOUT_KEY
+                                                    + " ("
+                                                    + this.followUpTimeout
+                                                    + ") cannot be less than "
+                                                    + "the configured value "
+                                                    + "for "
+                                                    + FOLLOW_UP_DELAY_KEY
+                                                    + " (" + this.followUpDelay
+                                                    + ").");
                 }
 
                 // create the queues
@@ -2710,13 +2589,11 @@ public abstract class AbstractSchedulingService implements SchedulingService
             // set to the ready state
             this.setState(READY);
             this.backgroundHandleTasks();
-
         } catch (Exception e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             this.setState(UNINITIALIZED);
             throw new RuntimeException(e);
-
         } finally {
             this.timerPause(Stat.initialize);
         }
@@ -2748,56 +2625,41 @@ public abstract class AbstractSchedulingService implements SchedulingService
             String className = getConfigString(
                 jsonConfig,
                 LOCKING_SERVICE_CLASS_KEY,
-                this
-                    .getDefaultLockingServiceClassName());
+                this.getDefaultLockingServiceClassName());
 
             // get the LockingService Class object
-            Class lockServiceClass
-                = Class.forName(className);
+            Class lockServiceClass = Class.forName(className);
 
-            if (!LockingService.class.isAssignableFrom(
-                    lockServiceClass))
-            {
-                throw new ServiceSetupException(
-                    "The configured locking "
-                    + "service class for the "
-                    + LOCKING_SERVICE_CLASS_KEY
-                    + " config parameter must "
-                    + "implement "
-                    + LockingService.class
-                        .getName());
+            if (!LockingService.class.isAssignableFrom(lockServiceClass)) {
+                throw new ServiceSetupException("The configured locking "
+                    + "service class for the " + LOCKING_SERVICE_CLASS_KEY
+                    + " config parameter must " + "implement "
+                    + LockingService.class.getName());
             }
 
             // create an instance of LockingService
             LockingService lockService
-                = (LockingService)
-                    lockServiceClass
-                        .getConstructor()
-                        .newInstance();
+                = (LockingService) lockServiceClass.getConstructor()
+                                                   .newInstance();
 
             // get the locking service configuration
-            JsonObject lockServiceConfig
-                = (jsonConfig.containsKey(
-                    LOCKING_SERVICE_CONFIG_KEY))
-                ? getJsonObject(
-                    jsonConfig,
-                    LOCKING_SERVICE_CONFIG_KEY)
-                : this
-                    .getDefaultLockingServiceConfig();
+            JsonObject lockServiceConfig = (jsonConfig.containsKey(
+                LOCKING_SERVICE_CONFIG_KEY))
+                ? getJsonObject(jsonConfig, LOCKING_SERVICE_CONFIG_KEY)
+                : this.getDefaultLockingServiceConfig();
 
             // Stat.initialize the locking service
             lockService.init(lockServiceConfig);
 
             // return the locking service
             return lockService;
-
         } catch (ServiceSetupException e) {
             throw e;
         } catch (Exception e) {
             throw new ServiceSetupException(
-                "Failed to Stat.initialize "
-                + "LockingService for "
-                + "SchedulingService", e);
+                "Failed to Stat.initialize " + "LockingService for "
+                + "SchedulingService",
+                e);
         }
     }
 
@@ -2822,9 +2684,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
     {
         synchronized (this) {
             State state = this.getState();
-            if (state == DESTROYED) {
-                return;
-            }
+            if (state == DESTROYED) return;
 
             if (state == DESTROYING) {
                 while (this.getState() != DESTROYED) {
@@ -2846,7 +2706,6 @@ public abstract class AbstractSchedulingService implements SchedulingService
             while (this.isHandlingTasks()) {
                 try {
                     this.wait(this.getStandardTimeout());
-
                 } catch (InterruptedException ignore) {
                     // do nothing
                 }
@@ -2861,7 +2720,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
         try {
             if (taskThread != null
                 && Thread.currentThread() != taskThread
-                && taskThread.isAlive()) 
+                && taskThread.isAlive())
             {
                 taskThread.join();
             }
@@ -2881,9 +2740,8 @@ public abstract class AbstractSchedulingService implements SchedulingService
 
             // Stat.destroy the locking service
             this.lockingService.destroy();
-
         } finally {
-            this.setState(DESTROYED); // this should notify all as well
+            this.setState(DESTROYED);  // this should notify all as well
             this.timerPause(Stat.destroy);
         }
     }
@@ -2901,15 +2759,12 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * @param statistics The {@link Stat} instances to convert.
      *
      * @return The array of {@link String} instances describing the specified
-     *             {@link Stat} instances.
+     *         {@link Stat} instances.
      */
     private String[] convertTimerKeys(Stat... statistics)
     {
-        String[] names
-            = (statistics == null
-               || statistics.length == 0)
-            ? null
-            : new String[statistics.length];
+        String[] names = (statistics == null || statistics.length == 0)
+            ? null : new String[statistics.length];
         if (names != null) {
             for (int index = 0; index < statistics.length; index++) {
                 names[index] = statistics[index].toString();
@@ -2921,7 +2776,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
     /**
      * Merges the specified {@link Timers} with this instances {@link Timers} in
      * a thread safe manner.
-     * 
+     *
      * @param timers The {@link Timers} to merge.
      */
     protected void timerMerge(Timers timers)
@@ -2933,8 +2788,8 @@ public abstract class AbstractSchedulingService implements SchedulingService
 
     /**
      * Toggles the active and waiting timers.
-     * 
-     * @param pendingCount   The number of pending messages.
+     *
+     * @param pendingCount The number of pending messages.
      * @param postponedCount The number of postponed messages.
      * @param busy <code>true</code> if the worker pool is busy, otherwise
      *             <code>false</code>.
@@ -2949,17 +2804,14 @@ public abstract class AbstractSchedulingService implements SchedulingService
             if (busy) {
                 this.timerPause(Stat.waitingForTasks, Stat.waitingOnPostponed);
                 this.timerStart(Stat.activelyHandling);
-
             } else if (pendingCount == 0 && postponedCount == 0) {
                 // no tasks pending or postponed
                 this.timerPause(Stat.activelyHandling, Stat.waitingOnPostponed);
                 this.timerStart(Stat.waitingForTasks);
-
             } else if (pendingCount > 0) {
                 // messages pending
                 this.timerPause(Stat.waitingForTasks, Stat.waitingOnPostponed);
                 this.timerStart(Stat.activelyHandling);
-
             } else if (postponedCount > 0) {
                 // none pending, but some postponed
                 this.timerPause(Stat.activelyHandling, Stat.waitingForTasks);
@@ -2970,8 +2822,8 @@ public abstract class AbstractSchedulingService implements SchedulingService
 
     /**
      * Resumes the associated {@link Timers} in a thread-safe manner.
-     * 
-     * @param statistic  The {@link Stat} to resume.
+     *
+     * @param statistic The {@link Stat} to resume.
      * @param addlTimers The additional {@link Stat} instances to resume.
      */
     protected void timerResume(Stat statistic, Stat... addlTimers)
@@ -2988,8 +2840,8 @@ public abstract class AbstractSchedulingService implements SchedulingService
 
     /**
      * Starts the associated {@link Timers} in a thread-safe manner.
-     * 
-     * @param statistic  The <code>Stat</code> to start.
+     *
+     * @param statistic The <code>Stat</code> to start.
      * @param addlTimers The additional {@link Stat} instances to start.
      */
     protected void timerStart(Stat statistic, Stat... addlTimers)
@@ -3006,8 +2858,8 @@ public abstract class AbstractSchedulingService implements SchedulingService
 
     /**
      * Pauses the associated {@link Timers} in a thread-safe manner.
-     * 
-     * @param statistic  The {@link Stat} to pause.
+     *
+     * @param statistic The {@link Stat} to pause.
      * @param addlTimers The additional {@link Stat} instances to pause.
      */
     protected void timerPause(Stat statistic, Stat... addlTimers)
@@ -3027,8 +2879,8 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * {@link com.senzing.listener.communication.AbstractMessageConsumer.Stat}
      * keys to their {@link Number} values in an atomic thread-safe manner.
      *
-     * @return The {@link Map} of <code>Stat</code> keys to their
-     *         {@link Number} values.
+     * @return The {@link Map} of <code>Stat</code> keys to their {@link Number}
+     *         values.
      */
     @Override
     public Map<Statistic, Number> getStatistics()
@@ -3065,14 +2917,10 @@ public abstract class AbstractSchedulingService implements SchedulingService
                 statsMap.put(Stat.longestTaskGroupTime, value);
             }
 
-            statsMap.put(Stat.taskCompleteCount,
-                         this.getCompletedTaskCount());
-            statsMap.put(Stat.taskSuccessCount,
-                         this.getSuccessfulTaskCount());
-            statsMap.put(Stat.taskFailureCount,
-                         this.getFailedTaskCount());
-            statsMap.put(Stat.taskAbortCount,
-                         this.getAbortedTaskCount());
+            statsMap.put(Stat.taskCompleteCount, this.getCompletedTaskCount());
+            statsMap.put(Stat.taskSuccessCount, this.getSuccessfulTaskCount());
+            statsMap.put(Stat.taskFailureCount, this.getFailedTaskCount());
+            statsMap.put(Stat.taskAbortCount, this.getAbortedTaskCount());
             statsMap.put(Stat.followUpCompleteCount,
                          this.getCompletedFollowUpCount());
             statsMap.put(Stat.followUpSuccessCount,
@@ -3085,8 +2933,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
                 statsMap.put(Stat.averageHandleTask, value);
             }
 
-            statsMap.put(Stat.handleTaskCount,
-                         this.getHandleTaskCount());
+            statsMap.put(Stat.handleTaskCount, this.getHandleTaskCount());
             statsMap.put(Stat.handleTaskSuccessCount,
                          this.getSuccessfulHandleTaskCount());
             statsMap.put(Stat.handleTaskFailureCount,
@@ -3145,7 +2992,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
             }
 
             statsMap.put(Stat.greatestPostponedCount,
-                this.getGreatestPostponedCount());
+                         this.getGreatestPostponedCount());
 
             // now get the timings
             for (Stat statistic : Stat.values()) {
@@ -3165,15 +3012,13 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * non-follow-up tasks have been handled.
      *
      * @return The average task compression from collapsing non-follow-up tasks
-     *             handled by the scheduling service, or <code>null</code> if no
-     *             non-follow-up tasks have been handled.
+     *         handled by the scheduling service, or <code>null</code> if no
+     *         non-follow-up tasks have been handled.
      */
     public Double getAverageCompressionRatio()
     {
         synchronized (this.getStatisticsMonitor()) {
-            if (this.standardHandleCount == 0) {
-                return null;
-            }
+            if (this.standardHandleCount == 0) return null;
             double completeCount = (double) this.taskCompleteCount;
             double handleCount = (double) this.standardHandleCount;
             return completeCount / handleCount;
@@ -3186,15 +3031,13 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * tasks have been handled.
      *
      * @return The greatest task compression from collapsing non-follow-up tasks
-     *             handled by the scheduling service, or <code>null</code> if no
-     *             tasks have been handled.
+     *         handled by the scheduling service, or <code>null</code> if no
+     *         tasks have been handled.
      */
     public Integer getGreatestCompressionRatio()
     {
         synchronized (this.getStatisticsMonitor()) {
-            if (this.greatestMultiplicity <= 0) {
-                return null;
-            }
+            if (this.greatestMultiplicity <= 0) return null;
             return this.greatestMultiplicity;
         }
     }
@@ -3205,15 +3048,13 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * tasks have been handled.
      *
      * @return The average task compression from collapsing follow-up tasks
-     *             handled by the scheduling service, or <code>null</code> if no
-     *             follow-up tasks have been handled.
+     *         handled by the scheduling service, or <code>null</code> if no
+     *         follow-up tasks have been handled.
      */
     public Double getAverageFollowUpCompressionRatio()
     {
         synchronized (this.getStatisticsMonitor()) {
-            if (this.followUpHandleCount == 0) {
-                return null;
-            }
+            if (this.followUpHandleCount == 0) return null;
             double completeCount = (double) this.followUpCompleteCount;
             double handleCount = (double) this.followUpHandleCount;
             return completeCount / handleCount;
@@ -3226,15 +3067,13 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * follow-up tasks have been handled.
      *
      * @return The greatest task compression from collapsing follow-up tasks
-     *             handled by the scheduling service, or <code>null</code> if no
-     *             follow-up tasks have been handled.
+     *         handled by the scheduling service, or <code>null</code> if no
+     *         follow-up tasks have been handled.
      */
     public Integer getGreatestFollowUpCompressionRatio()
     {
         synchronized (this.getStatisticsMonitor()) {
-            if (this.greatestFollowUpMultiplicity <= 0) {
-                return null;
-            }
+            if (this.greatestFollowUpMultiplicity <= 0) return null;
             return this.greatestFollowUpMultiplicity;
         }
     }
@@ -3244,14 +3083,12 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * returns <code>null</code> if no task groups have been completed.
      *
      * @return The average number of tasks in all the completed task groups, or
-     *             <code>null</code> if no task groups have been completed.
+     *         <code>null</code> if no task groups have been completed.
      */
     public Double getAverageTaskGroupSize()
     {
         synchronized (this.getStatisticsMonitor()) {
-            if (this.taskGroupCount == 0) {
-                return null;
-            }
+            if (this.taskGroupCount == 0) return null;
             double completeCount = (double) this.taskCompleteCount;
             double groupCount = (double) this.taskGroupCount;
             return (completeCount / groupCount);
@@ -3263,7 +3100,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * have been no attempts to Stat.dequeue a task.
      *
      * @return The Stat.dequeue hit ratio, or <code>null</code> if no attempts
-     *             have been made to Stat.dequeue a task.
+     *         have been made to Stat.dequeue a task.
      */
     public Double getDequeueHitRatio()
     {
@@ -3303,15 +3140,13 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * non-follow-up tasks have been handled.
      *
      * @return The average time in milliseconds that non-follow-up tasks have
-     *             taken from scheduling until completion, or <code>null</code>
-     *             if no non-follow-up tasks have been handled.
+     *         taken from scheduling until completion, or <code>null</code> if
+     *         no non-follow-up tasks have been handled.
      */
     public Double getAverageTaskTime()
     {
         synchronized (this.getStatisticsMonitor()) {
-            if (this.taskCompleteCount == 0) {
-                return null;
-            }
+            if (this.taskCompleteCount == 0) return null;
             double totalTime = (double) this.totalTaskTime;
             double completeCount = (double) this.taskCompleteCount;
             return totalTime / completeCount;
@@ -3324,15 +3159,13 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * non-follow-up tasks have been handled.
      *
      * @return The longest time in milliseconds that a non-follow-up task has
-     *             taken from scheduling until completion, or <code>null</code>
-     *             if no non-follow-up tasks have been handled.
+     *         taken from scheduling until completion, or <code>null</code> if
+     *         no non-follow-up tasks have been handled.
      */
     public Long getLongestTaskTime()
     {
         synchronized (this.getStatisticsMonitor()) {
-            if (this.longestTaskTime < 0) {
-                return null;
-            }
+            if (this.longestTaskTime < 0) return null;
             return this.longestTaskTime;
         }
     }
@@ -3344,16 +3177,14 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * have been completed.
      *
      * @return The average number of milliseconds from all task groups to be
-     *             handled from the time first task in the group was scheduled
-     *             until the last task was completed, or <code>null</code> if no
-     *             task groups have been completed.
+     *         handled from the time first task in the group was scheduled until
+     *         the last task was completed, or <code>null</code> if no task
+     *         groups have been completed.
      */
     public Double getAverageTaskGroupTime()
     {
         synchronized (this.getStatisticsMonitor()) {
-            if (this.taskGroupCount == 0) {
-                return null;
-            }
+            if (this.taskGroupCount == 0) return null;
             double totalTime = (double) this.totalTaskGroupTime;
             double groupCount = (double) this.taskGroupCount;
             return totalTime / groupCount;
@@ -3367,16 +3198,14 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * completed.
      *
      * @return The greatest number of milliseconds for a task groups to be
-     *             handled from the time first task in the group was scheduled
-     *             until the last task was completed, or <code>null</code> if no
-     *             task groups have been completed.
+     *         handled from the time first task in the group was scheduled until
+     *         the last task was completed, or <code>null</code> if no task
+     *         groups have been completed.
      */
     public Long getLongestTaskGroupTime()
     {
         synchronized (this.getStatisticsMonitor()) {
-            if (this.longestTaskGroupTime < 0L) {
-                return null;
-            }
+            if (this.longestTaskGroupTime < 0L) return null;
             return this.longestTaskGroupTime;
         }
     }
@@ -3398,7 +3227,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * successfully.
      *
      * @return The number of non-follow-up tasks that have been completed
-     *             successfully.
+     *         successfully.
      */
     public long getSuccessfulTaskCount()
     {
@@ -3412,7 +3241,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * unsuccessfully (i.e.: with failures).
      *
      * @return The number of non-follow-up tasks that have been completed
-     *             unsuccessfully (i.e.: with failures).
+     *         unsuccessfully (i.e.: with failures).
      */
     public long getFailedTaskCount()
     {
@@ -3449,7 +3278,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * Gets the number of follow-up tasks that have been completed successfully.
      *
      * @return The number of follow-up tasks that have been completed
-     *             successfully.
+     *         successfully.
      */
     public long getSuccessfulFollowUpCount()
     {
@@ -3463,7 +3292,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * unsuccessfully (i.e.: with failures).
      *
      * @return The number of follow-up tasks that have been completed
-     *             successfully (i.e.: with failures).
+     *         successfully (i.e.: with failures).
      */
     public long getFailedFollowUpCount()
     {
@@ -3479,15 +3308,13 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * <code>null</code> is returned.
      *
      * @return The average number of milliseconds spent calling {@link
-     *             TaskHandler#handleTask(String, Map, int, Scheduler)} for
-     *             tasks, or <code>null</code> if no tasks have been handled.
+     *         TaskHandler#handleTask(String, Map, int, Scheduler)} for tasks,
+     *         or <code>null</code> if no tasks have been handled.
      */
     public Double getAverageHandleTaskTime()
     {
         synchronized (this.getStatisticsMonitor()) {
-            if (this.handleCount == 0) {
-                return null;
-            }
+            if (this.handleCount == 0) return null;
             double totalTime = ((double) this.totalHandlingTime);
             double callCount = ((double) this.handleCount);
             return totalTime / callCount;
@@ -3500,8 +3327,8 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * called to handle tasks (both follow-up and non-follow-up).
      *
      * @return The total number of times {@link TaskHandler#handleTask(String,
-     *             Map, int, Scheduler)} has been called to handle tasks (both
-     *             follow-up and non-follow-up).
+     *         Map, int, Scheduler)} has been called to handle tasks (both
+     *         follow-up and non-follow-up).
      */
     public long getHandleTaskCount()
     {
@@ -3516,8 +3343,8 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * called to handle tasks successfully (both follow-up and non-follow-up).
      *
      * @return The total number of times {@link TaskHandler#handleTask(String,
-     *             Map, int, Scheduler)} has been called to handle tasks
-     *             successfully (both follow-up and non-follow-up).
+     *         Map, int, Scheduler)} has been called to handle tasks
+     *         successfully (both follow-up and non-follow-up).
      */
     public long getSuccessfulHandleTaskCount()
     {
@@ -3532,8 +3359,8 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * called to handle tasks unsuccessfully (both follow-up and non-follow-up).
      *
      * @return The total number of times {@link TaskHandler#handleTask(String,
-     *             Map, int, Scheduler)} has been called to handle tasks
-     *             unsuccessfully (both follow-up and non-follow-up).
+     *         Map, int, Scheduler)} has been called to handle tasks
+     *         unsuccessfully (both follow-up and non-follow-up).
      */
     public long getFailedHandleTaskCount()
     {
@@ -3551,17 +3378,15 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * if no tasks have been handled.
      *
      * @return The ratio of the number of times {@link
-     *             TaskHandler#handleTask(String, Map, int, Scheduler)} has been
-     *             called to handle follow-up tasks to the number of times it
-     *             has been called to handle <b>all</b> tasks that have been
-     *             handled, or <code>null</code> if no tasks have been handled.
+     *         TaskHandler#handleTask(String, Map, int, Scheduler)} has been
+     *         called to handle follow-up tasks to the number of times it has
+     *         been called to handle <b>all</b> tasks that have been handled, or
+     *         <code>null</code> if no tasks have been handled.
      */
     public Double getFollowUpHandleTaskRatio()
     {
         synchronized (this.getStatisticsMonitor()) {
-            if (this.handleCount == 0) {
-                return null;
-            }
+            if (this.handleCount == 0) return null;
             double followUp = ((double) this.followUpHandleCount);
             double all = ((double) this.handleCount);
             return followUp / all;
@@ -3573,7 +3398,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * handled (whether successful or not).
      *
      * @return The number of {@link TaskGroup} instances that have been folly
-     *             handled (whether successful or not).
+     *         handled (whether successful or not).
      */
     public long getCompletedTaskGroupCount()
     {
@@ -3611,14 +3436,12 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * <code>null</code> if no task groups have been completed.
      *
      * @return The greatest number of tasks in the completed task groups, or
-     *             <code>null</code> if no task groups have been completed.
+     *         <code>null</code> if no task groups have been completed.
      */
     public Integer getGreatestTaskGroupSize()
     {
         synchronized (this.getStatisticsMonitor()) {
-            if (this.greatestGroupSize <= 0) {
-                return null;
-            }
+            if (this.greatestGroupSize <= 0) return null;
             return this.greatestGroupSize;
         }
     }
@@ -3630,17 +3453,15 @@ public abstract class AbstractSchedulingService implements SchedulingService
      * have yet been handled.
      *
      * @return The ratio of the total handling time across all threads to the
-     *             total active handling time of the task scheduler, or
-     *             <code>null</code> if no tasks have been handled.
+     *         total active handling time of the task scheduler, or
+     *         <code>null</code> if no tasks have been handled.
      */
     public Double getParallelism()
     {
         synchronized (this.getStatisticsMonitor()) {
             String timerKey = Stat.activelyHandling.toString();
             Long activeTime = this.timers.getElapsedTime(timerKey);
-            if (activeTime == 0L) {
-                return null;
-            }
+            if (activeTime == 0L) return null;
             Double totalTime = (double) this.totalHandlingTime;
             return (totalTime / ((double) activeTime));
         }
@@ -3759,7 +3580,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
          * instance was constructed.
          *
          * @return The task ID of the original backing task with which this
-         *             instance was constructed.
+         *         instance was constructed.
          */
         public long getOriginalBackingTaskId()
         {
@@ -3776,9 +3597,8 @@ public abstract class AbstractSchedulingService implements SchedulingService
         public String toString()
         {
             JsonObjectBuilder job = Json.createObjectBuilder();
-            JsonUtilities.add(
-                job, "originalBackingTaskId",
-                this.getOriginalBackingTaskId());
+            JsonUtilities.add(job, "originalBackingTaskId",
+                              this.getOriginalBackingTaskId());
             JsonUtilities.add(job, "signature", this.getSignature());
             JsonUtilities.add(job, "allowCollapse", this.isAllowingCollapse());
             JsonUtilities.add(job, "multiplicity", this.getMultiplicity());
@@ -3794,8 +3614,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
             JsonUtilities.add(job, "successful", this.isSuccessful());
             JsonUtilities.add(job, "action", this.getAction());
             job.add("parameters",
-                JsonUtilities.toJsonObjectBuilder(
-                    this.getParameters()));
+                    JsonUtilities.toJsonObjectBuilder(this.getParameters()));
             JsonArrayBuilder jab = Json.createArrayBuilder();
             for (ResourceKey resourceKey : this.getResourceKeys()) {
                 jab.add(resourceKey.toString());
@@ -3832,9 +3651,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
                 long    expirationTime,
                 long    elapsedMillisSinceCreation)
         {
-            this(Task.deserialize(
-                jsonText, false,
-                elapsedMillisSinceCreation));
+            this(Task.deserialize(jsonText, false, elapsedMillisSinceCreation));
 
             this.followUp = true;
             this.followUpId = followUpId;
@@ -3853,7 +3670,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
          * follow-up tasks.
          *
          * @return <code>true</code> if the tasks are follow-up tasks, otherwise
-         *                           <code>false</code>.
+         *         <code>false</code>.
          */
         public boolean isFollowUp()
         {
@@ -3866,13 +3683,11 @@ public abstract class AbstractSchedulingService implements SchedulingService
          * if the follow-up task is expired, otherwise <code>false</code>.
          *
          * @return <code>true</code> if this is an expired follow-up task,
-         *                           otherwise <code>false</code>.
+         *         otherwise <code>false</code>.
          */
         public boolean isFollowUpExpired()
         {
-            if (this.expirationNanos == null) {
-                return false;
-            }
+            if (this.expirationNanos == null) return false;
             return System.nanoTime() > this.expirationNanos;
         }
 
@@ -3901,7 +3716,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
          * external ID.
          *
          * @return The external ID used to identify the deserialized follow-up
-         *             task in persistent storage.
+         *         task in persistent storage.
          */
         public String getFollowUpId()
         {
@@ -3915,13 +3730,11 @@ public abstract class AbstractSchedulingService implements SchedulingService
          * {@link ScheduledTask} should itself be aborted.
          *
          * @return The number of backing tasks that were removed because they
-         *             were aborted.
+         *         were aborted.
          */
         public synchronized int removeAborted()
         {
-            if (this.isFollowUp()) {
-                return 0;
-            }
+            if (this.isFollowUp()) return 0;
 
             int removedCount = 0;
             Iterator<Task> iter = this.backingTasks.iterator();
@@ -3934,9 +3747,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
                 TaskGroup group = task.getTaskGroup();
 
                 // check if the group is fast-fail, if not then no abort
-                if (!group.isFastFail()) {
-                    continue;
-                }
+                if (!group.isFastFail()) continue;
 
                 // check if the group has failed
                 if (group.getState() == TaskGroup.State.FAILED) {
@@ -3944,7 +3755,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
                     task.aborted();
 
                     // we have a fast-fail group that is marked as failed
-                    iter.remove(); // remove the aborted task
+                    iter.remove();  // remove the aborted task
                     removedCount++;
                 }
             }
@@ -3968,7 +3779,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
          * for the backing tasks for this instance.
          *
          * @return The <b>unmodifiable</b> {@link Map} describing the parameters
-         *             for the backing tasks for this instance.
+         *         for the backing tasks for this instance.
          */
         public SortedMap<String, Object> getParameters()
         {
@@ -3981,8 +3792,8 @@ public abstract class AbstractSchedulingService implements SchedulingService
          * tasks for this instance.
          *
          * @return The <b>unmodifiable</b> {@link Set} containing the {@link
-         *             ResourceKey} instances identifying the resources for the
-         *             backing tasks for this instance.
+         *         ResourceKey} instances identifying the resources for the
+         *         backing tasks for this instance.
          */
         public SortedSet<ResourceKey> getResourceKeys()
         {
@@ -3994,7 +3805,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
          * task.
          *
          * @return The {@link List} of {@link Task} instances describing the
-         *             backing tasks for this instance.
+         *         backing tasks for this instance.
          */
         public List<Task> getBackingTasks()
         {
@@ -4016,25 +3827,17 @@ public abstract class AbstractSchedulingService implements SchedulingService
             // check if one the tasks does not allow collapse
             if (!this.isAllowingCollapse() || !task.isAllowingCollapse()) {
                 throw new UnsupportedOperationException(
-                    "Cannot collapse specified "
-                    + "task (" + task
-                    + ") with this task ("
-                    + this.backingTasks.get(0)
-                    + ") because at least one "
-                    + "does not allow collapse.");
+                    "Cannot collapse specified " + "task (" + task
+                    + ") with this task (" + this.backingTasks.get(0)
+                    + ") because at least one " + "does not allow collapse.");
             }
 
             // check if the task signatures don't match
-            if (!this.getSignature().equals(
-                    task.getSignature()))
-            {
+            if (!this.getSignature().equals(task.getSignature())) {
                 throw new IllegalArgumentException(
-                    "Cannot collapse the specified "
-                    + "task (" + task
-                    + ") with this task ("
-                    + this.backingTasks.get(0)
-                    + ") because they are not "
-                    + "duplicates.");
+                    "Cannot collapse the specified " + "task (" + task
+                    + ") with this task (" + this.backingTasks.get(0)
+                    + ") because they are not " + "duplicates.");
             }
 
             // add the backing tasks
@@ -4056,9 +3859,8 @@ public abstract class AbstractSchedulingService implements SchedulingService
          * Checks whether the backing tasks allow collapsing duplicate tasks.
          *
          * @return <code>true</code> if the duplicate tasks can be collapsed
-         *                           with the backing task from this instance,
-         *                           and <code>false</code> if collapse is not
-         *                           allowed.
+         *         with the backing task from this instance, and
+         *         <code>false</code> if collapse is not allowed.
          */
         public boolean isAllowingCollapse()
         {
@@ -4122,8 +3924,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
          * Boolean#FALSE}.
          *
          * @return {@link Boolean#TRUE} if successful, {@link Boolean#FALSE} if
-         *                unsuccessful, and <code>null</code> if not yet
-         *                completed.
+         *         unsuccessful, and <code>null</code> if not yet completed.
          */
         public Boolean isSuccessful()
         {
@@ -4137,23 +3938,18 @@ public abstract class AbstractSchedulingService implements SchedulingService
          * @param lockingService The {@link LockingService} to use.
          *
          * @return <code>true</code> if all required locks were obtained,
-         *                           otherwise <code>false</code>.
+         *         otherwise <code>false</code>.
          */
         public synchronized boolean acquireLocks(
                 LockingService lockingService)
         {
-            if (this.lockToken != null) {
-                return true;
-            }
+            if (this.lockToken != null) return true;
 
             Set<ResourceKey> resourceKeys = this.getResourceKeys();
-            if (resourceKeys == null || resourceKeys.size() == 0) {
-                return true;
-            }
+            if (resourceKeys == null || resourceKeys.size() == 0) return true;
 
             try {
                 this.lockToken = lockingService.acquireLocks(resourceKeys, 0L);
-
             } catch (ServiceExecutionException e) {
                 throw new RuntimeException(e);
             }
@@ -4170,14 +3966,10 @@ public abstract class AbstractSchedulingService implements SchedulingService
          */
         public synchronized void releaseLocks(LockingService lockingService)
         {
-            if (this.lockToken == null) {
-                return;
-            }
+            if (this.lockToken == null) return;
 
             Set<ResourceKey> resourceKeys = this.getResourceKeys();
-            if (resourceKeys == null || resourceKeys.size() == 0) {
-                return;
-            }
+            if (resourceKeys == null || resourceKeys.size() == 0) return;
 
             try {
                 int count = lockingService.releaseLocks(this.lockToken);
@@ -4185,16 +3977,13 @@ public abstract class AbstractSchedulingService implements SchedulingService
                 this.lockToken = null;
 
                 if (this.resourceKeys.size() != count) {
-                    throw new IllegalStateException(
-                        "Wrong number of locks "
-                        + "released.  released=[ "
-                        + count
-                        + " ], expected=[ "
-                        + this.getResourceKeys()
-                            .size()
-                        + " ]");
+                    throw new IllegalStateException("Wrong number of locks "
+                                                    + "released.  released=[ "
+                                                    + count + " ], expected=[ "
+                                                    + this.getResourceKeys()
+                                                          .size()
+                                                    + " ]");
                 }
-
             } catch (ServiceExecutionException e) {
                 throw new RuntimeException(e);
             }
@@ -4219,8 +4008,8 @@ public abstract class AbstractSchedulingService implements SchedulingService
 
         /**
          * Constructs with the specified parameters.
-         * 
-         * @param task   The {@link Task} that was handled.
+         *
+         * @param task The {@link Task} that was handled.
          * @param timers The {@link Timers} for handling the task.
          */
         public TaskResult(ScheduledTask task, Timers timers)
@@ -4231,7 +4020,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
 
         /**
          * Gets the associated {@link ScheduledTask}.
-         * 
+         *
          * @return The associated {@link ScheduledTask}.
          */
         public ScheduledTask getTask()
@@ -4241,7 +4030,7 @@ public abstract class AbstractSchedulingService implements SchedulingService
 
         /**
          * Gets the associated {@link Timers}.
-         * 
+         *
          * @return The associated {@link Timers}.
          */
         public Timers getTimers()

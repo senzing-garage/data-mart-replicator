@@ -4,18 +4,17 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-
 import javax.json.Json;
 import javax.json.JsonObject;
 import javax.json.JsonObjectBuilder;
 import java.util.stream.Stream;
-
 import static org.junit.jupiter.api.Assertions.*;
 
-class SzRecordKeyTest {
-
+class SzRecordKeyTest
+{
     @Test
-    void testConstructorAndGetters() {
+    void testConstructorAndGetters()
+    {
         String dataSource = "CUSTOMERS";
         String recordId = "REC-001";
 
@@ -26,27 +25,31 @@ class SzRecordKeyTest {
     }
 
     @Test
-    void testConstructorWithNullDataSource() {
+    void testConstructorWithNullDataSource()
+    {
         SzRecordKey key = new SzRecordKey(null, "REC-001");
         assertNull(key.getDataSource());
         assertEquals("REC-001", key.getRecordId());
     }
 
     @Test
-    void testConstructorWithNullRecordId() {
+    void testConstructorWithNullRecordId()
+    {
         SzRecordKey key = new SzRecordKey("CUSTOMERS", null);
         assertEquals("CUSTOMERS", key.getDataSource());
         assertNull(key.getRecordId());
     }
 
     @Test
-    void testEqualsWithSameReference() {
+    void testEqualsWithSameReference()
+    {
         SzRecordKey key = new SzRecordKey("CUSTOMERS", "REC-001");
         assertEquals(key, key);
     }
 
     @Test
-    void testEqualsWithEqualObjects() {
+    void testEqualsWithEqualObjects()
+    {
         SzRecordKey key1 = new SzRecordKey("CUSTOMERS", "REC-001");
         SzRecordKey key2 = new SzRecordKey("CUSTOMERS", "REC-001");
 
@@ -55,7 +58,8 @@ class SzRecordKeyTest {
     }
 
     @Test
-    void testEqualsWithDifferentDataSource() {
+    void testEqualsWithDifferentDataSource()
+    {
         SzRecordKey key1 = new SzRecordKey("CUSTOMERS", "REC-001");
         SzRecordKey key2 = new SzRecordKey("VENDORS", "REC-001");
 
@@ -63,7 +67,8 @@ class SzRecordKeyTest {
     }
 
     @Test
-    void testEqualsWithDifferentRecordId() {
+    void testEqualsWithDifferentRecordId()
+    {
         SzRecordKey key1 = new SzRecordKey("CUSTOMERS", "REC-001");
         SzRecordKey key2 = new SzRecordKey("CUSTOMERS", "REC-002");
 
@@ -71,20 +76,23 @@ class SzRecordKeyTest {
     }
 
     @Test
-    void testEqualsWithNull() {
+    void testEqualsWithNull()
+    {
         SzRecordKey key = new SzRecordKey("CUSTOMERS", "REC-001");
         assertNotEquals(null, key);
     }
 
     @Test
-    void testEqualsWithDifferentClass() {
+    void testEqualsWithDifferentClass()
+    {
         SzRecordKey key = new SzRecordKey("CUSTOMERS", "REC-001");
         String other = "CUSTOMERS:REC-001";
         assertNotEquals(key, other);
     }
 
     @Test
-    void testHashCodeConsistency() {
+    void testHashCodeConsistency()
+    {
         SzRecordKey key1 = new SzRecordKey("CUSTOMERS", "REC-001");
         SzRecordKey key2 = new SzRecordKey("CUSTOMERS", "REC-001");
 
@@ -92,7 +100,8 @@ class SzRecordKeyTest {
     }
 
     @Test
-    void testHashCodeDifferentForDifferentObjects() {
+    void testHashCodeDifferentForDifferentObjects()
+    {
         SzRecordKey key1 = new SzRecordKey("CUSTOMERS", "REC-001");
         SzRecordKey key2 = new SzRecordKey("VENDORS", "REC-002");
 
@@ -100,13 +109,15 @@ class SzRecordKeyTest {
     }
 
     @Test
-    void testCompareToWithNull() {
+    void testCompareToWithNull()
+    {
         SzRecordKey key = new SzRecordKey("CUSTOMERS", "REC-001");
         assertTrue(key.compareTo(null) < 0);
     }
 
     @Test
-    void testCompareToEqual() {
+    void testCompareToEqual()
+    {
         SzRecordKey key1 = new SzRecordKey("CUSTOMERS", "REC-001");
         SzRecordKey key2 = new SzRecordKey("CUSTOMERS", "REC-001");
 
@@ -114,7 +125,8 @@ class SzRecordKeyTest {
     }
 
     @Test
-    void testCompareToDifferentDataSource() {
+    void testCompareToDifferentDataSource()
+    {
         SzRecordKey key1 = new SzRecordKey("AAA", "REC-001");
         SzRecordKey key2 = new SzRecordKey("ZZZ", "REC-001");
 
@@ -123,7 +135,8 @@ class SzRecordKeyTest {
     }
 
     @Test
-    void testCompareToDifferentRecordId() {
+    void testCompareToDifferentRecordId()
+    {
         SzRecordKey key1 = new SzRecordKey("CUSTOMERS", "AAA");
         SzRecordKey key2 = new SzRecordKey("CUSTOMERS", "ZZZ");
 
@@ -132,7 +145,8 @@ class SzRecordKeyTest {
     }
 
     @Test
-    void testBuildJson() {
+    void testBuildJson()
+    {
         SzRecordKey key = new SzRecordKey("CUSTOMERS", "REC-001");
         JsonObjectBuilder builder = Json.createObjectBuilder();
         key.buildJson(builder);
@@ -143,7 +157,8 @@ class SzRecordKeyTest {
     }
 
     @Test
-    void testToJsonObject() {
+    void testToJsonObject()
+    {
         SzRecordKey key = new SzRecordKey("CUSTOMERS", "REC-001");
         JsonObject json = key.toJsonObject();
 
@@ -152,7 +167,8 @@ class SzRecordKeyTest {
     }
 
     @Test
-    void testToJsonText() {
+    void testToJsonText()
+    {
         SzRecordKey key = new SzRecordKey("CUSTOMERS", "REC-001");
         String jsonText = key.toJsonText();
 
@@ -162,7 +178,8 @@ class SzRecordKeyTest {
     }
 
     @Test
-    void testToJsonTextPrettyPrint() {
+    void testToJsonTextPrettyPrint()
+    {
         SzRecordKey key = new SzRecordKey("CUSTOMERS", "REC-001");
         String jsonTextPretty = key.toJsonText(true);
         String jsonTextCompact = key.toJsonText(false);
@@ -173,7 +190,8 @@ class SzRecordKeyTest {
     }
 
     @Test
-    void testToString() {
+    void testToString()
+    {
         SzRecordKey key = new SzRecordKey("CUSTOMERS", "REC-001");
         String result = key.toString();
 
@@ -183,7 +201,8 @@ class SzRecordKeyTest {
 
     @ParameterizedTest
     @MethodSource("provideParseTestCases")
-    void testParse(String srcKey, String srcValue, String idKey, String idValue) {
+    void testParse(String srcKey, String srcValue, String idKey, String idValue)
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add(srcKey, srcValue);
         builder.add(idKey, idValue);
@@ -195,34 +214,39 @@ class SzRecordKeyTest {
         assertEquals(idValue, key.getRecordId());
     }
 
-    static Stream<Arguments> provideParseTestCases() {
+    static Stream<Arguments> provideParseTestCases()
+    {
         return Stream.of(
             Arguments.of("src", "DS1", "id", "R1"),
             Arguments.of("dataSourceCode", "DS2", "recordId", "R2"),
-            Arguments.of("DATA_SOURCE", "DS3", "RECORD_ID", "R3")
-        );
+            Arguments.of("DATA_SOURCE", "DS3", "RECORD_ID", "R3"));
     }
 
     @Test
-    void testParseWithMissingSrc() {
+    void testParseWithMissingSrc()
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add("id", "REC-001");
         JsonObject json = builder.build();
 
-        assertThrows(IllegalArgumentException.class, () -> SzRecordKey.parse(json));
+        assertThrows(IllegalArgumentException.class,
+                     () -> SzRecordKey.parse(json));
     }
 
     @Test
-    void testParseWithMissingId() {
+    void testParseWithMissingId()
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add("src", "CUSTOMERS");
         JsonObject json = builder.build();
 
-        assertThrows(IllegalArgumentException.class, () -> SzRecordKey.parse(json));
+        assertThrows(IllegalArgumentException.class,
+                     () -> SzRecordKey.parse(json));
     }
 
     @Test
-    void testToKey() {
+    void testToKey()
+    {
         SzRecordKey key = new SzRecordKey("CUSTOMERS", "REC-001");
         com.senzing.sdk.SzRecordKey sdkKey = key.toKey();
 
@@ -232,7 +256,8 @@ class SzRecordKeyTest {
     }
 
     @Test
-    void testRoundTripThroughJson() {
+    void testRoundTripThroughJson()
+    {
         SzRecordKey original = new SzRecordKey("CUSTOMERS", "REC-001");
         JsonObject json = original.toJsonObject();
         SzRecordKey parsed = SzRecordKey.parse(json);

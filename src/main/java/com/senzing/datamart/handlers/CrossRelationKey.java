@@ -37,11 +37,11 @@ public final class CrossRelationKey implements Comparable<CrossRelationKey>
     /**
      * Constructs with the specified data source codes and {@link SzMatchType}.
      *
-     * @param source    The non-null data source code representing both the
-     *                  "from" and "to" data source.
+     * @param source The non-null data source code representing both the "from"
+     *               and "to" data source.
      * @param matchType The non-null {@link SzMatchType} describing the match
      *                  type.
-     * @param matchKey  The optional match key for the relationships.
+     * @param matchKey The optional match key for the relationships.
      * @param principle The optional principle for the relationships.
      * @throws NullPointerException If any of the required parameters is
      *                              <code>null</code>
@@ -50,7 +50,7 @@ public final class CrossRelationKey implements Comparable<CrossRelationKey>
                             SzMatchType matchType,
                             String      matchKey,
                             String      principle)
-            throws NullPointerException
+        throws NullPointerException
     {
         this(source, source, matchType, matchKey, principle);
     }
@@ -59,26 +59,25 @@ public final class CrossRelationKey implements Comparable<CrossRelationKey>
      * Constructs with the specified data source codes and
      * {@link SzMatchType}.
      *
-     * @param source1   The non-null first ("from") data source code.
-     * @param source2   The non-null second ("to") data source code.
+     * @param source1 The non-null first ("from") data source code.
+     * @param source2 The non-null second ("to") data source code.
      * @param matchType The non-null {@link SzMatchType} describing the match
      *                  type.
-     * @param matchKey  The optional match key for the relationships.
+     * @param matchKey The optional match key for the relationships.
      * @param principle The optional principle for the relationships.
      * @throws NullPointerException If any of the required parameters is
      *                              <code>null</code>
      */
-    public CrossRelationKey(String      source1, 
-                            String      source2, 
-                            SzMatchType matchType, 
-                            String      matchKey, 
+    public CrossRelationKey(String      source1,
+                            String      source2,
+                            SzMatchType matchType,
+                            String      matchKey,
                             String      principle)
-            throws NullPointerException 
+        throws NullPointerException
     {
-        Objects.requireNonNull(
-                source1, "The first data source cannot be null");
-        Objects.requireNonNull(
-                source2, "The second data source cannot be null");
+        Objects.requireNonNull(source1, "The first data source cannot be null");
+        Objects.requireNonNull(source2,
+                               "The second data source cannot be null");
         Objects.requireNonNull(matchType, "The match type cannot be null");
 
         this.source1 = source1;
@@ -120,7 +119,7 @@ public final class CrossRelationKey implements Comparable<CrossRelationKey>
 
     /**
      * Gets the match key associated with the relationships.
-     * 
+     *
      * @return The match key associated with the relationships.
      */
     public String getMatchKey()
@@ -130,7 +129,7 @@ public final class CrossRelationKey implements Comparable<CrossRelationKey>
 
     /**
      * Gets the principle associated with the relationships.
-     * 
+     *
      * @return The principle associated with the relationships.
      */
     public String getPrinciple()
@@ -147,8 +146,10 @@ public final class CrossRelationKey implements Comparable<CrossRelationKey>
     public int hashCode()
     {
         return Objects.hash(this.getSource1(),
-                this.getSource2(), this.getMatchType(),
-                this.getMatchKey(), this.getPrinciple());
+                            this.getSource2(),
+                            this.getMatchType(),
+                            this.getMatchKey(),
+                            this.getPrinciple());
     }
 
     /**
@@ -162,24 +163,15 @@ public final class CrossRelationKey implements Comparable<CrossRelationKey>
     @Override
     public boolean equals(Object obj)
     {
-        if (obj == null) {
-            return false;
-        }
-        if (this == obj) {
-            return true;
-        }
-        if (this.getClass() != obj.getClass()) {
-            return false;
-        }
+        if (obj == null) return false;
+        if (this == obj) return true;
+        if (this.getClass() != obj.getClass()) return false;
         CrossRelationKey key = (CrossRelationKey) obj;
         return Objects.equals(this.getSource1(), key.getSource1())
-                && Objects.equals(this.getSource2(), key.getSource2())
-                && Objects.equals(this.getMatchType(),
-                        key.getMatchType())
-                && Objects.equals(this.getMatchKey(),
-                        key.getMatchKey())
-                && Objects.equals(this.getPrinciple(),
-                        key.getPrinciple());
+            && Objects.equals(this.getSource2(), key.getSource2())
+            && Objects.equals(this.getMatchType(), key.getMatchType())
+            && Objects.equals(this.getMatchKey(), key.getMatchKey())
+            && Objects.equals(this.getPrinciple(), key.getPrinciple());
     }
 
     /**
@@ -187,40 +179,30 @@ public final class CrossRelationKey implements Comparable<CrossRelationKey>
      * data sources, then on match type, then principles and then on match keys
      * with <code>null</code> values sorting less-than non-null values. If the
      * specified parameter is <code>null</code> then this returns one (1).
-     * 
+     *
      * @param key The {@link CrossRelationKey} to compare with.
-     * 
+     *
      * @return A negative number if this instance compares less-than the
-     *           specified parameter, a positive number if it compares
-     *           greater-than the specified parameter and zero (0) if they
-     *           compare equal.
+     *         specified parameter, a positive number
+     *         if it compares greater-than the specified
+     *         parameter and zero (0) if they compare equal.
      */
     @Override
     public int compareTo(CrossRelationKey key)
     {
-        if (key == null) {
-            return 1;
-        }
-        if (key == this) {
-            return 0;
-        }
+        if (key == null) return 1;
+        if (key == this) return 0;
 
         // first compare the data sources which cannot be null
         int diff = this.getSource1().compareTo(key.getSource1());
-        if (diff != 0) {
-            return diff;
-        }
+        if (diff != 0) return diff;
         diff = this.getSource2().compareTo(key.getSource2());
-        if (diff != 0) {
-            return diff;
-        }
+        if (diff != 0) return diff;
 
         // now compare on match types
         SzMatchType matchType1 = this.getMatchType();
         SzMatchType matchType2 = key.getMatchType();
-        if (matchType1 != matchType2) {
-            return matchType1.compareTo(matchType2);
-        }
+        if (matchType1 != matchType2) return matchType1.compareTo(matchType2);
 
         // now compare the match keys and principles.
         String matchKey1 = this.getMatchKey();
@@ -228,23 +210,13 @@ public final class CrossRelationKey implements Comparable<CrossRelationKey>
         String matchKey2 = key.getMatchKey();
         String principle2 = key.getPrinciple();
         if (!Objects.equals(principle1, principle2)) {
-            if (principle1 == null) {
-                return -1;
-            }
-            if (principle2 == null) {
-                return 1;
-            }
+            if (principle1 == null) return -1;
+            if (principle2 == null) return 1;
             return principle1.compareTo(principle2);
         }
-        if (Objects.equals(matchKey1, matchKey2)) {
-            return 0;
-        }
-        if (matchKey1 == null) {
-            return -1;
-        }
-        if (matchKey2 == null) {
-            return 1;
-        }
+        if (Objects.equals(matchKey1, matchKey2)) return 0;
+        if (matchKey1 == null) return -1;
+        if (matchKey2 == null) return 1;
         return matchKey1.compareTo(matchKey2);
     }
 
@@ -257,8 +229,8 @@ public final class CrossRelationKey implements Comparable<CrossRelationKey>
     @Override
     public String toString()
     {
-        return this.getSource1() + ":" + this.getSource2() + "[" 
-                + this.getMatchType() + ":" + this.getPrinciple() + ":"
-                + this.getMatchKey() + "]";
+        return this.getSource1() + ":" + this.getSource2() + "["
+            + this.getMatchType() + ":" + this.getPrinciple() + ":"
+            + this.getMatchKey() + "]";
     }
 }

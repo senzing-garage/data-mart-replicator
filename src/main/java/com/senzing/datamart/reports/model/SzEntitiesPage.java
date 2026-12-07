@@ -7,9 +7,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.SortedMap;
 import java.util.TreeMap;
-
 import com.fasterxml.jackson.annotation.JsonInclude;
-
 import static com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL;
 
 /**
@@ -118,7 +116,7 @@ public class SzEntitiesPage implements Serializable
      * {@linkplain #getBound() bound value} was applied.
      *
      * @return The the {@link SzBoundType} that describes how the associated
-     *             {@linkplain #getBound() bound value} was applied.
+     *         {@linkplain #getBound() bound value} was applied.
      */
     public SzBoundType getBoundType()
     {
@@ -141,9 +139,9 @@ public class SzEntitiesPage implements Serializable
     /**
      * Gets the requested page size representing the maximum number of entity
      * ID's that were requested to be included in the page.
-     * 
+     *
      * @return The requested page size representing the maximum number of entity
-     *             ID's that were requested to be included in the page.
+     *         ID's that were requested to be included in the page.
      */
     public int getPageSize()
     {
@@ -153,7 +151,7 @@ public class SzEntitiesPage implements Serializable
     /**
      * Sets the requested page size representing the maximum number of entity
      * ID's that were requested to be included in the page.
-     * 
+     *
      * @param pageSize The requested page size representing the maximum number
      *                 of entity ID's that were requested to be included in the
      *                 page.
@@ -166,9 +164,9 @@ public class SzEntitiesPage implements Serializable
     /**
      * Gets the requested sample size representing the number of entity ID's to
      * be randomly selected from the page of results.
-     * 
+     *
      * @return The requested page size representing the number of entity ID's to
-     *             be randomly selected from the page of results.
+     *         be randomly selected from the page of results.
      */
     @JsonInclude(NON_NULL)
     public Integer getSampleSize()
@@ -179,7 +177,7 @@ public class SzEntitiesPage implements Serializable
     /**
      * Sets the requested sample size representing the number of entity ID's to
      * be randomly selected from the page of results.
-     * 
+     *
      * @param sampleSize The requested sample size representing the number of
      *                   entity ID's to be randomly selected from the page of
      *                   results.
@@ -192,16 +190,14 @@ public class SzEntitiesPage implements Serializable
     /**
      * Gets the minimum entity ID of the returned results. This returns
      * <code>null</code> if there are no results.
-     * 
+     *
      * @return The minimum entity ID of the returned results, or
-     *             <code>null</code> if there are no results.
+     *         <code>null</code> if there are no results.
      */
     @JsonInclude(NON_NULL)
     public Long getMinimumValue()
     {
-        if (this.entities.size() == 0) {
-            return null;
-        }
+        if (this.entities.size() == 0) return null;
         return this.entities.firstKey();
     }
 
@@ -210,14 +206,12 @@ public class SzEntitiesPage implements Serializable
      * <code>null</code> if there are no results.
      *
      * @return The maximum entity ID of the returned results, or
-     *             <code>null</code> if there are no results.
+     *         <code>null</code> if there are no results.
      */
     @JsonInclude(NON_NULL)
     public Long getMaximumValue()
     {
-        if (this.entities.size() == 0) {
-            return null;
-        }
+        if (this.entities.size() == 0) return null;
         return this.entities.lastKey();
     }
 
@@ -230,9 +224,9 @@ public class SzEntitiesPage implements Serializable
      * sample selection even if that entity was not randomly selected. This
      * returns
      * <code>null</code> if there are no results.
-     * 
+     *
      * @return The minimum entity ID of the entire entity page, or
-     *             <code>null</code> if there are no results.
+     *         <code>null</code> if there are no results.
      */
     @JsonInclude(NON_NULL)
     public Long getPageMinimumValue()
@@ -249,8 +243,8 @@ public class SzEntitiesPage implements Serializable
      * {@linkplain #getSampleSize() sample size} was not specified, however, if
      * sample size was specified then this will be the minimum entity ID value
      * of all the candidate entities on the page that were used for random
-     * sample selection even if that entity was not randomly selected. Set
-     * this to <code>null</code> if there are no results.
+     * sample selection even if that entity was not randomly selected. Set this
+     * to <code>null</code> if there are no results.
      *
      * @param minValue The minimum entity ID of the entire entity page, or
      *                 <code>null</code> if there are no results.
@@ -269,9 +263,9 @@ public class SzEntitiesPage implements Serializable
      * sample selection even if that entity was not randomly selected. This
      * returns
      * <code>null</code> if there are no results.
-     * 
+     *
      * @return The maximum entity ID of the entire entity page, or
-     *             <code>null</code> if there are no results.
+     *         <code>null</code> if there are no results.
      */
     @JsonInclude(NON_NULL)
     public Long getPageMaximumValue()
@@ -288,8 +282,8 @@ public class SzEntitiesPage implements Serializable
      * {@linkplain #getSampleSize() sample size} was not specified, however, if
      * sample size was specified then this will be the maximum entity ID value
      * of all the candidate entities on the page that were used for random
-     * sample selection even if that entity was not randomly selected. Set
-     * this to <code>null</code> if there are no results.
+     * sample selection even if that entity was not randomly selected. Set this
+     * to <code>null</code> if there are no results.
      *
      * @param maxValue The maximum entity ID of the entire entity page, or
      *                 <code>null</code> if there are no results.
@@ -304,7 +298,7 @@ public class SzEntitiesPage implements Serializable
      * possible results across all pages.
      *
      * @return The the total number of entities in the set representing the set
-     *             of all possible results across all pages.
+     *         of all possible results across all pages.
      */
     public long getTotalEntityCount()
     {
@@ -327,9 +321,9 @@ public class SzEntitiesPage implements Serializable
     /**
      * Gets the number of entities in the set that exist on pages that occur
      * before this page.
-     * 
+     *
      * @return The the number of entities in the set that exist on pages that
-     *             occur before this page.
+     *         occur before this page.
      */
     public long getBeforePageCount()
     {
@@ -339,7 +333,7 @@ public class SzEntitiesPage implements Serializable
     /**
      * Sets the number of entities in the set that exist on pages that occur
      * before this page.
-     * 
+     *
      * @param entityCount The the number of entities in the set that exist on
      *                    pages that occur before this page.
      */
@@ -351,9 +345,9 @@ public class SzEntitiesPage implements Serializable
     /**
      * Gets the number of entities in the set that exist on pages that occur
      * after this page.
-     * 
+     *
      * @return The the number of entities in the set that exist on pages that
-     *             occur after this page.
+     *         occur after this page.
      */
     public long getAfterPageCount()
     {
@@ -363,7 +357,7 @@ public class SzEntitiesPage implements Serializable
     /**
      * Sets the number of entities in the set that exist on pages that occur
      * after this page.
-     * 
+     *
      * @param entityCount The the number of entities in the set that exist on
      *                    pages that occur after this page.
      */
@@ -376,9 +370,9 @@ public class SzEntitiesPage implements Serializable
      * Gets the {@link List} of {@link SzReportEntity} instances describing the
      * entities in this page of results. The returned {@link List} will be in
      * ascending order of entity ID.
-     * 
+     *
      * @return The {@link List} of {@link SzReportEntity} instances describing
-     *             the entities in this page of results (in ascending order).
+     *         the entities in this page of results (in ascending order).
      */
     public List<SzReportEntity> getEntities()
     {
@@ -392,7 +386,7 @@ public class SzEntitiesPage implements Serializable
      * with duplicate entity ID's being replaced by the one that occurs last in
      * the specified
      * {@link Collection}.
-     * 
+     *
      * @param entities The {@link List} of {@link SzReportEntity} instances
      *                 describing the entities in this page of results.
      */
@@ -412,7 +406,7 @@ public class SzEntitiesPage implements Serializable
      * Adds the specified {@link SzReportEntity} to the list of entities for
      * this page. If an entity with the same entity ID already exists on the
      * page then the specified one replaces the existing one.
-     * 
+     *
      * @param entity The {@link SzReportEntity} to add the page of entities.
      */
     public void addEntity(SzReportEntity entity)
@@ -424,7 +418,7 @@ public class SzEntitiesPage implements Serializable
      * Removes the entity with the specified entity ID from the list of entities
      * associated with this instance. If no entity has the specified entity ID
      * then this method has no effect.
-     * 
+     *
      * @param entityId The entity ID of the entity to be removed.
      */
     public void removeEntity(long entityId)
@@ -443,78 +437,72 @@ public class SzEntitiesPage implements Serializable
     /**
      * Overridden to return a diagnostic {@link String} describing this
      * instance.
-     * 
+     *
      * @return A diagnostic {@link String} describing this instance.
      */
     @Override
     public String toString()
     {
-        return "bound=[ " + this.getBound() 
-                + " ], boundType=[ " + this.getBoundType()
-                + " ], pageSize=[ " + this.getPageSize()
-                + " ], sampleSize=[ " + this.getSampleSize()
-                + " ], pageMinimumValue=[ " + this.getPageMinimumValue()
-                + " ], pageMaximumValue=[ " + this.getPageMaximumValue()
-                + " ], totalEntityCount=[ " + this.getTotalEntityCount()
-                + " ], beforePageCount=[ " + this.getBeforePageCount()
-                + " ], afterPageCount=[ " + this.getAfterPageCount()
-                + " ], entities=[ " + this.getEntities() + " ]";
+        return "bound=[ " + this.getBound()
+            + " ], boundType=[ " + this.getBoundType()
+            + " ], pageSize=[ " + this.getPageSize()
+            + " ], sampleSize=[ " + this.getSampleSize()
+            + " ], pageMinimumValue=[ " + this.getPageMinimumValue()
+            + " ], pageMaximumValue=[ " + this.getPageMaximumValue()
+            + " ], totalEntityCount=[ " + this.getTotalEntityCount()
+            + " ], beforePageCount=[ " + this.getBeforePageCount()
+            + " ], afterPageCount=[ " + this.getAfterPageCount()
+            + " ], entities=[ " + this.getEntities()
+            + " ]";
     }
 
     /**
      * Overridden to return a hash code consistent with the {@link
      * #equals(Object)} implementation.
-     * 
+     *
      * @return The hash code for this instance.
      */
     @Override
     public int hashCode()
     {
-        return Objects.hash(
-            bound, boundType, pageSize,
-            sampleSize, pageMinimumValue,
-            pageMaximumValue, totalEntityCount,
-            beforePageCount, afterPageCount,
-            entities);
+        return Objects.hash(bound,
+                            boundType,
+                            pageSize,
+                            sampleSize,
+                            pageMinimumValue,
+                            pageMaximumValue,
+                            totalEntityCount,
+                            beforePageCount,
+                            afterPageCount,
+                            entities);
     }
 
     /**
      * Overridden to return <code>true</code> if and only if the specified
      * parameter is an instance of the same class with equivalent properties.
-     * 
+     *
      * @param obj The object to compare with.
      * @return <code>true</code> if the specified parameter is an instance of
-     *                           the same class with equivalent properties,
-     *                           otherwise <code>false</code>.
+     *         the same class with equivalent
+     *         properties, otherwise <code>false</code>.
      */
     @Override
     public boolean equals(Object obj)
     {
-        if (this == obj) {
-            return true;
-        }
-        if (!(obj instanceof SzEntitiesPage)) {
-            return false;
-        }
+        if (this == obj) return true;
+        if (!(obj instanceof SzEntitiesPage)) return false;
         SzEntitiesPage other = (SzEntitiesPage) obj;
         return Objects.equals(bound, other.bound)
-                && boundType == other.boundType
-                && pageSize == other.pageSize
-                && Objects.equals(
-                    sampleSize, other.sampleSize)
-                && Objects.equals(
-                    getPageMinimumValue(),
-                    other.getPageMinimumValue())
-                && Objects.equals(
-                    getPageMaximumValue(),
-                    other.getPageMaximumValue())
-                && totalEntityCount
-                   == other.totalEntityCount
-                && beforePageCount
-                   == other.beforePageCount
-                && afterPageCount
-                   == other.afterPageCount
-                && Objects.equals(
-                    entities, other.entities);
+            && boundType == other.boundType
+            && pageSize == other.pageSize
+            && Objects.equals(sampleSize, other.sampleSize)
+            && Objects.equals(getPageMinimumValue(),
+                              other.getPageMinimumValue())
+            && Objects.equals(getPageMaximumValue(),
+                              other.getPageMaximumValue())
+            && totalEntityCount == other.totalEntityCount
+            && beforePageCount == other.beforePageCount
+            && afterPageCount == other.afterPageCount
+            && Objects.equals(entities, other.entities);
     }
 }

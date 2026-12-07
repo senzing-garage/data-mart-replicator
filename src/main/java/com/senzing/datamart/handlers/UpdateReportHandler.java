@@ -7,11 +7,9 @@ import com.senzing.listener.service.exception.ServiceExecutionException;
 import com.senzing.listener.service.scheduling.Scheduler;
 import com.senzing.sdk.SzException;
 import com.senzing.sql.DatabaseType;
-
 import java.sql.*;
 import java.util.*;
 import java.util.Map.Entry;
-
 import static com.senzing.datamart.SzReplicationProvider.TaskAction;
 import static com.senzing.sql.SQLUtilities.close;
 import static com.senzing.sql.SQLUtilities.rollback;
@@ -43,7 +41,7 @@ public abstract class UpdateReportHandler extends AbstractTaskHandler
      * indicating the
      * {@link TaskAction} that this handler supports.
      *
-     * @param provider        The {@link SzReplicationProvider} to use.
+     * @param provider The {@link SzReplicationProvider} to use.
      * @param supportedAction The supported {@link TaskAction} for this
      *                        instance.
      */
@@ -63,7 +61,7 @@ public abstract class UpdateReportHandler extends AbstractTaskHandler
     protected void handleTask(Map<String, Object> parameters,
                               int multiplicity,
                               Scheduler followUpScheduler)
-                              throws ServiceExecutionException
+        throws ServiceExecutionException
     {
         Connection conn = null;
         PreparedStatement ps = null;
@@ -81,24 +79,22 @@ public abstract class UpdateReportHandler extends AbstractTaskHandler
             long startTime = System.nanoTime();
 
             // lease the rows for this report key
-            List<SzReportUpdate> updates = this.leaseReportUpdates(conn,
-                    reportKey, leaseId);
+            List<SzReportUpdate> updates
+                = this.leaseReportUpdates(conn, reportKey, leaseId);
 
             // commit the lease
             conn.commit();
 
             // check if no updates
-            if (updates.size() == 0) {
-                return;
-            }
+            if (updates.size() == 0) return;
 
             // update the report statistic
-            this.updateReportStatistic(conn, reportKey, leaseId, updates,
-                    followUpScheduler);
+            this.updateReportStatistic(conn, reportKey, leaseId,
+                                       updates, followUpScheduler);
 
             // update the report details
-            this.updateReportDetails(conn, reportKey, leaseId, updates,
-                    followUpScheduler);
+            this.updateReportDetails(conn, reportKey, leaseId,
+                                     updates, followUpScheduler);
 
             // delete the leased updates
             this.deleteLeasedReportUpdates(conn, reportKey, leaseId, updates);
@@ -110,12 +106,9 @@ public abstract class UpdateReportHandler extends AbstractTaskHandler
                     "Exceeded lease duration.  It is"
                     + " possible another process will"
                     + " double-count the leased rows."
-                    + "  Rolling back.  duration=[ "
-                    + duration
-                    + " ], leaseDuration=[ "
-                    + LEASE_DURATION
-                    + " ], leaseId=[ " + leaseId
-                    + "], reportKey=[ "
+                    + "  Rolling back.  duration=[ " + duration
+                    + " ], leaseDuration=[ " + LEASE_DURATION
+                    + " ], leaseId=[ " + leaseId + "], reportKey=[ "
                     + reportKey + " ]");
             }
 
@@ -127,20 +120,17 @@ public abstract class UpdateReportHandler extends AbstractTaskHandler
 
             // schedule follow-ups (if any)
             followUpScheduler.commit();
-
         } catch (Exception e) {
             logError(e, "SQL ERROR -- ROLLING BACK TRANSACTION....");
             // rollback the transaction
             try {
                 rollback(conn);
-
             } catch (Exception e2) {
                 logError(e2, "**** FAILED TO ROLLBACK");
                 System.err.println(e2.getMessage());
                 System.err.println(formatStackTrace(e2.getStackTrace()));
             }
             throw new ServiceExecutionException(e);
-
         } finally {
             ps = close(ps);
             conn = close(conn);
@@ -156,34 +146,33 @@ public abstract class UpdateReportHandler extends AbstractTaskHandler
      * or an empty list if no updates are pending for the specified {@link
      * SzReportKey}.
      *
-     * @param conn      The JDBC {@link Connection} to use.
+     * @param conn The JDBC {@link Connection} to use.
      * @param reportKey The {@link SzReportKey} for the report stat being
      *                  updated.
-     * @param leaseId   The {@link String} lease ID to use.
+     * @param leaseId The {@link String} lease ID to use.
      *
      * @return The {@link List} of {@link SzReportUpdate} instances describing
-     *             the updates, or an empty list if no updates are pending.
+     *         the updates, or an empty list if no updates are pending.
      * @throws SQLException If a JDBC failure occurs.
      */
     protected List<SzReportUpdate> leaseReportUpdates(Connection conn,
                                                       SzReportKey reportKey,
                                                       String leaseId)
-                                                      throws SQLException
+        throws SQLException
     {
         PreparedStatement ps = null;
         ResultSet rs = null;
         try {
             long now = System.currentTimeMillis();
-            long leaseExpire = now + (LEASE_DURATION * 2); // less aggressive
+            long leaseExpire = now + (LEASE_DURATION * 2);  // less aggressive
             Timestamp expireTime = new Timestamp(leaseExpire);
             DatabaseType dbType = this.getDatabaseType();
 
             // expire old leases
             ps = conn.prepareStatement("UPDATE sz_dm_pending_report "
-                    + "SET lease_id = NULL, expire_lease_at = NULL "
-                    + "WHERE report_key = ? AND lease_id IS NOT NULL "
-                            + "AND expire_lease_at < "
-                    + dbType.getTimestampBindingSQL());
+                + "SET lease_id = NULL, expire_lease_at = NULL "
+                + "WHERE report_key = ? AND lease_id IS NOT NULL "
+                + "AND expire_lease_at < " + dbType.getTimestampBindingSQL());
 
             // bind the parameters
             ps.setString(1, reportKey.toString());
@@ -194,17 +183,18 @@ public abstract class UpdateReportHandler extends AbstractTaskHandler
 
             // if we expired a lease, then warn
             if (rowCount > 0) {
-                logWarning("Expired lease on rows (" + rowCount
-                        + ") for report " + "update. ",
-                        "REPORT KEY : " + reportKey.toString());
+                logWarning(
+                    "Expired lease on rows (" + rowCount + ") for report "
+                    + "update. ",
+                    "REPORT KEY : " + reportKey.toString());
             }
 
             // now lease the rows
             ps = conn.prepareStatement("UPDATE sz_dm_pending_report SET"
-                    + " lease_id = ?," + " expire_lease_at = "
-                    + dbType.getTimestampBindingSQL() + " "
-                            + "WHERE report_key = ? AND lease_id IS NULL AND"
-                    + " expire_lease_at IS NULL");
+                + " lease_id = ?," + " expire_lease_at = "
+                + dbType.getTimestampBindingSQL() + " "
+                + "WHERE report_key = ? AND lease_id IS NULL AND"
+                + " expire_lease_at IS NULL");
 
             // determine when the lease will expire
             now = System.currentTimeMillis();
@@ -219,20 +209,18 @@ public abstract class UpdateReportHandler extends AbstractTaskHandler
             // determine how many rows were leased
             rowCount = ps.executeUpdate();
 
-            if (rowCount == 0) {
-                return Collections.emptyList();
-            }
+            if (rowCount == 0) return Collections.emptyList();
             ps = close(ps);
 
             // prepare the result
             List<SzReportUpdate> updates = new ArrayList<>(rowCount);
 
             // now get the updates
-            ps = conn.prepareStatement(
-                    "SELECT" + " entity_delta, record_delta, relation_delta,"
-                            + " entity_id, related_id "
-                            + "FROM sz_dm_pending_report "
-                                    + "WHERE report_key = ? AND lease_id = ?");
+            ps = conn.prepareStatement("SELECT"
+                + " entity_delta, record_delta, relation_delta,"
+                + " entity_id, related_id "
+                + "FROM sz_dm_pending_report "
+                + "WHERE report_key = ? AND lease_id = ?");
 
             ps.setString(1, reportKey.toString());
             ps.setString(2, leaseId);
@@ -252,10 +240,9 @@ public abstract class UpdateReportHandler extends AbstractTaskHandler
                     relatedId = null;
                 }
 
-                SzReportUpdate update =
-                        (relatedId == null) ? new SzReportUpdate(reportKey,
-                                entityId)
-                        : new SzReportUpdate(reportKey, entityId, relatedId);
+                SzReportUpdate update = (relatedId == null)
+                    ? new SzReportUpdate(reportKey, entityId)
+                    : new SzReportUpdate(reportKey, entityId, relatedId);
 
                 update.setEntityDelta(entityDelta);
                 update.setRecordDelta(recordDelta);
@@ -271,15 +258,13 @@ public abstract class UpdateReportHandler extends AbstractTaskHandler
             // check how many we got
             if (updates.size() != rowCount) {
                 throw new IllegalStateException(
-                        "Failed to retrieve all leased rows.  expected=[ "
-                        + rowCount
-                        + " ], found=[ " + updates.size() + " ], updates=[ "
-                                + updates + " ]");
+                    "Failed to retrieve all leased rows.  expected=[ "
+                    + rowCount + " ], found=[ " + updates.size()
+                    + " ], updates=[ " + updates + " ]");
             }
 
             // return the updates
             return updates;
-
         } finally {
             rs = close(rs);
             ps = close(ps);
@@ -293,25 +278,25 @@ public abstract class UpdateReportHandler extends AbstractTaskHandler
      * {@link SzReportUpdate} instances. The default implementation simply
      * returns the specified previously computed sum.
      *
-     * @param conn              The JDBC {@link Connection} to use.
+     * @param conn The JDBC {@link Connection} to use.
      * @param reportKey The {@link SzReportKey} for the report stat being
      *                  updated.
      * @param updates The {@link List} of {@link SzReportUpdate} instances
      *                describing the pending updates.
-     * @param computedSum       The sum of the entity deltas computed from the
-     *                          specified {@link SzReportUpdate} instances.
+     * @param computedSum The sum of the entity deltas computed from the
+     *                    specified {@link SzReportUpdate} instances.
      * @param followUpScheduler The {@link Scheduler} with which to schedule any
      *                          follow-up tasks.
      * @return The cumulative entity delta for the specified updates.
      * @throws SQLException If a JDBC failure occurs.
-     * @throws SzException  If a Senzing failure occurs.
+     * @throws SzException If a Senzing failure occurs.
      */
     protected int overrideEntityDelta(Connection conn,
                                       SzReportKey reportKey,
                                       List<SzReportUpdate> updates,
                                       int computedSum,
                                       Scheduler followUpScheduler)
-                                      throws SQLException, SzException
+        throws SQLException, SzException
     {
         return computedSum;
     }
@@ -323,25 +308,25 @@ public abstract class UpdateReportHandler extends AbstractTaskHandler
      * {@link SzReportUpdate} instances. The default implementation simply
      * returns the specified previously computed sum.
      *
-     * @param conn              The JDBC {@link Connection} to use.
+     * @param conn The JDBC {@link Connection} to use.
      * @param reportKey The {@link SzReportKey} for the report stat being
      *                  updated.
      * @param updates The {@link List} of {@link SzReportUpdate} instances
      *                describing the pending updates.
-     * @param computedSum       The sum of the record deltas computed from the
-     *                          specified {@link SzReportUpdate} instances.
+     * @param computedSum The sum of the record deltas computed from the
+     *                    specified {@link SzReportUpdate} instances.
      * @param followUpScheduler The {@link Scheduler} with which to schedule any
      *                          follow-up tasks.
      * @return The cumulative record delta for the specified updates.
      * @throws SQLException If a JDBC failure occurs.
-     * @throws SzException  If a Senzing failure occurs.
+     * @throws SzException If a Senzing failure occurs.
      */
     protected int overrideRecordDelta(Connection conn,
                                       SzReportKey reportKey,
                                       List<SzReportUpdate> updates,
                                       int computedSum,
                                       Scheduler followUpScheduler)
-                                      throws SQLException, SzException
+        throws SQLException, SzException
     {
         return computedSum;
     }
@@ -352,7 +337,7 @@ public abstract class UpdateReportHandler extends AbstractTaskHandler
      * {@link List} of {@link SzReportUpdate} instances. The default
      * implementation simply returns the specified previously computed sum.
      *
-     * @param conn              The JDBC {@link Connection} to use.
+     * @param conn The JDBC {@link Connection} to use.
      * @param reportKey The {@link SzReportKey} for the report stat being
      *                  updated.
      * @param updates The {@link List} of {@link SzReportUpdate} instances
@@ -369,7 +354,7 @@ public abstract class UpdateReportHandler extends AbstractTaskHandler
                                         List<SzReportUpdate> updates,
                                         int computedSum,
                                         Scheduler followUpScheduler)
-                                        throws SQLException
+        throws SQLException
     {
         return computedSum;
     }
@@ -379,23 +364,23 @@ public abstract class UpdateReportHandler extends AbstractTaskHandler
      * cumulative delta for each report statistic value for the report statistic
      * value being modified.
      *
-     * @param conn              The JDBC {@link Connection} to use.
+     * @param conn The JDBC {@link Connection} to use.
      * @param reportKey The {@link SzReportKey} for the report stat being
      *                  updated.
-     * @param leaseId           The {@link String} lease ID to use.
+     * @param leaseId The {@link String} lease ID to use.
      * @param updates The {@link List} of {@link SzReportUpdate} instances
      *                describing the pending updates.
      * @param followUpScheduler The {@link Scheduler} with which to schedule any
      *                          follow-up tasks.
      * @throws SQLException If a JDBC failure occurs.
-     * @throws SzException  If a Senzing failure occurs.
+     * @throws SzException If a Senzing failure occurs.
      */
     protected void updateReportStatistic(Connection conn,
                                          SzReportKey reportKey,
                                          String leaseId,
                                          List<SzReportUpdate> updates,
                                          Scheduler followUpScheduler)
-                                         throws SQLException, SzException
+        throws SQLException, SzException
     {
         PreparedStatement ps = null;
         try {
@@ -406,12 +391,9 @@ public abstract class UpdateReportHandler extends AbstractTaskHandler
             for (SzReportUpdate update : updates) {
                 if (!reportKey.equals(update.getReportKey())) {
                     throw new IllegalArgumentException(
-                        "At least one report update"
-                        + " does not match the"
-                        + " specified report key."
-                        + "  reportKey=[ " + reportKey
-                        + " ], reportUpdate=[ "
-                        + update + " ]");
+                        "At least one report update" + " does not match the"
+                        + " specified report key." + "  reportKey=[ "
+                        + reportKey + " ], reportUpdate=[ " + update + " ]");
                 }
                 entityDelta += update.getEntityDelta();
                 recordDelta += update.getRecordDelta();
@@ -419,14 +401,14 @@ public abstract class UpdateReportHandler extends AbstractTaskHandler
             }
 
             // allow the subclass to override the computed values
-            entityDelta = this.overrideEntityDelta(conn, reportKey, updates,
-                    entityDelta, followUpScheduler);
+            entityDelta = this.overrideEntityDelta(
+                conn, reportKey, updates, entityDelta, followUpScheduler);
 
-            recordDelta = this.overrideRecordDelta(conn, reportKey, updates,
-                    recordDelta, followUpScheduler);
+            recordDelta = this.overrideRecordDelta(
+                conn, reportKey, updates, recordDelta, followUpScheduler);
 
-            relationDelta = this.overrideRelationDelta(conn, reportKey, updates,
-                    relationDelta, followUpScheduler);
+            relationDelta = this.overrideRelationDelta(
+                conn, reportKey, updates, relationDelta, followUpScheduler);
 
             if (entityDelta == 0 && recordDelta == 0 && relationDelta == 0) {
                 // short circuit early since the cumulative change being applied
@@ -435,19 +417,19 @@ public abstract class UpdateReportHandler extends AbstractTaskHandler
                 return;
             }
 
-            ps = conn.prepareStatement(
-                    "INSERT INTO sz_dm_report AS t1 "
-                            + "(" + " report_key, report, statistic, "
-                                    + "data_source1, data_source2,"
-                            + " entity_count, record_count, relation_count ) "
-                                    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?) "
-                            + "ON CONFLICT (report_key) DO UPDATE SET"
-                            + " entity_count = t1.entity_count + "
-                                    + "EXCLUDED.entity_count,"
-                            + " record_count = t1.record_count + "
-                                    + "EXCLUDED.record_count,"
-                            + " relation_count = t1.relation_count"
-                                    + " + EXCLUDED.relation_count");
+            ps = conn.prepareStatement("INSERT INTO sz_dm_report AS t1 "
+                + "("
+                + " report_key, report, statistic, "
+                + "data_source1, data_source2,"
+                + " entity_count, record_count, relation_count ) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?) "
+                + "ON CONFLICT (report_key) DO UPDATE SET"
+                + " entity_count = t1.entity_count + "
+                + "EXCLUDED.entity_count,"
+                + " record_count = t1.record_count + "
+                + "EXCLUDED.record_count,"
+                + " relation_count = t1.relation_count"
+                + " + EXCLUDED.relation_count");
 
             ps.setString(1, reportKey.toString());
             ps.setString(2, reportKey.getReportCode().getCode());
@@ -463,13 +445,12 @@ public abstract class UpdateReportHandler extends AbstractTaskHandler
             // check the row count
             if (rowCount != 1) {
                 throw new IllegalStateException(
-                        "Expected exactly 1 row to be updated, but " + rowCount
-                                + "rows were updated.");
+                    "Expected exactly 1 row to be updated, but " + rowCount
+                    + "rows were updated.");
             }
 
             // free resources
             ps = close(ps);
-
         } finally {
             ps = close(ps);
         }
@@ -484,10 +465,10 @@ public abstract class UpdateReportHandler extends AbstractTaskHandler
      * deleted and exist only to absorb any positive deltas that may later be
      * applied to restore them to zero (0) or a positive value.
      *
-     * @param conn              The JDBC {@link Connection} to use.
+     * @param conn The JDBC {@link Connection} to use.
      * @param reportKey The {@link SzReportKey} for the report stat being
      *                  updated.
-     * @param leaseId           The {@link String} lease ID to use.
+     * @param leaseId The {@link String} lease ID to use.
      * @param updates The {@link List} of {@link SzReportUpdate} instances
      *                describing the pending updates.
      * @param followUpScheduler The {@link Scheduler} with which to schedule any
@@ -500,7 +481,7 @@ public abstract class UpdateReportHandler extends AbstractTaskHandler
                                       String leaseId,
                                       List<SzReportUpdate> updates,
                                       Scheduler followUpScheduler)
-                                      throws SQLException
+        throws SQLException
     {
         PreparedStatement ps = null;
         try {
@@ -540,8 +521,8 @@ public abstract class UpdateReportHandler extends AbstractTaskHandler
             }
 
             // cleanup the delta sum map by removing any zero deltas
-            Iterator<Entry<String,
-                    int[]>> iter = deltaSumMap.entrySet().iterator();
+            Iterator<Entry<String, int[]>> iter
+                = deltaSumMap.entrySet().iterator();
             while (iter.hasNext()) {
                 Entry<String, int[]> entry = iter.next();
                 if (entry.getValue()[0] == 0) {
@@ -550,29 +531,28 @@ public abstract class UpdateReportHandler extends AbstractTaskHandler
             }
 
             // handle the inserts / updates
-            if (deltaSumMap.size() == 0) {
-                return 0;
-            }
+            if (deltaSumMap.size() == 0) return 0;
 
             ps = conn.prepareStatement(
-                    "INSERT INTO sz_dm_report_detail AS t1 ("
-                    + " report_key, entity_id, related_id, stat_count," 
+                "INSERT INTO sz_dm_report_detail AS t1 ("
+                    + " report_key, entity_id, related_id, stat_count,"
                     + " creator_id, modifier_id ) "
-                    + "VALUES (?, ?, ?, ?, ?, ?) " 
+                    + "VALUES (?, ?, ?, ?, ?, ?) "
                     + "ON CONFLICT (report_key, entity_id, related_id) "
-                    + "DO UPDATE SET" 
+                    + "DO UPDATE SET"
                     + " stat_count = t1.stat_count + EXCLUDED.stat_count,"
                     + " modifier_id = EXCLUDED.modifier_id");
 
             List<Integer> rowCounts = this.batchUpdate(ps,
-                    deltaSumMap.entrySet(), (ps2, entry) -> {
+                                                       deltaSumMap.entrySet(),
+                                                       (ps2, entry) -> {
 
                 String[] keyTokens = entry.getKey().split(":");
                 int delta = entry.getValue()[0];
 
                 long entityId = Long.parseLong(keyTokens[0]);
-                Long relatedId = (keyTokens.length == 1) ? null : Long
-                        .parseLong(keyTokens[1]);
+                Long relatedId = (keyTokens.length == 1)
+                    ? null : Long.parseLong(keyTokens[1]);
 
                 ps2.setString(1, reportKey.toString());
                 ps2.setLong(2, entityId);
@@ -595,18 +575,16 @@ public abstract class UpdateReportHandler extends AbstractTaskHandler
             int updateCount = sum(rowCounts);
             if (updateCount != deltaSumMap.size()) {
                 throw new IllegalStateException(
-                        "Inserted/updated an unexpected number of "
-                                + "detail rows.  "
-                        + "expected=[ " + deltaSumMap.size()
-                        + " ], actual=[ " + updateCount 
-                        + " ], reportKey=[ " + reportKey + " ]");
+                    "Inserted/updated an unexpected number of "
+                    + "detail rows.  " + "expected=[ " + deltaSumMap.size()
+                    + " ], actual=[ " + updateCount + " ], reportKey=[ "
+                    + reportKey + " ]");
             }
 
             // now delete any rows that dropped to a zero (0) count
-            ps = conn.prepareStatement(
-                    "DELETE FROM sz_dm_report_detail " 
-                    + "WHERE report_key = ? AND modifier_id = ? "
-                    + "AND stat_count = 0");
+            ps = conn.prepareStatement("DELETE FROM sz_dm_report_detail "
+                + "WHERE report_key = ? AND modifier_id = ? "
+                + "AND stat_count = 0");
 
             ps.setString(1, reportKey.toString());
             ps.setString(2, leaseId);
@@ -617,7 +595,6 @@ public abstract class UpdateReportHandler extends AbstractTaskHandler
 
             // return the number of rows inserted/updated/deleted
             return updateCount;
-
         } finally {
             ps = close(ps);
         }
@@ -627,12 +604,12 @@ public abstract class UpdateReportHandler extends AbstractTaskHandler
      * Deletes the pending report updates that were leased and applied to the
      * report statistic.
      *
-     * @param conn      The JDBC {@link Connection} to use.
+     * @param conn The JDBC {@link Connection} to use.
      * @param reportKey The {@link SzReportKey} for the report stat being
      *                  updated.
-     * @param leaseId   The {@link String} lease ID to use.
-     * @param updates   The {@link List} of {@link SzReportUpdate} instances
-     *                  describing the pending updates.
+     * @param leaseId The {@link String} lease ID to use.
+     * @param updates The {@link List} of {@link SzReportUpdate} instances
+     *                describing the pending updates.
      * @return The number of rows deleted.
      * @throws SQLException If a JDBC failure occurs.
      */
@@ -640,12 +617,12 @@ public abstract class UpdateReportHandler extends AbstractTaskHandler
                                             SzReportKey reportKey,
                                             String leaseId,
                                             List<SzReportUpdate> updates)
-                                            throws SQLException
+        throws SQLException
     {
         PreparedStatement ps = null;
         try {
             ps = conn.prepareStatement("DELETE FROM sz_dm_pending_report "
-                    + "WHERE report_key = ? AND lease_id = ?");
+                + "WHERE report_key = ? AND lease_id = ?");
 
             ps.setString(1, reportKey.toString());
             ps.setString(2, leaseId);
@@ -653,20 +630,20 @@ public abstract class UpdateReportHandler extends AbstractTaskHandler
             int deleteCount = ps.executeUpdate();
 
             if (deleteCount != updates.size()) {
-                throw new IllegalStateException(
-                    "Deleted an unexpected number"
-                    + " of pending report update"
-                    + " rows.  expected=[ "
-                    + updates.size()
-                    + " ], deleted=[ "
-                    + deleteCount + " ], reportKey=[ "
-                        + reportKey + " ], leaseId=[ " + leaseId + " ]");
+                throw new IllegalStateException("Deleted an unexpected number"
+                                                + " of pending report update"
+                                                + " rows.  expected=[ "
+                                                + updates.size()
+                                                + " ], deleted=[ "
+                                                + deleteCount
+                                                + " ], reportKey=[ "
+                                                + reportKey + " ], leaseId=[ "
+                                                + leaseId + " ]");
             }
 
             ps = close(ps);
 
             return deleteCount;
-
         } finally {
             ps = close(ps);
         }

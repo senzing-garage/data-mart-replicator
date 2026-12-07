@@ -3,7 +3,6 @@ package com.senzing.listener.service.scheduling;
 import com.senzing.listener.service.exception.ServiceSetupException;
 import com.senzing.listener.service.locking.LockingService;
 import com.senzing.util.Quantified;
-
 import javax.json.JsonObject;
 
 /**
@@ -61,8 +60,8 @@ public interface SchedulingService extends Quantified
          * <code>false</code>.
          *
          * @return <code>true</code> if a {@link SchedulingService} in this
-         *                           state is available for tasks to be
-         *                           scheduled, otherwise <code>false</code>.
+         *         state is available for tasks to be
+         *         scheduled, otherwise <code>false</code>.
          */
         public boolean isAvailable()
         {
@@ -86,13 +85,13 @@ public interface SchedulingService extends Quantified
     /**
      * Initializes the scheduling service with the specified configuration.
      *
-     * @param config      The {@link JsonObject} configuration.
+     * @param config The {@link JsonObject} configuration.
      * @param taskHandler The {@link TaskHandler} to use for handling tasks.
      *
      * @throws ServiceSetupException If a failure occurs.
      */
     void init(JsonObject config, TaskHandler taskHandler)
-            throws ServiceSetupException;
+        throws ServiceSetupException;
 
     /**
      * Creates a {@link Scheduler} to schedule standard tasks with this
@@ -154,10 +153,10 @@ public interface SchedulingService extends Quantified
      * Gets the (approximate) number of pending scheduled tasks (follow-up or
      * otherwise). This returns <code>null</code> if the number cannot be
      * determined.
-     * 
+     *
      * @return The (approximate) number of pending scheduled tasks, or
-     *             <code>null</code> if the number of pending tasks cannot be
-     *             determined.
+     *         <code>null</code> if the number of pending tasks cannot be
+     *         determined.
      */
     default Long getAllRemainingTasksCount()
     {
@@ -183,20 +182,20 @@ public interface SchedulingService extends Quantified
     /**
      * Gets the (approximate) number of pending scheduled non-follow-up tasks.
      * This returns <code>null</code> if the number cannot be determined.
-     * 
+     *
      * @return The (approximate) number of pending scheduled non-follow-up
-     *             tasks, or <code>null</code> if the number of pending tasks
-     *             cannot be determined.
+     *         tasks, or <code>null</code> if the
+     *         number of pending tasks cannot be determined.
      */
     Long getRemainingTasksCount();
 
     /**
      * Gets the (approximate) number of pending scheduled follow-up tasks. This
      * returns <code>null</code> if the number cannot be determined.
-     * 
+     *
      * @return The (approximate) number of pending scheduled follow-up tasks, or
-     *             <code>null</code> if the number of pending tasks cannot be
-     *             determined.
+     *         <code>null</code> if the number of pending tasks cannot be
+     *         determined.
      */
     Long getRemainingFollowUpTasksCount();
 
@@ -207,10 +206,10 @@ public interface SchedulingService extends Quantified
      * and return it so the caller can compare with the current result from
      * {@link System#nanoTime()} and determine how long this
      * instance has been idle.
-     * 
+     *
      * @return The system nanosecond time that the last task was scheduled or
-     *             handled, or negative one if no tasks have been scheduled or
-     *             handled.
+     *         handled, or negative one if no tasks have been scheduled or
+     *         handled.
      */
     long getLastTaskActivityNanoTime();
 

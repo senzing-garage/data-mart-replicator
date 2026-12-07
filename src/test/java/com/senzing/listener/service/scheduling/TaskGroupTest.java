@@ -1,19 +1,18 @@
 package com.senzing.listener.service.scheduling;
 
 import org.junit.jupiter.api.*;
-
 import java.util.*;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Unit tests for {@link TaskGroup}.
- * Tests are independent and can run in parallel.
+ * Unit tests for {@link TaskGroup}. Tests
+ * are independent and can run in parallel.
  */
-class TaskGroupTest {
-
+class TaskGroupTest
+{
     @Test
-    void testConstructor() {
+    void testConstructor()
+    {
         TaskGroup group = new TaskGroup();
         assertNotNull(group);
         assertEquals(TaskGroup.State.OPEN, group.getState());
@@ -22,14 +21,16 @@ class TaskGroupTest {
     }
 
     @Test
-    void testConstructorGeneratesUniqueGroupIds() {
+    void testConstructorGeneratesUniqueGroupIds()
+    {
         TaskGroup group1 = new TaskGroup();
         TaskGroup group2 = new TaskGroup();
         assertNotEquals(group1.getGroupId(), group2.getGroupId());
     }
 
     @Test
-    void testCloseEmptyGroupBecomesSuccessful() {
+    void testCloseEmptyGroupBecomesSuccessful()
+    {
         TaskGroup group = new TaskGroup();
         assertEquals(TaskGroup.State.OPEN, group.getState());
 
@@ -40,17 +41,19 @@ class TaskGroupTest {
     }
 
     @Test
-    void testCloseIsIdempotent() {
+    void testCloseIsIdempotent()
+    {
         TaskGroup group = new TaskGroup();
         group.close();
         TaskGroup.State firstState = group.getState();
 
-        group.close(); // Second close should have no effect
+        group.close();  // Second close should have no effect
         assertEquals(firstState, group.getState());
     }
 
     @Test
-    void testSetFastFailWhenOpen() {
+    void testSetFastFailWhenOpen()
+    {
         TaskGroup group = new TaskGroup();
         assertTrue(group.isFastFail());
 
@@ -59,16 +62,21 @@ class TaskGroupTest {
     }
 
     @Test
-    void testSetFastFailWhenClosedThrows() {
+    void testSetFastFailWhenClosedThrows()
+    {
         TaskGroup group = new TaskGroup();
         group.close();
-        assertThrows(IllegalStateException.class, () -> group.setFastFail(false));
+        assertThrows(IllegalStateException.class,
+                     () -> group.setFastFail(false));
     }
 
     @Test
-    void testAddSingleTask() throws Exception {
+    void testAddSingleTask()
+        throws Exception
+    {
         TaskGroup group = new TaskGroup();
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), group, true);
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), group, true);
 
         group.addTask(task);
         assertEquals(1, group.getTaskCount());
@@ -76,18 +84,23 @@ class TaskGroupTest {
     }
 
     @Test
-    void testAddTaskWhenClosedThrows() {
+    void testAddTaskWhenClosedThrows()
+    {
         TaskGroup group = new TaskGroup();
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), group, true);
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), group, true);
 
         group.close();
         assertThrows(IllegalStateException.class, () -> group.addTask(task));
     }
 
     @Test
-    void testSingleTaskLifecycle() throws Exception {
+    void testSingleTaskLifecycle()
+        throws Exception
+    {
         TaskGroup group = new TaskGroup();
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), group, true);
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), group, true);
 
         group.addTask(task);
         group.close();
@@ -110,9 +123,12 @@ class TaskGroupTest {
     }
 
     @Test
-    void testSingleTaskFailure() throws Exception {
+    void testSingleTaskFailure()
+        throws Exception
+    {
         TaskGroup group = new TaskGroup();
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), group, true);
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), group, true);
 
         group.addTask(task);
         group.close();
@@ -127,10 +143,14 @@ class TaskGroupTest {
     }
 
     @Test
-    void testTwoTasksSuccessful() throws Exception {
+    void testTwoTasksSuccessful()
+        throws Exception
+    {
         TaskGroup group = new TaskGroup();
-        Task task1 = new Task("ACTION1", new TreeMap<>(), new TreeSet<>(), group, true);
-        Task task2 = new Task("ACTION2", new TreeMap<>(), new TreeSet<>(), group, true);
+        Task task1 = new Task("ACTION1", new TreeMap<>(),
+                              new TreeSet<>(), group, true);
+        Task task2 = new Task("ACTION2", new TreeMap<>(),
+                              new TreeSet<>(), group, true);
 
         group.addTask(task1);
         group.addTask(task2);
@@ -148,7 +168,7 @@ class TaskGroupTest {
         task1.beginHandling();
         task1.succeeded();
         assertEquals(1, group.getSuccessCount());
-        assertFalse(group.isCompleted()); // Still have task2 pending
+        assertFalse(group.isCompleted());  // Still have task2 pending
 
         // Complete second task
         task2.beginHandling();
@@ -159,12 +179,16 @@ class TaskGroupTest {
     }
 
     @Test
-    void testFastFailWithFailure() throws Exception {
+    void testFastFailWithFailure()
+        throws Exception
+    {
         TaskGroup group = new TaskGroup();
         group.setFastFail(true);
 
-        Task task1 = new Task("ACTION1", new TreeMap<>(), new TreeSet<>(), group, true);
-        Task task2 = new Task("ACTION2", new TreeMap<>(), new TreeSet<>(), group, true);
+        Task task1 = new Task("ACTION1", new TreeMap<>(),
+                              new TreeSet<>(), group, true);
+        Task task2 = new Task("ACTION2", new TreeMap<>(),
+                              new TreeSet<>(), group, true);
 
         group.addTask(task1);
         group.addTask(task2);
@@ -179,17 +203,22 @@ class TaskGroupTest {
         task1.failed(new Exception("Test"));
 
         assertEquals(TaskGroup.State.FAILED, group.getState());
-        // With fast fail, group is considered complete even though task2 is pending
+        // With fast fail, group is considered
+        // complete even though task2 is pending
         assertTrue(group.isCompleted());
     }
 
     @Test
-    void testNoFastFailWithFailure() throws Exception {
+    void testNoFastFailWithFailure()
+        throws Exception
+    {
         TaskGroup group = new TaskGroup();
         group.setFastFail(false);
 
-        Task task1 = new Task("ACTION1", new TreeMap<>(), new TreeSet<>(), group, true);
-        Task task2 = new Task("ACTION2", new TreeMap<>(), new TreeSet<>(), group, true);
+        Task task1 = new Task("ACTION1", new TreeMap<>(),
+                              new TreeSet<>(), group, true);
+        Task task2 = new Task("ACTION2", new TreeMap<>(),
+                              new TreeSet<>(), group, true);
 
         group.addTask(task1);
         group.addTask(task2);
@@ -215,9 +244,12 @@ class TaskGroupTest {
     }
 
     @Test
-    void testGetStatistics() throws Exception {
+    void testGetStatistics()
+        throws Exception
+    {
         TaskGroup group = new TaskGroup();
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), group, true);
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), group, true);
 
         group.addTask(task);
         group.close();
@@ -229,42 +261,56 @@ class TaskGroupTest {
     }
 
     @Test
-    void testAddTaskWithWrongGroupThrows() {
+    void testAddTaskWithWrongGroupThrows()
+    {
         TaskGroup group1 = new TaskGroup();
         TaskGroup group2 = new TaskGroup();
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), group1, true);
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), group1, true);
 
-        assertThrows(IllegalArgumentException.class, () -> group2.addTask(task));
+        assertThrows(IllegalArgumentException.class,
+                     () -> group2.addTask(task));
     }
 
     @Test
-    void testTaskScheduledWithWrongStateThrows() throws Exception {
+    void testTaskScheduledWithWrongStateThrows()
+        throws Exception
+    {
         TaskGroup group = new TaskGroup();
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), group, true);
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), group, true);
 
         group.addTask(task);
         group.close();
 
-        // Call taskScheduled directly without markScheduled - task is still UNSCHEDULED
-        assertThrows(IllegalStateException.class, () -> group.taskScheduled(task));
+        // Call taskScheduled directly without
+        // markScheduled - task is still UNSCHEDULED
+        assertThrows(IllegalStateException.class,
+                     () -> group.taskScheduled(task));
     }
 
     @Test
-    void testTaskStartedWithWrongStateThrows() throws Exception {
+    void testTaskStartedWithWrongStateThrows()
+        throws Exception
+    {
         TaskGroup group = new TaskGroup();
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), group, true);
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), group, true);
 
         group.addTask(task);
         group.close();
 
         task.markScheduled();
 
-        // Call taskStarted directly without beginHandling - task is still SCHEDULED
-        assertThrows(IllegalArgumentException.class, () -> group.taskStarted(task));
+        // Call taskStarted directly without
+        // beginHandling - task is still SCHEDULED
+        assertThrows(IllegalArgumentException.class,
+                     () -> group.taskStarted(task));
     }
 
     @Test
-    void testToString() {
+    void testToString()
+    {
         TaskGroup group = new TaskGroup();
         String str = group.toString();
 
@@ -274,7 +320,9 @@ class TaskGroupTest {
     }
 
     @Test
-    void testAwaitCompletionWhenComplete() throws Exception {
+    void testAwaitCompletionWhenComplete()
+        throws Exception
+    {
         TaskGroup group = new TaskGroup();
         group.close();
 
@@ -284,7 +332,9 @@ class TaskGroupTest {
     }
 
     @Test
-    void testStatisticsOpenTime() throws Exception {
+    void testStatisticsOpenTime()
+        throws Exception
+    {
         TaskGroup group = new TaskGroup();
 
         Thread.sleep(50);
@@ -297,10 +347,14 @@ class TaskGroupTest {
     }
 
     @Test
-    void testGetPendingCount() throws Exception {
+    void testGetPendingCount()
+        throws Exception
+    {
         TaskGroup group = new TaskGroup();
-        Task task1 = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), group, true);
-        Task task2 = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), group, true);
+        Task task1 = new Task("ACTION", new TreeMap<>(),
+                              new TreeSet<>(), group, true);
+        Task task2 = new Task("ACTION", new TreeMap<>(),
+                              new TreeSet<>(), group, true);
 
         group.addTask(task1);
         group.addTask(task2);
@@ -324,25 +378,32 @@ class TaskGroupTest {
     }
 
     @Test
-    void testIsCompletedReturnsFalseWhenOpen() {
+    void testIsCompletedReturnsFalseWhenOpen()
+    {
         TaskGroup group = new TaskGroup();
         assertFalse(group.isCompleted());
     }
 
     @Test
-    void testGetAbortedCount() {
+    void testGetAbortedCount()
+    {
         TaskGroup group = new TaskGroup();
         assertEquals(0, group.getAbortedCount());
     }
 
     @Test
-    void testThreeTasksWithMixedOutcomes() throws Exception {
+    void testThreeTasksWithMixedOutcomes()
+        throws Exception
+    {
         TaskGroup group = new TaskGroup();
-        group.setFastFail(false); // Don't fast fail so all tasks get processed
+        group.setFastFail(false);  // Don't fast fail so all tasks get processed
 
-        Task task1 = new Task("ACTION1", new TreeMap<>(), new TreeSet<>(), group, true);
-        Task task2 = new Task("ACTION2", new TreeMap<>(), new TreeSet<>(), group, true);
-        Task task3 = new Task("ACTION3", new TreeMap<>(), new TreeSet<>(), group, true);
+        Task task1 = new Task("ACTION1", new TreeMap<>(),
+                              new TreeSet<>(), group, true);
+        Task task2 = new Task("ACTION2", new TreeMap<>(),
+                              new TreeSet<>(), group, true);
+        Task task3 = new Task("ACTION3", new TreeMap<>(),
+                              new TreeSet<>(), group, true);
 
         group.addTask(task1);
         group.addTask(task2);
@@ -373,10 +434,14 @@ class TaskGroupTest {
     }
 
     @Test
-    void testGetTasks() throws Exception {
+    void testGetTasks()
+        throws Exception
+    {
         TaskGroup group = new TaskGroup();
-        Task task1 = new Task("ACTION1", new TreeMap<>(), new TreeSet<>(), group, true);
-        Task task2 = new Task("ACTION2", new TreeMap<>(), new TreeSet<>(), group, true);
+        Task task1 = new Task("ACTION1", new TreeMap<>(),
+                              new TreeSet<>(), group, true);
+        Task task2 = new Task("ACTION2", new TreeMap<>(),
+                              new TreeSet<>(), group, true);
 
         group.addTask(task1);
         group.addTask(task2);
@@ -388,13 +453,18 @@ class TaskGroupTest {
     }
 
     @Test
-    void testGetFailedTasks() throws Exception {
+    void testGetFailedTasks()
+        throws Exception
+    {
         TaskGroup group = new TaskGroup();
         group.setFastFail(false);
 
-        Task task1 = new Task("ACTION1", new TreeMap<>(), new TreeSet<>(), group, true);
-        Task task2 = new Task("ACTION2", new TreeMap<>(), new TreeSet<>(), group, true);
-        Task task3 = new Task("ACTION3", new TreeMap<>(), new TreeSet<>(), group, true);
+        Task task1 = new Task("ACTION1", new TreeMap<>(),
+                              new TreeSet<>(), group, true);
+        Task task2 = new Task("ACTION2", new TreeMap<>(),
+                              new TreeSet<>(), group, true);
+        Task task3 = new Task("ACTION3", new TreeMap<>(),
+                              new TreeSet<>(), group, true);
 
         group.addTask(task1);
         group.addTask(task2);
@@ -420,14 +490,18 @@ class TaskGroupTest {
     }
 
     @Test
-    void testGetAbortedTasks() throws Exception {
+    void testGetAbortedTasks()
+        throws Exception
+    {
         // This test requires a scenario where tasks get aborted
         // Aborted tasks occur when group is in FAILED state with fastFail=true
         TaskGroup group = new TaskGroup();
         group.setFastFail(true);
 
-        Task task1 = new Task("ACTION1", new TreeMap<>(), new TreeSet<>(), group, true);
-        Task task2 = new Task("ACTION2", new TreeMap<>(), new TreeSet<>(), group, true);
+        Task task1 = new Task("ACTION1", new TreeMap<>(),
+                              new TreeSet<>(), group, true);
+        Task task2 = new Task("ACTION2", new TreeMap<>(),
+                              new TreeSet<>(), group, true);
 
         group.addTask(task1);
         group.addTask(task2);
@@ -450,12 +524,16 @@ class TaskGroupTest {
     }
 
     @Test
-    void testIsFirstFailure() throws Exception {
+    void testIsFirstFailure()
+        throws Exception
+    {
         TaskGroup group = new TaskGroup();
         group.setFastFail(false);
 
-        Task task1 = new Task("ACTION1", new TreeMap<>(), new TreeSet<>(), group, true);
-        Task task2 = new Task("ACTION2", new TreeMap<>(), new TreeSet<>(), group, true);
+        Task task1 = new Task("ACTION1", new TreeMap<>(),
+                              new TreeSet<>(), group, true);
+        Task task2 = new Task("ACTION2", new TreeMap<>(),
+                              new TreeSet<>(), group, true);
 
         group.addTask(task1);
         group.addTask(task2);
@@ -475,10 +553,14 @@ class TaskGroupTest {
     }
 
     @Test
-    void testStatisticsWithSchedulingTime() throws Exception {
+    void testStatisticsWithSchedulingTime()
+        throws Exception
+    {
         TaskGroup group = new TaskGroup();
-        Task task1 = new Task("ACTION1", new TreeMap<>(), new TreeSet<>(), group, true);
-        Task task2 = new Task("ACTION2", new TreeMap<>(), new TreeSet<>(), group, true);
+        Task task1 = new Task("ACTION1", new TreeMap<>(),
+                              new TreeSet<>(), group, true);
+        Task task2 = new Task("ACTION2", new TreeMap<>(),
+                              new TreeSet<>(), group, true);
 
         group.addTask(task1);
         group.addTask(task2);
@@ -498,18 +580,24 @@ class TaskGroupTest {
     }
 
     @Test
-    void testEnsureTaskPresentThrowsForNotAdded() {
+    void testEnsureTaskPresentThrowsForNotAdded()
+    {
         TaskGroup group = new TaskGroup();
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), group, true);
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), group, true);
 
         // Don't add the task
-        assertThrows(IllegalStateException.class, () -> group.ensureTaskPresent(task));
+        assertThrows(IllegalStateException.class,
+                     () -> group.ensureTaskPresent(task));
     }
 
     @Test
-    void testAwaitCompletionWithMaximumInterval() throws Exception {
+    void testAwaitCompletionWithMaximumInterval()
+        throws Exception
+    {
         TaskGroup group = new TaskGroup();
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), group, true);
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), group, true);
 
         group.addTask(task);
         group.close();
@@ -533,9 +621,12 @@ class TaskGroupTest {
     }
 
     @Test
-    void testAwaitCompletionTimeout() throws Exception {
+    void testAwaitCompletionTimeout()
+        throws Exception
+    {
         TaskGroup group = new TaskGroup();
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), group, true);
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), group, true);
 
         group.addTask(task);
         group.close();
@@ -550,10 +641,14 @@ class TaskGroupTest {
     }
 
     @Test
-    void testStatisticsTotalHandlingTime() throws Exception {
+    void testStatisticsTotalHandlingTime()
+        throws Exception
+    {
         TaskGroup group = new TaskGroup();
-        Task task1 = new Task("ACTION1", new TreeMap<>(), new TreeSet<>(), group, true);
-        Task task2 = new Task("ACTION2", new TreeMap<>(), new TreeSet<>(), group, true);
+        Task task1 = new Task("ACTION1", new TreeMap<>(),
+                              new TreeSet<>(), group, true);
+        Task task2 = new Task("ACTION2", new TreeMap<>(),
+                              new TreeSet<>(), group, true);
 
         group.addTask(task1);
         group.addTask(task2);
@@ -576,10 +671,14 @@ class TaskGroupTest {
     }
 
     @Test
-    void testStatisticsLongestHandlingTime() throws Exception {
+    void testStatisticsLongestHandlingTime()
+        throws Exception
+    {
         TaskGroup group = new TaskGroup();
-        Task task1 = new Task("ACTION1", new TreeMap<>(), new TreeSet<>(), group, true);
-        Task task2 = new Task("ACTION2", new TreeMap<>(), new TreeSet<>(), group, true);
+        Task task1 = new Task("ACTION1", new TreeMap<>(),
+                              new TreeSet<>(), group, true);
+        Task task2 = new Task("ACTION2", new TreeMap<>(),
+                              new TreeSet<>(), group, true);
 
         group.addTask(task1);
         group.addTask(task2);
@@ -592,7 +691,7 @@ class TaskGroupTest {
 
         task2.markScheduled();
         task2.beginHandling();
-        Thread.sleep(100); // Longer handling time
+        Thread.sleep(100);  // Longer handling time
         task2.succeeded();
 
         Map<TaskGroup.Statistic, Number> stats = group.getStatistics();
@@ -602,9 +701,12 @@ class TaskGroupTest {
     }
 
     @Test
-    void testStatisticsRoundTripTime() throws Exception {
+    void testStatisticsRoundTripTime()
+        throws Exception
+    {
         TaskGroup group = new TaskGroup();
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), group, true);
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), group, true);
 
         group.addTask(task);
         group.close();
@@ -621,9 +723,12 @@ class TaskGroupTest {
     }
 
     @Test
-    void testStatisticsLifespan() throws Exception {
+    void testStatisticsLifespan()
+        throws Exception
+    {
         TaskGroup group = new TaskGroup();
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), group, true);
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), group, true);
 
         Thread.sleep(50);
         group.addTask(task);
@@ -640,9 +745,12 @@ class TaskGroupTest {
     }
 
     @Test
-    void testStatisticsAllKeysPresent() throws Exception {
+    void testStatisticsAllKeysPresent()
+        throws Exception
+    {
         TaskGroup group = new TaskGroup();
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), group, true);
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), group, true);
 
         group.addTask(task);
         group.close();
@@ -670,12 +778,16 @@ class TaskGroupTest {
     }
 
     @Test
-    void testIsConcludingTaskForFirstFailure() throws Exception {
+    void testIsConcludingTaskForFirstFailure()
+        throws Exception
+    {
         TaskGroup group = new TaskGroup();
         group.setFastFail(false);
 
-        Task task1 = new Task("ACTION1", new TreeMap<>(), new TreeSet<>(), group, true);
-        Task task2 = new Task("ACTION2", new TreeMap<>(), new TreeSet<>(), group, true);
+        Task task1 = new Task("ACTION1", new TreeMap<>(),
+                              new TreeSet<>(), group, true);
+        Task task2 = new Task("ACTION2", new TreeMap<>(),
+                              new TreeSet<>(), group, true);
 
         group.addTask(task1);
         group.addTask(task2);
@@ -695,10 +807,14 @@ class TaskGroupTest {
     }
 
     @Test
-    void testGetSchedulingTime() throws Exception {
+    void testGetSchedulingTime()
+        throws Exception
+    {
         TaskGroup group = new TaskGroup();
-        Task task1 = new Task("ACTION1", new TreeMap<>(), new TreeSet<>(), group, true);
-        Task task2 = new Task("ACTION2", new TreeMap<>(), new TreeSet<>(), group, true);
+        Task task1 = new Task("ACTION1", new TreeMap<>(),
+                              new TreeSet<>(), group, true);
+        Task task2 = new Task("ACTION2", new TreeMap<>(),
+                              new TreeSet<>(), group, true);
 
         group.addTask(task1);
         group.addTask(task2);
@@ -713,9 +829,12 @@ class TaskGroupTest {
     }
 
     @Test
-    void testAddTaskWhenTaskAlreadyInGroup() throws Exception {
+    void testAddTaskWhenTaskAlreadyInGroup()
+        throws Exception
+    {
         TaskGroup group = new TaskGroup();
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), group, true);
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), group, true);
 
         group.addTask(task);
 
@@ -726,9 +845,12 @@ class TaskGroupTest {
     }
 
     @Test
-    void testTaskSucceededWithoutBeingStartedThrows() throws Exception {
+    void testTaskSucceededWithoutBeingStartedThrows()
+        throws Exception
+    {
         TaskGroup group = new TaskGroup();
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), group, true);
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), group, true);
 
         group.addTask(task);
         group.close();
@@ -736,13 +858,17 @@ class TaskGroupTest {
         task.markScheduled();
         // Call taskSucceeded directly without beginHandling
 
-        assertThrows(IllegalArgumentException.class, () -> group.taskSucceeded(task));
+        assertThrows(IllegalArgumentException.class,
+                     () -> group.taskSucceeded(task));
     }
 
     @Test
-    void testTaskFailedWithoutTaskBeingFailed() throws Exception {
+    void testTaskFailedWithoutTaskBeingFailed()
+        throws Exception
+    {
         TaskGroup group = new TaskGroup();
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), group, true);
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), group, true);
 
         group.addTask(task);
         group.close();
@@ -756,10 +882,14 @@ class TaskGroupTest {
     }
 
     @Test
-    void testGetSchedulingTimeBeforeAllTasksScheduled() throws Exception {
+    void testGetSchedulingTimeBeforeAllTasksScheduled()
+        throws Exception
+    {
         TaskGroup group = new TaskGroup();
-        Task task1 = new Task("ACTION1", new TreeMap<>(), new TreeSet<>(), group, true);
-        Task task2 = new Task("ACTION2", new TreeMap<>(), new TreeSet<>(), group, true);
+        Task task1 = new Task("ACTION1", new TreeMap<>(),
+                              new TreeSet<>(), group, true);
+        Task task2 = new Task("ACTION2", new TreeMap<>(),
+                              new TreeSet<>(), group, true);
 
         group.addTask(task1);
         group.addTask(task2);
@@ -770,27 +900,35 @@ class TaskGroupTest {
 
         // Get scheduling time before all tasks are scheduled
         long schedulingTime = group.getSchedulingTime();
-        assertTrue(schedulingTime >= 0, "Scheduling time should be non-negative");
+        assertTrue(schedulingTime >= 0,
+                   "Scheduling time should be non-negative");
     }
 
     @Test
-    void testIsFirstFailureWithNullTask() {
+    void testIsFirstFailureWithNullTask()
+    {
         TaskGroup group = new TaskGroup();
 
-        assertFalse(group.isFirstFailure(null), "Null task should not be first failure");
+        assertFalse(group.isFirstFailure(null),
+                    "Null task should not be first failure");
     }
 
     @Test
-    void testIsConcludingTaskWithNullTask() {
+    void testIsConcludingTaskWithNullTask()
+    {
         TaskGroup group = new TaskGroup();
 
-        assertFalse(group.isConcludingTask(null), "Null task should not be concluding task");
+        assertFalse(group.isConcludingTask(null),
+                    "Null task should not be concluding task");
     }
 
     @Test
-    void testGetUnscheduledTimeBeforeAnyScheduled() throws Exception {
+    void testGetUnscheduledTimeBeforeAnyScheduled()
+        throws Exception
+    {
         TaskGroup group = new TaskGroup();
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), group, true);
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), group, true);
 
         group.addTask(task);
         group.close();
@@ -803,16 +941,19 @@ class TaskGroupTest {
     }
 
     @Test
-    void testGetPendingTimeBeforeScheduled() {
+    void testGetPendingTimeBeforeScheduled()
+    {
         TaskGroup group = new TaskGroup();
 
         // No tasks scheduled yet
         long pendingTime = group.getPendingTime();
-        assertEquals(-1L, pendingTime, "Pending time should be -1 when no tasks scheduled");
+        assertEquals(-1L, pendingTime,
+                     "Pending time should be -1 when no tasks scheduled");
     }
 
     @Test
-    void testTaskGroupStatGetUnits() {
+    void testTaskGroupStatGetUnits()
+    {
         // Test getUnits() on TaskGroup.Stat enum
         assertEquals("ms", TaskGroup.Stat.openTime.getUnits());
         assertEquals("ms", TaskGroup.Stat.unscheduledTime.getUnits());
@@ -827,4 +968,3 @@ class TaskGroupTest {
         assertEquals("tasks", TaskGroup.Stat.failureCount.getUnits());
     }
 }
-

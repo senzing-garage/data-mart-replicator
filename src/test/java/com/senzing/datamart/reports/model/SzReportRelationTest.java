@@ -1,13 +1,13 @@
 package com.senzing.datamart.reports.model;
 
 import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.*;
 
-class SzReportRelationTest {
-
+class SzReportRelationTest
+{
     @Test
-    void testDefaultConstructor() {
+    void testDefaultConstructor()
+    {
         SzReportRelation relation = new SzReportRelation();
 
         assertNull(relation.getEntity());
@@ -18,7 +18,8 @@ class SzReportRelationTest {
     }
 
     @Test
-    void testSetAndGetEntity() {
+    void testSetAndGetEntity()
+    {
         SzReportRelation relation = new SzReportRelation();
         SzReportEntity entity = new SzReportEntity(100L, "Test");
 
@@ -30,7 +31,8 @@ class SzReportRelationTest {
     }
 
     @Test
-    void testSetAndGetRelatedEntity() {
+    void testSetAndGetRelatedEntity()
+    {
         SzReportRelation relation = new SzReportRelation();
         SzReportEntity related = new SzReportEntity(200L, "Related");
 
@@ -42,7 +44,8 @@ class SzReportRelationTest {
     }
 
     @Test
-    void testSetAndGetRelationType() {
+    void testSetAndGetRelationType()
+    {
         SzReportRelation relation = new SzReportRelation();
         relation.setRelationType(SzRelationType.POSSIBLE_MATCH);
 
@@ -50,7 +53,8 @@ class SzReportRelationTest {
     }
 
     @Test
-    void testSetAndGetMatchKey() {
+    void testSetAndGetMatchKey()
+    {
         SzReportRelation relation = new SzReportRelation();
         relation.setMatchKey("NAME+DOB");
 
@@ -58,7 +62,8 @@ class SzReportRelationTest {
     }
 
     @Test
-    void testSetAndGetPrinciple() {
+    void testSetAndGetPrinciple()
+    {
         SzReportRelation relation = new SzReportRelation();
         relation.setPrinciple("MFF");
 
@@ -66,13 +71,15 @@ class SzReportRelationTest {
     }
 
     @Test
-    void testEqualsWithSameReference() {
+    void testEqualsWithSameReference()
+    {
         SzReportRelation relation = createTestRelation();
         assertEquals(relation, relation);
     }
 
     @Test
-    void testEqualsWithEqualObjects() {
+    void testEqualsWithEqualObjects()
+    {
         SzReportRelation relation1 = createTestRelation();
         SzReportRelation relation2 = createTestRelation();
 
@@ -81,7 +88,8 @@ class SzReportRelationTest {
     }
 
     @Test
-    void testEqualsWithDifferentEntity() {
+    void testEqualsWithDifferentEntity()
+    {
         SzReportRelation relation1 = createTestRelation();
         SzReportRelation relation2 = createTestRelation();
         relation2.setEntity(new SzReportEntity(999L, "Different"));
@@ -90,7 +98,8 @@ class SzReportRelationTest {
     }
 
     @Test
-    void testEqualsWithDifferentRelatedEntity() {
+    void testEqualsWithDifferentRelatedEntity()
+    {
         SzReportRelation relation1 = createTestRelation();
         SzReportRelation relation2 = createTestRelation();
         relation2.setRelatedEntity(new SzReportEntity(999L, "Different"));
@@ -99,7 +108,8 @@ class SzReportRelationTest {
     }
 
     @Test
-    void testEqualsWithDifferentRelationType() {
+    void testEqualsWithDifferentRelationType()
+    {
         SzReportRelation relation1 = createTestRelation();
         SzReportRelation relation2 = createTestRelation();
         relation2.setRelationType(SzRelationType.DISCLOSED_RELATION);
@@ -108,7 +118,8 @@ class SzReportRelationTest {
     }
 
     @Test
-    void testEqualsWithDifferentMatchKey() {
+    void testEqualsWithDifferentMatchKey()
+    {
         SzReportRelation relation1 = createTestRelation();
         SzReportRelation relation2 = createTestRelation();
         relation2.setMatchKey("ADDRESS");
@@ -117,7 +128,8 @@ class SzReportRelationTest {
     }
 
     @Test
-    void testEqualsWithDifferentPrinciple() {
+    void testEqualsWithDifferentPrinciple()
+    {
         SzReportRelation relation1 = createTestRelation();
         SzReportRelation relation2 = createTestRelation();
         relation2.setPrinciple("MFS");
@@ -126,19 +138,22 @@ class SzReportRelationTest {
     }
 
     @Test
-    void testEqualsWithNull() {
+    void testEqualsWithNull()
+    {
         SzReportRelation relation = createTestRelation();
         assertNotEquals(null, relation);
     }
 
     @Test
-    void testEqualsWithDifferentClass() {
+    void testEqualsWithDifferentClass()
+    {
         SzReportRelation relation = createTestRelation();
         assertNotEquals(relation, "not a relation");
     }
 
     @Test
-    void testHashCodeConsistency() {
+    void testHashCodeConsistency()
+    {
         SzReportRelation relation1 = createTestRelation();
         SzReportRelation relation2 = createTestRelation();
 
@@ -146,7 +161,8 @@ class SzReportRelationTest {
     }
 
     @Test
-    void testToString() {
+    void testToString()
+    {
         SzReportRelation relation = createTestRelation();
         String result = relation.toString();
 
@@ -157,19 +173,22 @@ class SzReportRelationTest {
     }
 
     @Test
-    void testToStringWithNullValues() {
+    void testToStringWithNullValues()
+    {
         SzReportRelation relation = new SzReportRelation();
 
         assertDoesNotThrow(() -> relation.toString());
     }
 
     @Test
-    void testSerializable() {
+    void testSerializable()
+    {
         SzReportRelation relation = new SzReportRelation();
         assertTrue(relation instanceof java.io.Serializable);
     }
 
-    private SzReportRelation createTestRelation() {
+    private SzReportRelation createTestRelation()
+    {
         SzReportRelation relation = new SzReportRelation();
         relation.setEntity(new SzReportEntity(100L, "Entity1"));
         relation.setRelatedEntity(new SzReportEntity(200L, "Entity2"));

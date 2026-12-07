@@ -3,9 +3,7 @@ package com.senzing.listener.service.locking;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
-
 import java.time.Instant;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
@@ -14,15 +12,16 @@ import static org.junit.jupiter.api.Assertions.*;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @Execution(ExecutionMode.SAME_THREAD)
-class LockTokenTest {
-
+class LockTokenTest
+{
     // ========================================================================
     // Constructor Tests
     // ========================================================================
 
     @Test
     @Order(100)
-    void testConstructorWithProcessScope() {
+    void testConstructorWithProcessScope()
+    {
         LockToken token = new LockToken(LockScope.PROCESS);
         assertNotNull(token);
         assertEquals(LockScope.PROCESS, token.getScope());
@@ -30,7 +29,8 @@ class LockTokenTest {
 
     @Test
     @Order(200)
-    void testConstructorWithLocalhostScope() {
+    void testConstructorWithLocalhostScope()
+    {
         LockToken token = new LockToken(LockScope.LOCALHOST);
         assertNotNull(token);
         assertEquals(LockScope.LOCALHOST, token.getScope());
@@ -38,7 +38,8 @@ class LockTokenTest {
 
     @Test
     @Order(300)
-    void testConstructorWithClusterScope() {
+    void testConstructorWithClusterScope()
+    {
         LockToken token = new LockToken(LockScope.CLUSTER);
         assertNotNull(token);
         assertEquals(LockScope.CLUSTER, token.getScope());
@@ -46,7 +47,8 @@ class LockTokenTest {
 
     @Test
     @Order(400)
-    void testConstructorWithNullScopeThrows() {
+    void testConstructorWithNullScopeThrows()
+    {
         assertThrows(NullPointerException.class, () -> new LockToken(null));
     }
 
@@ -56,7 +58,8 @@ class LockTokenTest {
 
     @Test
     @Order(500)
-    void testTokenIdIsUnique() {
+    void testTokenIdIsUnique()
+    {
         LockToken token1 = new LockToken(LockScope.PROCESS);
         LockToken token2 = new LockToken(LockScope.PROCESS);
         LockToken token3 = new LockToken(LockScope.PROCESS);
@@ -68,14 +71,16 @@ class LockTokenTest {
 
     @Test
     @Order(600)
-    void testTokenIdIsPositive() {
+    void testTokenIdIsPositive()
+    {
         LockToken token = new LockToken(LockScope.PROCESS);
         assertTrue(token.getTokenId() > 0);
     }
 
     @Test
     @Order(700)
-    void testTokenIdsAreSequential() {
+    void testTokenIdsAreSequential()
+    {
         LockToken token1 = new LockToken(LockScope.PROCESS);
         LockToken token2 = new LockToken(LockScope.PROCESS);
         // Token IDs should be increasing
@@ -88,14 +93,16 @@ class LockTokenTest {
 
     @Test
     @Order(800)
-    void testGetScope() {
+    void testGetScope()
+    {
         LockToken token = new LockToken(LockScope.CLUSTER);
         assertEquals(LockScope.CLUSTER, token.getScope());
     }
 
     @Test
     @Order(900)
-    void testGetTimestamp() {
+    void testGetTimestamp()
+    {
         Instant before = Instant.now();
         LockToken token = new LockToken(LockScope.PROCESS);
         Instant after = Instant.now();
@@ -108,7 +115,8 @@ class LockTokenTest {
 
     @Test
     @Order(1000)
-    void testGetProcessKey() {
+    void testGetProcessKey()
+    {
         LockToken token = new LockToken(LockScope.PROCESS);
         String processKey = token.getProcessKey();
         assertNotNull(processKey);
@@ -119,7 +127,8 @@ class LockTokenTest {
 
     @Test
     @Order(1100)
-    void testGetHostKey() {
+    void testGetHostKey()
+    {
         LockToken token = new LockToken(LockScope.PROCESS);
         String hostKey = token.getHostKey();
         assertNotNull(hostKey);
@@ -128,7 +137,8 @@ class LockTokenTest {
 
     @Test
     @Order(1200)
-    void testGetTokenKey() {
+    void testGetTokenKey()
+    {
         LockToken token = new LockToken(LockScope.PROCESS);
         String tokenKey = token.getTokenKey();
         assertNotNull(tokenKey);
@@ -139,10 +149,12 @@ class LockTokenTest {
 
     @Test
     @Order(1300)
-    void testGetTokenKeyContainsAllParts() {
+    void testGetTokenKeyContainsAllParts()
+    {
         LockToken token = new LockToken(LockScope.LOCALHOST);
         String tokenKey = token.getTokenKey();
-        // Token key format: [tokenId#scope#timestamp] @ [processKey] @ [hostKey]
+        // Token key format:
+        // [tokenId#scope#timestamp] @ [processKey] @ [hostKey]
         assertTrue(tokenKey.contains("@"));
         assertTrue(tokenKey.contains("LOCALHOST"));
         assertTrue(tokenKey.contains("["));
@@ -155,28 +167,32 @@ class LockTokenTest {
 
     @Test
     @Order(1400)
-    void testEqualsWithSameInstance() {
+    void testEqualsWithSameInstance()
+    {
         LockToken token = new LockToken(LockScope.PROCESS);
         assertEquals(token, token);
     }
 
     @Test
     @Order(1500)
-    void testEqualsWithNull() {
+    void testEqualsWithNull()
+    {
         LockToken token = new LockToken(LockScope.PROCESS);
         assertNotEquals(null, token);
     }
 
     @Test
     @Order(1600)
-    void testEqualsWithDifferentClass() {
+    void testEqualsWithDifferentClass()
+    {
         LockToken token = new LockToken(LockScope.PROCESS);
         assertNotEquals("some string", token);
     }
 
     @Test
     @Order(1700)
-    void testEqualsWithDifferentTokens() {
+    void testEqualsWithDifferentTokens()
+    {
         LockToken token1 = new LockToken(LockScope.PROCESS);
         LockToken token2 = new LockToken(LockScope.PROCESS);
         // Different tokens should not be equal (they have different token IDs)
@@ -185,7 +201,8 @@ class LockTokenTest {
 
     @Test
     @Order(1800)
-    void testEqualsWithDifferentScopes() {
+    void testEqualsWithDifferentScopes()
+    {
         LockToken token1 = new LockToken(LockScope.PROCESS);
         LockToken token2 = new LockToken(LockScope.CLUSTER);
         assertNotEquals(token1, token2);
@@ -193,7 +210,8 @@ class LockTokenTest {
 
     @Test
     @Order(1900)
-    void testHashCodeConsistency() {
+    void testHashCodeConsistency()
+    {
         LockToken token = new LockToken(LockScope.PROCESS);
         int hash1 = token.hashCode();
         int hash2 = token.hashCode();
@@ -202,10 +220,12 @@ class LockTokenTest {
 
     @Test
     @Order(2000)
-    void testHashCodeDiffersForDifferentTokens() {
+    void testHashCodeDiffersForDifferentTokens()
+    {
         LockToken token1 = new LockToken(LockScope.PROCESS);
         LockToken token2 = new LockToken(LockScope.PROCESS);
-        // Hash codes may differ for different tokens (not guaranteed but likely)
+        // Hash codes may differ for different
+        // tokens (not guaranteed but likely)
         // At minimum, the tokens themselves should be different
         assertNotEquals(token1, token2);
     }
@@ -216,14 +236,16 @@ class LockTokenTest {
 
     @Test
     @Order(2100)
-    void testToStringReturnsTokenKey() {
+    void testToStringReturnsTokenKey()
+    {
         LockToken token = new LockToken(LockScope.PROCESS);
         assertEquals(token.getTokenKey(), token.toString());
     }
 
     @Test
     @Order(2200)
-    void testToStringIsNotEmpty() {
+    void testToStringIsNotEmpty()
+    {
         LockToken token = new LockToken(LockScope.CLUSTER);
         String str = token.toString();
         assertNotNull(str);
@@ -236,7 +258,8 @@ class LockTokenTest {
 
     @Test
     @Order(2300)
-    void testMultipleTokensHaveUniqueTokenKeys() {
+    void testMultipleTokensHaveUniqueTokenKeys()
+    {
         LockToken token1 = new LockToken(LockScope.PROCESS);
         LockToken token2 = new LockToken(LockScope.PROCESS);
         LockToken token3 = new LockToken(LockScope.LOCALHOST);
@@ -248,7 +271,8 @@ class LockTokenTest {
 
     @Test
     @Order(2400)
-    void testTokensCreatedRapidlyStillUnique() {
+    void testTokensCreatedRapidlyStillUnique()
+    {
         LockToken[] tokens = new LockToken[100];
         for (int i = 0; i < tokens.length; i++) {
             tokens[i] = new LockToken(LockScope.PROCESS);
@@ -258,7 +282,7 @@ class LockTokenTest {
         for (int i = 0; i < tokens.length; i++) {
             for (int j = i + 1; j < tokens.length; j++) {
                 assertNotEquals(tokens[i].getTokenId(), tokens[j].getTokenId(),
-                        "Token IDs should be unique");
+                                "Token IDs should be unique");
             }
         }
     }
@@ -269,7 +293,8 @@ class LockTokenTest {
 
     @Test
     @Order(2500)
-    void testProcessKeyContainsPid() {
+    void testProcessKeyContainsPid()
+    {
         LockToken token = new LockToken(LockScope.PROCESS);
         String processKey = token.getProcessKey();
         // Process key starts with the PID
@@ -279,7 +304,8 @@ class LockTokenTest {
 
     @Test
     @Order(2600)
-    void testSameProcessKeyForMultipleTokens() {
+    void testSameProcessKeyForMultipleTokens()
+    {
         LockToken token1 = new LockToken(LockScope.PROCESS);
         LockToken token2 = new LockToken(LockScope.PROCESS);
         // Process key should be the same for tokens created in the same process
@@ -288,7 +314,8 @@ class LockTokenTest {
 
     @Test
     @Order(2700)
-    void testSameHostKeyForMultipleTokens() {
+    void testSameHostKeyForMultipleTokens()
+    {
         LockToken token1 = new LockToken(LockScope.PROCESS);
         LockToken token2 = new LockToken(LockScope.PROCESS);
         // Host key should be the same for tokens created on the same host
@@ -301,14 +328,17 @@ class LockTokenTest {
 
     @Test
     @Order(2800)
-    void testEqualsWithSameTokenIdDifferentTimestamp() throws Exception {
+    void testEqualsWithSameTokenIdDifferentTimestamp()
+        throws Exception
+    {
         LockToken token1 = new LockToken(LockScope.PROCESS);
         // Small delay to ensure different timestamp
         Thread.sleep(2);
         LockToken token2 = new LockToken(LockScope.PROCESS);
 
         // Use reflection to set token2's tokenId to match token1's
-        java.lang.reflect.Field tokenIdField = LockToken.class.getDeclaredField("tokenId");
+        java.lang.reflect.Field tokenIdField
+            = LockToken.class.getDeclaredField("tokenId");
         tokenIdField.setAccessible(true);
         tokenIdField.set(token2, token1.getTokenId());
 
@@ -319,20 +349,25 @@ class LockTokenTest {
 
     @Test
     @Order(2900)
-    void testEqualsWithIdenticalFieldsViaReflection() throws Exception {
+    void testEqualsWithIdenticalFieldsViaReflection()
+        throws Exception
+    {
         LockToken token1 = new LockToken(LockScope.PROCESS);
         LockToken token2 = new LockToken(LockScope.PROCESS);
 
         // Use reflection to make token2 identical to token1
-        java.lang.reflect.Field tokenIdField = LockToken.class.getDeclaredField("tokenId");
+        java.lang.reflect.Field tokenIdField
+            = LockToken.class.getDeclaredField("tokenId");
         tokenIdField.setAccessible(true);
         tokenIdField.set(token2, token1.getTokenId());
 
-        java.lang.reflect.Field timestampField = LockToken.class.getDeclaredField("timestamp");
+        java.lang.reflect.Field timestampField
+            = LockToken.class.getDeclaredField("timestamp");
         timestampField.setAccessible(true);
         timestampField.set(token2, token1.getTimestamp());
 
-        java.lang.reflect.Field tokenKeyField = LockToken.class.getDeclaredField("tokenKey");
+        java.lang.reflect.Field tokenKeyField
+            = LockToken.class.getDeclaredField("tokenKey");
         tokenKeyField.setAccessible(true);
         tokenKeyField.set(token2, token1.getTokenKey());
 
@@ -343,21 +378,26 @@ class LockTokenTest {
 
     @Test
     @Order(3000)
-    void testEqualsWithSameTokenIdAndTimestampDifferentProcessKey() throws Exception {
+    void testEqualsWithSameTokenIdAndTimestampDifferentProcessKey()
+        throws Exception
+    {
         LockToken token1 = new LockToken(LockScope.PROCESS);
         LockToken token2 = new LockToken(LockScope.PROCESS);
 
         // Use reflection to make tokenId and timestamp match
-        java.lang.reflect.Field tokenIdField = LockToken.class.getDeclaredField("tokenId");
+        java.lang.reflect.Field tokenIdField
+            = LockToken.class.getDeclaredField("tokenId");
         tokenIdField.setAccessible(true);
         tokenIdField.set(token2, token1.getTokenId());
 
-        java.lang.reflect.Field timestampField = LockToken.class.getDeclaredField("timestamp");
+        java.lang.reflect.Field timestampField
+            = LockToken.class.getDeclaredField("timestamp");
         timestampField.setAccessible(true);
         timestampField.set(token2, token1.getTimestamp());
 
         // Modify processKey to be different
-        java.lang.reflect.Field processKeyField = LockToken.class.getDeclaredField("processKey");
+        java.lang.reflect.Field processKeyField
+            = LockToken.class.getDeclaredField("processKey");
         processKeyField.setAccessible(true);
         processKeyField.set(token2, "DIFFERENT_PROCESS_KEY");
 
@@ -367,23 +407,28 @@ class LockTokenTest {
 
     @Test
     @Order(3100)
-    void testEqualsWithSameTokenIdTimestampProcessKeyDifferentHostKey() throws Exception {
+    void testEqualsWithSameTokenIdTimestampProcessKeyDifferentHostKey()
+        throws Exception
+    {
         LockToken token1 = new LockToken(LockScope.PROCESS);
         LockToken token2 = new LockToken(LockScope.PROCESS);
 
         // Use reflection to make tokenId, timestamp, and processKey match
-        java.lang.reflect.Field tokenIdField = LockToken.class.getDeclaredField("tokenId");
+        java.lang.reflect.Field tokenIdField
+            = LockToken.class.getDeclaredField("tokenId");
         tokenIdField.setAccessible(true);
         tokenIdField.set(token2, token1.getTokenId());
 
-        java.lang.reflect.Field timestampField = LockToken.class.getDeclaredField("timestamp");
+        java.lang.reflect.Field timestampField
+            = LockToken.class.getDeclaredField("timestamp");
         timestampField.setAccessible(true);
         timestampField.set(token2, token1.getTimestamp());
 
         // processKey is static, so it's already the same
 
         // Modify hostKey to be different
-        java.lang.reflect.Field hostKeyField = LockToken.class.getDeclaredField("hostKey");
+        java.lang.reflect.Field hostKeyField
+            = LockToken.class.getDeclaredField("hostKey");
         hostKeyField.setAccessible(true);
         hostKeyField.set(token2, "DIFFERENT_HOST_KEY");
 
@@ -393,21 +438,26 @@ class LockTokenTest {
 
     @Test
     @Order(3200)
-    void testEqualsWithAllFieldsMatchingExceptTokenKey() throws Exception {
+    void testEqualsWithAllFieldsMatchingExceptTokenKey()
+        throws Exception
+    {
         LockToken token1 = new LockToken(LockScope.PROCESS);
         LockToken token2 = new LockToken(LockScope.PROCESS);
 
         // Use reflection to make all fields match except tokenKey
-        java.lang.reflect.Field tokenIdField = LockToken.class.getDeclaredField("tokenId");
+        java.lang.reflect.Field tokenIdField
+            = LockToken.class.getDeclaredField("tokenId");
         tokenIdField.setAccessible(true);
         tokenIdField.set(token2, token1.getTokenId());
 
-        java.lang.reflect.Field timestampField = LockToken.class.getDeclaredField("timestamp");
+        java.lang.reflect.Field timestampField
+            = LockToken.class.getDeclaredField("timestamp");
         timestampField.setAccessible(true);
         timestampField.set(token2, token1.getTimestamp());
 
         // Modify tokenKey to be different
-        java.lang.reflect.Field tokenKeyField = LockToken.class.getDeclaredField("tokenKey");
+        java.lang.reflect.Field tokenKeyField
+            = LockToken.class.getDeclaredField("tokenKey");
         tokenKeyField.setAccessible(true);
         tokenKeyField.set(token2, "DIFFERENT_TOKEN_KEY");
 

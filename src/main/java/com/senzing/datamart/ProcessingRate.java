@@ -3,11 +3,9 @@ package com.senzing.datamart;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
-
 import javax.json.Json;
 import javax.json.JsonObject;
 import javax.json.JsonObjectBuilder;
-
 import com.senzing.listener.service.scheduling.AbstractSchedulingService;
 
 /**
@@ -51,7 +49,7 @@ public enum ProcessingRate
      * <code>{@value}</code>.
      */
     private static final long LEISURELY_FOLLOW_UP_DELAY
-            = AbstractSchedulingService.DEFAULT_FOLLOW_UP_DELAY * 5;
+        = AbstractSchedulingService.DEFAULT_FOLLOW_UP_DELAY * 5;
 
     /**
      * The {@linkplain AbstractSchedulingService#FOLLOW_UP_TIMEOUT_KEY
@@ -59,7 +57,7 @@ public enum ProcessingRate
      * value is <code>{@value}</code>.
      */
     private static final long LEISURELY_FOLLOW_UP_TIMEOUT
-            = AbstractSchedulingService.DEFAULT_FOLLOW_UP_TIMEOUT * 5;
+        = AbstractSchedulingService.DEFAULT_FOLLOW_UP_TIMEOUT * 5;
 
     /**
      * The {@linkplain SzReplicatorService#REPORT_UPDATE_PERIOD_KEY replicator
@@ -67,7 +65,7 @@ public enum ProcessingRate
      * is <code>{@value}</code>.
      */
     private static final long LEISURELY_REPORT_UPDATE_PERIOD
-            = SzReplicatorService.DEFAULT_REPORT_UPDATE_PERIOD * 5;
+        = SzReplicatorService.DEFAULT_REPORT_UPDATE_PERIOD * 5;
 
     /**
      * The {@linkplain AbstractSchedulingService#FOLLOW_UP_DELAY_KEY scheduling
@@ -75,7 +73,7 @@ public enum ProcessingRate
      * <code>{@value}</code>.
      */
     private static final long STANDARD_FOLLOW_UP_DELAY
-            = AbstractSchedulingService.DEFAULT_FOLLOW_UP_DELAY;
+        = AbstractSchedulingService.DEFAULT_FOLLOW_UP_DELAY;
 
     /**
      * The {@linkplain AbstractSchedulingService#FOLLOW_UP_TIMEOUT_KEY
@@ -83,7 +81,7 @@ public enum ProcessingRate
      * value is <code>{@value}</code>.
      */
     private static final long STANDARD_FOLLOW_UP_TIMEOUT
-            = AbstractSchedulingService.DEFAULT_FOLLOW_UP_TIMEOUT;
+        = AbstractSchedulingService.DEFAULT_FOLLOW_UP_TIMEOUT;
 
     /**
      * The {@linkplain SzReplicatorService#REPORT_UPDATE_PERIOD_KEY replicator
@@ -91,7 +89,7 @@ public enum ProcessingRate
      * <code>{@value}</code>.
      */
     private static final long STANDARD_REPORT_UPDATE_PERIOD
-            = SzReplicatorService.DEFAULT_REPORT_UPDATE_PERIOD;
+        = SzReplicatorService.DEFAULT_REPORT_UPDATE_PERIOD;
 
     /**
      * The {@linkplain AbstractSchedulingService#FOLLOW_UP_DELAY_KEY scheduling
@@ -117,52 +115,52 @@ public enum ProcessingRate
     static
     {
         ProcessingRate[] values = ProcessingRate.values();
-        for (ProcessingRate value : values)
-        {
+        for (ProcessingRate value : values) {
             value.schedulingOptions = new LinkedHashMap<>();
             value.replicatorOptions = new LinkedHashMap<>();
 
             switch (value) {
-            case LEISURELY:
-                value.schedulingOptions.put(
+                case LEISURELY:
+                    value.schedulingOptions.put(
                         AbstractSchedulingService.FOLLOW_UP_DELAY_KEY,
                         LEISURELY_FOLLOW_UP_DELAY);
-                value.schedulingOptions.put(
+                    value.schedulingOptions.put(
                         AbstractSchedulingService.FOLLOW_UP_TIMEOUT_KEY,
                         LEISURELY_FOLLOW_UP_TIMEOUT);
-                value.replicatorOptions.put(
+                    value.replicatorOptions.put(
                         SzReplicatorService.REPORT_UPDATE_PERIOD_KEY,
                         LEISURELY_REPORT_UPDATE_PERIOD);
-                break;
-            case STANDARD:
-                value.schedulingOptions.put(
+                    break;
+                case STANDARD:
+                    value.schedulingOptions.put(
                         AbstractSchedulingService.FOLLOW_UP_DELAY_KEY,
                         STANDARD_FOLLOW_UP_DELAY);
-                value.schedulingOptions.put(
+                    value.schedulingOptions.put(
                         AbstractSchedulingService.FOLLOW_UP_TIMEOUT_KEY,
                         STANDARD_FOLLOW_UP_TIMEOUT);
-                value.replicatorOptions.put(
+                    value.replicatorOptions.put(
                         SzReplicatorService.REPORT_UPDATE_PERIOD_KEY,
                         STANDARD_REPORT_UPDATE_PERIOD);
-                break;
-            case AGGRESSIVE:
-                value.schedulingOptions.put(
+                    break;
+                case AGGRESSIVE:
+                    value.schedulingOptions.put(
                         AbstractSchedulingService.FOLLOW_UP_DELAY_KEY,
                         AGGRESSIVE_FOLLOW_UP_DELAY);
-                value.schedulingOptions.put(
+                    value.schedulingOptions.put(
                         AbstractSchedulingService.FOLLOW_UP_TIMEOUT_KEY,
                         AGGRESSIVE_FOLLOW_UP_TIMEOUT);
-                value.replicatorOptions.put(
+                    value.replicatorOptions.put(
                         SzReplicatorService.REPORT_UPDATE_PERIOD_KEY,
                         AGGRESSIVE_REPORT_UPDATE_PERIOD);
-                break;
-            default:
-                throw new IllegalStateException("Unhandled value: " + value);
+                    break;
+                default:
+                    throw new IllegalStateException("Unhandled value: "
+                                                    + value);
             }
-            value.schedulingOptions = Collections
-                    .unmodifiableMap(value.schedulingOptions);
-            value.replicatorOptions = Collections
-                    .unmodifiableMap(value.replicatorOptions);
+            value.schedulingOptions
+                = Collections.unmodifiableMap(value.schedulingOptions);
+            value.replicatorOptions
+                = Collections.unmodifiableMap(value.replicatorOptions);
         }
     }
 
@@ -171,11 +169,11 @@ public enum ProcessingRate
      * with the options described by the specified {@link JsonObject}. This
      * method will <b>not</b> replace existing options specified in the
      * specified {@link JsonObject}.
-     * 
+     *
      * @param options The {@link JsonObject} describing the original options, or
      *                <code>null</code> if a new {@link JsonObject} should be
      *                created.
-     * 
+     *
      * @return The {@link JsonObject} describing the merged options.
      */
     public JsonObject mergeSchedulingServiceOptions(JsonObject options)
@@ -189,25 +187,24 @@ public enum ProcessingRate
      * method will <b>optionally</b> replace existing options specified in the
      * specified {@link JsonObject} depending on the specified
      * <code>overwrite</code> parameter.
-     * 
+     *
      * @param options The {@link JsonObject} describing the original options, or
      *                <code>null</code> if a new {@link JsonObject} should be
      *                created.
-     * 
+     *
      * @param overwrite <code>true</code> if existing options should be
      *                  overwritten, otherwise <code>false</code>.
-     * 
+     *
      * @return The {@link JsonObject} describing the merged options.
      */
     public JsonObject mergeSchedulingServiceOptions(JsonObject options,
                                                     boolean overwrite)
     {
-        JsonObjectBuilder job = (options == null) ? Json.createObjectBuilder()
-                : Json.createObjectBuilder(options);
+        JsonObjectBuilder job = (options == null)
+            ? Json.createObjectBuilder() : Json.createObjectBuilder(options);
 
         this.schedulingOptions.forEach((key, value) -> {
-            if (overwrite || options == null || !options.containsKey(key))
-            {
+            if (overwrite || options == null || !options.containsKey(key)) {
                 job.add(key, value);
             }
         });
@@ -219,18 +216,17 @@ public enum ProcessingRate
      * Adds the {@link AbstractSchedulingService} options from this instance to
      * the specified {@link JsonObjectBuilder}, overwriting an options with the
      * same value that may already exist.
-     * 
+     *
      * @param builder The {@link JsonObjectBuilder} for building the options, or
      *                <code>null</code> if a new {@link JsonObjectBuilder}
      *                should be created.
-     * 
+     *
      * @return The {@link JsonObjectBuilder} that was modified.
      */
     public JsonObjectBuilder addSchedulingServiceOptions(
             JsonObjectBuilder builder)
     {
-        if (builder == null)
-        {
+        if (builder == null) {
             builder = Json.createObjectBuilder();
         }
 
@@ -248,11 +244,11 @@ public enum ProcessingRate
      * with the options described by the specified {@link JsonObject}. This
      * method will <b>not</b> replace existing options specified in the
      * specified {@link JsonObject}.
-     * 
+     *
      * @param options The {@link JsonObject} describing the original options, or
      *                <code>null</code> if a new {@link JsonObject} should be
      *                created.
-     * 
+     *
      * @return The {@link JsonObject} describing the merged options.
      */
     public JsonObject mergeReplicatorServiceOptions(JsonObject options)
@@ -266,25 +262,24 @@ public enum ProcessingRate
      * will <b>optionally</b> replace existing options specified in the
      * specified {@link JsonObject} depending on the specified
      * <code>overwrite</code> parameter.
-     * 
+     *
      * @param options The {@link JsonObject} describing the original options, or
      *                <code>null</code> if a new {@link JsonObject} should be
      *                created.
-     * 
+     *
      * @param overwrite <code>true</code> if existing options should be
      *                  overwritten, otherwise <code>false</code>.
-     * 
+     *
      * @return The {@link JsonObject} describing the merged options.
      */
     public JsonObject mergeReplicatorServiceOptions(JsonObject options,
                                                     boolean overwrite)
     {
-        JsonObjectBuilder job = (options == null) ? Json.createObjectBuilder()
-                : Json.createObjectBuilder(options);
+        JsonObjectBuilder job = (options == null)
+            ? Json.createObjectBuilder() : Json.createObjectBuilder(options);
 
         this.replicatorOptions.forEach((key, value) -> {
-            if (overwrite || options == null || !options.containsKey(key))
-            {
+            if (overwrite || options == null || !options.containsKey(key)) {
                 job.add(key, value);
             }
         });
@@ -296,18 +291,17 @@ public enum ProcessingRate
      * Adds the {@link AbstractSchedulingService} options from this instance to
      * the specified {@link JsonObjectBuilder}, overwriting an options with the
      * same value that may already exist.
-     * 
+     *
      * @param builder The {@link JsonObjectBuilder} for building the options, or
      *                <code>null</code> if a new {@link JsonObjectBuilder}
      *                should be created.
-     * 
+     *
      * @return The {@link JsonObjectBuilder} that was modified.
      */
     public JsonObjectBuilder addReplicatorServiceOptions(
             JsonObjectBuilder builder)
     {
-        if (builder == null)
-        {
+        if (builder == null) {
             builder = Json.createObjectBuilder();
         }
 
@@ -319,5 +313,4 @@ public enum ProcessingRate
 
         return builder;
     }
-
 }

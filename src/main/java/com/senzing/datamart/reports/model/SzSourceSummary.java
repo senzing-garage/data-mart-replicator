@@ -40,8 +40,7 @@ public class SzSourceSummary implements Serializable
      * {@link SzCrossSourceSummary} values describing the cross summary
      * statistics for that data source.
      */
-    private SortedMap<String, SzCrossSourceSummary>
-        crossSummaries = null;
+    private SortedMap<String, SzCrossSourceSummary> crossSummaries = null;
 
     /**
      * Default constructor.
@@ -94,7 +93,7 @@ public class SzSourceSummary implements Serializable
      * Gets number of entities having at least one record from the data source.
      *
      * @return The number of entities having at least one record from the data
-     *             source.
+     *         source.
      */
     public long getEntityCount()
     {
@@ -138,7 +137,7 @@ public class SzSourceSummary implements Serializable
      * data source that are effectively unique (not duplicated).
      *
      * @return The number of records from this data source that did not match a
-     *             record from the same data source.
+     *         record from the same data source.
      */
     public long getUnmatchedRecordCount()
     {
@@ -164,8 +163,8 @@ public class SzSourceSummary implements Serializable
      * versus every data source (including itself).
      *
      * @return The {@link List} of {@link SzCrossSourceSummary} instances
-     *             describing the summary statistics between the associated data
-     *             source versus every data source (including itself).
+     *         describing the summary statistics between the associated data
+     *         source versus every data source (including itself).
      */
     public List<SzCrossSourceSummary> getCrossSourceSummaries()
     {
@@ -189,9 +188,8 @@ public class SzSourceSummary implements Serializable
         if (crossSummaries != null) {
             crossSummaries.forEach(summary -> {
                 if (summary != null) {
-                    this.crossSummaries.put(
-                        summary.getVersusDataSource(),
-                        summary);
+                    this.crossSummaries.put(summary.getVersusDataSource(),
+                                            summary);
                 }
             });
         }
@@ -209,12 +207,9 @@ public class SzSourceSummary implements Serializable
     public void addCrossSourceSummary(
             SzCrossSourceSummary crossSummary)
     {
-        if (crossSummary == null) {
-            return;
-        }
-        this.crossSummaries.put(
-            crossSummary.getVersusDataSource(),
-            crossSummary);
+        if (crossSummary == null) return;
+        this.crossSummaries.put(crossSummary.getVersusDataSource(),
+                                crossSummary);
     }
 
     /**
@@ -250,10 +245,9 @@ public class SzSourceSummary implements Serializable
         return "dataSource=[ " + this.getDataSource()
             + " ], recordCount=[ " + this.getRecordCount()
             + " ], entityCount=[ " + this.getEntityCount()
-            + " ], unmatchedRecordCount=[ "
-            + this.getUnmatchedRecordCount()
-            + " ], crossSourceSummaries=[ "
-            + this.getCrossSourceSummaries() + " ]";
+            + " ], unmatchedRecordCount=[ " + this.getUnmatchedRecordCount()
+            + " ], crossSourceSummaries=[ " + this.getCrossSourceSummaries()
+            + " ]";
     }
 
     /**
@@ -265,10 +259,8 @@ public class SzSourceSummary implements Serializable
     @Override
     public int hashCode()
     {
-        return Objects.hash(dataSource, entityCount,
-                            recordCount,
-                            unmatchedRecordCount,
-                            crossSummaries);
+        return Objects.hash(dataSource, entityCount, recordCount,
+                            unmatchedRecordCount, crossSummaries);
     }
 
     /**
@@ -279,29 +271,20 @@ public class SzSourceSummary implements Serializable
      * @param obj The object to compare with.
      *
      * @return <code>true</code> if the specified parameter is an instance of
-     *                           the same class with equivalent properties,
-     *                           otherwise <code>false</code>.
+     *         the same class with equivalent
+     *         properties, otherwise <code>false</code>.
      */
     @Override
     public boolean equals(Object obj)
     {
-        if (obj == null) {
-            return false;
-        }
-        if (this == obj) {
-            return true;
-        }
-        if (this.getClass() != obj.getClass()) {
-            return false;
-        }
+        if (obj == null) return false;
+        if (this == obj) return true;
+        if (this.getClass() != obj.getClass()) return false;
         SzSourceSummary other = (SzSourceSummary) obj;
-        return Objects.equals(this.dataSource,
-                    other.dataSource)
-                && this.entityCount == other.entityCount
-                && this.recordCount == other.recordCount
-                && this.unmatchedRecordCount
-                    == other.unmatchedRecordCount
-                && Objects.equals(this.crossSummaries,
-                    other.crossSummaries);
+        return Objects.equals(this.dataSource, other.dataSource)
+            && this.entityCount == other.entityCount
+            && this.recordCount == other.recordCount
+            && this.unmatchedRecordCount == other.unmatchedRecordCount
+            && Objects.equals(this.crossSummaries, other.crossSummaries);
     }
 }

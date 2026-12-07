@@ -1,21 +1,18 @@
 package com.senzing.datamart;
 
 import static java.util.Objects.requireNonNull;
-
 import java.io.File;
-
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-
 import static com.senzing.text.TextUtilities.urlDecodeUtf8;
 import static com.senzing.text.TextUtilities.urlEncodeUtf8;
 
 /**
  * Represents a SQLite database connection URI.
- * 
+ *
  * <p>
  * <b>NOTE:</b> The Senzing environment initialization settings support Windows
  * file paths in the SQLite URI that contain back-slashes as file separators as
@@ -88,9 +85,8 @@ public class SQLiteUri extends ConnectionUri
      * </ul>
      */
     public static final Set<String> SUPPORTED_FORMATS
-        = Collections.unmodifiableSet(Set.of(
-            SUPPORTED_FORMAT_1, SUPPORTED_FORMAT_2,
-            SUPPORTED_FORMAT_3));
+        = Collections.unmodifiableSet(
+            Set.of(SUPPORTED_FORMAT_1, SUPPORTED_FORMAT_2, SUPPORTED_FORMAT_3));
     /**
      * The {@link File} for the SQLite database.
      */
@@ -115,27 +111,23 @@ public class SQLiteUri extends ConnectionUri
     /**
      * Strips the query options {@link Map} of the {@link #MODE_KEY} key if its
      * value is {@link #MEMORY_MODE}.
-     * 
+     *
      * @param queryOptions The query options, or <code>null</code> if none.
-     * 
+     *
      * @return The modified query options {@link Map} of {@link String} keys to
-     *             {@link String} values with the {@link #MODE_KEY} possibly
-     *             removed.
+     *         {@link String} values with the {@link #MODE_KEY} possibly
+     *         removed.
      */
     private static Map<String, String> stripMemoryOption(
             Map<String, String> queryOptions)
     {
-        if (queryOptions == null) {
-            return null;
-        }
+        if (queryOptions == null) return null;
 
         // get the mode
         String mode = queryOptions.get(MODE_KEY);
 
         // check if the mode is memory
-        if (!MEMORY_MODE.equals(mode)) {
-            return queryOptions;
-        }
+        if (!MEMORY_MODE.equals(mode)) return queryOptions;
 
         // create the result map
         Map<String, String> result = new LinkedHashMap<>();
@@ -167,7 +159,7 @@ public class SQLiteUri extends ConnectionUri
      * @param queryOptions The optional {@link Map} of {@link String} query
      *                     parameter keys to {@link String} query parameter
      *                     values, or <code>null</code> if no parameters.
-     * 
+     *
      * @throws IllegalArgumentException If the query options specify a
      *                                  {@linkplain #MODE_KEY mode} other than
      *                                  {@linkplain #MEMORY_MODE memory mode}.
@@ -175,13 +167,13 @@ public class SQLiteUri extends ConnectionUri
     public SQLiteUri(Map<String, String> queryOptions)
     {
         super(SCHEME_PREFIX, stripMemoryOption(queryOptions));
-        if (queryOptions != null && queryOptions.containsKey(MODE_KEY)
-                && !MEMORY_MODE.equalsIgnoreCase(queryOptions.get(MODE_KEY))) {
-            throw new IllegalArgumentException(
-                    "Can only specify " + MODE_KEY + "="
-                    + MEMORY_MODE + " query option if "
-                    + "constructing without a path: "
-                    + queryOptions);
+        if (queryOptions != null
+            && queryOptions.containsKey(MODE_KEY)
+            && !MEMORY_MODE.equalsIgnoreCase(queryOptions.get(MODE_KEY)))
+        {
+            throw new IllegalArgumentException("Can only specify " + MODE_KEY
+                + "=" + MEMORY_MODE + " query option if "
+                + "constructing without a path: " + queryOptions);
         }
 
         // nullify the other fields
@@ -194,9 +186,9 @@ public class SQLiteUri extends ConnectionUri
     /**
      * Constructs with the specified {@link File} representing the path to the
      * SQLite database file.
-     * 
+     *
      * @param file The {@link File} for the path to the SQLite database.
-     * 
+     *
      * @throws NullPointerException If the specified {@link File} is
      *                              <code>null</code>.
      */
@@ -208,9 +200,9 @@ public class SQLiteUri extends ConnectionUri
     /**
      * Constructs with the specified {@link File} representing the path to the
      * SQLite database file and the specified {@link Map} of query options.
-     * 
-     * @param file         The {@link File} for the path to the SQLite database.
-     * 
+     *
+     * @param file The {@link File} for the path to the SQLite database.
+     *
      * @param queryOptions The optional {@link Map} of {@link String} query
      *                     parameter keys to {@link String} query parameter
      *                     values, or <code>null</code> if no parameters.
@@ -226,20 +218,19 @@ public class SQLiteUri extends ConnectionUri
 
     /**
      * Protected constructor to preserve unused fields.
-     * 
-     * @param unusedUser     A user to specify to include the URI even though
-     *                       the user name is not used.
+     *
+     * @param unusedUser A user to specify to include the URI even though the
+     *                   user name is not used.
      *
      * @param unusedPassword A password to specify to include the URI even
      *                       though the password is not used.
      *
-     * @param file           The {@link File} for the path to the SQLite
-     *                       database.
+     * @param file The {@link File} for the path to the SQLite database.
      *
-     * @param queryOptions   The optional {@link Map} of {@link String} query
-     *                       parameter keys to {@link String} query parameter
-     *                       values, or <code>null</code> if no parameters.
-     * 
+     * @param queryOptions The optional {@link Map} of {@link String} query
+     *                     parameter keys to {@link String} query parameter
+     *                     values, or <code>null</code> if no parameters.
+     *
      * @throws NullPointerException If the specified {@link File} is
      *                              <code>null</code>.
      */
@@ -252,39 +243,36 @@ public class SQLiteUri extends ConnectionUri
 
         requireNonNull(file, "The file cannot be null");
         if ((unusedUser == null && unusedPassword != null)
-                || (unusedUser != null && unusedPassword == null))
+            || (unusedUser != null && unusedPassword == null))
         {
             // NOTE: logging unusedPassword here is fine — it is not a real
             // credential, it is a placeholder value (typically "na") that
             // Senzing ignores for SQLite connections.
             throw new IllegalArgumentException(
-                    "Inconsistent user credentials.  Either "
-                    + "both or neither should be null.  "
-                    + "unusedUser=[ " + unusedUser
-                    + " ], unusedPassword=[ "
-                    + unusedPassword + " ]");
+                "Inconsistent user credentials.  Either "
+                + "both or neither should be null.  " + "unusedUser=[ "
+                + unusedUser + " ], unusedPassword=[ " + unusedPassword + " ]");
         }
 
         // check for memory mode
-        String mode = (queryOptions != null)
-                ? queryOptions.get(MODE_KEY) : null;
+        String mode
+            = (queryOptions != null) ? queryOptions.get(MODE_KEY) : null;
 
         // set the fields
         this.unusedUser = unusedUser;
         this.unusedPassword = unusedPassword;
-        this.file = MEMORY_MODE.equals(mode)
-                ? null : file;
-        this.inMemoryIdentifier = MEMORY_MODE.equals(mode)
-                ? file.toString() : null;
+        this.file = MEMORY_MODE.equals(mode) ? null : file;
+        this.inMemoryIdentifier
+            = MEMORY_MODE.equals(mode) ? file.toString() : null;
     }
 
     /**
      * Gets the {@link File} for this instance. This will return
      * <code>null</code>
      * if this represents a SQLite connection to an in-memory database.
-     * 
+     *
      * @return The {@link File} for this instance, or <code>null</code> if this
-     *             represents a SQLite connection to an in-memory database.
+     *         represents a SQLite connection to an in-memory database.
      */
     public File getFile()
     {
@@ -293,9 +281,9 @@ public class SQLiteUri extends ConnectionUri
 
     /**
      * Checks if this instance is using an in-memory database.
-     * 
+     *
      * @return <code>true</code> if this instance is using an in-memory
-     *                           database, otherwise <code>false</code>.
+     *         database, otherwise <code>false</code>.
      */
     public boolean isMemory()
     {
@@ -308,7 +296,7 @@ public class SQLiteUri extends ConnectionUri
      * <code>"na"</code>).
      *
      * @return The user name that may have been specified even though the user
-     *             name is not used.
+     *         name is not used.
      */
     protected String getUnusedUser()
     {
@@ -321,7 +309,7 @@ public class SQLiteUri extends ConnectionUri
      * <code>"na"</code>).
      *
      * @return The user name that may have been specified even though the user
-     *             name is not used.
+     *         name is not used.
      */
     protected String getUnusedPassword()
     {
@@ -335,7 +323,7 @@ public class SQLiteUri extends ConnectionUri
      * exist.
      *
      * @return The dummy file path that may have been specified as an in-memory
-     *             database identifier.
+     *         database identifier.
      */
     public String getInMemoryIdentifier()
     {
@@ -345,7 +333,7 @@ public class SQLiteUri extends ConnectionUri
     /**
      * Implemented to format the URI as a {@link String} with proper URI
      * encoding.
-     * 
+     *
      * @return The formatted URI for this instance.
      */
     public String toString()
@@ -355,11 +343,11 @@ public class SQLiteUri extends ConnectionUri
         String memoryDbId = this.getInMemoryIdentifier();
 
         boolean unusedFields = (unusedUser != null
-                || unusedPassword != null || memoryDbId != null);
+                                || unusedPassword != null
+                                || memoryDbId != null);
 
         if (this.isMemory() && !unusedFields) {
             return SCHEME_PREFIX + MEMORY_TOKEN + this.getQueryString();
-
         } else if (this.isMemory()) {
             StringBuilder sb = new StringBuilder();
             sb.append(SCHEME_PREFIX).append("//");
@@ -375,7 +363,6 @@ public class SQLiteUri extends ConnectionUri
             }
             sb.append(this.getQueryString());
             return sb.toString();
-
         } else {
             StringBuilder sb = new StringBuilder();
             sb.append(SCHEME_PREFIX).append("//");
@@ -422,51 +409,43 @@ public class SQLiteUri extends ConnectionUri
     /**
      * Implemented to return a hash code consistent with the
      * {@link #equals(Object)} implementation.
-     * 
+     *
      * @return The hash code for this instance.
      */
     public int hashCode()
     {
         return Objects.hash(this.getFile(),
-                this.isMemory(),
-                this.getUnusedUser(),
-                this.getUnusedPassword(),
-                this.getInMemoryIdentifier(),
-                this.getQueryOptions());
+                            this.isMemory(),
+                            this.getUnusedUser(),
+                            this.getUnusedPassword(),
+                            this.getInMemoryIdentifier(),
+                            this.getQueryOptions());
     }
 
     /**
      * Implemented to return <code>true</code> if and only if the specified
      * parameter is a non-null reference to an object of the same class with
      * equivalent properties.
-     * 
+     *
      * @param obj The object to compare with.
-     * 
+     *
      * @return <code>true</code> if and only if the objects are equal, otherwise
-     *                           <code>false</code>.
+     *         <code>false</code>.
      */
     public boolean equals(Object obj)
     {
-        if (obj == null) {
-            return false;
-        }
-        if (this == obj) {
-            return true;
-        }
-        if (this.getClass() != obj.getClass()) {
-            return false;
-        }
+        if (obj == null) return false;
+        if (this == obj) return true;
+        if (this.getClass() != obj.getClass()) return false;
         SQLiteUri uri = (SQLiteUri) obj;
         return Objects.equals(this.isMemory(), uri.isMemory())
-                && Objects.equals(this.getFile(), uri.getFile())
-                && Objects.equals(this.getUnusedUser(),
-                        uri.getUnusedUser())
-                && Objects.equals(this.getUnusedPassword(),
-                        uri.getUnusedPassword())
-                && Objects.equals(this.getInMemoryIdentifier(),
-                        uri.getInMemoryIdentifier())
-                && Objects.equals(this.getQueryOptions(),
-                        uri.getQueryOptions());
+            && Objects.equals(this.getFile(), uri.getFile())
+            && Objects.equals(this.getUnusedUser(), uri.getUnusedUser())
+            && Objects.equals(this.getUnusedPassword(),
+                              uri.getUnusedPassword())
+            && Objects.equals(this.getInMemoryIdentifier(),
+                              uri.getInMemoryIdentifier())
+            && Objects.equals(this.getQueryOptions(), uri.getQueryOptions());
     }
 
     /**
@@ -481,14 +460,14 @@ public class SQLiteUri extends ConnectionUri
      * encountered when working with Senzing environment initialization settings
      * on Windows, and therefore, this function treats them as legal for
      * parsing.
-     * 
+     *
      * @param uri The URI to parse.
-     * 
+     *
      * @return The newly constructed {@link SQLiteUri} instance.
-     * 
-     * @throws NullPointerException     If the specified parameter is
-     *                                  <code>null</code>.
-     * 
+     *
+     * @throws NullPointerException If the specified parameter is
+     *                              <code>null</code>.
+     *
      * @throws IllegalArgumentException If the specified URI is not properly
      *                                  formatted.
      */
@@ -498,10 +477,10 @@ public class SQLiteUri extends ConnectionUri
 
         // check the prefix
         if (!(uri.toLowerCase().startsWith(SCHEME_PREFIX)
-                && uri.length() > SCHEME_PREFIX.length())) {
-            throw new IllegalArgumentException(
-                    "URI must begin with \""
-                    + SCHEME_PREFIX + "\": " + uri);
+              && uri.length() > SCHEME_PREFIX.length()))
+        {
+            throw new IllegalArgumentException("URI must begin with \""
+                                               + SCHEME_PREFIX + "\": " + uri);
         }
 
         // get the suffix
@@ -522,8 +501,8 @@ public class SQLiteUri extends ConnectionUri
         } else if (suffix.startsWith("//") && suffix.length() > 2) {
             suffix = suffix.substring(2);
         } else {
-            throw new IllegalArgumentException(
-                    "Unrecognized URI format: " + uri);
+            throw new IllegalArgumentException("Unrecognized URI format: "
+                                               + uri);
         }
 
         // find the unused user if any
@@ -534,18 +513,17 @@ public class SQLiteUri extends ConnectionUri
         if (index >= 0) {
             String authority = suffix.substring(0, index);
             suffix = (index < suffix.length() - 1)
-                    ? suffix.substring(index + 1) : "";
+                ? suffix.substring(index + 1) : "";
             index = authority.indexOf(':');
             if (index < 0) {
                 // treat the whole authority as a user with no password
                 unusedUser = urlDecodeUtf8(authority);
-
             } else {
                 // split on the ":" and get the user and password
                 unusedUser = urlDecodeUtf8(authority.substring(0, index));
 
                 unusedPassword = (index < authority.length() - 1)
-                        ? authority.substring(index + 1) : "";
+                    ? authority.substring(index + 1) : "";
                 unusedPassword = urlDecodeUtf8(unusedPassword);
             }
         }
@@ -566,7 +544,7 @@ public class SQLiteUri extends ConnectionUri
 
         if (!memory && path.length() == 0) {
             throw new IllegalArgumentException(
-                    "Unable to parse path from URI: " + uri);
+                "Unable to parse path from URI: " + uri);
         }
 
         // build a file object
@@ -582,12 +560,13 @@ public class SQLiteUri extends ConnectionUri
                     + path + ") from URI: " + uri);
             }
             // validate that the path is absolute or explicitly relative
-            if (!path.startsWith("/") && !path.startsWith("./")
+            if (!path.startsWith("/")
+                && !path.startsWith("./")
                 && !path.startsWith("../"))
             {
-                throw new IllegalArgumentException(
-                    "Invalid non-Windows path (" + path
-                    + ") from URI: " + uri);
+                throw new IllegalArgumentException("Invalid non-Windows path ("
+                                                   + path + ") from URI: "
+                                                   + uri);
             }
             // handle standard non-Windows paths directly (supports both
             // URL-encoded and unencoded spaces in the path)
@@ -601,11 +580,11 @@ public class SQLiteUri extends ConnectionUri
     /**
      * Checks if the specified path appears to be a Windows path that is not
      * legally formatted for a standard URI.
-     * 
+     *
      * @param path The path to check.
-     * 
+     *
      * @return <code>true</code> if a non-standard Windows path is encountered,
-     *                           otherwise <code>false</code>.
+     *         otherwise <code>false</code>.
      */
     private static boolean isNonstandardWindowsPath(String path)
     {
@@ -614,9 +593,7 @@ public class SQLiteUri extends ConnectionUri
 
         // path length is less than 2, so it cannot begin with
         // a drive letter prefix, nor can it start with double-backslash (UNC)
-        if (path.length() < 2) {
-            return false;
-        }
+        if (path.length() < 2) return false;
 
         // path length is exactly 2, this could be a bare drive letter prefix
         // with no slash, but CANNOT be a UNC paths
@@ -637,12 +614,11 @@ public class SQLiteUri extends ConnectionUri
     /**
      * Checks if the first character of a string is a potential Windows drive
      * letter.
-     * 
+     *
      * @param path The path to check.
-     * 
+     *
      * @return <code>true</code> if the specified {@link String} starts with a
-     *                           potential Windows drive letter, otherwise
-     *                           <code>false</code>
+     *         potential Windows drive letter, otherwise <code>false</code>
      */
     private static boolean startsWithLegalWindowsDriveLetter(String path)
     {
@@ -651,7 +627,8 @@ public class SQLiteUri extends ConnectionUri
         return (driveLetter >= 'A' && driveLetter <= 'Z');
     }
 
-    static {
+    static
+    {
         registerConnectionType(SCHEME_PREFIX, SQLiteUri.class);
     }
 }

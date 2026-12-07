@@ -6,24 +6,28 @@ import com.rabbitmq.client.ConnectionFactory;
  * A testable subclass of {@link RabbitMQConsumer} that allows injecting a mock
  * {@link ConnectionFactory} for testing purposes.
  */
-public class TestableRabbitMQConsumer extends RabbitMQConsumer {
-
+public class TestableRabbitMQConsumer extends RabbitMQConsumer
+{
     private ConnectionFactory injectedConnectionFactory;
     private Integer maximumPendingCountOverride;
 
     /**
      * Default constructor.
      */
-    public TestableRabbitMQConsumer() {
+    public TestableRabbitMQConsumer()
+    {
         super();
     }
 
     /**
-     * Sets the {@link ConnectionFactory} to be used instead of creating a real one.
+     * Sets the {@link ConnectionFactory} to
+     * be used instead of creating a real one.
      *
      * @param connectionFactory The {@link ConnectionFactory} to use.
      */
-    public void setInjectedConnectionFactory(ConnectionFactory connectionFactory) {
+    public void setInjectedConnectionFactory(
+            ConnectionFactory connectionFactory)
+    {
         this.injectedConnectionFactory = connectionFactory;
     }
 
@@ -32,17 +36,20 @@ public class TestableRabbitMQConsumer extends RabbitMQConsumer {
      *
      * @return The injected {@link ConnectionFactory}, or null if not set.
      */
-    public ConnectionFactory getInjectedConnectionFactory() {
+    public ConnectionFactory getInjectedConnectionFactory()
+    {
         return this.injectedConnectionFactory;
     }
 
     /**
-     * Override to return the injected mock connection factory instead of creating a real one.
+     * Override to return the injected mock connection factory instead of
+     * creating a real one.
      *
      * @return The injected {@link ConnectionFactory}.
      */
     @Override
-    protected ConnectionFactory createConnectionFactory() {
+    protected ConnectionFactory createConnectionFactory()
+    {
         return this.injectedConnectionFactory;
     }
 
@@ -51,7 +58,8 @@ public class TestableRabbitMQConsumer extends RabbitMQConsumer {
      *
      * @param count The maximum pending count to use.
      */
-    public void setMaximumPendingCount(int count) {
+    public void setMaximumPendingCount(int count)
+    {
         this.maximumPendingCountOverride = count;
     }
 
@@ -61,7 +69,8 @@ public class TestableRabbitMQConsumer extends RabbitMQConsumer {
      * @return The maximum pending count.
      */
     @Override
-    protected int getMaximumPendingCount() {
+    protected int getMaximumPendingCount()
+    {
         if (this.maximumPendingCountOverride != null) {
             return this.maximumPendingCountOverride;
         }

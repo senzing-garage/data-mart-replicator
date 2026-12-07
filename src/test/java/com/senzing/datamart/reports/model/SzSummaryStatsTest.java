@@ -1,16 +1,15 @@
 package com.senzing.datamart.reports.model;
 
 import org.junit.jupiter.api.Test;
-
 import java.util.Arrays;
 import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.*;
 
-class SzSummaryStatsTest {
-
+class SzSummaryStatsTest
+{
     @Test
-    void testDefaultConstructor() {
+    void testDefaultConstructor()
+    {
         SzSummaryStats stats = new SzSummaryStats();
 
         assertNotNull(stats.getSourceSummaries());
@@ -18,7 +17,8 @@ class SzSummaryStatsTest {
     }
 
     @Test
-    void testAddSourceSummary() {
+    void testAddSourceSummary()
+    {
         SzSummaryStats stats = new SzSummaryStats();
         SzSourceSummary sourceSummary = new SzSourceSummary("CUSTOMERS");
 
@@ -30,7 +30,8 @@ class SzSummaryStatsTest {
     }
 
     @Test
-    void testAddSourceSummaryWithNull() {
+    void testAddSourceSummaryWithNull()
+    {
         SzSummaryStats stats = new SzSummaryStats();
 
         stats.addSourceSummary(null);
@@ -39,7 +40,8 @@ class SzSummaryStatsTest {
     }
 
     @Test
-    void testAddSourceSummaryReplacesExisting() {
+    void testAddSourceSummaryReplacesExisting()
+    {
         SzSummaryStats stats = new SzSummaryStats();
 
         SzSourceSummary sourceSummary1 = new SzSourceSummary("CUSTOMERS");
@@ -56,7 +58,8 @@ class SzSummaryStatsTest {
     }
 
     @Test
-    void testSetSourceSummaries() {
+    void testSetSourceSummaries()
+    {
         SzSummaryStats stats = new SzSummaryStats();
 
         SzSourceSummary sourceSummary1 = new SzSourceSummary("CUSTOMERS");
@@ -68,7 +71,8 @@ class SzSummaryStatsTest {
     }
 
     @Test
-    void testSetSourceSummariesWithNull() {
+    void testSetSourceSummariesWithNull()
+    {
         SzSummaryStats stats = new SzSummaryStats();
         stats.addSourceSummary(new SzSourceSummary("CUSTOMERS"));
 
@@ -78,7 +82,8 @@ class SzSummaryStatsTest {
     }
 
     @Test
-    void testSetSourceSummariesWithNullElementsIgnored() {
+    void testSetSourceSummariesWithNullElementsIgnored()
+    {
         SzSummaryStats stats = new SzSummaryStats();
 
         SzSourceSummary sourceSummary = new SzSourceSummary("CUSTOMERS");
@@ -89,7 +94,8 @@ class SzSummaryStatsTest {
     }
 
     @Test
-    void testRemoveSourceSummary() {
+    void testRemoveSourceSummary()
+    {
         SzSummaryStats stats = new SzSummaryStats();
         stats.addSourceSummary(new SzSourceSummary("CUSTOMERS"));
         stats.addSourceSummary(new SzSourceSummary("VENDORS"));
@@ -102,7 +108,8 @@ class SzSummaryStatsTest {
     }
 
     @Test
-    void testRemoveAllSourceSummaries() {
+    void testRemoveAllSourceSummaries()
+    {
         SzSummaryStats stats = new SzSummaryStats();
         stats.addSourceSummary(new SzSourceSummary("CUSTOMERS"));
         stats.addSourceSummary(new SzSourceSummary("VENDORS"));
@@ -113,7 +120,8 @@ class SzSummaryStatsTest {
     }
 
     @Test
-    void testGetSourceSummariesReturnsSortedList() {
+    void testGetSourceSummariesReturnsSortedList()
+    {
         SzSummaryStats stats = new SzSummaryStats();
         stats.addSourceSummary(new SzSourceSummary("VENDORS"));
         stats.addSourceSummary(new SzSourceSummary("CUSTOMERS"));
@@ -127,7 +135,8 @@ class SzSummaryStatsTest {
     }
 
     @Test
-    void testToString() {
+    void testToString()
+    {
         SzSummaryStats stats = createTestSummaryStats();
         String result = stats.toString();
 
@@ -136,26 +145,30 @@ class SzSummaryStatsTest {
     }
 
     @Test
-    void testToStringWithNullValues() {
+    void testToStringWithNullValues()
+    {
         SzSummaryStats stats = new SzSummaryStats();
 
         assertDoesNotThrow(() -> stats.toString());
     }
 
     @Test
-    void testSerializable() {
+    void testSerializable()
+    {
         SzSummaryStats stats = new SzSummaryStats();
         assertTrue(stats instanceof java.io.Serializable);
     }
 
     @Test
-    void testEqualsWithSameReference() {
+    void testEqualsWithSameReference()
+    {
         SzSummaryStats stats = createTestSummaryStats();
         assertEquals(stats, stats);
     }
 
     @Test
-    void testEqualsWithEqualObjects() {
+    void testEqualsWithEqualObjects()
+    {
         SzSummaryStats stats1 = createTestSummaryStats();
         SzSummaryStats stats2 = createTestSummaryStats();
 
@@ -164,7 +177,8 @@ class SzSummaryStatsTest {
     }
 
     @Test
-    void testEqualsWithDifferentSourceSummaries() {
+    void testEqualsWithDifferentSourceSummaries()
+    {
         SzSummaryStats stats1 = new SzSummaryStats();
         stats1.addSourceSummary(new SzSourceSummary("CUSTOMERS"));
 
@@ -175,7 +189,8 @@ class SzSummaryStatsTest {
     }
 
     @Test
-    void testEqualsWithDifferentNumberOfSummaries() {
+    void testEqualsWithDifferentNumberOfSummaries()
+    {
         SzSummaryStats stats1 = new SzSummaryStats();
         stats1.addSourceSummary(new SzSourceSummary("CUSTOMERS"));
 
@@ -187,19 +202,22 @@ class SzSummaryStatsTest {
     }
 
     @Test
-    void testEqualsWithNull() {
+    void testEqualsWithNull()
+    {
         SzSummaryStats stats = new SzSummaryStats();
         assertNotEquals(null, stats);
     }
 
     @Test
-    void testEqualsWithDifferentClass() {
+    void testEqualsWithDifferentClass()
+    {
         SzSummaryStats stats = new SzSummaryStats();
         assertNotEquals(stats, "not a stats object");
     }
 
     @Test
-    void testHashCodeConsistency() {
+    void testHashCodeConsistency()
+    {
         SzSummaryStats stats1 = createTestSummaryStats();
         SzSummaryStats stats2 = createTestSummaryStats();
 
@@ -207,7 +225,8 @@ class SzSummaryStatsTest {
     }
 
     @Test
-    void testHashCodeDifferentForDifferentObjects() {
+    void testHashCodeDifferentForDifferentObjects()
+    {
         SzSummaryStats stats1 = new SzSummaryStats();
         stats1.addSourceSummary(new SzSourceSummary("CUSTOMERS"));
 
@@ -217,7 +236,8 @@ class SzSummaryStatsTest {
         assertNotEquals(stats1.hashCode(), stats2.hashCode());
     }
 
-    private SzSummaryStats createTestSummaryStats() {
+    private SzSummaryStats createTestSummaryStats()
+    {
         SzSummaryStats stats = new SzSummaryStats();
 
         SzSourceSummary sourceSummary = new SzSourceSummary("CUSTOMERS");

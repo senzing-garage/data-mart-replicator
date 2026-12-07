@@ -34,7 +34,7 @@ public class SzEntitySizeCount implements Serializable
      * the entity count is provided.
      *
      * @return The number of records indicating the size of the entities for
-     *             which the entity count is provided.
+     *         which the entity count is provided.
      */
     public int getEntitySize()
     {
@@ -47,7 +47,7 @@ public class SzEntitySizeCount implements Serializable
      *
      * @param recordCount The number of records indicating the size of the
      *                    entities for which the entity count is provided.
-     * 
+     *
      * @throws IllegalArgumentException If the specified parameter is not
      *                                  positive.
      */
@@ -66,7 +66,7 @@ public class SzEntitySizeCount implements Serializable
      * {@linkplain #getEntitySize() entity size}.
      *
      * @return The number of entities in the entity repository having the
-     *             associated {@linkplain #getEntitySize() entity size}.
+     *         associated {@linkplain #getEntitySize() entity size}.
      */
     public long getEntityCount()
     {
@@ -80,7 +80,7 @@ public class SzEntitySizeCount implements Serializable
      * @param entityCount The number of entities in the entity repository having
      *                    the associated {@linkplain #getEntitySize() entity
      *                    size}.
-     * 
+     *
      * @throws IllegalArgumentException If the specified parameter is negative.
      */
     public void setEntityCount(long entityCount)
@@ -102,14 +102,15 @@ public class SzEntitySizeCount implements Serializable
     @Override
     public String toString()
     {
-        return "{ entitySize=[ " + this.getEntitySize() 
-               + " ], entityCount=[ " + this.getEntityCount() +  " ] }";
+        return "{ entitySize=[ " + this.getEntitySize()
+            + " ], entityCount=[ " + this.getEntityCount()
+            + " ] }";
     }
 
     /**
      * Overridden to return a hash code consistent with the
      * {@link #equals(Object)} implementation.
-     * 
+     *
      * @return The hash code for this instance.
      */
     @Override
@@ -124,20 +125,16 @@ public class SzEntitySizeCount implements Serializable
      *
      * @param obj The object to compare with.
      * @return <code>true</code> if the specified parameter is an instance of
-     *                           the same class with equivalent properties,
-     *                           otherwise <code>false</code>.
+     *         the same class with equivalent
+     *         properties, otherwise <code>false</code>.
      */
     @Override
     public boolean equals(Object obj)
     {
-        if (this == obj) {
-            return true;
-        }
-        if (!(obj instanceof SzEntitySizeCount)) {
-            return false;
-        }
+        if (this == obj) return true;
+        if (!(obj instanceof SzEntitySizeCount)) return false;
         SzEntitySizeCount other = (SzEntitySizeCount) obj;
         return entitySize == other.entitySize
-                && entityCount == other.entityCount;
+            && entityCount == other.entityCount;
     }
 }

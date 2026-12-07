@@ -30,70 +30,68 @@ public class PostgreSQLSchedulingService extends AbstractSQLSchedulingService
     protected void ensureSchema(boolean recreate)
         throws SQLException
     {
-        String createTableSql = 
-            "CREATE TABLE IF NOT EXISTS sz_follow_up_tasks (" 
-            + "task_id BIGSERIAL PRIMARY KEY, "
-            + "signature TEXT NOT NULL, " 
-            + "allow_collapse_flag NUMERIC(1,0) DEFAULT 0," 
-            + "lease_id TEXT,"
-            + "expire_lease_at TIMESTAMP," 
-            + "multiplicity INTEGER DEFAULT 1," 
-            + "json_text TEXT NOT NULL,"
-            + "created_on TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,"
-            + "modified_on TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP);";
+        String createTableSql
+            = "CREATE TABLE IF NOT EXISTS sz_follow_up_tasks ("
+                + "task_id BIGSERIAL PRIMARY KEY, "
+                + "signature TEXT NOT NULL, "
+                + "allow_collapse_flag NUMERIC(1,0) DEFAULT 0,"
+                + "lease_id TEXT,"
+                + "expire_lease_at TIMESTAMP,"
+                + "multiplicity INTEGER DEFAULT 1,"
+                + "json_text TEXT NOT NULL,"
+                + "created_on TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,"
+                + "modified_on TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP);";
 
         String dropTableSql = "DROP TABLE IF EXISTS sz_follow_up_tasks;";
 
-        String createIndexSql1 = 
-            "CREATE INDEX IF NOT EXISTS sz_task_dup ON sz_follow_up_tasks ("
-            + "signature, allow_collapse_flag, expire_lease_at);";
+        String createIndexSql1
+            = "CREATE INDEX IF NOT EXISTS sz_task_dup ON sz_follow_up_tasks ("
+                + "signature, allow_collapse_flag, expire_lease_at);";
 
         String dropIndexSql1 = "DROP INDEX IF EXISTS sz_task_dup;";
 
-        String createIndexSql2 = 
-            "CREATE INDEX IF NOT EXISTS sz_task_lease ON sz_follow_up_tasks (" 
-            + "lease_id);";
+        String createIndexSql2
+            = "CREATE INDEX IF NOT EXISTS sz_task_lease ON sz_follow_up_tasks ("
+                + "lease_id);";
 
         String dropIndexSql2 = "DROP INDEX IF EXISTS sz_task_lease;";
 
-        String createTriggerFunctionSql = 
-            "CREATE OR REPLACE FUNCTION sz_follow_up_timestamps() "
-            + "RETURNS TRIGGER "
-            + "LANGUAGE PLPGSQL " 
-            + "AS $$ " 
-            + "BEGIN " 
-            + "  IF (TG_OP = 'UPDATE') THEN " 
-            + "  BEGIN "
-            + "    NEW.created_on := OLD.created_on; " 
-            + "    NEW.modified_on := CURRENT_TIMESTAMP; "
-            + "    return NEW; " 
-            + "  END; " 
-            + "ELSIF (TG_OP = 'INSERT') THEN " 
-            + "  BEGIN "
-            + "    NEW.created_on := CURRENT_TIMESTAMP; " 
-            + "    NEW.modified_on := CURRENT_TIMESTAMP; "
-            + "    return NEW; " 
-            + "  END; " 
-            + "END IF; " 
-            + "RETURN NULL; " 
-            + "END; " 
-            + "$$;";
+        String createTriggerFunctionSql
+            = "CREATE OR REPLACE FUNCTION sz_follow_up_timestamps() "
+                + "RETURNS TRIGGER "
+                + "LANGUAGE PLPGSQL "
+                + "AS $$ "
+                + "BEGIN "
+                + "  IF (TG_OP = 'UPDATE') THEN "
+                + "  BEGIN "
+                + "    NEW.created_on := OLD.created_on; "
+                + "    NEW.modified_on := CURRENT_TIMESTAMP; "
+                + "    return NEW; "
+                + "  END; "
+                + "ELSIF (TG_OP = 'INSERT') THEN "
+                + "  BEGIN "
+                + "    NEW.created_on := CURRENT_TIMESTAMP; "
+                + "    NEW.modified_on := CURRENT_TIMESTAMP; "
+                + "    return NEW; "
+                + "  END; "
+                + "END IF; "
+                + "RETURN NULL; "
+                + "END; "
+                + "$$;";
 
-        String createTriggerSql = 
-            "CREATE TRIGGER sz_follow_up_tasks_trigger " 
+        String createTriggerSql = "CREATE TRIGGER sz_follow_up_tasks_trigger "
             + "  BEFORE INSERT OR UPDATE "
-            + "  ON sz_follow_up_tasks " 
-            + "  FOR EACH ROW " 
+            + "  ON sz_follow_up_tasks "
+            + "  FOR EACH ROW "
             + "  WHEN (pg_trigger_depth() = 0) "
             + "  EXECUTE PROCEDURE sz_follow_up_timestamps();";
 
-        String dropTriggerFunctionSql = 
-            "DROP FUNCTION IF EXISTS sz_follow_up_timestamps;";
+        String dropTriggerFunctionSql
+            = "DROP FUNCTION IF EXISTS sz_follow_up_timestamps;";
 
-        String dropTriggerSql
-                = "DROP TRIGGER IF EXISTS"
-                + " sz_follow_up_tasks_trigger "
-                + "ON sz_follow_up_tasks;";
+        String dropTriggerSql = "DROP TRIGGER IF EXISTS"
+            + " sz_follow_up_tasks_trigger "
+            + "ON sz_follow_up_tasks;";
 
         List<String> sqlList = new ArrayList<>();
 

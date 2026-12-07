@@ -1,10 +1,8 @@
 package com.senzing.datamart.model;
 
 import com.senzing.util.ZipUtilities;
-
 import javax.json.*;
 import java.util.*;
-
 import static com.senzing.util.JsonUtilities.*;
 import static com.senzing.util.LoggingUtilities.*;
 
@@ -33,8 +31,8 @@ public class SzResolvedEntity extends SzEntity
      * to {@link SzRelatedEntity} values describing the related entities.
      *
      * @return The <b>unmodifiable</b> {@link Map} of {@link Long} entity ID
-     *             keys to {@link SzRelatedEntity} values describing the related
-     *             entities.
+     *         keys to {@link SzRelatedEntity} values describing the related
+     *         entities.
      */
     public Map<Long, SzRelatedEntity> getRelatedEntities()
     {
@@ -55,9 +53,9 @@ public class SzResolvedEntity extends SzEntity
         for (SzRelatedEntity entity : entities) {
             if (entity.getEntityId() == entityId) {
                 throw new IllegalArgumentException(
-                        "None of the specified related entities "
-                        + "can have the same entity ID as this "
-                        + "instance: " + entity);
+                    "None of the specified related entities "
+                    + "can have the same entity ID as this " + "instance: "
+                    + entity);
             }
         }
         this.relatedEntities.clear();
@@ -78,8 +76,8 @@ public class SzResolvedEntity extends SzEntity
     {
         if (entity.getEntityId() == this.getEntityId()) {
             throw new IllegalArgumentException(
-                    "A related entity cannot have the same "
-                    + "entity ID as this entity: " + entity);
+                "A related entity cannot have the same "
+                + "entity ID as this entity: " + entity);
         }
         this.relatedEntities.put(entity.getEntityId(), entity);
     }
@@ -126,9 +124,7 @@ public class SzResolvedEntity extends SzEntity
      */
     public static SzResolvedEntity parseHash(String hashText)
     {
-        if (hashText == null) {
-            return null;
-        }
+        if (hashText == null) return null;
         String jsonText = ZipUtilities.unzipText64(hashText);
         try {
             return parse(jsonText);
@@ -148,9 +144,7 @@ public class SzResolvedEntity extends SzEntity
      */
     public static SzResolvedEntity parse(String jsonText)
     {
-        if (jsonText == null) {
-            return null;
-        }
+        if (jsonText == null) return null;
         JsonObject jsonObject = parseJsonObject(jsonText);
         return parse(jsonObject);
     }
@@ -164,9 +158,7 @@ public class SzResolvedEntity extends SzEntity
      */
     public static SzResolvedEntity parse(JsonObject jsonObject)
     {
-        if (jsonObject == null) {
-            return null;
-        }
+        if (jsonObject == null) return null;
         SzResolvedEntity entity = new SzResolvedEntity();
 
         // handle the base data
@@ -182,8 +174,8 @@ public class SzResolvedEntity extends SzEntity
             relatedArray = getJsonArray(jsonObject, "RELATED_ENTITIES");
         }
 
-        List<SzRelatedEntity> relatedEntities = new ArrayList<>(
-                relatedArray == null ? 0 : relatedArray.size());
+        List<SzRelatedEntity> relatedEntities
+            = new ArrayList<>(relatedArray == null ? 0 : relatedArray.size());
 
         if (relatedArray != null) {
             for (JsonObject jsonObj
@@ -217,21 +209,15 @@ public class SzResolvedEntity extends SzEntity
      *
      * @param o The object to compare with.
      * @return <code>true</code> if the specified parameter is an instance of
-     *                           the same class with equivalent properties,
-     *                           otherwise <code>false</code>.
+     *         the same class with equivalent
+     *         properties, otherwise <code>false</code>.
      */
     @Override
     public boolean equals(Object o)
     {
-        if (this == o) {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-        if (!super.equals(o)) {
-            return false;
-        }
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        if (!super.equals(o)) return false;
         SzResolvedEntity that = (SzResolvedEntity) o;
         return this.getRelatedEntities().equals(that.getRelatedEntities());
     }
@@ -239,7 +225,7 @@ public class SzResolvedEntity extends SzEntity
     /**
      * Overridden to return a hash code consistent with the
      * {@link #equals(Object)} implementation.
-     * 
+     *
      * @return The hash code for this instance.
      */
     @Override

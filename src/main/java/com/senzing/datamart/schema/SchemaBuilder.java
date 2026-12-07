@@ -5,7 +5,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.List;
-
 import static com.senzing.sql.SQLUtilities.close;
 import static com.senzing.util.LoggingUtilities.*;
 
@@ -63,11 +62,9 @@ public abstract class SchemaBuilder
                     throw e;
                 }
             }
-
         } finally {
             rs = close(rs);
             stmt = close(stmt);
         }
     }
-
 }

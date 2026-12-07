@@ -1,7 +1,6 @@
 package com.senzing.datamart.model;
 
 import com.senzing.util.JsonUtilities;
-
 import javax.json.Json;
 import javax.json.JsonObject;
 import javax.json.JsonObjectBuilder;
@@ -25,9 +24,9 @@ public class SzRecordKey implements Comparable<SzRecordKey>
 
     /**
      * Constructs with the specified data source and record ID.
-     * 
+     *
      * @param dataSource The data source code for the data source.
-     * @param recordId   The record ID for the record.
+     * @param recordId The record ID for the record.
      */
     public SzRecordKey(String dataSource, String recordId)
     {
@@ -58,30 +57,26 @@ public class SzRecordKey implements Comparable<SzRecordKey>
     /**
      * Overridden to return <code>true</code> if and only if the specified
      * parameter is an instance of the same class with equivalent properties.
-     * 
+     *
      * @param o The object to compare with.
      * @return <code>true</code> if the specified parameter is an instance of
-     *                           the same class with equivalent properties,
-     *                           otherwise <code>false</code>.
+     *         the same class with equivalent
+     *         properties, otherwise <code>false</code>.
      */
     @Override
     public boolean equals(Object o)
     {
-        if (this == o) {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
         SzRecordKey that = (SzRecordKey) o;
         return Objects.equals(this.getDataSource(), that.getDataSource())
-                && Objects.equals(this.getRecordId(), that.getRecordId());
+            && Objects.equals(this.getRecordId(), that.getRecordId());
     }
 
     /**
      * Overridden to return a hash code consistent with the
      * {@link #equals(Object)} implementation.
-     * 
+     *
      * @return The hash code for this instance.
      */
     @Override
@@ -97,21 +92,17 @@ public class SzRecordKey implements Comparable<SzRecordKey>
      *
      * @param record The record to compare to.
      * @return A negative number if this instance is less-than the specified
-     *           {@link SzRecordKey}, a positive number if this instance is
-     *           greater-than the specified instance, or zero (0) if they are
-     *           equal.
+     *         {@link SzRecordKey}, a positive number if this instance is
+     *         greater-than the specified instance, or zero (0) if they are
+     *         equal.
      */
     public int compareTo(SzRecordKey record)
     {
-        if (record == null) {
-            return -1;
-        }
+        if (record == null) return -1;
         String src1 = this.getDataSource();
         String src2 = record.getDataSource();
         int diff = src1.compareTo(src2);
-        if (diff != 0) {
-            return diff;
-        }
+        if (diff != 0) return diff;
         String id1 = this.getRecordId();
         String id2 = record.getRecordId();
         diff = id1.compareTo(id2);
@@ -190,9 +181,8 @@ public class SzRecordKey implements Comparable<SzRecordKey>
         if (src == null || id == null) {
             throw new IllegalArgumentException(
                 "The specified JsonObject does not have the "
-                + "required fields.  src=[ " + src + " ], id=[ "
-                + id + " ], jsonObject=[ " + jsonObject
-                + " ]");
+                + "required fields.  src=[ " + src + " ], id=[ " + id
+                + " ], jsonObject=[ " + jsonObject + " ]");
         }
 
         // set the properties
@@ -201,7 +191,7 @@ public class SzRecordKey implements Comparable<SzRecordKey>
 
     /**
      * Implemented to return the result from {@link #toJsonText()}.
-     * 
+     *
      * @return The result from {@link #toJsonText()}.
      */
     @Override
@@ -218,7 +208,7 @@ public class SzRecordKey implements Comparable<SzRecordKey>
      */
     public com.senzing.sdk.SzRecordKey toKey()
     {
-        return com.senzing.sdk.SzRecordKey.of(this.getDataSource(), 
+        return com.senzing.sdk.SzRecordKey.of(this.getDataSource(),
                                               this.getRecordId());
     }
 }

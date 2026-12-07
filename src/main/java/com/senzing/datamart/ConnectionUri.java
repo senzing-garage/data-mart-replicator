@@ -2,7 +2,6 @@ package com.senzing.datamart;
 
 import static com.senzing.text.TextUtilities.urlDecodeUtf8;
 import static com.senzing.text.TextUtilities.urlEncodeUtf8;
-
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
@@ -29,19 +28,19 @@ public abstract class ConnectionUri
     private Map<String, String> queryOptions = null;
 
     /**
-     * The {@link Map} that serves as a registry for scheme prefixes to 
+     * The {@link Map} that serves as a registry for scheme prefixes to
      * {@link Method} instances representing the parse method for the URI
      * connection of that type.
      */
     private static final Map<String, Method> REGISTRY = new TreeMap<>(
-            (s1, s2) -> {
-                // sort first by length
-                int length1 = s1.length();
-                int length2 = s2.length();
-                int diff = length2 - length1;
-                if (diff != 0) return diff;
-                return s1.compareTo(s2);
-            });
+        (s1, s2) -> {
+            // sort first by length
+            int length1 = s1.length();
+            int length2 = s2.length();
+            int diff = length2 - length1;
+            if (diff != 0) return diff;
+            return s1.compareTo(s2);
+        });
 
     /**
      * Registers a scheme prefix with an implementation of this class.  The
@@ -50,10 +49,10 @@ public abstract class ConnectionUri
      *  public static T parse(String)
      * </pre>
      * Where <code>T</code> is the specified {@link Class}.
-     * 
+     *
      * @param schemePrefix The scheme prefix to register.
      * @param urlClass The {@link ConnectionUri} implementation to register.
-     * 
+     *
      * @throws NullPointerException If either parameter is <code>null</code>.
      * @throws IllegalStateException If specified scheme prefix is already
      *                               registered.
@@ -72,8 +71,10 @@ public abstract class ConnectionUri
         synchronized (REGISTRY) {
             if (REGISTRY.containsKey(key)) {
                 throw new IllegalStateException("Protocol prefix ("
-                        + schemePrefix + ") already registered to "
-                        + REGISTRY.get(key).getName() + ".");
+                                                + schemePrefix
+                                                + ") already registered to "
+                                                + REGISTRY.get(key).getName()
+                                                + ".");
             }
 
             // check for parse method
@@ -86,11 +87,12 @@ public abstract class ConnectionUri
 
             int modifiers = (method == null) ? 0 : method.getModifiers();
             if (!Modifier.isPublic(modifiers)
-                    || !Modifier.isStatic(modifiers)) {
+                || !Modifier.isStatic(modifiers))
+            {
                 throw new IllegalArgumentException(
-                        "The specified class does not have a public static "
-                                + urlClass.getName() + " parse(String) method: "
-                                + urlClass);
+                    "The specified class does not have a public static "
+                    + urlClass.getName() + " parse(String) method: "
+                    + urlClass);
             }
 
             REGISTRY.put(key, method);
@@ -99,7 +101,7 @@ public abstract class ConnectionUri
 
     /**
      * Constructs with the specified URI protocol.
-     * 
+     *
      * @param schemePrefix The scheme prefix for database connection URI's of
      *                     this type.
      */
@@ -110,7 +112,7 @@ public abstract class ConnectionUri
 
     /**
      * Constructs with the specified scheme prefix and query options.
-     * 
+     *
      * @param schemePrefix The scheme prefix for the URI.
      * @param queryOptions The optional {@link Map} of {@link String} query
      *                     parameter keys to {@link String} query parameter
@@ -120,14 +122,14 @@ public abstract class ConnectionUri
                             Map<String, String> queryOptions)
     {
         this.schemePrefix = schemePrefix;
-        this.queryOptions = (queryOptions == null) ? Collections.emptyMap()
-                : Collections
-                        .unmodifiableMap(new LinkedHashMap<>(queryOptions));
+        this.queryOptions = (queryOptions == null)
+            ? Collections.emptyMap() : Collections.unmodifiableMap(
+                new LinkedHashMap<>(queryOptions));
     }
 
     /**
      * Gets the scheme prefix for this instance.
-     * 
+     *
      * @return The scheme prefix for this instance.
      */
     protected String getSchemePrefix()
@@ -138,9 +140,9 @@ public abstract class ConnectionUri
     /**
      * Gets the <b>unmodifiable</b> {@link Map} of query-string options for this
      * database connection URI.
-     * 
+     *
      * @return The <b>unmodifiable</b> {@link Map} of query-string options for
-     *             this database connection URI.
+     *         this database connection URI.
      */
     public Map<String, String> getQueryOptions()
     {
@@ -150,11 +152,11 @@ public abstract class ConnectionUri
     /**
      * Parses the specified URI according to the registered implementations of
      * this class.
-     * 
+     *
      * @param uri The URI to parse.
-     * 
+     *
      * @return The {@link ConnectionUri} that was parsed.
-     * 
+     *
      * @throws NullPointerException If the specified URI is <code>null</code>.
      * @throws IllegalArgumentException If the specified URI is not properly
      *                                  formatted.
@@ -177,8 +179,8 @@ public abstract class ConnectionUri
         // get the method and check if found
         Method method = methods[0];
         if (method == null) {
-            throw new IllegalArgumentException(
-                    "Unrecognized URI pattern: " + uri);
+            throw new IllegalArgumentException("Unrecognized URI pattern: "
+                                               + uri);
         }
 
         // parse the URI
@@ -186,38 +188,36 @@ public abstract class ConnectionUri
             return (ConnectionUri) method.invoke(null, uri);
         } catch (IllegalAccessException e) {
             throw new IllegalStateException(
-                    "Unexpected IllegalAccessException on public parse method: "
-                            + method,
-                    e);
-
+                "Unexpected IllegalAccessException on public parse method: "
+                + method,
+                e);
         } catch (InvocationTargetException e) {
             Throwable cause = e.getCause();
             if (cause instanceof RuntimeException) {
                 throw (RuntimeException) cause;
             }
             throw new IllegalArgumentException("Unable to parse URI: " + uri,
-                    cause);
+                                               cause);
         }
     }
 
     /**
-     * Parses the specified query string which may or may not begin with a 
+     * Parses the specified query string which may or may not begin with a
      * <code>"?"</code> and returns a {@link Map} of {@link String} parameter
      * name keys to {@link String} values.
-     * 
+     *
      * <p>
      * <b>NOTE:</b> While URI's allow for multi-valued parameters in a query
      * string (e.g.: <code>?foo=bar&amp;foo=bax</code>), this function only
      * tracks the <b>last</b> value encountered sine multi-valued query
      * parameters are uncommon or non-existent in connection URI's.
      * </p>
-     * 
+     *
      * @param queryString The query string to parse.
-     * 
+     *
      * @return The {@link Map} of {@link String} parameter names to {@link
-     *             String} parameter values, or <code>null</code> if the
-     *             specified parameter is <code>null</code> or contains no
-     *             parameters.
+     *         String} parameter values, or <code>null</code> if the specified
+     *         parameter is <code>null</code> or contains no parameters.
      */
     protected static Map<String, String> parseQueryOptions(String queryString)
     {
@@ -246,16 +246,14 @@ public abstract class ConnectionUri
             int index = suffix.indexOf('&');
             String pair = (index < 0) ? suffix : suffix.substring(0, index);
             suffix = (index >= 0 && index < suffix.length() - 1)
-                    ? suffix.substring(index + 1)
-                    : null;
+                ? suffix.substring(index + 1) : null;
 
             index = pair.indexOf('=');
             String key = (index < 0) ? pair : pair.substring(0, index);
-            String value = (index < 0 || index == pair.length() - 1) ? ""
-                    : pair.substring(index + 1);
+            String value = (index < 0 || index == pair.length() - 1)
+                ? "" : pair.substring(index + 1);
 
             result.put(urlDecodeUtf8(key), urlDecodeUtf8(value));
-
         } while (suffix != null);
 
         // return the result
@@ -266,7 +264,7 @@ public abstract class ConnectionUri
      * Gets the {@linkplain #getQueryOptions() query options} converted to a
      * URL-encoded query string with the <code>"?"</code> prefix. This returns
      * empty string if there are no query options.
-     * 
+     *
      * @return The encoded query string, or empty-string if no query options.
      */
     protected String getQueryString()

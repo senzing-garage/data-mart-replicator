@@ -1,7 +1,6 @@
 package com.senzing.listener.service;
 
 import com.senzing.listener.service.exception.ServiceExecutionException;
-
 import javax.json.JsonObject;
 
 /**
@@ -10,13 +9,14 @@ import javax.json.JsonObject;
  */
 public interface MessageProcessor
 {
-  /**
-   * This method is called by the consumer. Processes the message passed to the
-   * service from the consumer.
-   * 
-   * @param message The message to process.
-   *
-   * @throws ServiceExecutionException If a failure occurs.
-   */
-  void process(JsonObject message) throws ServiceExecutionException;
+    /**
+     * This method is called by the consumer. Processes the message passed to
+     * the service from the consumer.
+     *
+     * @param message The message to process.
+     *
+     * @throws ServiceExecutionException If a failure occurs.
+     */
+    void process(JsonObject message)
+        throws ServiceExecutionException;
 }

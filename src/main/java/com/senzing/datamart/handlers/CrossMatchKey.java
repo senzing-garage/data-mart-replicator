@@ -31,15 +31,15 @@ public final class CrossMatchKey implements Comparable<CrossMatchKey>
     /**
      * Constructs with the specified parameters.
      *
-     * @param source    The non-null data source code representing both the
-     *                  "from" and "to" data source.
-     * @param matchKey  The optional match key associated with the match.
+     * @param source The non-null data source code representing both the "from"
+     *               and "to" data source.
+     * @param matchKey The optional match key associated with the match.
      * @param principle The optional principle associated with the match.
      * @throws NullPointerException If the specified data source is
      *                              <code>null</code>
      */
-    public CrossMatchKey(String source, String matchKey, String principle) 
-        throws NullPointerException 
+    public CrossMatchKey(String source, String matchKey, String principle)
+        throws NullPointerException
     {
         this(source, source, matchKey, principle);
     }
@@ -47,23 +47,22 @@ public final class CrossMatchKey implements Comparable<CrossMatchKey>
     /**
      * Constructs with the specified parameters.
      *
-     * @param source1   The non-null first ("from") data source code.
-     * @param source2   The non-null second ("to") data source code.
-     * @param matchKey  The optional match key for the match.
+     * @param source1 The non-null first ("from") data source code.
+     * @param source2 The non-null second ("to") data source code.
+     * @param matchKey The optional match key for the match.
      * @param principle The optional principle for the match.
      * @throws NullPointerException If either of the data sources is
      *                              <code>null</code>
      */
-    public CrossMatchKey(String source1, 
-                         String source2, 
-                         String matchKey, 
+    public CrossMatchKey(String source1,
+                         String source2,
+                         String matchKey,
                          String principle)
-            throws NullPointerException 
+        throws NullPointerException
     {
-        Objects.requireNonNull(
-                source1, "The first data source cannot be null");
-        Objects.requireNonNull(
-                source2, "The second data source cannot be null");
+        Objects.requireNonNull(source1, "The first data source cannot be null");
+        Objects.requireNonNull(source2,
+                               "The second data source cannot be null");
 
         this.source1 = source1;
         this.source2 = source2;
@@ -97,7 +96,7 @@ public final class CrossMatchKey implements Comparable<CrossMatchKey>
      * <code>null</code> match key.
      *
      * @return The match key associated with the match, or <code>null</code> if
-     *             no match key was associated.
+     *         no match key was associated.
      */
     public String getMatchKey()
     {
@@ -110,7 +109,7 @@ public final class CrossMatchKey implements Comparable<CrossMatchKey>
      * <code>null</code> principle.
      *
      * @return The principle associated with the match, or <code>null</code> if
-     *             no match key was associated.
+     *         no match key was associated.
      */
     public String getPrinciple()
     {
@@ -125,9 +124,8 @@ public final class CrossMatchKey implements Comparable<CrossMatchKey>
     @Override
     public int hashCode()
     {
-        return Objects.hash(this.getSource1(),
-                this.getSource2(), this.getMatchKey(),
-                this.getPrinciple());
+        return Objects.hash(this.getSource1(), this.getSource2(),
+                            this.getMatchKey(), this.getPrinciple());
     }
 
     /**
@@ -141,20 +139,14 @@ public final class CrossMatchKey implements Comparable<CrossMatchKey>
     @Override
     public boolean equals(Object obj)
     {
-        if (obj == null) {
-            return false;
-        }
-        if (this == obj) {
-            return true;
-        }
-        if (this.getClass() != obj.getClass()) {
-            return false;
-        }
+        if (obj == null) return false;
+        if (this == obj) return true;
+        if (this.getClass() != obj.getClass()) return false;
         CrossMatchKey key = (CrossMatchKey) obj;
         return Objects.equals(this.getSource1(), key.getSource1())
-                && Objects.equals(this.getSource2(), key.getSource2())
-                && Objects.equals(this.getMatchKey(), key.getMatchKey())
-                && Objects.equals(this.getPrinciple(), key.getPrinciple());
+            && Objects.equals(this.getSource2(), key.getSource2())
+            && Objects.equals(this.getMatchKey(), key.getMatchKey())
+            && Objects.equals(this.getPrinciple(), key.getPrinciple());
     }
 
     /**
@@ -167,29 +159,21 @@ public final class CrossMatchKey implements Comparable<CrossMatchKey>
      * @param key The {@link CrossMatchKey} to compare with.
      *
      * @return A negative number if this instance compares less-than the
-     *           specified parameter, a positive number if it compares
-     *           greater-than the specified parameter and zero (0) if they
-     *           compare equal.
+     *         specified parameter, a positive number
+     *         if it compares greater-than the specified
+     *         parameter and zero (0) if they compare equal.
      */
     @Override
     public int compareTo(CrossMatchKey key)
     {
-        if (key == null) {
-            return 1;
-        }
-        if (key == this) {
-            return 0;
-        }
+        if (key == null) return 1;
+        if (key == this) return 0;
 
         // first compare the data sources which cannot be null
         int diff = this.getSource1().compareTo(key.getSource1());
-        if (diff != 0) {
-            return diff;
-        }
+        if (diff != 0) return diff;
         diff = this.getSource2().compareTo(key.getSource2());
-        if (diff != 0) {
-            return diff;
-        }
+        if (diff != 0) return diff;
 
         // now compare the match keys and principles.
         String matchKey1 = this.getMatchKey();
@@ -197,23 +181,13 @@ public final class CrossMatchKey implements Comparable<CrossMatchKey>
         String matchKey2 = key.getMatchKey();
         String principle2 = key.getPrinciple();
         if (!Objects.equals(principle1, principle2)) {
-            if (principle1 == null) {
-                return -1;
-            }
-            if (principle2 == null) {
-                return 1;
-            }
+            if (principle1 == null) return -1;
+            if (principle2 == null) return 1;
             return principle1.compareTo(principle2);
         }
-        if (Objects.equals(matchKey1, matchKey2)) {
-            return 0;
-        }
-        if (matchKey1 == null) {
-            return -1;
-        }
-        if (matchKey2 == null) {
-            return 1;
-        }
+        if (Objects.equals(matchKey1, matchKey2)) return 0;
+        if (matchKey1 == null) return -1;
+        if (matchKey2 == null) return 1;
         return matchKey1.compareTo(matchKey2);
     }
 
@@ -226,7 +200,7 @@ public final class CrossMatchKey implements Comparable<CrossMatchKey>
     @Override
     public String toString()
     {
-        return this.getSource1() + ":" + this.getSource2() + "[" 
+        return this.getSource1() + ":" + this.getSource2() + "["
             + this.getPrinciple() + ":" + this.getMatchKey() + "]";
     }
 }

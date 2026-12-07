@@ -1,7 +1,6 @@
 package com.senzing.datamart.model;
 
 import com.senzing.util.JsonUtilities;
-
 import javax.json.JsonObject;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -34,7 +33,7 @@ public enum SzMatchType
 
     /**
      * Constructs with the short code identifying match type.
-     * 
+     *
      * @param code The code with which to construct.
      */
     SzMatchType(String code)
@@ -49,7 +48,7 @@ public enum SzMatchType
 
     /**
      * Gets the code from this instance.
-     * 
+     *
      * @return The code from this instance.
      */
     public String getCode()
@@ -64,7 +63,7 @@ public enum SzMatchType
      * @param code The code for which the {@link SzMatchType} is being
      *             requested.
      * @return The {@link SzMatchType} for the specified code, or
-     *             <code>null</code> if the specified code is not recognized.
+     *         <code>null</code> if the specified code is not recognized.
      */
     public static SzMatchType lookup(String code)
     {
@@ -77,7 +76,8 @@ public enum SzMatchType
     private static final Map<String, SzMatchType> CODE_MAP;
 
     // Initializes the code lookup map.
-    static {
+    static
+    {
         SzMatchType[] matchTypes = SzMatchType.values();
         Map<String, SzMatchType> map = new LinkedHashMap<>();
         for (SzMatchType matchType : matchTypes) {
@@ -96,9 +96,7 @@ public enum SzMatchType
     public static SzMatchType detect(JsonObject jsonObject)
     {
         if (jsonObject.containsKey("IS_AMBIGUOUS")) {
-            if (jsonObject.getInt("IS_AMBIGUOUS") != 0) {
-                return AMBIGUOUS_MATCH;
-            }
+            if (jsonObject.getInt("IS_AMBIGUOUS") != 0) return AMBIGUOUS_MATCH;
         }
 
         if (jsonObject.containsKey("IS_DISCLOSED")) {
@@ -109,22 +107,19 @@ public enum SzMatchType
 
         String code = JsonUtilities.getString(jsonObject, "MATCH_LEVEL_CODE");
         try {
-            SzMatchLevelCode matchLevelCode = (code == null)
-                ? null : SzMatchLevelCode.valueOf(code);
+            SzMatchLevelCode matchLevelCode
+                = (code == null) ? null : SzMatchLevelCode.valueOf(code);
 
             // check the match level
             if (matchLevelCode == SzMatchLevelCode.POSSIBLY_SAME) {
                 return POSSIBLE_MATCH;
             }
-
         } catch (IllegalArgumentException e) {
-            System.err.println(
-                "WARNING: Unrecognized MATCH_LEVEL_CODE "
-                + "value: " + code);
+            System.err.println("WARNING: Unrecognized MATCH_LEVEL_CODE "
+                               + "value: " + code);
         }
 
         // assume its a possible relation
         return POSSIBLE_RELATION;
     }
-
 }

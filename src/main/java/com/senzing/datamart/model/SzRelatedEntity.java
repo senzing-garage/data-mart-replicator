@@ -1,13 +1,11 @@
 package com.senzing.datamart.model;
 
 import javax.json.*;
-
 import com.senzing.util.JsonUtilities;
-
 import java.util.Objects;
-
 import static com.senzing.util.JsonUtilities.*;
 import static com.senzing.util.LoggingUtilities.*;
+
 /**
  * Extends {@link SzEntity} to describe a related entity.
  */
@@ -86,7 +84,7 @@ public class SzRelatedEntity extends SzEntity
      * created this relationship.
      *
      * @return The principle code identifying the Entity Resolution Rule that
-     *             created this relationship.
+     *         created this relationship.
      */
     public String getPrinciple()
     {
@@ -129,9 +127,9 @@ public class SzRelatedEntity extends SzEntity
      * Parses the specified JSON and populates the specified
      * {@link SzRelatedEntity}.
      *
-     * @param entity     The {@link SzRelatedEntity} to populate, or
-     *                   <code>null</code> if a new {@link SzRelatedEntity}
-     *                   should be created.
+     * @param entity The {@link SzRelatedEntity} to populate, or
+     *               <code>null</code> if a new
+     *               {@link SzRelatedEntity} should be created.
      * @param jsonObject The {@link JsonObject} describing the entity.
      * @return The {@link SzRelatedEntity} that was populated.
      */
@@ -163,15 +161,20 @@ public class SzRelatedEntity extends SzEntity
             matchKey = getString(jsonObject, "MATCH_KEY");
         }
         if (matchKey == null || matchKey.trim().length() == 0) {
-            logError("", "---------------------",
-                    "Encountered empty match key ("
-                        + matchKey + ") for relationship: ",
-                    JsonUtilities.toJsonText(jsonObject, true),
-                    "", "---------------------", "",
-                    formatStackTrace(
-                        (new IllegalArgumentException())
-                            .getStackTrace()),
-                    "", "---------------------", "");
+            logError(
+                "",
+                "---------------------",
+                "Encountered empty match key (" + matchKey
+                + ") for relationship: ",
+                JsonUtilities.toJsonText(jsonObject, true),
+                "",
+                "---------------------",
+                "",
+                formatStackTrace(
+                    (new IllegalArgumentException()).getStackTrace()),
+                "",
+                "---------------------",
+                "");
         }
         entity.setMatchKey(matchKey);
 
@@ -192,39 +195,32 @@ public class SzRelatedEntity extends SzEntity
      *
      * @param o The object to compare with.
      * @return <code>true</code> if the specified parameter is an instance of
-     *                           the same class with equivalent properties,
-     *                           otherwise <code>false</code>.
+     *         the same class with equivalent
+     *         properties, otherwise <code>false</code>.
      */
     @Override
     public boolean equals(Object o)
     {
-        if (this == o) {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-        if (!super.equals(o)) {
-            return false;
-        }
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        if (!super.equals(o)) return false;
         SzRelatedEntity that = (SzRelatedEntity) o;
         return this.getMatchType() == that.getMatchType()
-                && Objects.equals(this.getMatchKey(), that.getMatchKey())
-                && Objects.equals(this.getPrinciple(), that.getPrinciple());
+            && Objects.equals(this.getMatchKey(), that.getMatchKey())
+            && Objects.equals(this.getPrinciple(), that.getPrinciple());
     }
 
     /**
      * Overridden to return a hash code consistent with the
      * {@link #equals(Object)} implementation.
-     * 
+     *
      * @return The hash code for this instance.
      */
     @Override
     public int hashCode()
     {
-        return Objects.hash(super.hashCode(),
-                this.getMatchType(), this.getMatchKey(),
-                this.getPrinciple());
+        return Objects.hash(super.hashCode(), this.getMatchType(),
+                            this.getMatchKey(), this.getPrinciple());
     }
 
     /**
@@ -232,9 +228,9 @@ public class SzRelatedEntity extends SzEntity
      * string or purely whitespace, then <code>null</code> is returned,
      * otherwise the value is returned with leading and trailing whitespace
      * removed.
-     * 
+     *
      * @param value The value to normalize.
-     * 
+     *
      * @return The normalized value.
      */
     private static String normalize(String value)

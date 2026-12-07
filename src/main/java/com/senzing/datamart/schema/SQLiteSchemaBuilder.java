@@ -32,33 +32,33 @@ public class SQLiteSchemaBuilder extends SchemaBuilder
      */
     @Override
     public void ensureSchema(Connection conn, boolean recreate)
-        throws SQLException 
+        throws SQLException
     {
         List<String> sqlList = new LinkedList<>();
 
         String createLockTable = "CREATE TABLE IF NOT EXISTS sz_dm_locks ("
-                + "  resource_key TEXT NOT NULL PRIMARY KEY, "
-                + "  modifier_id TEXT NOT NULL);";
+            + "  resource_key TEXT NOT NULL PRIMARY KEY, "
+            + "  modifier_id TEXT NOT NULL);";
 
         String dropLockTable = "DROP TABLE IF EXISTS sz_dm_locks;";
 
         String createEntityTable = "CREATE TABLE IF NOT EXISTS sz_dm_entity ("
-                + "  entity_id INTEGER NOT NULL PRIMARY KEY, "
-                + "  entity_name TEXT, "
-                + "  record_count INTEGER, "
-                + "  relation_count INTEGER, "
-                + "  entity_hash TEXT, "
-                + "  prev_entity_hash TEXT,"
-                + "  creator_id TEXT NOT NULL, "
-                + "  modifier_id TEXT NOT NULL, "
-                + "  created_on TIMESTAMP NOT NULL "
-                + "DEFAULT (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')), "
-                + "  modified_on TIMESTAMP NOT NULL "
-                + "DEFAULT (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')))";
+            + "  entity_id INTEGER NOT NULL PRIMARY KEY, "
+            + "  entity_name TEXT, "
+            + "  record_count INTEGER, "
+            + "  relation_count INTEGER, "
+            + "  entity_hash TEXT, "
+            + "  prev_entity_hash TEXT,"
+            + "  creator_id TEXT NOT NULL, "
+            + "  modifier_id TEXT NOT NULL, "
+            + "  created_on TIMESTAMP NOT NULL "
+            + "DEFAULT (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')), "
+            + "  modified_on TIMESTAMP NOT NULL "
+            + "DEFAULT (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')))";
 
         String dropEntityTable = "DROP TABLE IF EXISTS sz_dm_entity;";
 
-        String createEntityNewIndex 
+        String createEntityNewIndex
             = "CREATE INDEX IF NOT EXISTS sz_dm_entity_new_ix "
                 + "ON sz_dm_entity (creator_id)";
 
@@ -66,11 +66,9 @@ public class SQLiteSchemaBuilder extends SchemaBuilder
             = "CREATE INDEX IF NOT EXISTS sz_dm_entity_mod_ix "
                 + "ON sz_dm_entity (modifier_id)";
 
-        String dropEntityNewIndex
-            = "DROP INDEX IF EXISTS sz_dm_entity_new_ix;";
+        String dropEntityNewIndex = "DROP INDEX IF EXISTS sz_dm_entity_new_ix;";
 
-        String dropEntityModIndex
-            = "DROP INDEX IF EXISTS sz_dm_entity_mod_ix;";
+        String dropEntityModIndex = "DROP INDEX IF EXISTS sz_dm_entity_mod_ix;";
 
         String createEntityInsertTrigger
             = formatCreateSQLiteInsertTrigger("sz_dm_entity");
@@ -85,68 +83,65 @@ public class SQLiteSchemaBuilder extends SchemaBuilder
             = formatDropSQLiteUpdateTrigger("sz_dm_entity");
 
         String createRecordTable = "CREATE TABLE IF NOT EXISTS sz_dm_record ("
-                + "  data_source TEXT NOT NULL, "
-                + "  record_id TEXT NOT NULL, "
-                + "  entity_id INTEGER NOT NULL, "
-                + "  match_key TEXT, "
-                + "  errule_code TEXT, "
-                + "  prev_entity_id INTEGER, "
-                + "  creator_id TEXT NOT NULL, "
-                + "  modifier_id TEXT NOT NULL, "
-                + "  adopter_id TEXT NULL, "
-                + "  created_on TIMESTAMP NOT NULL "
-                + "DEFAULT (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')), "
-                + "  modified_on TIMESTAMP NOT NULL "
-                + "DEFAULT (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')), "
-                + "PRIMARY KEY(data_source, record_id));";
+            + "  data_source TEXT NOT NULL, "
+            + "  record_id TEXT NOT NULL, "
+            + "  entity_id INTEGER NOT NULL, "
+            + "  match_key TEXT, "
+            + "  errule_code TEXT, "
+            + "  prev_entity_id INTEGER, "
+            + "  creator_id TEXT NOT NULL, "
+            + "  modifier_id TEXT NOT NULL, "
+            + "  adopter_id TEXT NULL, "
+            + "  created_on TIMESTAMP NOT NULL "
+            + "DEFAULT (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')), "
+            + "  modified_on TIMESTAMP NOT NULL "
+            + "DEFAULT (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')), "
+            + "PRIMARY KEY(data_source, record_id));";
 
         String dropRecordTable = "DROP TABLE IF EXISTS sz_dm_record;";
 
-        String createRecordInsertTrigger 
+        String createRecordInsertTrigger
             = formatCreateSQLiteInsertTrigger("sz_dm_record");
 
-        String dropRecordInsertTrigger 
+        String dropRecordInsertTrigger
             = formatDropSQLiteInsertTrigger("sz_dm_record");
 
-        String createRecordUpdateTrigger 
+        String createRecordUpdateTrigger
             = formatCreateSQLiteUpdateTrigger("sz_dm_record");
 
-        String dropRecordUpdateTrigger 
+        String dropRecordUpdateTrigger
             = formatDropSQLiteUpdateTrigger("sz_dm_record");
 
-        String createRecordIndex 
-            = "CREATE INDEX IF NOT EXISTS sz_dm_record_ix "
-                + "ON sz_dm_record (entity_id)";
+        String createRecordIndex = "CREATE INDEX IF NOT EXISTS sz_dm_record_ix "
+            + "ON sz_dm_record (entity_id)";
 
         String dropRecordIndex = "DROP INDEX IF EXISTS sz_dm_record_ix;";
 
-        String createRecordNewIndex 
+        String createRecordNewIndex
             = "CREATE INDEX IF NOT EXISTS sz_dm_record_new_ix "
                 + "ON sz_dm_record (creator_id)";
 
-        String createMatchKeyRecordIndex 
+        String createMatchKeyRecordIndex
             = "CREATE INDEX IF NOT EXISTS sz_dm_mkey_record_ix "
                 + "ON sz_dm_record (match_key, errule_code);";
 
         String dropMatchKeyRecordIndex
             = "DROP INDEX IF EXISTS sz_dm_mkey_record_ix;";
 
-        String createPrincipleRecordIndex 
+        String createPrincipleRecordIndex
             = "CREATE INDEX IF NOT EXISTS sz_dm_rule_record_ix "
                 + "ON sz_dm_record (errule_code, match_key);";
 
         String dropPrincipleRecordIndex
             = "DROP INDEX IF EXISTS sz_dm_rule_record_ix;";
 
-        String dropRecordNewIndex
-            = "DROP INDEX IF EXISTS sz_dm_record_new_ix;";
+        String dropRecordNewIndex = "DROP INDEX IF EXISTS sz_dm_record_new_ix;";
 
         String createRecordModIndex
             = "CREATE INDEX IF NOT EXISTS sz_dm_record_mod_ix "
                 + "ON sz_dm_record (modifier_id)";
 
-        String dropRecordModIndex
-            = "DROP INDEX IF EXISTS sz_dm_record_mod_ix;";
+        String dropRecordModIndex = "DROP INDEX IF EXISTS sz_dm_record_mod_ix;";
 
         String createRelationTable
             = "CREATE TABLE IF NOT EXISTS sz_dm_relation ("
@@ -178,7 +173,7 @@ public class SQLiteSchemaBuilder extends SchemaBuilder
             = "CREATE INDEX IF NOT EXISTS sz_dm_mkey_relation_ix "
                 + "ON sz_dm_relation (match_key, errule_code);";
 
-        String dropMatchKeyRelationIndex 
+        String dropMatchKeyRelationIndex
             = "DROP INDEX IF EXISTS sz_dm_mkey_relation_ix;";
 
         String createRevMatchKeyRelationIndex
@@ -187,7 +182,7 @@ public class SQLiteSchemaBuilder extends SchemaBuilder
 
         String dropRevMatchKeyRelationIndex
             = "DROP INDEX IF EXISTS sz_dm_rev_mkey_rel_ix;";
-        
+
         String createPrincipleRelationIndex
             = "CREATE INDEX IF NOT EXISTS sz_dm_rule_relation_ix "
                 + "ON sz_dm_relation (errule_code, match_key);";
@@ -202,7 +197,7 @@ public class SQLiteSchemaBuilder extends SchemaBuilder
         String dropRevPrincipleRelationIndex
             = "DROP INDEX IF EXISTS sz_dm_rev_rule_rel_ix;";
 
-        String createRelationNewIndex 
+        String createRelationNewIndex
             = "CREATE INDEX IF NOT EXISTS sz_dm_relation_new_ix "
                 + "ON sz_dm_relation (creator_id);";
 
@@ -213,7 +208,7 @@ public class SQLiteSchemaBuilder extends SchemaBuilder
             = "CREATE INDEX IF NOT EXISTS sz_dm_relation_mod_ix "
                 + "ON sz_dm_relation (modifier_id);";
 
-        String dropRelationModIndex 
+        String dropRelationModIndex
             = "DROP INDEX IF EXISTS sz_dm_relation_mod_ix;";
 
         String createRelationInsertTrigger
@@ -228,21 +223,20 @@ public class SQLiteSchemaBuilder extends SchemaBuilder
         String dropRelationUpdateTrigger
             = formatDropSQLiteUpdateTrigger("sz_dm_relation");
 
-        String createReportTable
-            = "CREATE TABLE IF NOT EXISTS sz_dm_report ("
-                + "  report_key TEXT NOT NULL PRIMARY KEY, "
-                + "  report TEXT NOT NULL, "
-                + "  statistic TEXT NOT NULL, "
-                + "  data_source1 TEXT, "
-                + "  data_source2 TEXT, "
-                + "  entity_count INTEGER, "
-                + "  record_count INTEGER, "
-                + "  relation_count INTEGER, "
-                + "  report_notes TEXT, "
-                + "  created_on TIMESTAMP NOT NULL "
-                + "DEFAULT (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')), "
-                + "  modified_on TIMESTAMP NOT NULL "
-                + "DEFAULT (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')));";
+        String createReportTable = "CREATE TABLE IF NOT EXISTS sz_dm_report ("
+            + "  report_key TEXT NOT NULL PRIMARY KEY, "
+            + "  report TEXT NOT NULL, "
+            + "  statistic TEXT NOT NULL, "
+            + "  data_source1 TEXT, "
+            + "  data_source2 TEXT, "
+            + "  entity_count INTEGER, "
+            + "  record_count INTEGER, "
+            + "  relation_count INTEGER, "
+            + "  report_notes TEXT, "
+            + "  created_on TIMESTAMP NOT NULL "
+            + "DEFAULT (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')), "
+            + "  modified_on TIMESTAMP NOT NULL "
+            + "DEFAULT (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')));";
 
         String dropReportTable = "DROP TABLE IF EXISTS sz_dm_report;";
 
@@ -332,10 +326,10 @@ public class SQLiteSchemaBuilder extends SchemaBuilder
                 + "  modified_on TIMESTAMP NOT NULL "
                 + "DEFAULT (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')));";
 
-        String dropPendingReportTable 
+        String dropPendingReportTable
             = "DROP TABLE IF EXISTS sz_dm_pending_report;";
 
-        String createPendingReportIndex1 
+        String createPendingReportIndex1
             = "CREATE INDEX IF NOT EXISTS sz_dm_pend_rpt_ix1 "
                 + "ON sz_dm_pending_report "
                 + "(report_key, lease_id, expire_lease_at);";
@@ -343,7 +337,7 @@ public class SQLiteSchemaBuilder extends SchemaBuilder
         String dropPendingReportIndex1
             = "DROP INDEX IF EXISTS sz_dm_pend_rpt_ix1;";
 
-        String createPendingReportIndex2 
+        String createPendingReportIndex2
             = "CREATE INDEX IF NOT EXISTS sz_dm_pend_rpt_ix2 "
                 + "ON sz_dm_pending_report (expire_lease_at, lease_id);";
 
@@ -468,11 +462,11 @@ public class SQLiteSchemaBuilder extends SchemaBuilder
     protected String formatCreateSQLiteInsertTrigger(String tableName)
     {
         return "CREATE TRIGGER IF NOT EXISTS " + tableName + "_new "
-                + "AFTER INSERT ON " + tableName + " FOR EACH ROW "
-                + "BEGIN UPDATE " + tableName + " "
-                + "SET created_on = (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')),"
-                + " modified_on = (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')) "
-                + "WHERE rowid = new.rowid; END;";
+            + "AFTER INSERT ON " + tableName + " FOR EACH ROW "
+            + "BEGIN UPDATE " + tableName + " "
+            + "SET created_on = (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')),"
+            + " modified_on = (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')) "
+            + "WHERE rowid = new.rowid; END;";
     }
 
     /**
@@ -497,11 +491,11 @@ public class SQLiteSchemaBuilder extends SchemaBuilder
     protected String formatCreateSQLiteUpdateTrigger(String tableName)
     {
         return "CREATE TRIGGER IF NOT EXISTS " + tableName + "_mod "
-                + "AFTER UPDATE ON " + tableName + " FOR EACH ROW "
-                + "BEGIN UPDATE " + tableName + " "
-                + "SET created_on = old.created_on, "
-                + " modified_on = (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')) "
-                + "WHERE rowid = old.rowid; END;";
+            + "AFTER UPDATE ON " + tableName + " FOR EACH ROW "
+            + "BEGIN UPDATE " + tableName + " "
+            + "SET created_on = old.created_on, "
+            + " modified_on = (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')) "
+            + "WHERE rowid = old.rowid; END;";
     }
 
     /**

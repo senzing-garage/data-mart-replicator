@@ -2,12 +2,10 @@ package com.senzing.datamart.model;
 
 import com.senzing.util.JsonUtilities;
 import com.senzing.util.ZipUtilities;
-
 import javax.json.Json;
 import javax.json.JsonObject;
 import javax.json.JsonObjectBuilder;
 import java.util.*;
-
 import static com.senzing.datamart.model.SzMatchType.DISCLOSED_RELATION;
 import static com.senzing.util.JsonUtilities.*;
 import static com.senzing.util.LoggingUtilities.*;
@@ -69,31 +67,31 @@ public class SzRelationship
      * {@link SzRelatedEntity} to create the relationship.
      *
      * @param resolvedEntity The {@link SzResolvedEntity} in the relationship.
-     * @param relatedEntity  The {@link SzRelatedEntity} in the relationship.
+     * @param relatedEntity The {@link SzRelatedEntity} in the relationship.
      * @throws NullPointerException If either parameter is <code>null</code>.
      * @throws IllegalArgumentException If the specified {@link SzRelatedEntity}
      *                                  is not related to the specified {@link
      *                                  SzResolvedEntity}.
      */
-    public SzRelationship(SzResolvedEntity  resolvedEntity, 
-                          SzRelatedEntity   relatedEntity) 
+    public SzRelationship(SzResolvedEntity  resolvedEntity,
+                          SzRelatedEntity   relatedEntity)
     {
-        Objects.requireNonNull(
-            resolvedEntity, "The resolved entity cannot be null.");
-        Objects.requireNonNull(
-            relatedEntity, "The related entity cannot be null.");
+        Objects.requireNonNull(resolvedEntity,
+                               "The resolved entity cannot be null.");
+        Objects.requireNonNull(relatedEntity,
+                               "The related entity cannot be null.");
 
         long relatedId = relatedEntity.getEntityId();
         if (!resolvedEntity.getRelatedEntities().containsKey(relatedId)) {
             throw new IllegalArgumentException(
                 "The specified related entity is not related to the specified "
-                + "resolved entity.  related=[ " + relatedEntity 
+                + "resolved entity.  related=[ " + relatedEntity
                 + " ], resolved=[ " + resolvedEntity + " ]");
         }
         if (resolvedEntity.getEntityId() == relatedEntity.getEntityId()) {
             throw new IllegalArgumentException(
-                    "The two entities cannot have the same entity ID: "
-                    + resolvedEntity.getEntityId());
+                "The two entities cannot have the same entity ID: "
+                + resolvedEntity.getEntityId());
         }
 
         this.matchType = relatedEntity.getMatchType();
@@ -112,14 +110,16 @@ public class SzRelationship
         this.relatedId = (flip) ? resolvedEntityId : relatedEntityId;
 
         this.matchKey = (flip) ? this.reverseMatchKey : this.matchKey;
-        this.reverseMatchKey = (flip) ? relatedEntity.getMatchKey() 
-                                      : this.reverseMatchKey;
+        this.reverseMatchKey
+            = (flip) ? relatedEntity.getMatchKey() : this.reverseMatchKey;
 
-        this.sourceSummary = (flip) ? relatedEntity.getSourceSummary()
-                                    : resolvedEntity.getSourceSummary();
-        
-        this.relatedSourceSummary = (flip) ? resolvedEntity.getSourceSummary()
-                                           : relatedEntity.getSourceSummary();
+        this.sourceSummary = (flip)
+            ? relatedEntity.getSourceSummary()
+            : resolvedEntity.getSourceSummary();
+
+        this.relatedSourceSummary = (flip)
+            ? resolvedEntity.getSourceSummary()
+            : relatedEntity.getSourceSummary();
     }
 
     /**
@@ -139,15 +139,15 @@ public class SzRelationship
      *                       keys to {@link Integer} record counts for the
      *                       second entity ID.
      */
-    SzRelationship(long                 entityId1, 
-                   long                 entityId2, 
+    SzRelationship(long                 entityId1,
+                   long                 entityId2,
                    SzMatchType          matchType,
-                   String               matchKey, 
+                   String               matchKey,
                    String               reverseMatchKey,
                    String               principle,
                    Map<String, Integer> sourceSummary1,
                    Map<String, Integer> sourceSummary2)
-            throws NullPointerException, IllegalArgumentException 
+        throws NullPointerException, IllegalArgumentException
     {
         this(entityId1, entityId2, matchType, matchKey, reverseMatchKey,
              principle, sourceSummary1, sourceSummary2, true);
@@ -173,29 +173,26 @@ public class SzRelationship
      *                 or <code>false</code> if the referenced maps should be
      *                 used directly.
      */
-    private SzRelationship(long                 entityId1, 
-                           long                 entityId2, 
+    private SzRelationship(long                 entityId1,
+                           long                 entityId2,
                            SzMatchType          matchType,
                            String               matchKey,
                            String               reverseMatchKey,
-                           String               principle, 
+                           String               principle,
                            Map<String, Integer> sourceSummary1,
                            Map<String, Integer> sourceSummary2,
                            boolean              copyMaps)
-            throws NullPointerException, IllegalArgumentException
+        throws NullPointerException, IllegalArgumentException
     {
-        Objects.requireNonNull(
-            matchKey, "The match key cannot be null.");
-        Objects.requireNonNull(
-            reverseMatchKey, "The reverse match key cannot be null.");
-        Objects.requireNonNull(
-            principle, "The principle cannot be null.");
-        Objects.requireNonNull(
-            matchType, "The match type cannot be null.");
-        Objects.requireNonNull(
-            sourceSummary1, "The first source summary cannot be null");
-        Objects.requireNonNull(
-            sourceSummary2, "The second source summary cannot be null");
+        Objects.requireNonNull(matchKey, "The match key cannot be null.");
+        Objects.requireNonNull(reverseMatchKey,
+                               "The reverse match key cannot be null.");
+        Objects.requireNonNull(principle, "The principle cannot be null.");
+        Objects.requireNonNull(matchType, "The match type cannot be null.");
+        Objects.requireNonNull(sourceSummary1,
+                               "The first source summary cannot be null");
+        Objects.requireNonNull(sourceSummary2,
+                               "The second source summary cannot be null");
 
         boolean flip = (entityId2 < entityId1);
 
@@ -242,18 +239,14 @@ public class SzRelationship
      * @param matchKey The original match key.
      *
      * @return The reversed match key, or the original if no role-bearing
-     *             components are found or the match key is {@code null}.
+     *         components are found or the match key is {@code null}.
      */
     public static String getReverseMatchKey(String matchKey)
     {
-        if (matchKey == null) {
-            return null;
-        }
+        if (matchKey == null) return null;
 
         String key = matchKey.trim();
-        if (key.isEmpty()) {
-            return matchKey;
-        }
+        if (key.isEmpty()) return matchKey;
 
         char[] text = key.toCharArray();
         int len = text.length;
@@ -292,7 +285,7 @@ public class SzRelationship
      * preceding backslashes. An odd number of preceding backslashes means the
      * character is escaped.
      *
-     * @param text  The character array.
+     * @param text The character array.
      * @param index The index to check.
      * @return {@code true} if the character at {@code index} is escaped.
      */
@@ -309,19 +302,17 @@ public class SzRelationship
      * Finds the index of the next unescaped occurrence of the target character
      * in the specified range of the character array.
      *
-     * @param text   The character array to search.
+     * @param text The character array to search.
      * @param target The character to find.
-     * @param start  The start index (inclusive).
-     * @param end    The end index (exclusive).
+     * @param start The start index (inclusive).
+     * @param end The end index (exclusive).
      * @return The index of the next unescaped occurrence, or {@code -1}.
      */
     private static int findNextUnescaped(char[] text, char target,
                                          int start, int end)
     {
         for (int i = start; i < end; i++) {
-            if (text[i] == target && !isEscaped(text, i)) {
-                return i;
-            }
+            if (text[i] == target && !isEscaped(text, i)) return i;
         }
         return -1;
     }
@@ -337,9 +328,7 @@ public class SzRelationship
      */
     private static String reverseRoleBearingComponent(String component)
     {
-        if (component == null || component.isEmpty()) {
-            return component;
-        }
+        if (component == null || component.isEmpty()) return component;
 
         char[] text = component.toCharArray();
         int len = text.length;
@@ -347,7 +336,7 @@ public class SzRelationship
         // Find unescaped opening parenthesis
         int openParen = findNextUnescaped(text, '(', 0, len);
         if (openParen < 0) {
-            return component; // no parenthesized section
+            return component;  // no parenthesized section
         }
 
         // The '(' must immediately follow the identifier with no whitespace.
@@ -361,8 +350,7 @@ public class SzRelationship
         // Find the first unescaped closing parenthesis after the opening one.
         // We search forward (not from the end) so that a trailing suffix like
         // " (Ambiguous)" does not capture the wrong closing paren.
-        int closeParen = findNextUnescaped(
-            text, ')', openParen + 1, len);
+        int closeParen = findNextUnescaped(text, ')', openParen + 1, len);
         if (closeParen < 0) {
             logWarning("Missing closing parenthesis in match key component: "
                        + component);
@@ -383,7 +371,7 @@ public class SzRelationship
                 }
                 colonCount++;
                 if (colonCount > 1) {
-                    break; // no need to keep counting
+                    break;  // no need to keep counting
                 }
             }
         }
@@ -415,8 +403,8 @@ public class SzRelationship
      * the lesser of the two for normalizing the relationship properties.
      *
      * @return The lesser of the two entity ID's so the first entity ID is
-     *             always the lesser of the two for normalizing the relationship
-     *             properties.
+     *         always the lesser of the two for normalizing the relationship
+     *         properties.
      */
     public long getEntityId()
     {
@@ -428,8 +416,8 @@ public class SzRelationship
      * greater of the two for normalizing the relationship properties.
      *
      * @return The greater of the two entity ID's so the related ID is always
-     *             the greater of the two for normalizing the relationship
-     *             properties.
+     *         the greater of the two for normalizing the relationship
+     *         properties.
      */
     public long getRelatedEntityId()
     {
@@ -463,9 +451,9 @@ public class SzRelationship
      * case of {@linkplain SzMatchType#DISCLOSED_RELATION disclosed
      * relationship} with a <code>"REL_POINTER"</code> match key which is
      * directional.
-     * 
+     *
      * @return The match key from the greater entity ID to the lesser entity ID
-     *             to accommodate directional match keys.
+     *         to accommodate directional match keys.
      */
     public String getReverseMatchKey()
     {
@@ -477,7 +465,7 @@ public class SzRelationship
      * created this relationship.
      *
      * @return The principle code identifying the Entity Resolution Rule that
-     *             created this relationship.
+     *         created this relationship.
      */
     public String getPrinciple()
     {
@@ -491,9 +479,9 @@ public class SzRelationship
      * entity ID.
      *
      * @return The {@link Map} of {@link String} data source code keys to {@link
-     *             Integer} record count values describing the number of records
-     *             per data source for the entity in the relationship having the
-     *             lesser entity ID.
+     *         Integer} record count values describing the
+     *         number of records per data source for the entity
+     *         in the relationship having the lesser entity ID.
      */
     public Map<String, Integer> getSourceSummary()
     {
@@ -507,9 +495,9 @@ public class SzRelationship
      * entity ID.
      *
      * @return The {@link Map} of {@link String} data source code keys to {@link
-     *             Integer} record count values describing the number of records
-     *             per data source for the entity in the relationship having the
-     *             greater entity ID.
+     *         Integer} record count values describing the number
+     *         of records per data source for the entity in
+     *         the relationship having the greater entity ID.
      */
     public Map<String, Integer> getRelatedSourceSummary()
     {
@@ -519,44 +507,42 @@ public class SzRelationship
     /**
      * Overridden to return <code>true</code> if and only if the specified
      * parameter is an instance of the same class with equivalent properties.
-     * 
+     *
      * @param object The object to compare with.
      * @return <code>true</code> if the specified parameter is an instance of
-     *                           the same class with equivalent properties,
-     *                           otherwise <code>false</code>.
+     *         the same class with equivalent
+     *         properties, otherwise <code>false</code>.
      */
     @Override
     public boolean equals(Object object)
     {
-        if (this == object) {
-            return true;
-        }
+        if (this == object) return true;
         if (object == null || this.getClass() != object.getClass()) {
             return false;
         }
         SzRelationship rel = (SzRelationship) object;
-        return getEntityId() == rel.getEntityId() 
-                && this.getRelatedEntityId() == rel.getRelatedEntityId()
-                && this.getMatchType() == rel.getMatchType()
-                && Objects.equals(this.getMatchKey(), rel.getMatchKey())
-                && Objects.equals(this.getReverseMatchKey(), 
-                                  rel.getReverseMatchKey())
-                && Objects.equals(this.getPrinciple(), rel.getPrinciple())
-                && this.getSourceSummary().equals(rel.getSourceSummary())
-                && this.getRelatedSourceSummary().equals(
-                    rel.getRelatedSourceSummary());
+        return getEntityId() == rel.getEntityId()
+            && this.getRelatedEntityId() == rel.getRelatedEntityId()
+            && this.getMatchType() == rel.getMatchType()
+            && Objects.equals(this.getMatchKey(), rel.getMatchKey())
+            && Objects.equals(this.getReverseMatchKey(),
+                              rel.getReverseMatchKey())
+            && Objects.equals(this.getPrinciple(), rel.getPrinciple())
+            && this.getSourceSummary().equals(rel.getSourceSummary())
+            && this.getRelatedSourceSummary()
+                   .equals(rel.getRelatedSourceSummary());
     }
 
     /**
      * Overridden to return a hash code consistent with the
      * {@link #equals(Object)} implementation.
-     * 
+     *
      * @return The hash code for this instance.
      */
     @Override
     public int hashCode()
     {
-        return Objects.hash(this.getEntityId(), 
+        return Objects.hash(this.getEntityId(),
                             this.getRelatedEntityId(),
                             this.getMatchType(),
                             this.getMatchKey(),
@@ -589,14 +575,14 @@ public class SzRelationship
         if (this.getPrinciple() != null) {
             builder.add("principle", this.getPrinciple());
         }
-        SortedMap<String, Integer> sortedSummary 
+        SortedMap<String, Integer> sortedSummary
             = new TreeMap<>(this.getSourceSummary());
-        
+
         addProperty(builder, "sourceSummary", sortedSummary);
-        
-        SortedMap<String, Integer> sortedRelatedSummary 
+
+        SortedMap<String, Integer> sortedRelatedSummary
             = new TreeMap<>(this.getRelatedSourceSummary());
-        
+
         addProperty(builder, "relatedSummary", sortedRelatedSummary);
     }
 
@@ -651,9 +637,7 @@ public class SzRelationship
      */
     public static SzRelationship parse(JsonObject jsonObject)
     {
-        if (jsonObject == null) {
-            return null;
-        }
+        if (jsonObject == null) return null;
 
         Long entityId1 = getLong(jsonObject, "entityId");
         Long entityId2 = getLong(jsonObject, "relatedId");
@@ -678,9 +662,15 @@ public class SzRelationship
         }
 
         // construct the new instance
-        return new SzRelationship(
-            entityId1, entityId2, matchType, matchKey, revMatchKey, principle, 
-            summary1, summary2, false);
+        return new SzRelationship(entityId1,
+                                  entityId2,
+                                  matchType,
+                                  matchKey,
+                                  revMatchKey,
+                                  principle,
+                                  summary1,
+                                  summary2,
+                                  false);
     }
 
     /**
@@ -692,9 +682,7 @@ public class SzRelationship
      */
     public static SzRelationship parse(String jsonText)
     {
-        if (jsonText == null) {
-            return null;
-        }
+        if (jsonText == null) return null;
         return parse(parseJsonObject(jsonText));
     }
 
@@ -708,9 +696,7 @@ public class SzRelationship
      */
     public static SzRelationship parseHash(String hashText)
     {
-        if (hashText == null) {
-            return null;
-        }
+        if (hashText == null) return null;
         String jsonText = ZipUtilities.unzipText64(hashText);
         return parse(jsonText);
     }

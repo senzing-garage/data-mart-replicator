@@ -4,16 +4,15 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import uk.org.webcompere.systemstubs.stream.SystemErr;
-
 import javax.json.JsonObject;
 import java.util.*;
-
 import static org.junit.jupiter.api.Assertions.*;
 
-class SzRelationshipTest {
-
+class SzRelationshipTest
+{
     @Test
-    void testConstructorWithEntities() {
+    void testConstructorWithEntities()
+    {
         SzResolvedEntity resolved = createResolvedEntity(1L, "CUSTOMERS");
         SzRelatedEntity related = createRelatedEntity(2L, "VENDORS");
         resolved.addRelatedEntity(related);
@@ -28,7 +27,8 @@ class SzRelationshipTest {
     }
 
     @Test
-    void testConstructorFlipsIdsWhenResolvedIsGreater() {
+    void testConstructorFlipsIdsWhenResolvedIsGreater()
+    {
         SzResolvedEntity resolved = createResolvedEntity(100L, "CUSTOMERS");
         SzRelatedEntity related = createRelatedEntity(50L, "VENDORS");
         resolved.addRelatedEntity(related);
@@ -40,33 +40,37 @@ class SzRelationshipTest {
     }
 
     @Test
-    void testConstructorWithNullResolvedEntityThrows() {
+    void testConstructorWithNullResolvedEntityThrows()
+    {
         SzRelatedEntity related = createRelatedEntity(2L, "VENDORS");
 
-        assertThrows(NullPointerException.class, () ->
-            new SzRelationship(null, related));
+        assertThrows(NullPointerException.class,
+                     () -> new SzRelationship(null, related));
     }
 
     @Test
-    void testConstructorWithNullRelatedEntityThrows() {
+    void testConstructorWithNullRelatedEntityThrows()
+    {
         SzResolvedEntity resolved = createResolvedEntity(1L, "CUSTOMERS");
 
-        assertThrows(NullPointerException.class, () ->
-            new SzRelationship(resolved, null));
+        assertThrows(NullPointerException.class,
+                     () -> new SzRelationship(resolved, null));
     }
 
     @Test
-    void testConstructorWithUnrelatedEntityThrows() {
+    void testConstructorWithUnrelatedEntityThrows()
+    {
         SzResolvedEntity resolved = createResolvedEntity(1L, "CUSTOMERS");
         SzRelatedEntity related = createRelatedEntity(2L, "VENDORS");
         // Don't add related to resolved
 
-        assertThrows(IllegalArgumentException.class, () ->
-            new SzRelationship(resolved, related));
+        assertThrows(IllegalArgumentException.class,
+                     () -> new SzRelationship(resolved, related));
     }
 
     @Test
-    void testConstructorWithSameEntityIdThrows() {
+    void testConstructorWithSameEntityIdThrows()
+    {
         SzResolvedEntity resolved = createResolvedEntity(100L, "CUSTOMERS");
         SzRelatedEntity related = createRelatedEntity(100L, "VENDORS");
         // Manually add to bypass validation in addRelatedEntity
@@ -79,7 +83,8 @@ class SzRelationshipTest {
     }
 
     @Test
-    void testConstructorWithExplicitParameters() {
+    void testConstructorWithExplicitParameters()
+    {
         Map<String, Integer> summary1 = new LinkedHashMap<>();
         summary1.put("CUSTOMERS", 2);
 
@@ -87,14 +92,14 @@ class SzRelationshipTest {
         summary2.put("VENDORS", 3);
 
         SzRelationship relationship = new SzRelationship(
-            1L, 2L,
+            1L,
+            2L,
             SzMatchType.POSSIBLE_MATCH,
             "NAME+DOB",
             "NAME+DOB",
             "MFF",
             summary1,
-            summary2
-        );
+            summary2);
 
         assertEquals(1L, relationship.getEntityId());
         assertEquals(2L, relationship.getRelatedEntityId());
@@ -107,7 +112,8 @@ class SzRelationshipTest {
     }
 
     @Test
-    void testConstructorWithExplicitParametersFlipsIds() {
+    void testConstructorWithExplicitParametersFlipsIds()
+    {
         Map<String, Integer> summary1 = new LinkedHashMap<>();
         summary1.put("CUSTOMERS", 2);
 
@@ -115,14 +121,14 @@ class SzRelationshipTest {
         summary2.put("VENDORS", 3);
 
         SzRelationship relationship = new SzRelationship(
-            100L, 50L,
+            100L,
+            50L,
             SzMatchType.POSSIBLE_MATCH,
             "NAME+DOB",
             "NAME+DOB",
             "MFF",
             summary1,
-            summary2
-        );
+            summary2);
 
         assertEquals(50L, relationship.getEntityId());
         assertEquals(100L, relationship.getRelatedEntityId());
@@ -131,77 +137,137 @@ class SzRelationshipTest {
     }
 
     @Test
-    void testConstructorWithNullMatchKeyThrows() {
+    void testConstructorWithNullMatchKeyThrows()
+    {
         Map<String, Integer> summary = new LinkedHashMap<>();
 
-        assertThrows(NullPointerException.class, () ->
-            new SzRelationship(1L, 2L, SzMatchType.POSSIBLE_MATCH, null, "KEY", "MFF", summary, summary));
+        assertThrows(
+            NullPointerException.class,
+            () -> new SzRelationship(1L,
+                                     2L,
+                                     SzMatchType.POSSIBLE_MATCH,
+                                     null,
+                                     "KEY",
+                                     "MFF",
+                                     summary,
+                                     summary));
     }
 
     @Test
-    void testConstructorWithNullReverseMatchKeyThrows() {
+    void testConstructorWithNullReverseMatchKeyThrows()
+    {
         Map<String, Integer> summary = new LinkedHashMap<>();
 
-        assertThrows(NullPointerException.class, () ->
-            new SzRelationship(1L, 2L, SzMatchType.POSSIBLE_MATCH, "KEY", null, "MFF", summary, summary));
+        assertThrows(
+            NullPointerException.class,
+            () -> new SzRelationship(1L,
+                                     2L,
+                                     SzMatchType.POSSIBLE_MATCH,
+                                     "KEY",
+                                     null,
+                                     "MFF",
+                                     summary,
+                                     summary));
     }
 
     @Test
-    void testConstructorWithNullPrincipleThrows() {
+    void testConstructorWithNullPrincipleThrows()
+    {
         Map<String, Integer> summary = new LinkedHashMap<>();
 
-        assertThrows(NullPointerException.class, () ->
-            new SzRelationship(1L, 2L, SzMatchType.POSSIBLE_MATCH, "KEY", "KEY", null, summary, summary));
+        assertThrows(
+            NullPointerException.class,
+            () -> new SzRelationship(1L,
+                                     2L,
+                                     SzMatchType.POSSIBLE_MATCH,
+                                     "KEY",
+                                     "KEY",
+                                     null,
+                                     summary,
+                                     summary));
     }
 
     @Test
-    void testConstructorWithNullMatchTypeThrows() {
+    void testConstructorWithNullMatchTypeThrows()
+    {
         Map<String, Integer> summary = new LinkedHashMap<>();
 
-        assertThrows(NullPointerException.class, () ->
-            new SzRelationship(1L, 2L, null, "KEY", "KEY", "MFF", summary, summary));
+        assertThrows(
+            NullPointerException.class,
+            () -> new SzRelationship(1L,
+                                     2L,
+                                     null,
+                                     "KEY",
+                                     "KEY",
+                                     "MFF",
+                                     summary,
+                                     summary));
     }
 
     @Test
-    void testConstructorWithNullSummary1Throws() {
+    void testConstructorWithNullSummary1Throws()
+    {
         Map<String, Integer> summary = new LinkedHashMap<>();
 
-        assertThrows(NullPointerException.class, () ->
-            new SzRelationship(1L, 2L, SzMatchType.POSSIBLE_MATCH, "KEY", "KEY", "MFF", null, summary));
+        assertThrows(
+            NullPointerException.class,
+            () -> new SzRelationship(1L,
+                                     2L,
+                                     SzMatchType.POSSIBLE_MATCH,
+                                     "KEY",
+                                     "KEY",
+                                     "MFF",
+                                     null,
+                                     summary));
     }
 
     @Test
-    void testConstructorWithNullSummary2Throws() {
+    void testConstructorWithNullSummary2Throws()
+    {
         Map<String, Integer> summary = new LinkedHashMap<>();
 
-        assertThrows(NullPointerException.class, () ->
-            new SzRelationship(1L, 2L, SzMatchType.POSSIBLE_MATCH, "KEY", "KEY", "MFF", summary, null));
+        assertThrows(
+            NullPointerException.class,
+            () -> new SzRelationship(1L,
+                                     2L,
+                                     SzMatchType.POSSIBLE_MATCH,
+                                     "KEY",
+                                     "KEY",
+                                     "MFF",
+                                     summary,
+                                     null));
     }
 
     @Test
-    void testGetSourceSummaryIsUnmodifiable() {
+    void testGetSourceSummaryIsUnmodifiable()
+    {
         SzRelationship relationship = createTestRelationship();
 
         Map<String, Integer> summary = relationship.getSourceSummary();
-        assertThrows(UnsupportedOperationException.class, () -> summary.put("NEW", 1));
+        assertThrows(UnsupportedOperationException.class,
+                     () -> summary.put("NEW", 1));
     }
 
     @Test
-    void testGetRelatedSourceSummaryIsUnmodifiable() {
+    void testGetRelatedSourceSummaryIsUnmodifiable()
+    {
         SzRelationship relationship = createTestRelationship();
 
         Map<String, Integer> summary = relationship.getRelatedSourceSummary();
-        assertThrows(UnsupportedOperationException.class, () -> summary.put("NEW", 1));
+        assertThrows(UnsupportedOperationException.class,
+                     () -> summary.put("NEW", 1));
     }
 
     @Test
-    void testEqualsWithSameReference() {
+    void testEqualsWithSameReference()
+    {
         SzRelationship relationship = createTestRelationship();
         assertEquals(relationship, relationship);
     }
 
     @Test
-    void testEqualsWithEqualObjects() {
+    void testEqualsWithEqualObjects()
+    {
         SzRelationship rel1 = createTestRelationship();
         SzRelationship rel2 = createTestRelationship();
 
@@ -210,97 +276,208 @@ class SzRelationshipTest {
     }
 
     @Test
-    void testEqualsWithDifferentEntityId() {
+    void testEqualsWithDifferentEntityId()
+    {
         Map<String, Integer> summary1 = Collections.singletonMap("DS1", 1);
         Map<String, Integer> summary2 = Collections.singletonMap("DS2", 1);
 
-        SzRelationship rel1 = new SzRelationship(1L, 10L, SzMatchType.POSSIBLE_MATCH, "KEY", "KEY", "MFF", summary1, summary2);
-        SzRelationship rel2 = new SzRelationship(2L, 10L, SzMatchType.POSSIBLE_MATCH, "KEY", "KEY", "MFF", summary1, summary2);
+        SzRelationship rel1 = new SzRelationship(1L,
+                                                 10L,
+                                                 SzMatchType.POSSIBLE_MATCH,
+                                                 "KEY",
+                                                 "KEY",
+                                                 "MFF",
+                                                 summary1,
+                                                 summary2);
+        SzRelationship rel2 = new SzRelationship(2L,
+                                                 10L,
+                                                 SzMatchType.POSSIBLE_MATCH,
+                                                 "KEY",
+                                                 "KEY",
+                                                 "MFF",
+                                                 summary1,
+                                                 summary2);
 
         assertNotEquals(rel1, rel2);
     }
 
     @Test
-    void testEqualsWithDifferentRelatedId() {
+    void testEqualsWithDifferentRelatedId()
+    {
         Map<String, Integer> summary1 = Collections.singletonMap("DS1", 1);
         Map<String, Integer> summary2 = Collections.singletonMap("DS2", 1);
 
-        SzRelationship rel1 = new SzRelationship(1L, 10L, SzMatchType.POSSIBLE_MATCH, "KEY", "KEY", "MFF", summary1, summary2);
-        SzRelationship rel2 = new SzRelationship(1L, 20L, SzMatchType.POSSIBLE_MATCH, "KEY", "KEY", "MFF", summary1, summary2);
+        SzRelationship rel1 = new SzRelationship(1L,
+                                                 10L,
+                                                 SzMatchType.POSSIBLE_MATCH,
+                                                 "KEY",
+                                                 "KEY",
+                                                 "MFF",
+                                                 summary1,
+                                                 summary2);
+        SzRelationship rel2 = new SzRelationship(1L,
+                                                 20L,
+                                                 SzMatchType.POSSIBLE_MATCH,
+                                                 "KEY",
+                                                 "KEY",
+                                                 "MFF",
+                                                 summary1,
+                                                 summary2);
 
         assertNotEquals(rel1, rel2);
     }
 
     @Test
-    void testEqualsWithDifferentMatchType() {
+    void testEqualsWithDifferentMatchType()
+    {
         Map<String, Integer> summary1 = Collections.singletonMap("DS1", 1);
         Map<String, Integer> summary2 = Collections.singletonMap("DS2", 1);
 
-        SzRelationship rel1 = new SzRelationship(1L, 10L, SzMatchType.POSSIBLE_MATCH, "KEY", "KEY", "MFF", summary1, summary2);
-        SzRelationship rel2 = new SzRelationship(1L, 10L, SzMatchType.DISCLOSED_RELATION, "KEY", "KEY", "MFF", summary1, summary2);
+        SzRelationship rel1 = new SzRelationship(1L,
+                                                 10L,
+                                                 SzMatchType.POSSIBLE_MATCH,
+                                                 "KEY",
+                                                 "KEY",
+                                                 "MFF",
+                                                 summary1,
+                                                 summary2);
+        SzRelationship rel2 = new SzRelationship(
+            1L,
+            10L,
+            SzMatchType.DISCLOSED_RELATION,
+            "KEY",
+            "KEY",
+            "MFF",
+            summary1,
+            summary2);
 
         assertNotEquals(rel1, rel2);
     }
 
     @Test
-    void testEqualsWithDifferentMatchKey() {
+    void testEqualsWithDifferentMatchKey()
+    {
         Map<String, Integer> summary1 = Collections.singletonMap("DS1", 1);
         Map<String, Integer> summary2 = Collections.singletonMap("DS2", 1);
 
-        SzRelationship rel1 = new SzRelationship(1L, 10L, SzMatchType.POSSIBLE_MATCH, "KEY1", "KEY1", "MFF", summary1, summary2);
-        SzRelationship rel2 = new SzRelationship(1L, 10L, SzMatchType.POSSIBLE_MATCH, "KEY2", "KEY2", "MFF", summary1, summary2);
+        SzRelationship rel1 = new SzRelationship(1L,
+                                                 10L,
+                                                 SzMatchType.POSSIBLE_MATCH,
+                                                 "KEY1",
+                                                 "KEY1",
+                                                 "MFF",
+                                                 summary1,
+                                                 summary2);
+        SzRelationship rel2 = new SzRelationship(1L,
+                                                 10L,
+                                                 SzMatchType.POSSIBLE_MATCH,
+                                                 "KEY2",
+                                                 "KEY2",
+                                                 "MFF",
+                                                 summary1,
+                                                 summary2);
 
         assertNotEquals(rel1, rel2);
     }
 
     @Test
-    void testEqualsWithDifferentReverseMatchKey() {
+    void testEqualsWithDifferentReverseMatchKey()
+    {
         Map<String, Integer> summary1 = Collections.singletonMap("DS1", 1);
         Map<String, Integer> summary2 = Collections.singletonMap("DS2", 1);
 
-        SzRelationship rel1 = new SzRelationship(1L, 10L, SzMatchType.DISCLOSED_RELATION, "+REL_POINTER(A:)", "+REL_POINTER(:A)", "MFF", summary1, summary2);
-        SzRelationship rel2 = new SzRelationship(1L, 10L, SzMatchType.DISCLOSED_RELATION, "+REL_POINTER(B:)", "+REL_POINTER(:B)", "MFF", summary1, summary2);
+        SzRelationship rel1 = new SzRelationship(
+            1L,
+            10L,
+            SzMatchType.DISCLOSED_RELATION,
+            "+REL_POINTER(A:)",
+            "+REL_POINTER(:A)",
+            "MFF",
+            summary1,
+            summary2);
+        SzRelationship rel2 = new SzRelationship(
+            1L,
+            10L,
+            SzMatchType.DISCLOSED_RELATION,
+            "+REL_POINTER(B:)",
+            "+REL_POINTER(:B)",
+            "MFF",
+            summary1,
+            summary2);
 
         assertNotEquals(rel1, rel2);
     }
 
     @Test
-    void testEqualsWithDifferentPrinciple() {
+    void testEqualsWithDifferentPrinciple()
+    {
         Map<String, Integer> summary1 = Collections.singletonMap("DS1", 1);
         Map<String, Integer> summary2 = Collections.singletonMap("DS2", 1);
 
-        SzRelationship rel1 = new SzRelationship(1L, 10L, SzMatchType.POSSIBLE_MATCH, "KEY", "KEY", "MFF", summary1, summary2);
-        SzRelationship rel2 = new SzRelationship(1L, 10L, SzMatchType.POSSIBLE_MATCH, "KEY", "KEY", "MFS", summary1, summary2);
+        SzRelationship rel1 = new SzRelationship(1L,
+                                                 10L,
+                                                 SzMatchType.POSSIBLE_MATCH,
+                                                 "KEY",
+                                                 "KEY",
+                                                 "MFF",
+                                                 summary1,
+                                                 summary2);
+        SzRelationship rel2 = new SzRelationship(1L,
+                                                 10L,
+                                                 SzMatchType.POSSIBLE_MATCH,
+                                                 "KEY",
+                                                 "KEY",
+                                                 "MFS",
+                                                 summary1,
+                                                 summary2);
 
         assertNotEquals(rel1, rel2);
     }
 
     @Test
-    void testEqualsWithDifferentSourceSummary() {
+    void testEqualsWithDifferentSourceSummary()
+    {
         Map<String, Integer> summary1a = Collections.singletonMap("DS1", 1);
         Map<String, Integer> summary1b = Collections.singletonMap("DS1", 2);
         Map<String, Integer> summary2 = Collections.singletonMap("DS2", 1);
 
-        SzRelationship rel1 = new SzRelationship(1L, 10L, SzMatchType.POSSIBLE_MATCH, "KEY", "KEY", "MFF", summary1a, summary2);
-        SzRelationship rel2 = new SzRelationship(1L, 10L, SzMatchType.POSSIBLE_MATCH, "KEY", "KEY", "MFF", summary1b, summary2);
+        SzRelationship rel1 = new SzRelationship(1L,
+                                                 10L,
+                                                 SzMatchType.POSSIBLE_MATCH,
+                                                 "KEY",
+                                                 "KEY",
+                                                 "MFF",
+                                                 summary1a,
+                                                 summary2);
+        SzRelationship rel2 = new SzRelationship(1L,
+                                                 10L,
+                                                 SzMatchType.POSSIBLE_MATCH,
+                                                 "KEY",
+                                                 "KEY",
+                                                 "MFF",
+                                                 summary1b,
+                                                 summary2);
 
         assertNotEquals(rel1, rel2);
     }
 
     @Test
-    void testEqualsWithNull() {
+    void testEqualsWithNull()
+    {
         SzRelationship relationship = createTestRelationship();
         assertNotEquals(null, relationship);
     }
 
     @Test
-    void testEqualsWithDifferentClass() {
+    void testEqualsWithDifferentClass()
+    {
         SzRelationship relationship = createTestRelationship();
         assertNotEquals(relationship, "not a relationship");
     }
 
     @Test
-    void testHashCodeConsistency() {
+    void testHashCodeConsistency()
+    {
         SzRelationship rel1 = createTestRelationship();
         SzRelationship rel2 = createTestRelationship();
 
@@ -308,7 +485,8 @@ class SzRelationshipTest {
     }
 
     @Test
-    void testBuildJson() {
+    void testBuildJson()
+    {
         SzRelationship relationship = createTestRelationship();
 
         JsonObject json = relationship.toJsonObject();
@@ -324,7 +502,8 @@ class SzRelationshipTest {
     }
 
     @Test
-    void testToJsonText() {
+    void testToJsonText()
+    {
         SzRelationship relationship = createTestRelationship();
         String jsonText = relationship.toJsonText();
 
@@ -334,7 +513,8 @@ class SzRelationshipTest {
     }
 
     @Test
-    void testToString() {
+    void testToString()
+    {
         SzRelationship relationship = createTestRelationship();
         String result = relationship.toString();
 
@@ -342,7 +522,8 @@ class SzRelationshipTest {
     }
 
     @Test
-    void testParseJsonObject() {
+    void testParseJsonObject()
+    {
         SzRelationship original = createTestRelationship();
         JsonObject json = original.toJsonObject();
 
@@ -352,12 +533,14 @@ class SzRelationshipTest {
     }
 
     @Test
-    void testParseJsonObjectNull() {
+    void testParseJsonObjectNull()
+    {
         assertNull(SzRelationship.parse((JsonObject) null));
     }
 
     @Test
-    void testParseString() {
+    void testParseString()
+    {
         SzRelationship original = createTestRelationship();
         String jsonText = original.toJsonText();
 
@@ -367,12 +550,14 @@ class SzRelationshipTest {
     }
 
     @Test
-    void testParseStringNull() {
+    void testParseStringNull()
+    {
         assertNull(SzRelationship.parse((String) null));
     }
 
     @Test
-    void testToHashAndParseHash() {
+    void testToHashAndParseHash()
+    {
         SzRelationship original = createTestRelationship();
 
         String hash = original.toHash();
@@ -384,12 +569,14 @@ class SzRelationshipTest {
     }
 
     @Test
-    void testParseHashNull() {
+    void testParseHashNull()
+    {
         assertNull(SzRelationship.parseHash(null));
     }
 
     @Test
-    void testRoundTripThroughJson() {
+    void testRoundTripThroughJson()
+    {
         SzRelationship original = createTestRelationship();
         JsonObject json = original.toJsonObject();
         SzRelationship parsed = SzRelationship.parse(json);
@@ -402,7 +589,8 @@ class SzRelationshipTest {
     // ========================================================================
 
     @Test
-    void testGetReverseMatchKeyForNonDisclosedRelation() {
+    void testGetReverseMatchKeyForNonDisclosedRelation()
+    {
         SzResolvedEntity resolved = createResolvedEntity(1L, "CUSTOMERS");
         SzRelatedEntity related = createRelatedEntity(2L, "VENDORS");
         related.setMatchType(SzMatchType.POSSIBLE_MATCH);
@@ -416,7 +604,8 @@ class SzRelationshipTest {
     }
 
     @Test
-    void testGetReverseMatchKeyForDisclosedRelationNonRelPointer() {
+    void testGetReverseMatchKeyForDisclosedRelationNonRelPointer()
+    {
         SzResolvedEntity resolved = createResolvedEntity(1L, "CUSTOMERS");
         SzRelatedEntity related = createRelatedEntity(2L, "VENDORS");
         related.setMatchType(SzMatchType.DISCLOSED_RELATION);
@@ -430,7 +619,8 @@ class SzRelationshipTest {
     }
 
     @Test
-    void testGetReverseMatchKeyForRelPointer() {
+    void testGetReverseMatchKeyForRelPointer()
+    {
         SzResolvedEntity resolved = createResolvedEntity(1L, "CUSTOMERS");
         SzRelatedEntity related = createRelatedEntity(2L, "VENDORS");
         related.setMatchType(SzMatchType.DISCLOSED_RELATION);
@@ -444,7 +634,8 @@ class SzRelationshipTest {
     }
 
     @Test
-    void testGetReverseMatchKeyForRelPointerReversed() {
+    void testGetReverseMatchKeyForRelPointerReversed()
+    {
         SzResolvedEntity resolved = createResolvedEntity(1L, "CUSTOMERS");
         SzRelatedEntity related = createRelatedEntity(2L, "VENDORS");
         related.setMatchType(SzMatchType.DISCLOSED_RELATION);
@@ -453,13 +644,15 @@ class SzRelationshipTest {
 
         SzRelationship relationship = new SzRelationship(resolved, related);
 
-        // No flip since 1 < 2, so matchKey stays original, reverseMatchKey is calculated
+        // No flip since 1 < 2, so matchKey stays
+        // original, reverseMatchKey is calculated
         assertEquals("+REL_POINTER(:XYZ)", relationship.getMatchKey());
         assertEquals("+REL_POINTER(XYZ:)", relationship.getReverseMatchKey());
     }
 
     @Test
-    void testGetReverseMatchKeyForRelPointerBothSides() {
+    void testGetReverseMatchKeyForRelPointerBothSides()
+    {
         SzResolvedEntity resolved = createResolvedEntity(1L, "CUSTOMERS");
         SzRelatedEntity related = createRelatedEntity(2L, "VENDORS");
         related.setMatchType(SzMatchType.DISCLOSED_RELATION);
@@ -468,13 +661,16 @@ class SzRelationshipTest {
 
         SzRelationship relationship = new SzRelationship(resolved, related);
 
-        // No flip since 1 < 2, so matchKey stays original, reverseMatchKey is calculated
+        // No flip since 1 < 2, so matchKey stays
+        // original, reverseMatchKey is calculated
         assertEquals("+REL_POINTER(FOO:BAR)", relationship.getMatchKey());
-        assertEquals("+REL_POINTER(BAR:FOO)", relationship.getReverseMatchKey());
+        assertEquals("+REL_POINTER(BAR:FOO)",
+                     relationship.getReverseMatchKey());
     }
 
     @Test
-    void testGetReverseMatchKeyFlipsWhenEntityIdFlips() {
+    void testGetReverseMatchKeyFlipsWhenEntityIdFlips()
+    {
         SzResolvedEntity resolved = createResolvedEntity(100L, "CUSTOMERS");
         SzRelatedEntity related = createRelatedEntity(50L, "VENDORS");
         related.setMatchType(SzMatchType.DISCLOSED_RELATION);
@@ -495,46 +691,53 @@ class SzRelationshipTest {
     // ========================================================================
 
     @Test
-    void testStaticGetReverseMatchKeyWithNull() {
+    void testStaticGetReverseMatchKeyWithNull()
+    {
         assertNull(SzRelationship.getReverseMatchKey(null));
     }
 
     @Test
-    void testStaticGetReverseMatchKeyWithNonRelPointer() {
+    void testStaticGetReverseMatchKeyWithNonRelPointer()
+    {
         String matchKey = "NAME+DOB";
         assertEquals(matchKey, SzRelationship.getReverseMatchKey(matchKey));
     }
 
     @Test
-    void testStaticGetReverseMatchKeyWithRelPointerLeftSide() {
+    void testStaticGetReverseMatchKeyWithRelPointerLeftSide()
+    {
         String matchKey = "+REL_POINTER(ABC:)";
         String reversed = SzRelationship.getReverseMatchKey(matchKey);
         assertEquals("+REL_POINTER(:ABC)", reversed);
     }
 
     @Test
-    void testStaticGetReverseMatchKeyWithRelPointerRightSide() {
+    void testStaticGetReverseMatchKeyWithRelPointerRightSide()
+    {
         String matchKey = "+REL_POINTER(:XYZ)";
         String reversed = SzRelationship.getReverseMatchKey(matchKey);
         assertEquals("+REL_POINTER(XYZ:)", reversed);
     }
 
     @Test
-    void testStaticGetReverseMatchKeyWithRelPointerBothSides() {
+    void testStaticGetReverseMatchKeyWithRelPointerBothSides()
+    {
         String matchKey = "+REL_POINTER(FOO:BAR)";
         String reversed = SzRelationship.getReverseMatchKey(matchKey);
         assertEquals("+REL_POINTER(BAR:FOO)", reversed);
     }
 
     @Test
-    void testStaticGetReverseMatchKeyWithRelPointerEmptyBothSides() {
+    void testStaticGetReverseMatchKeyWithRelPointerEmptyBothSides()
+    {
         String matchKey = "+REL_POINTER(:)";
         String reversed = SzRelationship.getReverseMatchKey(matchKey);
         assertEquals("+REL_POINTER(:)", reversed);
     }
 
     @Test
-    void testStaticGetReverseMatchKeyWithRelPointerMultipleChars() {
+    void testStaticGetReverseMatchKeyWithRelPointerMultipleChars()
+    {
         String matchKey = "+REL_POINTER(EMPLOYER:EMPLOYEE)";
         String reversed = SzRelationship.getReverseMatchKey(matchKey);
         assertEquals("+REL_POINTER(EMPLOYEE:EMPLOYER)", reversed);
@@ -542,7 +745,9 @@ class SzRelationshipTest {
 
     @Test
     @Execution(ExecutionMode.SAME_THREAD)
-    void testStaticGetReverseMatchKeyWithRelPointerEmptyParens() throws Exception {
+    void testStaticGetReverseMatchKeyWithRelPointerEmptyParens()
+        throws Exception
+    {
         String matchKey = "+REL_POINTER()";
 
         SystemErr systemErr = new SystemErr();
@@ -554,14 +759,16 @@ class SzRelationshipTest {
 
         String errOutput = systemErr.getText();
         assertTrue(errOutput.contains("No unescaped colon found"),
-                "Expected warning about missing colon");
+                   "Expected warning about missing colon");
         assertTrue(errOutput.contains(matchKey),
-                "Warning should include the problematic match key");
+                   "Warning should include the problematic match key");
     }
 
     @Test
     @Execution(ExecutionMode.SAME_THREAD)
-    void testStaticGetReverseMatchKeyWithRelPointerNoColon() throws Exception {
+    void testStaticGetReverseMatchKeyWithRelPointerNoColon()
+        throws Exception
+    {
         String matchKey = "+REL_POINTER(ABC)";
 
         SystemErr systemErr = new SystemErr();
@@ -573,14 +780,16 @@ class SzRelationshipTest {
 
         String errOutput = systemErr.getText();
         assertTrue(errOutput.contains("No unescaped colon found"),
-                "Expected warning about missing colon");
+                   "Expected warning about missing colon");
         assertTrue(errOutput.contains(matchKey),
-                "Warning should include the problematic match key");
+                   "Warning should include the problematic match key");
     }
 
     @Test
     @Execution(ExecutionMode.SAME_THREAD)
-    void testStaticGetReverseMatchKeyWithRelPointerMultipleColons() throws Exception {
+    void testStaticGetReverseMatchKeyWithRelPointerMultipleColons()
+        throws Exception
+    {
         String matchKey = "+REL_POINTER(A:B:C)";
 
         SystemErr systemErr = new SystemErr();
@@ -592,28 +801,31 @@ class SzRelationshipTest {
 
         String errOutput = systemErr.getText();
         assertTrue(errOutput.contains("Multiple unescaped colons"),
-                "Expected warning about multiple colons");
+                   "Expected warning about multiple colons");
         assertTrue(errOutput.contains(matchKey),
-                "Warning should include the problematic match key");
+                   "Warning should include the problematic match key");
     }
 
     @Test
     @Execution(ExecutionMode.SAME_THREAD)
-    void testStaticGetReverseMatchKeyWithRelPointerNoClosingParen() throws Exception {
+    void testStaticGetReverseMatchKeyWithRelPointerNoClosingParen()
+        throws Exception
+    {
         String matchKey = "+REL_POINTER(ABC:";
 
         SystemErr systemErr = new SystemErr();
         systemErr.execute(() -> {
             String reversed = SzRelationship.getReverseMatchKey(matchKey);
-            // Should return original due to missing closing paren and log warning
+            // Should return original due to
+            // missing closing paren and log warning
             assertEquals(matchKey, reversed);
         });
 
         String errOutput = systemErr.getText();
         assertTrue(errOutput.contains("Missing closing parenthesis"),
-                "Expected warning about missing closing parenthesis");
+                   "Expected warning about missing closing parenthesis");
         assertTrue(errOutput.contains(matchKey),
-                "Warning should include the problematic match key");
+                   "Warning should include the problematic match key");
     }
 
     // ========================================================================
@@ -621,63 +833,72 @@ class SzRelationshipTest {
     // ========================================================================
 
     @Test
-    void testStaticGetReverseMatchKeyWithEscapedColonInRole() {
+    void testStaticGetReverseMatchKeyWithEscapedColonInRole()
+    {
         String matchKey = "+REL_POINTER(GLOBAL\\:PARENT:)";
         String reversed = SzRelationship.getReverseMatchKey(matchKey);
         assertEquals("+REL_POINTER(:GLOBAL\\:PARENT)", reversed);
     }
 
     @Test
-    void testStaticGetReverseMatchKeyWithEscapedColonBothSides() {
+    void testStaticGetReverseMatchKeyWithEscapedColonBothSides()
+    {
         String matchKey = "+REL_POINTER(GLOBAL\\:PARENT:SUBSIDIARY)";
         String reversed = SzRelationship.getReverseMatchKey(matchKey);
         assertEquals("+REL_POINTER(SUBSIDIARY:GLOBAL\\:PARENT)", reversed);
     }
 
     @Test
-    void testStaticGetReverseMatchKeyWithOwns50Colon50() {
+    void testStaticGetReverseMatchKeyWithOwns50Colon50()
+    {
         String matchKey = "+REL_POINTER(OWNS 50\\:50:)";
         String reversed = SzRelationship.getReverseMatchKey(matchKey);
         assertEquals("+REL_POINTER(:OWNS 50\\:50)", reversed);
     }
 
     @Test
-    void testStaticGetReverseMatchKeyCombinedDiscoveredAndDisclosed() {
+    void testStaticGetReverseMatchKeyCombinedDiscoveredAndDisclosed()
+    {
         String matchKey = "+NAME+ADDRESS+REL_POINTER(:SUBSIDIARY_OF)";
         String reversed = SzRelationship.getReverseMatchKey(matchKey);
         assertEquals("+NAME+ADDRESS+REL_POINTER(SUBSIDIARY_OF:)", reversed);
     }
 
     @Test
-    void testStaticGetReverseMatchKeyCombinedWithDenial() {
+    void testStaticGetReverseMatchKeyCombinedWithDenial()
+    {
         String matchKey = "+NAME-DOB+REL_POINTER(EMPLOYER:EMPLOYEE)";
         String reversed = SzRelationship.getReverseMatchKey(matchKey);
         assertEquals("+NAME-DOB+REL_POINTER(EMPLOYEE:EMPLOYER)", reversed);
     }
 
     @Test
-    void testStaticGetReverseMatchKeyDomainNamedComponent() {
+    void testStaticGetReverseMatchKeyDomainNamedComponent()
+    {
         String matchKey = "+EMPLOYMENT(EMPLOYER:EMPLOYEE)";
         String reversed = SzRelationship.getReverseMatchKey(matchKey);
         assertEquals("+EMPLOYMENT(EMPLOYEE:EMPLOYER)", reversed);
     }
 
     @Test
-    void testStaticGetReverseMatchKeyPurelyDiscovered() {
+    void testStaticGetReverseMatchKeyPurelyDiscovered()
+    {
         String matchKey = "+NAME+ADDRESS";
         String reversed = SzRelationship.getReverseMatchKey(matchKey);
         assertEquals("+NAME+ADDRESS", reversed);
     }
 
     @Test
-    void testStaticGetReverseMatchKeyEscapedBackslashInRole() {
+    void testStaticGetReverseMatchKeyEscapedBackslashInRole()
+    {
         String matchKey = "+REL_POINTER(PATH\\\\TO\\:VALUE:)";
         String reversed = SzRelationship.getReverseMatchKey(matchKey);
         assertEquals("+REL_POINTER(:PATH\\\\TO\\:VALUE)", reversed);
     }
 
     @Test
-    void testStaticGetReverseMatchKeyDoubleReverseWithEscapedColon() {
+    void testStaticGetReverseMatchKeyDoubleReverseWithEscapedColon()
+    {
         String matchKey = "+REL_POINTER(GLOBAL\\:PARENT:)";
         String reversed1 = SzRelationship.getReverseMatchKey(matchKey);
         String reversed2 = SzRelationship.getReverseMatchKey(reversed1);
@@ -686,7 +907,8 @@ class SzRelationshipTest {
     }
 
     @Test
-    void testStaticGetReverseMatchKeyDoubleReverseCombined() {
+    void testStaticGetReverseMatchKeyDoubleReverseCombined()
+    {
         String matchKey = "+NAME+ADDRESS+REL_POINTER(:SUBSIDIARY_OF)";
         String reversed1 = SzRelationship.getReverseMatchKey(matchKey);
         String reversed2 = SzRelationship.getReverseMatchKey(reversed1);
@@ -695,14 +917,19 @@ class SzRelationshipTest {
     }
 
     @Test
-    void testStaticGetReverseMatchKeyMultipleRelPointerComponents() {
-        String matchKey = "+REL_POINTER(HUSBAND:WIFE)+REL_POINTER(DEFENDANT:PLAINTIFF)";
+    void testStaticGetReverseMatchKeyMultipleRelPointerComponents()
+    {
+        String matchKey
+            = "+REL_POINTER(HUSBAND:WIFE)+REL_POINTER(DEFENDANT:PLAINTIFF)";
         String reversed = SzRelationship.getReverseMatchKey(matchKey);
-        assertEquals("+REL_POINTER(WIFE:HUSBAND)+REL_POINTER(PLAINTIFF:DEFENDANT)", reversed);
+        assertEquals(
+            "+REL_POINTER(WIFE:HUSBAND)+REL_POINTER(PLAINTIFF:DEFENDANT)",
+            reversed);
     }
 
     @Test
-    void testStaticGetReverseMatchKeyAmbiguousSuffix() {
+    void testStaticGetReverseMatchKeyAmbiguousSuffix()
+    {
         // Engine appends " (Ambiguous)" to ambiguous match keys.
         // The space before '(' means it is NOT a role-bearing component.
         String matchKey = "+SSN (Ambiguous)";
@@ -711,7 +938,8 @@ class SzRelationshipTest {
     }
 
     @Test
-    void testStaticGetReverseMatchKeyAmbiguousSuffixWithRelPointer() {
+    void testStaticGetReverseMatchKeyAmbiguousSuffixWithRelPointer()
+    {
         // Combined disclosed + ambiguous: only the REL_POINTER gets reversed
         String matchKey = "+REL_POINTER(HUSBAND:WIFE) (Ambiguous)";
         String reversed = SzRelationship.getReverseMatchKey(matchKey);
@@ -719,7 +947,8 @@ class SzRelationshipTest {
     }
 
     @Test
-    void testStaticGetReverseMatchKeyRealEngineOutput() {
+    void testStaticGetReverseMatchKeyRealEngineOutput()
+    {
         // Verified output from Senzing 4.3.0 engine
         String forward = "+REL_POINTER(GLOBAL\\:PARENT:SUBSIDIARY)";
         String reverse = "+REL_POINTER(SUBSIDIARY:GLOBAL\\:PARENT)";
@@ -728,7 +957,8 @@ class SzRelationshipTest {
     }
 
     @Test
-    void testStaticGetReverseMatchKeyWithWhitespace() {
+    void testStaticGetReverseMatchKeyWithWhitespace()
+    {
         String matchKey = "  +REL_POINTER(ABC:)  ";
         String reversed = SzRelationship.getReverseMatchKey(matchKey);
         // Trims input, trailing whitespace is removed in result
@@ -736,7 +966,8 @@ class SzRelationshipTest {
     }
 
     @Test
-    void testStaticGetReverseMatchKeyDoubleReverse() {
+    void testStaticGetReverseMatchKeyDoubleReverse()
+    {
         String matchKey = "+REL_POINTER(ABC:)";
         String reversed1 = SzRelationship.getReverseMatchKey(matchKey);
         String reversed2 = SzRelationship.getReverseMatchKey(reversed1);
@@ -746,26 +977,33 @@ class SzRelationshipTest {
         assertEquals(matchKey, reversed2);
     }
 
-    private SzResolvedEntity createResolvedEntity(long entityId, String dataSource) {
+    private SzResolvedEntity createResolvedEntity(long    entityId,
+                                                  String  dataSource)
+    {
         SzResolvedEntity entity = new SzResolvedEntity();
         entity.setEntityId(entityId);
         entity.setEntityName("Entity " + entityId);
-        entity.addRecord(new SzRecord(dataSource, "REC-" + entityId, null, null));
+        entity.addRecord(
+            new SzRecord(dataSource, "REC-" + entityId, null, null));
         return entity;
     }
 
-    private SzRelatedEntity createRelatedEntity(long entityId, String dataSource) {
+    private SzRelatedEntity createRelatedEntity(long    entityId,
+                                                String  dataSource)
+    {
         SzRelatedEntity entity = new SzRelatedEntity();
         entity.setEntityId(entityId);
         entity.setEntityName("Related " + entityId);
         entity.setMatchType(SzMatchType.POSSIBLE_MATCH);
         entity.setMatchKey("NAME+DOB");
         entity.setPrinciple("MFF");
-        entity.addRecord(new SzRecord(dataSource, "REC-" + entityId, null, null));
+        entity.addRecord(
+            new SzRecord(dataSource, "REC-" + entityId, null, null));
         return entity;
     }
 
-    private SzRelationship createTestRelationship() {
+    private SzRelationship createTestRelationship()
+    {
         SzResolvedEntity resolved = createResolvedEntity(1L, "CUSTOMERS");
         SzRelatedEntity related = createRelatedEntity(2L, "VENDORS");
         resolved.addRelatedEntity(related);

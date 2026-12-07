@@ -1,16 +1,15 @@
 package com.senzing.datamart.reports.model;
 
 import org.junit.jupiter.api.Test;
-
 import java.util.Arrays;
 import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.*;
 
-class SzRelationsPageTest {
-
+class SzRelationsPageTest
+{
     @Test
-    void testDefaultConstructor() {
+    void testDefaultConstructor()
+    {
         SzRelationsPage page = new SzRelationsPage();
 
         assertEquals("0:0", page.getBound());
@@ -27,7 +26,8 @@ class SzRelationsPageTest {
     }
 
     @Test
-    void testSetAndGetBound() {
+    void testSetAndGetBound()
+    {
         SzRelationsPage page = new SzRelationsPage();
         page.setBound("100:200");
 
@@ -35,7 +35,8 @@ class SzRelationsPageTest {
     }
 
     @Test
-    void testSetAndGetBoundType() {
+    void testSetAndGetBoundType()
+    {
         SzRelationsPage page = new SzRelationsPage();
         page.setBoundType(SzBoundType.EXCLUSIVE_LOWER);
 
@@ -43,7 +44,8 @@ class SzRelationsPageTest {
     }
 
     @Test
-    void testSetAndGetPageSize() {
+    void testSetAndGetPageSize()
+    {
         SzRelationsPage page = new SzRelationsPage();
         page.setPageSize(25);
 
@@ -51,7 +53,8 @@ class SzRelationsPageTest {
     }
 
     @Test
-    void testSetAndGetSampleSize() {
+    void testSetAndGetSampleSize()
+    {
         SzRelationsPage page = new SzRelationsPage();
         page.setSampleSize(10);
 
@@ -59,7 +62,8 @@ class SzRelationsPageTest {
     }
 
     @Test
-    void testSetAndGetTotalRelationCount() {
+    void testSetAndGetTotalRelationCount()
+    {
         SzRelationsPage page = new SzRelationsPage();
         page.setTotalRelationCount(1000L);
 
@@ -67,7 +71,8 @@ class SzRelationsPageTest {
     }
 
     @Test
-    void testSetAndGetBeforePageCount() {
+    void testSetAndGetBeforePageCount()
+    {
         SzRelationsPage page = new SzRelationsPage();
         page.setBeforePageCount(500L);
 
@@ -75,7 +80,8 @@ class SzRelationsPageTest {
     }
 
     @Test
-    void testSetAndGetAfterPageCount() {
+    void testSetAndGetAfterPageCount()
+    {
         SzRelationsPage page = new SzRelationsPage();
         page.setAfterPageCount(300L);
 
@@ -83,7 +89,8 @@ class SzRelationsPageTest {
     }
 
     @Test
-    void testSetAndGetPageMinimumValueWithSampleSize() {
+    void testSetAndGetPageMinimumValueWithSampleSize()
+    {
         SzRelationsPage page = new SzRelationsPage();
         page.setSampleSize(20);
         page.setPageMinimumValue("100:200");
@@ -92,15 +99,18 @@ class SzRelationsPageTest {
     }
 
     @Test
-    void testSetAndGetPageMinimumValueWithoutSampleSize() {
+    void testSetAndGetPageMinimumValueWithoutSampleSize()
+    {
         SzRelationsPage page = new SzRelationsPage();
         page.setPageMinimumValue("100:200");
 
-        assertNull(page.getPageMinimumValue(), "Page min should be null if no sample size");
+        assertNull(page.getPageMinimumValue(),
+                   "Page min should be null if no sample size");
     }
 
     @Test
-    void testSetAndGetPageMaximumValueWithSampleSize() {
+    void testSetAndGetPageMaximumValueWithSampleSize()
+    {
         SzRelationsPage page = new SzRelationsPage();
         page.setSampleSize(20);
         page.setPageMaximumValue("500:600");
@@ -109,15 +119,18 @@ class SzRelationsPageTest {
     }
 
     @Test
-    void testSetAndGetPageMaximumValueWithoutSampleSize() {
+    void testSetAndGetPageMaximumValueWithoutSampleSize()
+    {
         SzRelationsPage page = new SzRelationsPage();
         page.setPageMaximumValue("500:600");
 
-        assertNull(page.getPageMaximumValue(), "Page max should be null if no sample size");
+        assertNull(page.getPageMaximumValue(),
+                   "Page max should be null if no sample size");
     }
 
     @Test
-    void testAddRelation() {
+    void testAddRelation()
+    {
         SzRelationsPage page = new SzRelationsPage();
         SzReportRelation relation = createTestRelation(100L, 200L);
 
@@ -130,7 +143,8 @@ class SzRelationsPageTest {
     }
 
     @Test
-    void testAddRelationReplacesExisting() {
+    void testAddRelationReplacesExisting()
+    {
         SzRelationsPage page = new SzRelationsPage();
 
         SzReportRelation relation1 = createTestRelation(100L, 200L);
@@ -147,7 +161,8 @@ class SzRelationsPageTest {
     }
 
     @Test
-    void testSetRelations() {
+    void testSetRelations()
+    {
         SzRelationsPage page = new SzRelationsPage();
 
         SzReportRelation relation1 = createTestRelation(100L, 200L);
@@ -159,7 +174,8 @@ class SzRelationsPageTest {
     }
 
     @Test
-    void testSetRelationsWithNull() {
+    void testSetRelationsWithNull()
+    {
         SzRelationsPage page = new SzRelationsPage();
         page.addRelation(createTestRelation(100L, 200L));
 
@@ -169,7 +185,8 @@ class SzRelationsPageTest {
     }
 
     @Test
-    void testGetMinimumValueWithRelations() {
+    void testGetMinimumValueWithRelations()
+    {
         SzRelationsPage page = new SzRelationsPage();
         page.addRelation(createTestRelation(100L, 200L));
         page.addRelation(createTestRelation(50L, 150L));
@@ -179,7 +196,8 @@ class SzRelationsPageTest {
     }
 
     @Test
-    void testGetMaximumValueWithRelations() {
+    void testGetMaximumValueWithRelations()
+    {
         SzRelationsPage page = new SzRelationsPage();
         page.addRelation(createTestRelation(100L, 200L));
         page.addRelation(createTestRelation(50L, 150L));
@@ -189,7 +207,8 @@ class SzRelationsPageTest {
     }
 
     @Test
-    void testGetPageMinimumValueFallsBackToMinimumValue() {
+    void testGetPageMinimumValueFallsBackToMinimumValue()
+    {
         SzRelationsPage page = new SzRelationsPage();
         page.addRelation(createTestRelation(50L, 100L));
         page.addRelation(createTestRelation(100L, 200L));
@@ -198,7 +217,8 @@ class SzRelationsPageTest {
     }
 
     @Test
-    void testGetPageMaximumValueFallsBackToMaximumValue() {
+    void testGetPageMaximumValueFallsBackToMaximumValue()
+    {
         SzRelationsPage page = new SzRelationsPage();
         page.addRelation(createTestRelation(50L, 100L));
         page.addRelation(createTestRelation(100L, 200L));
@@ -207,7 +227,8 @@ class SzRelationsPageTest {
     }
 
     @Test
-    void testGetRelationsSortedAscending() {
+    void testGetRelationsSortedAscending()
+    {
         SzRelationsPage page = new SzRelationsPage();
         page.addRelation(createTestRelation(200L, 300L));
         page.addRelation(createTestRelation(100L, 200L));
@@ -220,13 +241,15 @@ class SzRelationsPageTest {
     }
 
     @Test
-    void testEqualsWithSameReference() {
+    void testEqualsWithSameReference()
+    {
         SzRelationsPage page = new SzRelationsPage();
         assertEquals(page, page);
     }
 
     @Test
-    void testEqualsWithEqualObjects() {
+    void testEqualsWithEqualObjects()
+    {
         SzRelationsPage page1 = createTestPage();
         SzRelationsPage page2 = createTestPage();
 
@@ -235,7 +258,8 @@ class SzRelationsPageTest {
     }
 
     @Test
-    void testEqualsWithDifferentBound() {
+    void testEqualsWithDifferentBound()
+    {
         SzRelationsPage page1 = createTestPage();
         SzRelationsPage page2 = createTestPage();
         page2.setBound("999:999");
@@ -244,7 +268,8 @@ class SzRelationsPageTest {
     }
 
     @Test
-    void testEqualsWithDifferentBoundType() {
+    void testEqualsWithDifferentBoundType()
+    {
         SzRelationsPage page1 = createTestPage();
         SzRelationsPage page2 = createTestPage();
         page2.setBoundType(SzBoundType.INCLUSIVE_LOWER);
@@ -253,19 +278,22 @@ class SzRelationsPageTest {
     }
 
     @Test
-    void testEqualsWithNull() {
+    void testEqualsWithNull()
+    {
         SzRelationsPage page = createTestPage();
         assertNotEquals(null, page);
     }
 
     @Test
-    void testEqualsWithDifferentClass() {
+    void testEqualsWithDifferentClass()
+    {
         SzRelationsPage page = createTestPage();
         assertNotEquals(page, "not a page");
     }
 
     @Test
-    void testHashCodeConsistency() {
+    void testHashCodeConsistency()
+    {
         SzRelationsPage page1 = createTestPage();
         SzRelationsPage page2 = createTestPage();
 
@@ -273,7 +301,8 @@ class SzRelationsPageTest {
     }
 
     @Test
-    void testToString() {
+    void testToString()
+    {
         SzRelationsPage page = createTestPage();
         String result = page.toString();
 
@@ -283,29 +312,34 @@ class SzRelationsPageTest {
     }
 
     @Test
-    void testToStringWithNullValues() {
+    void testToStringWithNullValues()
+    {
         SzRelationsPage page = new SzRelationsPage();
 
         assertDoesNotThrow(() -> page.toString());
     }
 
     @Test
-    void testSerializable() {
+    void testSerializable()
+    {
         SzRelationsPage page = new SzRelationsPage();
         assertTrue(page instanceof java.io.Serializable);
     }
 
-    private SzReportRelation createTestRelation(long entityId, long relatedId) {
+    private SzReportRelation createTestRelation(long entityId, long relatedId)
+    {
         SzReportRelation relation = new SzReportRelation();
         relation.setEntity(new SzReportEntity(entityId, "Entity " + entityId));
-        relation.setRelatedEntity(new SzReportEntity(relatedId, "Related " + relatedId));
+        relation.setRelatedEntity(
+            new SzReportEntity(relatedId, "Related " + relatedId));
         relation.setRelationType(SzRelationType.POSSIBLE_MATCH);
         relation.setMatchKey("NAME+DOB");
         relation.setPrinciple("MFF");
         return relation;
     }
 
-    private SzRelationsPage createTestPage() {
+    private SzRelationsPage createTestPage()
+    {
         SzRelationsPage page = new SzRelationsPage();
         page.setBound("100:200");
         page.setBoundType(SzBoundType.EXCLUSIVE_LOWER);

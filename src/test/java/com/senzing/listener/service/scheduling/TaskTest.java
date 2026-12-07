@@ -2,24 +2,22 @@ package com.senzing.listener.service.scheduling;
 
 import com.senzing.listener.service.locking.ResourceKey;
 import org.junit.jupiter.api.*;
-
 import javax.json.JsonObject;
 import java.util.*;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Unit tests for {@link Task}.
- * Tests are independent and can run in parallel.
+ * Unit tests for {@link Task}. Tests are independent and can run in parallel.
  */
-class TaskTest {
-
+class TaskTest
+{
     // ========================================================================
     // Constructor Tests
     // ========================================================================
 
     @Test
-    void testConstructorWithBasicParameters() {
+    void testConstructorWithBasicParameters()
+    {
         String action = "TEST_ACTION";
         SortedMap<String, Object> params = new TreeMap<>();
         params.put("param1", "value1");
@@ -37,7 +35,8 @@ class TaskTest {
     }
 
     @Test
-    void testConstructorWithTaskGroup() {
+    void testConstructorWithTaskGroup()
+    {
         TaskGroup group = new TaskGroup();
         String action = "TEST_ACTION";
         SortedMap<String, Object> params = new TreeMap<>();
@@ -51,7 +50,8 @@ class TaskTest {
     }
 
     @Test
-    void testConstructorGeneratesUniqueTaskIds() {
+    void testConstructorGeneratesUniqueTaskIds()
+    {
         SortedMap<String, Object> params = new TreeMap<>();
         SortedSet<ResourceKey> resources = new TreeSet<>();
 
@@ -69,7 +69,8 @@ class TaskTest {
     }
 
     @Test
-    void testConstructorParametersAreUnmodifiable() {
+    void testConstructorParametersAreUnmodifiable()
+    {
         String action = "TEST_ACTION";
         SortedMap<String, Object> params = new TreeMap<>();
         params.put("param1", "value1");
@@ -91,14 +92,17 @@ class TaskTest {
     // ========================================================================
 
     @Test
-    void testGetAction() {
+    void testGetAction()
+    {
         String action = "MY_ACTION";
-        Task task = new Task(action, new TreeMap<>(), new TreeSet<>(), null, true);
+        Task task = new Task(action, new TreeMap<>(),
+                             new TreeSet<>(), null, true);
         assertEquals(action, task.getAction());
     }
 
     @Test
-    void testGetParameters() {
+    void testGetParameters()
+    {
         SortedMap<String, Object> params = new TreeMap<>();
         params.put("key1", "val1");
         params.put("key2", 123);
@@ -114,7 +118,8 @@ class TaskTest {
     }
 
     @Test
-    void testGetResourceKeys() {
+    void testGetResourceKeys()
+    {
         SortedSet<ResourceKey> resources = new TreeSet<>();
         ResourceKey key1 = new ResourceKey("ENTITY", "100");
         ResourceKey key2 = new ResourceKey("ENTITY", "200");
@@ -133,8 +138,10 @@ class TaskTest {
     }
 
     @Test
-    void testGetTaskId() {
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), null, true);
+    void testGetTaskId()
+    {
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), null, true);
         long taskId = task.getTaskId();
         assertTrue(taskId >= 0);
     }
@@ -144,8 +151,11 @@ class TaskTest {
     // ========================================================================
 
     @Test
-    void testMarkScheduledTransition() throws Exception {
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), null, true);
+    void testMarkScheduledTransition()
+        throws Exception
+    {
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), null, true);
         assertEquals(Task.State.UNSCHEDULED, task.getState());
 
         task.markScheduled();
@@ -153,8 +163,11 @@ class TaskTest {
     }
 
     @Test
-    void testBeginHandlingTransition() throws Exception {
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), null, true);
+    void testBeginHandlingTransition()
+        throws Exception
+    {
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), null, true);
         task.markScheduled();
 
         task.beginHandling();
@@ -162,8 +175,11 @@ class TaskTest {
     }
 
     @Test
-    void testSucceededTransition() throws Exception {
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), null, true);
+    void testSucceededTransition()
+        throws Exception
+    {
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), null, true);
         task.markScheduled();
         task.beginHandling();
 
@@ -173,8 +189,11 @@ class TaskTest {
     }
 
     @Test
-    void testFailedTransition() throws Exception {
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), null, true);
+    void testFailedTransition()
+        throws Exception
+    {
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), null, true);
         task.markScheduled();
         task.beginHandling();
 
@@ -186,8 +205,11 @@ class TaskTest {
     }
 
     @Test
-    void testAbortedFromUnscheduled() throws Exception {
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), null, true);
+    void testAbortedFromUnscheduled()
+        throws Exception
+    {
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), null, true);
 
         task.aborted();
         assertEquals(Task.State.ABORTED, task.getState());
@@ -195,8 +217,11 @@ class TaskTest {
     }
 
     @Test
-    void testAbortedFromScheduled() throws Exception {
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), null, true);
+    void testAbortedFromScheduled()
+        throws Exception
+    {
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), null, true);
         task.markScheduled();
 
         task.aborted();
@@ -205,15 +230,20 @@ class TaskTest {
     }
 
     @Test
-    void testInvalidStateTransition() throws Exception {
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), null, true);
+    void testInvalidStateTransition()
+        throws Exception
+    {
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), null, true);
         task.markScheduled();
         task.beginHandling();
         task.succeeded();
 
         // Cannot transition from SUCCESSFUL to any other state
-        assertThrows(IllegalArgumentException.class, () -> task.markScheduled());
-        assertThrows(IllegalArgumentException.class, () -> task.beginHandling());
+        assertThrows(IllegalArgumentException.class,
+                     () -> task.markScheduled());
+        assertThrows(IllegalArgumentException.class,
+                     () -> task.beginHandling());
         assertThrows(IllegalArgumentException.class, () -> task.aborted());
     }
 
@@ -222,21 +252,30 @@ class TaskTest {
     // ========================================================================
 
     @Test
-    void testStatisticsUnscheduledTime() throws Exception {
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), null, true);
+    void testStatisticsUnscheduledTime()
+        throws Exception
+    {
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), null, true);
 
         // Wait a bit to accumulate unscheduled time
         Thread.sleep(50);
 
         Map<Task.Statistic, Number> stats = task.getStatistics();
         assertNotNull(stats.get(Task.Statistic.unscheduledTime));
-        long unscheduledTime = stats.get(Task.Statistic.unscheduledTime).longValue();
-        assertTrue(unscheduledTime >= 50, "Expected at least 50ms unscheduled time, got " + unscheduledTime);
+        long unscheduledTime = stats.get(Task.Statistic.unscheduledTime)
+                                    .longValue();
+        assertTrue(
+            unscheduledTime >= 50,
+            "Expected at least 50ms unscheduled time, got " + unscheduledTime);
     }
 
     @Test
-    void testStatisticsPendingTime() throws Exception {
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), null, true);
+    void testStatisticsPendingTime()
+        throws Exception
+    {
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), null, true);
         task.markScheduled();
 
         // Wait a bit to accumulate pending time
@@ -245,12 +284,16 @@ class TaskTest {
         Map<Task.Statistic, Number> stats = task.getStatistics();
         assertNotNull(stats.get(Task.Statistic.pendingTime));
         long pendingTime = stats.get(Task.Statistic.pendingTime).longValue();
-        assertTrue(pendingTime >= 50, "Expected at least 50ms pending time, got " + pendingTime);
+        assertTrue(pendingTime >= 50,
+                   "Expected at least 50ms pending time, got " + pendingTime);
     }
 
     @Test
-    void testStatisticsHandlingTime() throws Exception {
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), null, true);
+    void testStatisticsHandlingTime()
+        throws Exception
+    {
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), null, true);
         task.markScheduled();
         task.beginHandling();
 
@@ -262,12 +305,16 @@ class TaskTest {
         Map<Task.Statistic, Number> stats = task.getStatistics();
         assertNotNull(stats.get(Task.Statistic.handlingTime));
         long handlingTime = stats.get(Task.Statistic.handlingTime).longValue();
-        assertTrue(handlingTime >= 50, "Expected at least 50ms handling time, got " + handlingTime);
+        assertTrue(handlingTime >= 50,
+                   "Expected at least 50ms handling time, got " + handlingTime);
     }
 
     @Test
-    void testStatisticsLifespan() throws Exception {
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), null, true);
+    void testStatisticsLifespan()
+        throws Exception
+    {
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), null, true);
 
         Thread.sleep(50);
         task.markScheduled();
@@ -279,7 +326,8 @@ class TaskTest {
         Map<Task.Statistic, Number> stats = task.getStatistics();
         assertNotNull(stats.get(Task.Statistic.lifespan));
         long lifespan = stats.get(Task.Statistic.lifespan).longValue();
-        assertTrue(lifespan >= 150, "Expected at least 150ms lifespan, got " + lifespan);
+        assertTrue(lifespan >= 150,
+                   "Expected at least 150ms lifespan, got " + lifespan);
     }
 
     // ========================================================================
@@ -287,7 +335,8 @@ class TaskTest {
     // ========================================================================
 
     @Test
-    void testToJsonBasic() {
+    void testToJsonBasic()
+    {
         SortedMap<String, Object> params = new TreeMap<>();
         params.put("key1", "value1");
         params.put("key2", 42);
@@ -305,7 +354,8 @@ class TaskTest {
     }
 
     @Test
-    void testToJsonObject() {
+    void testToJsonObject()
+    {
         SortedMap<String, Object> params = new TreeMap<>();
         params.put("param1", "val1");
 
@@ -322,8 +372,11 @@ class TaskTest {
     }
 
     @Test
-    void testDeserializeBasic() {
-        String json = "{\"action\":\"TEST_ACTION\",\"params\":{\"key1\":\"value1\"},\"resources\":[\"ENTITY:123\"]}";
+    void testDeserializeBasic()
+    {
+        String json
+            = "{\"action\":\"TEST_ACTION\",\"params\":{\"key1\":\"value1\"},"
+                + "\"resources\":[\"ENTITY:123\"]}";
 
         Task task = Task.deserialize(json, true, null);
 
@@ -337,7 +390,8 @@ class TaskTest {
     }
 
     @Test
-    void testDeserializeWithElapsedTime() {
+    void testDeserializeWithElapsedTime()
+    {
         String json = "{\"action\":\"ACTION\",\"params\":{},\"resources\":[]}";
 
         Task task = Task.deserialize(json, false, 1000L);
@@ -347,7 +401,8 @@ class TaskTest {
     }
 
     @Test
-    void testSerializeDeserializeRoundTrip() {
+    void testSerializeDeserializeRoundTrip()
+    {
         SortedMap<String, Object> params = new TreeMap<>();
         params.put("str", "test");
         params.put("num", 123);
@@ -364,8 +419,10 @@ class TaskTest {
 
         assertEquals(original.getAction(), deserialized.getAction());
         // Parameters might differ in type but should have same values
-        assertEquals(original.getParameters().get("str"), deserialized.getParameters().get("str"));
-        assertEquals(original.getResourceKeys().size(), deserialized.getResourceKeys().size());
+        assertEquals(original.getParameters().get("str"),
+                     deserialized.getParameters().get("str"));
+        assertEquals(original.getResourceKeys().size(),
+                     deserialized.getResourceKeys().size());
     }
 
     // ========================================================================
@@ -373,7 +430,9 @@ class TaskTest {
     // ========================================================================
 
     @Test
-    void testGetSignature() throws Exception {
+    void testGetSignature()
+        throws Exception
+    {
         SortedMap<String, Object> params = new TreeMap<>();
         params.put("key", "value");
 
@@ -390,9 +449,13 @@ class TaskTest {
     }
 
     @Test
-    void testStaticGetSignature() throws Exception {
-        Task task1 = new Task("TEST_ACTION", new TreeMap<>(), new TreeSet<>(), null, true);
-        Task task2 = new Task("TEST_ACTION", new TreeMap<>(), new TreeSet<>(), null, true);
+    void testStaticGetSignature()
+        throws Exception
+    {
+        Task task1 = new Task("TEST_ACTION", new TreeMap<>(),
+                              new TreeSet<>(), null, true);
+        Task task2 = new Task("TEST_ACTION", new TreeMap<>(),
+                              new TreeSet<>(), null, true);
 
         String signature1 = Task.toSignature(task1);
         String signature2 = Task.toSignature(task2);
@@ -400,11 +463,13 @@ class TaskTest {
         assertNotNull(signature1);
         assertNotNull(signature2);
         assertEquals(64, signature1.length());
-        assertEquals(signature1, signature2); // Same task content should have same signature
+        assertEquals(signature1, signature2);  // Same task content should have same signature
     }
 
     @Test
-    void testIdenticalTasksHaveSameSignature() throws Exception {
+    void testIdenticalTasksHaveSameSignature()
+        throws Exception
+    {
         SortedMap<String, Object> params1 = new TreeMap<>();
         params1.put("key", "value");
         SortedSet<ResourceKey> resources1 = new TreeSet<>();
@@ -422,7 +487,9 @@ class TaskTest {
     }
 
     @Test
-    void testDifferentTasksHaveDifferentSignatures() throws Exception {
+    void testDifferentTasksHaveDifferentSignatures()
+        throws Exception
+    {
         SortedMap<String, Object> params1 = new TreeMap<>();
         params1.put("key", "value1");
         SortedSet<ResourceKey> resources1 = new TreeSet<>();
@@ -442,29 +509,40 @@ class TaskTest {
     // ========================================================================
 
     @Test
-    void testIsCompletedForUnscheduled() {
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), null, true);
+    void testIsCompletedForUnscheduled()
+    {
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), null, true);
         assertFalse(task.isCompleted());
     }
 
     @Test
-    void testIsCompletedForScheduled() throws Exception {
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), null, true);
+    void testIsCompletedForScheduled()
+        throws Exception
+    {
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), null, true);
         task.markScheduled();
         assertFalse(task.isCompleted());
     }
 
     @Test
-    void testIsCompletedForStarted() throws Exception {
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), null, true);
+    void testIsCompletedForStarted()
+        throws Exception
+    {
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), null, true);
         task.markScheduled();
         task.beginHandling();
         assertFalse(task.isCompleted());
     }
 
     @Test
-    void testIsCompletedForSuccessful() throws Exception {
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), null, true);
+    void testIsCompletedForSuccessful()
+        throws Exception
+    {
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), null, true);
         task.markScheduled();
         task.beginHandling();
         task.succeeded();
@@ -472,8 +550,11 @@ class TaskTest {
     }
 
     @Test
-    void testIsCompletedForFailed() throws Exception {
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), null, true);
+    void testIsCompletedForFailed()
+        throws Exception
+    {
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), null, true);
         task.markScheduled();
         task.beginHandling();
         task.failed(new Exception("Test"));
@@ -481,8 +562,11 @@ class TaskTest {
     }
 
     @Test
-    void testIsCompletedForAborted() throws Exception {
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), null, true);
+    void testIsCompletedForAborted()
+        throws Exception
+    {
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), null, true);
         task.aborted();
         assertTrue(task.isCompleted());
     }
@@ -492,14 +576,18 @@ class TaskTest {
     // ========================================================================
 
     @Test
-    void testAllowCollapseTrue() {
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), null, true);
+    void testAllowCollapseTrue()
+    {
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), null, true);
         assertTrue(task.isAllowingCollapse());
     }
 
     @Test
-    void testAllowCollapseFalse() {
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), null, false);
+    void testAllowCollapseFalse()
+    {
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), null, false);
         assertFalse(task.isAllowingCollapse());
     }
 
@@ -508,14 +596,19 @@ class TaskTest {
     // ========================================================================
 
     @Test
-    void testGetFailureWhenNoFailure() {
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), null, true);
+    void testGetFailureWhenNoFailure()
+    {
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), null, true);
         assertNull(task.getFailure());
     }
 
     @Test
-    void testGetFailureAfterFailed() throws Exception {
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), null, true);
+    void testGetFailureAfterFailed()
+        throws Exception
+    {
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), null, true);
         task.markScheduled();
         task.beginHandling();
 
@@ -530,8 +623,10 @@ class TaskTest {
     // ========================================================================
 
     @Test
-    void testToString() {
-        Task task = new Task("MY_ACTION", new TreeMap<>(), new TreeSet<>(), null, true);
+    void testToString()
+    {
+        Task task = new Task("MY_ACTION", new TreeMap<>(),
+                             new TreeSet<>(), null, true);
         String str = task.toString();
 
         assertNotNull(str);
@@ -544,7 +639,8 @@ class TaskTest {
     // ========================================================================
 
     @Test
-    void testDeserializeWithEmptyParameters() {
+    void testDeserializeWithEmptyParameters()
+    {
         String json = "{\"action\":\"ACTION\",\"params\":{},\"resources\":[]}";
         Task task = Task.deserialize(json, true, null);
 
@@ -554,7 +650,8 @@ class TaskTest {
     }
 
     @Test
-    void testDeserializeWithNullParameters() {
+    void testDeserializeWithNullParameters()
+    {
         String json = "{\"action\":\"ACTION\",\"resources\":[]}";
         Task task = Task.deserialize(json, true, null);
 
@@ -563,13 +660,11 @@ class TaskTest {
     }
 
     @Test
-    void testDeserializeWithComplexParameters() {
-        String json = "{\"action\":\"ACTION\",\"params\":{" +
-                      "\"str\":\"value\"," +
-                      "\"num\":42," +
-                      "\"list\":[1,2,3]," +
-                      "\"map\":{\"nested\":\"value\"}" +
-                      "},\"resources\":[]}";
+    void testDeserializeWithComplexParameters()
+    {
+        String json = "{\"action\":\"ACTION\",\"params\":{"
+            + "\"str\":\"value\"," + "\"num\":42," + "\"list\":[1,2,3],"
+            + "\"map\":{\"nested\":\"value\"}" + "},\"resources\":[]}";
 
         Task task = Task.deserialize(json, true, null);
 
@@ -577,13 +672,14 @@ class TaskTest {
         Map<String, Object> params = task.getParameters();
         assertEquals("value", params.get("str"));
         // JSON deserialization may convert numbers to Long instead of Integer
-        assertEquals(42L, ((Number)params.get("num")).longValue());
+        assertEquals(42L, ((Number) params.get("num")).longValue());
         assertTrue(params.get("list") instanceof List);
         assertTrue(params.get("map") instanceof Map);
     }
 
     @Test
-    void testStatisticsWithNegativeElapsedTime() {
+    void testStatisticsWithNegativeElapsedTime()
+    {
         // Test deserialize with negative elapsed time - should be clamped to 0
         String json = "{\"action\":\"ACTION\",\"params\":{},\"resources\":[]}";
         Task task = Task.deserialize(json, true, -500L);
@@ -595,13 +691,17 @@ class TaskTest {
     }
 
     @Test
-    void testMultipleTasksWithDifferentGroups() {
+    void testMultipleTasksWithDifferentGroups()
+    {
         TaskGroup group1 = new TaskGroup();
         TaskGroup group2 = new TaskGroup();
 
-        Task task1 = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), group1, true);
-        Task task2 = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), group2, true);
-        Task task3 = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), null, true);
+        Task task1 = new Task("ACTION", new TreeMap<>(),
+                              new TreeSet<>(), group1, true);
+        Task task2 = new Task("ACTION", new TreeMap<>(),
+                              new TreeSet<>(), group2, true);
+        Task task3 = new Task("ACTION", new TreeMap<>(),
+                              new TreeSet<>(), null, true);
 
         assertEquals(group1, task1.getTaskGroup());
         assertEquals(group2, task2.getTaskGroup());
@@ -610,8 +710,10 @@ class TaskTest {
     }
 
     @Test
-    void testStaticToJsonObjectBuilder() {
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), null, true);
+    void testStaticToJsonObjectBuilder()
+    {
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), null, true);
 
         javax.json.JsonObjectBuilder builder = Task.toJsonObjectBuilder(task);
 
@@ -622,7 +724,8 @@ class TaskTest {
     }
 
     @Test
-    void testTaskStatisticGetUnits() {
+    void testTaskStatisticGetUnits()
+    {
         // Test the getUnits() method on Task.Statistic enum
         assertEquals("ms", Task.Statistic.unscheduledTime.getUnits());
         assertEquals("ms", Task.Statistic.pendingTime.getUnits());

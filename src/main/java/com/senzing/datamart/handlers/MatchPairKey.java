@@ -25,7 +25,7 @@ public final class MatchPairKey implements Comparable<MatchPairKey>
      * Constructs with the specified match key and principle. Both of the
      * parameters may be <code>null</code>.
      *
-     * @param matchKey  The match key for the relationships.
+     * @param matchKey The match key for the relationships.
      * @param principle The principle for the relationships.
      */
     public MatchPairKey(String matchKey, String principle)
@@ -37,9 +37,9 @@ public final class MatchPairKey implements Comparable<MatchPairKey>
     /**
      * Gets the match key. This may return <code>null</code> if constructed with
      * a <code>null</code> match key.
-     * 
+     *
      * @return The associated match key, or <code>null</code> if no specific
-     *             match key was associated.
+     *         match key was associated.
      */
     public String getMatchKey()
     {
@@ -49,9 +49,9 @@ public final class MatchPairKey implements Comparable<MatchPairKey>
     /**
      * Gets the associated principle. This may return <code>null</code> if
      * constructed with a <code>null</code> principle.
-     * 
+     *
      * @return The associated principle, or <code>null</code> if no specific
-     *             principle was associated.
+     *         principle was associated.
      */
     public String getPrinciple()
     {
@@ -80,18 +80,12 @@ public final class MatchPairKey implements Comparable<MatchPairKey>
     @Override
     public boolean equals(Object obj)
     {
-        if (obj == null) {
-            return false;
-        }
-        if (this == obj) {
-            return true;
-        }
-        if (this.getClass() != obj.getClass()) {
-            return false;
-        }
+        if (obj == null) return false;
+        if (this == obj) return true;
+        if (this.getClass() != obj.getClass()) return false;
         MatchPairKey key = (MatchPairKey) obj;
         return Objects.equals(this.getMatchKey(), key.getMatchKey())
-                && Objects.equals(this.getPrinciple(), key.getPrinciple());
+            && Objects.equals(this.getPrinciple(), key.getPrinciple());
     }
 
     /**
@@ -103,41 +97,27 @@ public final class MatchPairKey implements Comparable<MatchPairKey>
      * @param key The {@link MatchPairKey} to compare with.
      *
      * @return A negative number if this instance compares less-than the
-     *           specified parameter, a positive number if it compares
-     *           greater-than the specified parameter and zero (0) if they
-     *           compare equal.
+     *         specified parameter, a positive number
+     *         if it compares greater-than the specified
+     *         parameter and zero (0) if they compare equal.
      */
     @Override
     public int compareTo(MatchPairKey key)
     {
-        if (key == null) {
-            return 1;
-        }
-        if (key == this) {
-            return 0;
-        }
+        if (key == null) return 1;
+        if (key == this) return 0;
         String matchKey1 = this.getMatchKey();
         String principle1 = this.getPrinciple();
         String matchKey2 = key.getMatchKey();
         String principle2 = key.getPrinciple();
         if (!Objects.equals(principle1, principle2)) {
-            if (principle1 == null) {
-                return -1;
-            }
-            if (principle2 == null) {
-                return 1;
-            }
+            if (principle1 == null) return -1;
+            if (principle2 == null) return 1;
             return principle1.compareTo(principle2);
         }
-        if (Objects.equals(matchKey1, matchKey2)) {
-            return 0;
-        }
-        if (matchKey1 == null) {
-            return -1;
-        }
-        if (matchKey2 == null) {
-            return 1;
-        }
+        if (Objects.equals(matchKey1, matchKey2)) return 0;
+        if (matchKey1 == null) return -1;
+        if (matchKey2 == null) return 1;
         return matchKey1.compareTo(matchKey2);
     }
 

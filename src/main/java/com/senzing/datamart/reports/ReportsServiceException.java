@@ -16,7 +16,7 @@ public class ReportsServiceException extends RuntimeException
 
     /**
      * Constructs with the specified message.
-     * 
+     *
      * @param message THe message with which to construct.
      */
     public ReportsServiceException(String message)
@@ -26,7 +26,7 @@ public class ReportsServiceException extends RuntimeException
 
     /**
      * Constructs with the specified underlying cause.
-     * 
+     *
      * @param cause The underlying cause of the failure.
      */
     public ReportsServiceException(Throwable cause)
@@ -36,7 +36,7 @@ public class ReportsServiceException extends RuntimeException
 
     /**
      * Constructs with the specified message and underlying cause.
-     * 
+     *
      * @param message THe message with which to construct.
      * @param cause The underlying cause of the failure.
      */

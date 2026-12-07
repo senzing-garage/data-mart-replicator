@@ -30,13 +30,13 @@ public final class SzReplicatorConstants
      * The default number of seconds to wait in between checking for changes in
      * the configuration and automatically refreshing the configuration.
      */
-    public static final long DEFAULT_REFRESH_CONFIG_SECONDS 
+    public static final long DEFAULT_REFRESH_CONFIG_SECONDS
         = (Duration.ofHours(12).toMillis()) / 1000;
 
     /**
      * The config auto refresh period as a string.
      */
-    public static final String DEFAULT_REFRESH_CONFIG_SECONDS_PARAM 
+    public static final String DEFAULT_REFRESH_CONFIG_SECONDS_PARAM
         = String.valueOf(DEFAULT_REFRESH_CONFIG_SECONDS);
 
     /**
@@ -60,7 +60,7 @@ public final class SzReplicatorConstants
      */
     public static final String DEFAULT_CORE_SETTINGS_DATABASE_URI
         = SzCoreSettingsUri.SCHEME_PREFIX + DEFAULT_CORE_SETTINGS_DATABASE_PATH;
-        
+
     /**
      * Private default constructor.
      */
@@ -68,5 +68,4 @@ public final class SzReplicatorConstants
     {
         // do nothing
     }
-
 }

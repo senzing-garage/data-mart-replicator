@@ -6,7 +6,6 @@ import com.senzing.listener.communication.sql.SQLiteClient;
 import com.senzing.sql.ConnectionPool;
 import com.senzing.sql.Connector;
 import com.senzing.sql.SQLiteConnector;
-
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -24,14 +23,15 @@ import java.util.concurrent.atomic.AtomicLong;
  * message queue storage. This allows testing {@link RabbitMQConsumer} without
  * requiring an actual RabbitMQ connection.
  */
-public class MockRabbitMQChannel implements Channel {
-
+public class MockRabbitMQChannel implements Channel
+{
     private final ConnectionPool connectionPool;
     private final SQLiteClient sqlClient;
     private final File tempDbFile;
     private final int visibilityTimeoutSeconds;
     private final AtomicLong deliveryTagCounter = new AtomicLong(0);
-    private final ConcurrentHashMap<Long, Long> deliveryTagToMessageId = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Long, Long> deliveryTagToMessageId
+        = new ConcurrentHashMap<>();
 
     private volatile boolean closed = false;
     private volatile DeliverCallback currentDeliverCallback;
@@ -48,9 +48,12 @@ public class MockRabbitMQChannel implements Channel {
     private final AtomicInteger queueDeclareCallCount = new AtomicInteger(0);
 
     /**
-     * Creates a new MockRabbitMQChannel with default visibility timeout of 30 seconds.
+     * Creates a new MockRabbitMQChannel with
+     * default visibility timeout of 30 seconds.
      */
-    public MockRabbitMQChannel() throws Exception {
+    public MockRabbitMQChannel()
+        throws Exception
+    {
         this(30);
     }
 
@@ -59,7 +62,9 @@ public class MockRabbitMQChannel implements Channel {
      *
      * @param visibilityTimeoutSeconds The visibility timeout in seconds.
      */
-    public MockRabbitMQChannel(int visibilityTimeoutSeconds) throws Exception {
+    public MockRabbitMQChannel(int visibilityTimeoutSeconds)
+        throws Exception
+    {
         this.visibilityTimeoutSeconds = visibilityTimeoutSeconds;
 
         // Create a temporary SQLite database
@@ -83,7 +88,9 @@ public class MockRabbitMQChannel implements Channel {
      *
      * @param messageBody The message body to enqueue.
      */
-    public void enqueueMessage(String messageBody) throws SQLException {
+    public void enqueueMessage(String messageBody)
+        throws SQLException
+    {
         try (Connection conn = connectionPool.acquire()) {
             conn.setAutoCommit(false);
             sqlClient.insertMessage(conn, messageBody);
@@ -94,26 +101,37 @@ public class MockRabbitMQChannel implements Channel {
     /**
      * Gets the count of messages in the queue.
      */
-    public long getMessageCount() throws SQLException {
+    public long getMessageCount()
+        throws SQLException
+    {
         try (Connection conn = connectionPool.acquire()) {
             return sqlClient.getMessageCount(conn);
         }
     }
 
     @Override
-    public String basicConsume(String queue, boolean autoAck, DeliverCallback deliverCallback,
-            CancelCallback cancelCallback) throws IOException {
-        return basicConsume(queue, autoAck, "", false, false, null, deliverCallback, cancelCallback);
+    public String basicConsume(String          queue,
+                               boolean         autoAck,
+                               DeliverCallback deliverCallback,
+                               CancelCallback  cancelCallback)
+        throws IOException
+    {
+        return basicConsume(queue, autoAck, "", false, false, null,
+                            deliverCallback, cancelCallback);
     }
 
     @Override
-    public String basicConsume(String queue, boolean autoAck, String consumerTag, boolean noLocal,
-            boolean exclusive, Map<String, Object> arguments, DeliverCallback deliverCallback,
-            CancelCallback cancelCallback) throws IOException {
-
-        if (closed) {
-            throw new IOException("Channel is closed");
-        }
+    public String basicConsume(String              queue,
+                               boolean             autoAck,
+                               String              consumerTag,
+                               boolean             noLocal,
+                               boolean             exclusive,
+                               Map<String, Object> arguments,
+                               DeliverCallback     deliverCallback,
+                               CancelCallback      cancelCallback)
+        throws IOException
+    {
+        if (closed) throw new IOException("Channel is closed");
 
         if (throwOnBasicConsume) {
             throw new IOException("Injected basicConsume failure");
@@ -132,39 +150,55 @@ public class MockRabbitMQChannel implements Channel {
                         conn.setAutoCommit(false);
 
                         // Release expired leases
-                        sqlClient.releaseExpiredLeases(conn, visibilityTimeoutSeconds);
+                        sqlClient.releaseExpiredLeases(
+                            conn, visibilityTimeoutSeconds);
                         conn.commit();
 
                         // Generate a unique lease ID
-                        String leaseId = "mock-lease-" + System.currentTimeMillis() + "-" +
-                                deliveryTagCounter.incrementAndGet();
+                        String leaseId = "mock-lease-"
+                            + System.currentTimeMillis() + "-"
+                            + deliveryTagCounter.incrementAndGet();
 
                         // Lease messages
-                        sqlClient.leaseMessages(conn, leaseId, visibilityTimeoutSeconds, 1);
+                        sqlClient.leaseMessages(conn, leaseId,
+                                                visibilityTimeoutSeconds, 1);
                         conn.commit();
 
                         // Get leased messages
-                        List<LeasedMessage> leasedMessages = sqlClient.getLeasedMessages(conn, leaseId);
+                        List<LeasedMessage> leasedMessages
+                            = sqlClient.getLeasedMessages(conn, leaseId);
 
                         for (LeasedMessage lm : leasedMessages) {
                             if (!consuming.get() || closed) break;
 
-                            long deliveryTag = deliveryTagCounter.incrementAndGet();
-                            deliveryTagToMessageId.put(deliveryTag, lm.getMessageId());
+                            long deliveryTag
+                                = deliveryTagCounter.incrementAndGet();
+                            deliveryTagToMessageId.put(deliveryTag,
+                                                       lm.getMessageId());
 
                             // Create delivery
-                            Envelope envelope = new Envelope(deliveryTag, false, "", queue);
-                            AMQP.BasicProperties props = new AMQP.BasicProperties.Builder().build();
-                            Delivery delivery = new Delivery(envelope, props,
-                                    lm.getMessageText().getBytes(StandardCharsets.UTF_8));
+                            Envelope envelope = new Envelope(deliveryTag,
+                                                             false, "", queue);
+                            AMQP.BasicProperties props
+                                = new AMQP.BasicProperties.Builder().build();
+                            Delivery delivery = new Delivery(
+                                envelope,
+                                props,
+                                lm.getMessageText()
+                                  .getBytes(StandardCharsets.UTF_8));
 
                             // Deliver the message
-                            if (currentDeliverCallback != null && consuming.get()) {
+                            if (currentDeliverCallback != null
+                                && consuming.get())
+                            {
                                 try {
-                                    currentDeliverCallback.handle(currentConsumerTag, delivery);
+                                    currentDeliverCallback.handle(
+                                        currentConsumerTag, delivery);
                                 } catch (Exception e) {
                                     // Log but continue
-                                    System.err.println("Error in deliver callback: " + e.getMessage());
+                                    System.err.println(
+                                        "Error in deliver callback: "
+                                        + e.getMessage());
                                 }
                             }
                         }
@@ -172,11 +206,12 @@ public class MockRabbitMQChannel implements Channel {
 
                     // Small delay between polls
                     Thread.sleep(100);
-
                 } catch (SQLException e) {
                     // Log but continue
                     if (consuming.get()) {
-                        System.err.println("Database error in consumer thread: " + e.getMessage());
+                        System.err.println(
+                            "Database error in consumer thread: "
+                            + e.getMessage());
                     }
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
@@ -190,14 +225,12 @@ public class MockRabbitMQChannel implements Channel {
     }
 
     @Override
-    public void basicAck(long deliveryTag, boolean multiple) throws IOException {
-        if (closed) {
-            throw new IOException("Channel is closed");
-        }
+    public void basicAck(long deliveryTag, boolean multiple)
+        throws IOException
+    {
+        if (closed) throw new IOException("Channel is closed");
 
-        if (throwOnBasicAck) {
-            throw new IOException("Injected basicAck failure");
-        }
+        if (throwOnBasicAck) throw new IOException("Injected basicAck failure");
 
         Long messageId = deliveryTagToMessageId.remove(deliveryTag);
         if (messageId != null) {
@@ -206,13 +239,16 @@ public class MockRabbitMQChannel implements Channel {
                 sqlClient.deleteMessage(conn, messageId, null);
                 conn.commit();
             } catch (SQLException e) {
-                throw new IOException("Failed to ack message: " + e.getMessage(), e);
+                throw new IOException(
+                    "Failed to ack message: " + e.getMessage(), e);
             }
         }
     }
 
     @Override
-    public void basicCancel(String consumerTag) throws IOException {
+    public void basicCancel(String consumerTag)
+        throws IOException
+    {
         basicCancelCallCount.incrementAndGet();
         if (throwOnBasicCancel) {
             throw new IOException("Injected basicCancel failure");
@@ -236,7 +272,8 @@ public class MockRabbitMQChannel implements Channel {
      *
      * @return The call count.
      */
-    public int getBasicCancelCallCount() {
+    public int getBasicCancelCallCount()
+    {
         return this.basicCancelCallCount.get();
     }
 
@@ -249,7 +286,8 @@ public class MockRabbitMQChannel implements Channel {
      *
      * @param throwException Whether to throw an exception.
      */
-    public void setThrowOnBasicConsume(boolean throwException) {
+    public void setThrowOnBasicConsume(boolean throwException)
+    {
         this.throwOnBasicConsume = throwException;
     }
 
@@ -258,7 +296,8 @@ public class MockRabbitMQChannel implements Channel {
      *
      * @param throwException Whether to throw an exception.
      */
-    public void setThrowOnBasicCancel(boolean throwException) {
+    public void setThrowOnBasicCancel(boolean throwException)
+    {
         this.throwOnBasicCancel = throwException;
     }
 
@@ -267,17 +306,19 @@ public class MockRabbitMQChannel implements Channel {
      *
      * @param throwException Whether to throw an exception.
      */
-    public void setThrowOnBasicAck(boolean throwException) {
+    public void setThrowOnBasicAck(boolean throwException)
+    {
         this.throwOnBasicAck = throwException;
     }
 
     /**
-     * Sets the number of queueDeclare calls that should throw IOException.
-     * For example, if set to 1, the first call throws, subsequent calls succeed.
+     * Sets the number of queueDeclare calls that should throw IOException. For
+     * example, if set to 1, the first call throws, subsequent calls succeed.
      *
      * @param count The number of calls that should throw.
      */
-    public void setThrowOnQueueDeclareCount(int count) {
+    public void setThrowOnQueueDeclareCount(int count)
+    {
         this.throwOnQueueDeclareCount = count;
         this.queueDeclareCallCount.set(0);
     }
@@ -287,27 +328,35 @@ public class MockRabbitMQChannel implements Channel {
      *
      * @return The call count.
      */
-    public int getQueueDeclareCallCount() {
+    public int getQueueDeclareCallCount()
+    {
         return this.queueDeclareCallCount.get();
     }
 
     @Override
-    public AMQP.Queue.DeclareOk queueDeclare(String queue, boolean durable, boolean exclusive,
-            boolean autoDelete, Map<String, Object> arguments) throws IOException {
+    public AMQP.Queue.DeclareOk queueDeclare(String              queue,
+                                             boolean             durable,
+                                             boolean             exclusive,
+                                             boolean             autoDelete,
+                                             Map<String, Object> arguments)
+        throws IOException
+    {
         int callNum = queueDeclareCallCount.incrementAndGet();
         if (callNum <= throwOnQueueDeclareCount) {
-            throw new IOException("Injected queueDeclare failure (call " + callNum + ")");
+            throw new IOException("Injected queueDeclare failure (call "
+                                  + callNum + ")");
         }
         // No-op for mock - queue is implicit via SQLite
-        return new AMQP.Queue.DeclareOk.Builder()
-                .queue(queue)
-                .messageCount(0)
-                .consumerCount(0)
-                .build();
+        return new AMQP.Queue.DeclareOk.Builder().queue(queue)
+                                                 .messageCount(0)
+                                                 .consumerCount(0)
+                                                 .build();
     }
 
     @Override
-    public void close() throws IOException {
+    public void close()
+        throws IOException
+    {
         this.closed = true;
         consuming.set(false);
         if (consumerThread != null) {
@@ -327,7 +376,8 @@ public class MockRabbitMQChannel implements Channel {
     }
 
     @Override
-    public boolean isOpen() {
+    public boolean isOpen()
+    {
         return !closed;
     }
 
@@ -336,22 +386,27 @@ public class MockRabbitMQChannel implements Channel {
     // ========================================================================
 
     @Override
-    public int getChannelNumber() {
+    public int getChannelNumber()
+    {
         return 1;
     }
 
     @Override
-    public com.rabbitmq.client.Connection getConnection() {
+    public com.rabbitmq.client.Connection getConnection()
+    {
         return null;
     }
 
     @Override
-    public void close(int closeCode, String closeMessage) throws IOException {
+    public void close(int closeCode, String closeMessage)
+        throws IOException
+    {
         close();
     }
 
     @Override
-    public void abort() {
+    public void abort()
+    {
         try {
             close();
         } catch (IOException e) {
@@ -360,62 +415,89 @@ public class MockRabbitMQChannel implements Channel {
     }
 
     @Override
-    public void abort(int closeCode, String closeMessage) {
+    public void abort(int closeCode, String closeMessage)
+    {
         abort();
     }
 
     @Override
-    public void addReturnListener(ReturnListener listener) {}
+    public void addReturnListener(ReturnListener listener)
+    {
+    }
 
     @Override
-    public ReturnListener addReturnListener(ReturnCallback returnCallback) {
+    public ReturnListener addReturnListener(ReturnCallback returnCallback)
+    {
         return null;
     }
 
     @Override
-    public boolean removeReturnListener(ReturnListener listener) {
+    public boolean removeReturnListener(ReturnListener listener)
+    {
         return false;
     }
 
     @Override
-    public void clearReturnListeners() {}
+    public void clearReturnListeners()
+    {
+    }
 
     @Override
-    public void addConfirmListener(ConfirmListener listener) {}
+    public void addConfirmListener(ConfirmListener listener)
+    {
+    }
 
     @Override
-    public ConfirmListener addConfirmListener(ConfirmCallback ackCallback, ConfirmCallback nackCallback) {
+    public ConfirmListener addConfirmListener(ConfirmCallback ackCallback,
+                                              ConfirmCallback nackCallback)
+    {
         return null;
     }
 
     @Override
-    public boolean removeConfirmListener(ConfirmListener listener) {
+    public boolean removeConfirmListener(ConfirmListener listener)
+    {
         return false;
     }
 
     @Override
-    public void clearConfirmListeners() {}
+    public void clearConfirmListeners()
+    {
+    }
 
     @Override
-    public Consumer getDefaultConsumer() {
+    public Consumer getDefaultConsumer()
+    {
         return null;
     }
 
     @Override
-    public void setDefaultConsumer(Consumer consumer) {}
+    public void setDefaultConsumer(Consumer consumer)
+    {
+    }
 
     @Override
-    public void basicQos(int prefetchSize, int prefetchCount, boolean global) {}
+    public void basicQos(int prefetchSize, int prefetchCount, boolean global)
+    {
+    }
 
     @Override
-    public void basicQos(int prefetchCount, boolean global) {}
+    public void basicQos(int prefetchCount, boolean global)
+    {
+    }
 
     @Override
-    public void basicQos(int prefetchCount) {}
+    public void basicQos(int prefetchCount)
+    {
+    }
 
     @Override
-    public void basicPublish(String exchange, String routingKey, AMQP.BasicProperties props, byte[] body)
-            throws IOException {
+    public void basicPublish(String                  exchange,
+                             String                  routingKey,
+                             AMQP.BasicProperties    props,
+                             byte[]                  body)
+        throws IOException
+    {
         // Allow publishing to the mock queue
         try {
             enqueueMessage(new String(body, StandardCharsets.UTF_8));
@@ -425,360 +507,638 @@ public class MockRabbitMQChannel implements Channel {
     }
 
     @Override
-    public void basicPublish(String exchange, String routingKey, boolean mandatory,
-            AMQP.BasicProperties props, byte[] body) throws IOException {
+    public void basicPublish(String                  exchange,
+                             String                  routingKey,
+                             boolean                 mandatory,
+                             AMQP.BasicProperties    props,
+                             byte[]                  body)
+        throws IOException
+    {
         basicPublish(exchange, routingKey, props, body);
     }
 
     @Override
-    public void basicPublish(String exchange, String routingKey, boolean mandatory, boolean immediate,
-            AMQP.BasicProperties props, byte[] body) throws IOException {
+    public void basicPublish(String                  exchange,
+                             String                  routingKey,
+                             boolean                 mandatory,
+                             boolean                 immediate,
+                             AMQP.BasicProperties    props,
+                             byte[]                  body)
+        throws IOException
+    {
         basicPublish(exchange, routingKey, props, body);
     }
 
     @Override
-    public AMQP.Exchange.DeclareOk exchangeDeclare(String exchange, String type) throws IOException {
+    public AMQP.Exchange.DeclareOk exchangeDeclare(String exchange, String type)
+        throws IOException
+    {
         return new AMQP.Exchange.DeclareOk.Builder().build();
     }
 
     @Override
-    public AMQP.Exchange.DeclareOk exchangeDeclare(String exchange, BuiltinExchangeType type) throws IOException {
+    public AMQP.Exchange.DeclareOk exchangeDeclare(String              exchange,
+                                                   BuiltinExchangeType type)
+        throws IOException
+    {
         return exchangeDeclare(exchange, type.getType());
     }
 
     @Override
-    public AMQP.Exchange.DeclareOk exchangeDeclare(String exchange, String type, boolean durable) throws IOException {
+    public AMQP.Exchange.DeclareOk exchangeDeclare(String  exchange,
+                                                   String  type,
+                                                   boolean durable)
+        throws IOException
+    {
         return exchangeDeclare(exchange, type);
     }
 
     @Override
-    public AMQP.Exchange.DeclareOk exchangeDeclare(String exchange, BuiltinExchangeType type, boolean durable)
-            throws IOException {
+    public AMQP.Exchange.DeclareOk exchangeDeclare(String              exchange,
+                                                   BuiltinExchangeType type,
+                                                   boolean             durable)
+        throws IOException
+    {
         return exchangeDeclare(exchange, type);
     }
 
     @Override
-    public AMQP.Exchange.DeclareOk exchangeDeclare(String exchange, String type, boolean durable,
-            boolean autoDelete, Map<String, Object> arguments) throws IOException {
+    public AMQP.Exchange.DeclareOk exchangeDeclare(
+            String              exchange,
+            String              type,
+            boolean             durable,
+            boolean             autoDelete,
+            Map<String, Object> arguments)
+        throws IOException
+    {
         return exchangeDeclare(exchange, type);
     }
 
     @Override
-    public AMQP.Exchange.DeclareOk exchangeDeclare(String exchange, BuiltinExchangeType type, boolean durable,
-            boolean autoDelete, Map<String, Object> arguments) throws IOException {
+    public AMQP.Exchange.DeclareOk exchangeDeclare(
+            String              exchange,
+            BuiltinExchangeType type,
+            boolean             durable,
+            boolean             autoDelete,
+            Map<String, Object> arguments)
+        throws IOException
+    {
         return exchangeDeclare(exchange, type);
     }
 
     @Override
-    public AMQP.Exchange.DeclareOk exchangeDeclare(String exchange, String type, boolean durable,
-            boolean autoDelete, boolean internal, Map<String, Object> arguments) throws IOException {
+    public AMQP.Exchange.DeclareOk exchangeDeclare(
+            String              exchange,
+            String              type,
+            boolean             durable,
+            boolean             autoDelete,
+            boolean             internal,
+            Map<String, Object> arguments)
+        throws IOException
+    {
         return exchangeDeclare(exchange, type);
     }
 
     @Override
-    public AMQP.Exchange.DeclareOk exchangeDeclare(String exchange, BuiltinExchangeType type, boolean durable,
-            boolean autoDelete, boolean internal, Map<String, Object> arguments) throws IOException {
+    public AMQP.Exchange.DeclareOk exchangeDeclare(
+            String              exchange,
+            BuiltinExchangeType type,
+            boolean             durable,
+            boolean             autoDelete,
+            boolean             internal,
+            Map<String, Object> arguments)
+        throws IOException
+    {
         return exchangeDeclare(exchange, type);
     }
 
     @Override
-    public void exchangeDeclareNoWait(String exchange, String type, boolean durable, boolean autoDelete,
-            boolean internal, Map<String, Object> arguments) {}
+    public void exchangeDeclareNoWait(String              exchange,
+                                      String              type,
+                                      boolean             durable,
+                                      boolean             autoDelete,
+                                      boolean             internal,
+                                      Map<String, Object> arguments)
+    {
+    }
 
     @Override
-    public void exchangeDeclareNoWait(String exchange, BuiltinExchangeType type, boolean durable,
-            boolean autoDelete, boolean internal, Map<String, Object> arguments) {}
+    public void exchangeDeclareNoWait(String              exchange,
+                                      BuiltinExchangeType type,
+                                      boolean             durable,
+                                      boolean             autoDelete,
+                                      boolean             internal,
+                                      Map<String, Object> arguments)
+    {
+    }
 
     @Override
-    public AMQP.Exchange.DeclareOk exchangeDeclarePassive(String name) throws IOException {
+    public AMQP.Exchange.DeclareOk exchangeDeclarePassive(String name)
+        throws IOException
+    {
         return new AMQP.Exchange.DeclareOk.Builder().build();
     }
 
     @Override
-    public AMQP.Exchange.DeleteOk exchangeDelete(String exchange, boolean ifUnused) throws IOException {
+    public AMQP.Exchange.DeleteOk exchangeDelete(String  exchange,
+                                                 boolean ifUnused)
+        throws IOException
+    {
         return new AMQP.Exchange.DeleteOk.Builder().build();
     }
 
     @Override
-    public void exchangeDeleteNoWait(String exchange, boolean ifUnused) {}
+    public void exchangeDeleteNoWait(String exchange, boolean ifUnused)
+    {
+    }
 
     @Override
-    public AMQP.Exchange.DeleteOk exchangeDelete(String exchange) throws IOException {
+    public AMQP.Exchange.DeleteOk exchangeDelete(String exchange)
+        throws IOException
+    {
         return exchangeDelete(exchange, false);
     }
 
     @Override
-    public AMQP.Exchange.BindOk exchangeBind(String destination, String source, String routingKey)
-            throws IOException {
+    public AMQP.Exchange.BindOk exchangeBind(String  destination,
+                                             String  source,
+                                             String  routingKey)
+        throws IOException
+    {
         return new AMQP.Exchange.BindOk.Builder().build();
     }
 
     @Override
-    public AMQP.Exchange.BindOk exchangeBind(String destination, String source, String routingKey,
-            Map<String, Object> arguments) throws IOException {
+    public AMQP.Exchange.BindOk exchangeBind(String              destination,
+                                             String              source,
+                                             String              routingKey,
+                                             Map<String, Object> arguments)
+        throws IOException
+    {
         return exchangeBind(destination, source, routingKey);
     }
 
     @Override
-    public void exchangeBindNoWait(String destination, String source, String routingKey,
-            Map<String, Object> arguments) {}
+    public void exchangeBindNoWait(String              destination,
+                                   String              source,
+                                   String              routingKey,
+                                   Map<String, Object> arguments)
+    {
+    }
 
     @Override
-    public AMQP.Exchange.UnbindOk exchangeUnbind(String destination, String source, String routingKey)
-            throws IOException {
+    public AMQP.Exchange.UnbindOk exchangeUnbind(String  destination,
+                                                 String  source,
+                                                 String  routingKey)
+        throws IOException
+    {
         return new AMQP.Exchange.UnbindOk.Builder().build();
     }
 
     @Override
-    public AMQP.Exchange.UnbindOk exchangeUnbind(String destination, String source, String routingKey,
-            Map<String, Object> arguments) throws IOException {
+    public AMQP.Exchange.UnbindOk exchangeUnbind(
+            String              destination,
+            String              source,
+            String              routingKey,
+            Map<String, Object> arguments)
+        throws IOException
+    {
         return exchangeUnbind(destination, source, routingKey);
     }
 
     @Override
-    public void exchangeUnbindNoWait(String destination, String source, String routingKey,
-            Map<String, Object> arguments) {}
+    public void exchangeUnbindNoWait(String              destination,
+                                     String              source,
+                                     String              routingKey,
+                                     Map<String, Object> arguments)
+    {
+    }
 
     @Override
-    public AMQP.Queue.DeclareOk queueDeclare() throws IOException {
+    public AMQP.Queue.DeclareOk queueDeclare()
+        throws IOException
+    {
         return queueDeclare("", false, false, true, null);
     }
 
     @Override
-    public void queueDeclareNoWait(String queue, boolean durable, boolean exclusive, boolean autoDelete,
-            Map<String, Object> arguments) {}
+    public void queueDeclareNoWait(String              queue,
+                                   boolean             durable,
+                                   boolean             exclusive,
+                                   boolean             autoDelete,
+                                   Map<String, Object> arguments)
+    {
+    }
 
     @Override
-    public AMQP.Queue.DeclareOk queueDeclarePassive(String queue) throws IOException {
+    public AMQP.Queue.DeclareOk queueDeclarePassive(String queue)
+        throws IOException
+    {
         return queueDeclare(queue, false, false, false, null);
     }
 
     @Override
-    public AMQP.Queue.DeleteOk queueDelete(String queue) throws IOException {
+    public AMQP.Queue.DeleteOk queueDelete(String queue)
+        throws IOException
+    {
         return new AMQP.Queue.DeleteOk.Builder().messageCount(0).build();
     }
 
     @Override
-    public AMQP.Queue.DeleteOk queueDelete(String queue, boolean ifUnused, boolean ifEmpty) throws IOException {
+    public AMQP.Queue.DeleteOk queueDelete(String  queue,
+                                           boolean ifUnused,
+                                           boolean ifEmpty)
+        throws IOException
+    {
         return queueDelete(queue);
     }
 
     @Override
-    public void queueDeleteNoWait(String queue, boolean ifUnused, boolean ifEmpty) {}
+    public void queueDeleteNoWait(String  queue,
+                                  boolean ifUnused,
+                                  boolean ifEmpty)
+    {
+    }
 
     @Override
-    public AMQP.Queue.BindOk queueBind(String queue, String exchange, String routingKey) throws IOException {
+    public AMQP.Queue.BindOk queueBind(String  queue,
+                                       String  exchange,
+                                       String  routingKey)
+        throws IOException
+    {
         return new AMQP.Queue.BindOk.Builder().build();
     }
 
     @Override
-    public AMQP.Queue.BindOk queueBind(String queue, String exchange, String routingKey,
-            Map<String, Object> arguments) throws IOException {
+    public AMQP.Queue.BindOk queueBind(String              queue,
+                                       String              exchange,
+                                       String              routingKey,
+                                       Map<String, Object> arguments)
+        throws IOException
+    {
         return queueBind(queue, exchange, routingKey);
     }
 
     @Override
-    public void queueBindNoWait(String queue, String exchange, String routingKey,
-            Map<String, Object> arguments) {}
+    public void queueBindNoWait(String              queue,
+                                String              exchange,
+                                String              routingKey,
+                                Map<String, Object> arguments)
+    {
+    }
 
     @Override
-    public AMQP.Queue.UnbindOk queueUnbind(String queue, String exchange, String routingKey) throws IOException {
+    public AMQP.Queue.UnbindOk queueUnbind(String  queue,
+                                           String  exchange,
+                                           String  routingKey)
+        throws IOException
+    {
         return new AMQP.Queue.UnbindOk.Builder().build();
     }
 
     @Override
-    public AMQP.Queue.UnbindOk queueUnbind(String queue, String exchange, String routingKey,
-            Map<String, Object> arguments) throws IOException {
+    public AMQP.Queue.UnbindOk queueUnbind(String              queue,
+                                           String              exchange,
+                                           String              routingKey,
+                                           Map<String, Object> arguments)
+        throws IOException
+    {
         return queueUnbind(queue, exchange, routingKey);
     }
 
     @Override
-    public AMQP.Queue.PurgeOk queuePurge(String queue) throws IOException {
+    public AMQP.Queue.PurgeOk queuePurge(String queue)
+        throws IOException
+    {
         return new AMQP.Queue.PurgeOk.Builder().messageCount(0).build();
     }
 
     @Override
-    public GetResponse basicGet(String queue, boolean autoAck) throws IOException {
+    public GetResponse basicGet(String queue, boolean autoAck)
+        throws IOException
+    {
         return null;
     }
 
     @Override
-    public void basicNack(long deliveryTag, boolean multiple, boolean requeue) {}
+    public void basicNack(long deliveryTag, boolean multiple, boolean requeue)
+    {
+    }
 
     @Override
-    public void basicReject(long deliveryTag, boolean requeue) {}
+    public void basicReject(long deliveryTag, boolean requeue)
+    {
+    }
 
     @Override
-    public String basicConsume(String queue, Consumer callback) throws IOException {
+    public String basicConsume(String queue, Consumer callback)
+        throws IOException
+    {
         return basicConsume(queue, false, callback);
     }
 
     @Override
-    public String basicConsume(String queue, boolean autoAck, Consumer callback) throws IOException {
+    public String basicConsume(String queue, boolean autoAck, Consumer callback)
+        throws IOException
+    {
         return basicConsume(queue, autoAck, "", callback);
     }
 
     @Override
-    public String basicConsume(String queue, boolean autoAck, Map<String, Object> arguments, Consumer callback)
-            throws IOException {
-        return basicConsume(queue, autoAck, "", false, false, arguments, callback);
+    public String basicConsume(String              queue,
+                               boolean             autoAck,
+                               Map<String, Object> arguments,
+                               Consumer            callback)
+        throws IOException
+    {
+        return basicConsume(queue, autoAck, "", false,
+                            false, arguments, callback);
     }
 
     @Override
-    public String basicConsume(String queue, boolean autoAck, String consumerTag, Consumer callback)
-            throws IOException {
-        return basicConsume(queue, autoAck, consumerTag, false, false, null, callback);
+    public String basicConsume(String      queue,
+                               boolean     autoAck,
+                               String      consumerTag,
+                               Consumer    callback)
+        throws IOException
+    {
+        return basicConsume(queue, autoAck, consumerTag,
+                            false, false, null, callback);
     }
 
     @Override
-    public String basicConsume(String queue, boolean autoAck, String consumerTag, boolean noLocal,
-            boolean exclusive, Map<String, Object> arguments, Consumer callback) throws IOException {
+    public String basicConsume(String              queue,
+                               boolean             autoAck,
+                               String              consumerTag,
+                               boolean             noLocal,
+                               boolean             exclusive,
+                               Map<String, Object> arguments,
+                               Consumer            callback)
+        throws IOException
+    {
         // Not supported for legacy Consumer interface in mock
-        throw new java.lang.UnsupportedOperationException("Use DeliverCallback version");
+        throw new java.lang.UnsupportedOperationException(
+            "Use DeliverCallback version");
     }
 
     @Override
-    public String basicConsume(String queue, DeliverCallback deliverCallback, CancelCallback cancelCallback)
-            throws IOException {
+    public String basicConsume(String          queue,
+                               DeliverCallback deliverCallback,
+                               CancelCallback  cancelCallback)
+        throws IOException
+    {
         return basicConsume(queue, false, deliverCallback, cancelCallback);
     }
 
     @Override
-    public String basicConsume(String queue, DeliverCallback deliverCallback, CancelCallback cancelCallback,
-            ConsumerShutdownSignalCallback shutdownSignalCallback) throws IOException {
+    public String basicConsume(
+            String                          queue,
+            DeliverCallback                 deliverCallback,
+            CancelCallback                  cancelCallback,
+            ConsumerShutdownSignalCallback  shutdownSignalCallback)
+        throws IOException
+    {
         return basicConsume(queue, false, deliverCallback, cancelCallback);
     }
 
     @Override
     public String basicConsume(String queue, DeliverCallback deliverCallback,
-            ConsumerShutdownSignalCallback shutdownSignalCallback) throws IOException {
-        return basicConsume(queue, false, deliverCallback, ct -> {});
+            ConsumerShutdownSignalCallback shutdownSignalCallback)
+        throws IOException
+    {
+        return basicConsume(queue, false, deliverCallback, ct -> {
+        });
     }
 
     @Override
-    public String basicConsume(String queue, boolean autoAck, DeliverCallback deliverCallback,
-            CancelCallback cancelCallback, ConsumerShutdownSignalCallback shutdownSignalCallback) throws IOException {
+    public String basicConsume(
+            String                          queue,
+            boolean                         autoAck,
+            DeliverCallback                 deliverCallback,
+            CancelCallback                  cancelCallback,
+            ConsumerShutdownSignalCallback  shutdownSignalCallback)
+        throws IOException
+    {
         return basicConsume(queue, autoAck, deliverCallback, cancelCallback);
     }
 
     @Override
-    public String basicConsume(String queue, boolean autoAck, DeliverCallback deliverCallback,
-            ConsumerShutdownSignalCallback shutdownSignalCallback) throws IOException {
-        return basicConsume(queue, autoAck, deliverCallback, ct -> {});
+    public String basicConsume(
+            String                          queue,
+            boolean                         autoAck,
+            DeliverCallback                 deliverCallback,
+            ConsumerShutdownSignalCallback  shutdownSignalCallback)
+        throws IOException
+    {
+        return basicConsume(queue, autoAck, deliverCallback, ct -> {
+        });
     }
 
     @Override
-    public String basicConsume(String queue, boolean autoAck, Map<String, Object> arguments,
-            DeliverCallback deliverCallback, CancelCallback cancelCallback) throws IOException {
-        return basicConsume(queue, autoAck, "", false, false, arguments, deliverCallback, cancelCallback);
+    public String basicConsume(String              queue,
+                               boolean             autoAck,
+                               Map<String, Object> arguments,
+                               DeliverCallback     deliverCallback,
+                               CancelCallback      cancelCallback)
+        throws IOException
+    {
+        return basicConsume(queue, autoAck, "", false, false, arguments,
+                            deliverCallback, cancelCallback);
     }
 
     @Override
-    public String basicConsume(String queue, boolean autoAck, Map<String, Object> arguments,
-            DeliverCallback deliverCallback, ConsumerShutdownSignalCallback shutdownSignalCallback) throws IOException {
-        return basicConsume(queue, autoAck, arguments, deliverCallback, ct -> {});
+    public String basicConsume(
+            String                          queue,
+            boolean                         autoAck,
+            Map<String, Object>             arguments,
+            DeliverCallback                 deliverCallback,
+            ConsumerShutdownSignalCallback  shutdownSignalCallback)
+        throws IOException
+    {
+        return basicConsume(queue, autoAck, arguments, deliverCallback, ct -> {
+        });
     }
 
     @Override
-    public String basicConsume(String queue, boolean autoAck, Map<String, Object> arguments,
-            DeliverCallback deliverCallback, CancelCallback cancelCallback,
-            ConsumerShutdownSignalCallback shutdownSignalCallback) throws IOException {
+    public String basicConsume(
+            String                          queue,
+            boolean                         autoAck,
+            Map<String, Object>             arguments,
+            DeliverCallback                 deliverCallback,
+            CancelCallback                  cancelCallback,
+            ConsumerShutdownSignalCallback  shutdownSignalCallback)
+        throws IOException
+    {
         return basicConsume(queue, autoAck, deliverCallback, cancelCallback);
     }
 
     @Override
-    public String basicConsume(String queue, boolean autoAck, String consumerTag, DeliverCallback deliverCallback,
-            CancelCallback cancelCallback) throws IOException {
-        return basicConsume(queue, autoAck, consumerTag, false, false, null, deliverCallback, cancelCallback);
+    public String basicConsume(String          queue,
+                               boolean         autoAck,
+                               String          consumerTag,
+                               DeliverCallback deliverCallback,
+                               CancelCallback  cancelCallback)
+        throws IOException
+    {
+        return basicConsume(queue, autoAck, consumerTag, false, false,
+                            null, deliverCallback, cancelCallback);
     }
 
     @Override
-    public String basicConsume(String queue, boolean autoAck, String consumerTag, DeliverCallback deliverCallback,
-            CancelCallback cancelCallback, ConsumerShutdownSignalCallback shutdownSignalCallback) throws IOException {
+    public String basicConsume(
+            String                          queue,
+            boolean                         autoAck,
+            String                          consumerTag,
+            DeliverCallback                 deliverCallback,
+            CancelCallback                  cancelCallback,
+            ConsumerShutdownSignalCallback  shutdownSignalCallback)
+        throws IOException
+    {
         return basicConsume(queue, autoAck, deliverCallback, cancelCallback);
     }
 
     @Override
-    public String basicConsume(String queue, boolean autoAck, String consumerTag, DeliverCallback deliverCallback,
-            ConsumerShutdownSignalCallback shutdownSignalCallback) throws IOException {
-        return basicConsume(queue, autoAck, consumerTag, deliverCallback, ct -> {}, shutdownSignalCallback);
+    public String basicConsume(
+            String                          queue,
+            boolean                         autoAck,
+            String                          consumerTag,
+            DeliverCallback                 deliverCallback,
+            ConsumerShutdownSignalCallback  shutdownSignalCallback)
+        throws IOException
+    {
+        return basicConsume(queue,
+                            autoAck,
+                            consumerTag,
+                            deliverCallback,
+                            ct -> {
+        },
+                            shutdownSignalCallback);
     }
 
     @Override
-    public String basicConsume(String queue, boolean autoAck, String consumerTag, boolean noLocal,
-            boolean exclusive, Map<String, Object> arguments, DeliverCallback deliverCallback,
-            CancelCallback cancelCallback, ConsumerShutdownSignalCallback shutdownSignalCallback) throws IOException {
-        return basicConsume(queue, autoAck, consumerTag, noLocal, exclusive, arguments, deliverCallback, cancelCallback);
+    public String basicConsume(
+            String                          queue,
+            boolean                         autoAck,
+            String                          consumerTag,
+            boolean                         noLocal,
+            boolean                         exclusive,
+            Map<String, Object>             arguments,
+            DeliverCallback                 deliverCallback,
+            CancelCallback                  cancelCallback,
+            ConsumerShutdownSignalCallback  shutdownSignalCallback)
+        throws IOException
+    {
+        return basicConsume(queue, autoAck, consumerTag, noLocal, exclusive,
+                            arguments, deliverCallback, cancelCallback);
     }
 
     @Override
-    public String basicConsume(String queue, boolean autoAck, String consumerTag, boolean noLocal,
-            boolean exclusive, Map<String, Object> arguments, DeliverCallback deliverCallback,
-            ConsumerShutdownSignalCallback shutdownSignalCallback) throws IOException {
-        return basicConsume(queue, autoAck, consumerTag, noLocal, exclusive, arguments, deliverCallback, ct -> {});
+    public String basicConsume(
+            String                          queue,
+            boolean                         autoAck,
+            String                          consumerTag,
+            boolean                         noLocal,
+            boolean                         exclusive,
+            Map<String, Object>             arguments,
+            DeliverCallback                 deliverCallback,
+            ConsumerShutdownSignalCallback  shutdownSignalCallback)
+        throws IOException
+    {
+        return basicConsume(queue,
+                            autoAck,
+                            consumerTag,
+                            noLocal,
+                            exclusive,
+                            arguments,
+                            deliverCallback,
+                            ct -> {
+        });
     }
 
     @Override
-    public AMQP.Basic.RecoverOk basicRecover() throws IOException {
+    public AMQP.Basic.RecoverOk basicRecover()
+        throws IOException
+    {
         return new AMQP.Basic.RecoverOk.Builder().build();
     }
 
     @Override
-    public AMQP.Basic.RecoverOk basicRecover(boolean requeue) throws IOException {
+    public AMQP.Basic.RecoverOk basicRecover(boolean requeue)
+        throws IOException
+    {
         return basicRecover();
     }
 
     @Override
-    public AMQP.Tx.SelectOk txSelect() throws IOException {
+    public AMQP.Tx.SelectOk txSelect()
+        throws IOException
+    {
         return new AMQP.Tx.SelectOk.Builder().build();
     }
 
     @Override
-    public AMQP.Tx.CommitOk txCommit() throws IOException {
+    public AMQP.Tx.CommitOk txCommit()
+        throws IOException
+    {
         return new AMQP.Tx.CommitOk.Builder().build();
     }
 
     @Override
-    public AMQP.Tx.RollbackOk txRollback() throws IOException {
+    public AMQP.Tx.RollbackOk txRollback()
+        throws IOException
+    {
         return new AMQP.Tx.RollbackOk.Builder().build();
     }
 
     @Override
-    public AMQP.Confirm.SelectOk confirmSelect() throws IOException {
+    public AMQP.Confirm.SelectOk confirmSelect()
+        throws IOException
+    {
         return new AMQP.Confirm.SelectOk.Builder().build();
     }
 
     @Override
-    public long getNextPublishSeqNo() {
+    public long getNextPublishSeqNo()
+    {
         return 0;
     }
 
     @Override
-    public boolean waitForConfirms() {
+    public boolean waitForConfirms()
+    {
         return true;
     }
 
     @Override
-    public boolean waitForConfirms(long timeout) {
+    public boolean waitForConfirms(long timeout)
+    {
         return true;
     }
 
     @Override
-    public void waitForConfirmsOrDie() {}
+    public void waitForConfirmsOrDie()
+    {
+    }
 
     @Override
-    public void waitForConfirmsOrDie(long timeout) {}
+    public void waitForConfirmsOrDie(long timeout)
+    {
+    }
 
     @Override
-    public void asyncRpc(Method method) {}
+    public void asyncRpc(Method method)
+    {
+    }
 
     @Override
-    public Command rpc(Method method) {
+    public Command rpc(Method method)
+    {
         return null;
     }
 
     @Override
-    public long messageCount(String queue) {
+    public long messageCount(String queue)
+    {
         try {
             return getMessageCount();
         } catch (SQLException e) {
@@ -787,26 +1147,35 @@ public class MockRabbitMQChannel implements Channel {
     }
 
     @Override
-    public long consumerCount(String queue) {
+    public long consumerCount(String queue)
+    {
         return consuming.get() ? 1 : 0;
     }
 
     @Override
-    public CompletableFuture<Command> asyncCompletableRpc(Method method) {
+    public CompletableFuture<Command> asyncCompletableRpc(Method method)
+    {
         return CompletableFuture.completedFuture(null);
     }
 
     @Override
-    public void addShutdownListener(ShutdownListener listener) {}
+    public void addShutdownListener(ShutdownListener listener)
+    {
+    }
 
     @Override
-    public void removeShutdownListener(ShutdownListener listener) {}
+    public void removeShutdownListener(ShutdownListener listener)
+    {
+    }
 
     @Override
-    public ShutdownSignalException getCloseReason() {
+    public ShutdownSignalException getCloseReason()
+    {
         return null;
     }
 
     @Override
-    public void notifyListeners() {}
+    public void notifyListeners()
+    {
+    }
 }
