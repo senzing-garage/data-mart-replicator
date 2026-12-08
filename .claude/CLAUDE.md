@@ -346,7 +346,7 @@ shared `testing/system-stubs-and-output-capture` FAQ.
 **Core:**
 - `sz-sdk` 4.3.0+ - Senzing Core SDK (minimum 4.3.0 for match key escaping)
 - `sz-sdk-auto` 1.1.0 - Auto-configuration
-- `senzing-commons` 4.0.3 - Shared utilities
+- `senzing-commons` 4.0.4 - Shared utilities
 
 **Database:**
 - `postgresql` 42.7.14 - PostgreSQL JDBC driver
