@@ -1,19 +1,18 @@
 package com.senzing.datamart.model;
 
 import org.junit.jupiter.api.Test;
-
 import javax.json.Json;
 import javax.json.JsonArrayBuilder;
 import javax.json.JsonObject;
 import javax.json.JsonObjectBuilder;
 import java.util.*;
-
 import static org.junit.jupiter.api.Assertions.*;
 
-class SzResolvedEntityTest {
-
+class SzResolvedEntityTest
+{
     @Test
-    void testDefaultConstructor() {
+    void testDefaultConstructor()
+    {
         SzResolvedEntity entity = new SzResolvedEntity();
 
         assertEquals(0L, entity.getEntityId());
@@ -23,7 +22,8 @@ class SzResolvedEntityTest {
     }
 
     @Test
-    void testGetRelatedEntitiesIsUnmodifiable() {
+    void testGetRelatedEntitiesIsUnmodifiable()
+    {
         SzResolvedEntity entity = new SzResolvedEntity();
         entity.setEntityId(1L);
 
@@ -34,13 +34,15 @@ class SzResolvedEntityTest {
         related.setPrinciple("MFF");
         entity.addRelatedEntity(related);
 
-        Map<Long, SzRelatedEntity> relatedEntities = entity.getRelatedEntities();
-        assertThrows(UnsupportedOperationException.class, () ->
-            relatedEntities.put(3L, new SzRelatedEntity()));
+        Map<Long, SzRelatedEntity> relatedEntities
+            = entity.getRelatedEntities();
+        assertThrows(UnsupportedOperationException.class,
+                     () -> relatedEntities.put(3L, new SzRelatedEntity()));
     }
 
     @Test
-    void testAddRelatedEntity() {
+    void testAddRelatedEntity()
+    {
         SzResolvedEntity entity = new SzResolvedEntity();
         entity.setEntityId(1L);
 
@@ -58,7 +60,8 @@ class SzResolvedEntityTest {
     }
 
     @Test
-    void testAddRelatedEntityWithSameIdThrows() {
+    void testAddRelatedEntityWithSameIdThrows()
+    {
         SzResolvedEntity entity = new SzResolvedEntity();
         entity.setEntityId(100L);
 
@@ -68,11 +71,13 @@ class SzResolvedEntityTest {
         related.setMatchKey("KEY");
         related.setPrinciple("RULE");
 
-        assertThrows(IllegalArgumentException.class, () -> entity.addRelatedEntity(related));
+        assertThrows(IllegalArgumentException.class,
+                     () -> entity.addRelatedEntity(related));
     }
 
     @Test
-    void testSetRelatedEntities() {
+    void testSetRelatedEntities()
+    {
         SzResolvedEntity entity = new SzResolvedEntity();
         entity.setEntityId(1L);
 
@@ -96,7 +101,8 @@ class SzResolvedEntityTest {
     }
 
     @Test
-    void testSetRelatedEntitiesWithSameIdThrows() {
+    void testSetRelatedEntitiesWithSameIdThrows()
+    {
         SzResolvedEntity entity = new SzResolvedEntity();
         entity.setEntityId(100L);
 
@@ -106,12 +112,15 @@ class SzResolvedEntityTest {
         related.setMatchKey("KEY");
         related.setPrinciple("RULE");
 
-        assertThrows(IllegalArgumentException.class, () ->
-            entity.setRelatedEntities(Collections.singletonList(related)));
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> entity.setRelatedEntities(
+                Collections.singletonList(related)));
     }
 
     @Test
-    void testClearRelatedEntities() {
+    void testClearRelatedEntities()
+    {
         SzResolvedEntity entity = new SzResolvedEntity();
         entity.setEntityId(1L);
 
@@ -128,13 +137,15 @@ class SzResolvedEntityTest {
     }
 
     @Test
-    void testEqualsWithSameReference() {
+    void testEqualsWithSameReference()
+    {
         SzResolvedEntity entity = new SzResolvedEntity();
         assertEquals(entity, entity);
     }
 
     @Test
-    void testEqualsWithEqualObjects() {
+    void testEqualsWithEqualObjects()
+    {
         SzResolvedEntity entity1 = createTestResolvedEntity();
         SzResolvedEntity entity2 = createTestResolvedEntity();
 
@@ -143,7 +154,8 @@ class SzResolvedEntityTest {
     }
 
     @Test
-    void testEqualsWithDifferentRelatedEntities() {
+    void testEqualsWithDifferentRelatedEntities()
+    {
         SzResolvedEntity entity1 = new SzResolvedEntity();
         entity1.setEntityId(1L);
         SzRelatedEntity related1 = new SzRelatedEntity();
@@ -166,13 +178,15 @@ class SzResolvedEntityTest {
     }
 
     @Test
-    void testEqualsWithNull() {
+    void testEqualsWithNull()
+    {
         SzResolvedEntity entity = new SzResolvedEntity();
         assertNotEquals(null, entity);
     }
 
     @Test
-    void testEqualsWithDifferentClass() {
+    void testEqualsWithDifferentClass()
+    {
         SzResolvedEntity entity = new SzResolvedEntity();
         entity.setEntityId(100L);
 
@@ -183,7 +197,8 @@ class SzResolvedEntityTest {
     }
 
     @Test
-    void testHashCodeConsistency() {
+    void testHashCodeConsistency()
+    {
         SzResolvedEntity entity1 = createTestResolvedEntity();
         SzResolvedEntity entity2 = createTestResolvedEntity();
 
@@ -191,7 +206,8 @@ class SzResolvedEntityTest {
     }
 
     @Test
-    void testBuildJson() {
+    void testBuildJson()
+    {
         SzResolvedEntity entity = createTestResolvedEntity();
 
         JsonObjectBuilder builder = Json.createObjectBuilder();
@@ -204,7 +220,8 @@ class SzResolvedEntityTest {
     }
 
     @Test
-    void testToJsonObject() {
+    void testToJsonObject()
+    {
         SzResolvedEntity entity = createTestResolvedEntity();
         JsonObject json = entity.toJsonObject();
 
@@ -213,7 +230,8 @@ class SzResolvedEntityTest {
     }
 
     @Test
-    void testToString() {
+    void testToString()
+    {
         SzResolvedEntity entity = createTestResolvedEntity();
         String result = entity.toString();
 
@@ -222,7 +240,8 @@ class SzResolvedEntityTest {
     }
 
     @Test
-    void testToStringWithNullProperties() {
+    void testToStringWithNullProperties()
+    {
         SzResolvedEntity entity = new SzResolvedEntity();
         entity.setEntityId(100L);
         entity.setEntityName(null);
@@ -231,7 +250,8 @@ class SzResolvedEntityTest {
     }
 
     @Test
-    void testParseWithJsonObject() {
+    void testParseWithJsonObject()
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add("id", 100L);
         builder.add("name", "Test Entity");
@@ -254,7 +274,8 @@ class SzResolvedEntityTest {
     }
 
     @Test
-    void testParseWithAlternateFieldNames() {
+    void testParseWithAlternateFieldNames()
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add("ENTITY_ID", 100L);
         builder.add("ENTITY_NAME", "Test Entity");
@@ -270,7 +291,8 @@ class SzResolvedEntityTest {
     }
 
     @Test
-    void testParseWithResolvedEntityWrapper() {
+    void testParseWithResolvedEntityWrapper()
+    {
         JsonObjectBuilder resolvedBuilder = Json.createObjectBuilder();
         resolvedBuilder.add("ENTITY_ID", 100L);
         resolvedBuilder.add("ENTITY_NAME", "Test Entity");
@@ -287,22 +309,26 @@ class SzResolvedEntityTest {
     }
 
     @Test
-    void testParseWithNull() {
+    void testParseWithNull()
+    {
         assertNull(SzResolvedEntity.parse((JsonObject) null));
     }
 
     @Test
-    void testParseStringWithNull() {
+    void testParseStringWithNull()
+    {
         assertNull(SzResolvedEntity.parse((String) null));
     }
 
     @Test
-    void testParseHashWithNull() {
+    void testParseHashWithNull()
+    {
         assertNull(SzResolvedEntity.parseHash(null));
     }
 
     @Test
-    void testToHashAndParseHash() {
+    void testToHashAndParseHash()
+    {
         SzResolvedEntity original = createTestResolvedEntity();
 
         String hash = original.toHash();
@@ -314,7 +340,8 @@ class SzResolvedEntityTest {
     }
 
     @Test
-    void testRoundTripThroughJson() {
+    void testRoundTripThroughJson()
+    {
         SzResolvedEntity original = createTestResolvedEntity();
 
         JsonObject json = original.toJsonObject();
@@ -323,7 +350,8 @@ class SzResolvedEntityTest {
         assertEquals(original, parsed);
     }
 
-    private SzResolvedEntity createTestResolvedEntity() {
+    private SzResolvedEntity createTestResolvedEntity()
+    {
         SzResolvedEntity entity = new SzResolvedEntity();
         entity.setEntityId(1L);
         entity.setEntityName("Test Entity");

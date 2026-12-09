@@ -1,7 +1,6 @@
 package com.senzing.datamart.model;
 
 import com.senzing.util.JsonUtilities;
-
 import javax.json.Json;
 import javax.json.JsonObject;
 import javax.json.JsonObjectBuilder;
@@ -11,7 +10,7 @@ import java.util.Objects;
  * Encapsulates the information for the record that is replicated for the data
  * mart.
  */
-public class SzRecord 
+public class SzRecord
 {
     /**
      * The {@link SzRecordKey} describing the data source code and record ID
@@ -34,16 +33,16 @@ public class SzRecord
     /**
      * Constructs with the specified data source, record ID, optional match key
      * and optional principle.
-     * 
+     *
      * @param dataSource The data source code for the data source.
-     * @param recordId   The record ID for the record.
-     * @param matchKey   The match key that bound this record to its entity or
-     *                   <code>null</code> if this was the first record in the
-     *                   entity.
-     * @param principle  The principle that bound this record to its entity or
-     *                   <code>null</code> if this was the first record in the
-     *                   entity.
-     * 
+     * @param recordId The record ID for the record.
+     * @param matchKey The match key that bound this record to its entity or
+     *                 <code>null</code> if this was the first record in the
+     *                 entity.
+     * @param principle The principle that bound this record to its entity or
+     *                  <code>null</code> if this was the first record in the
+     *                  entity.
+     *
      * @throws NullPointerException If the data source or record ID are
      *                              <code>null</code>.
      */
@@ -57,14 +56,14 @@ public class SzRecord
 
     /**
      * Constructs with the specified parameters.
-     * 
+     *
      * @param recordKey The {@link SzRecordKey} for the record.
-     * @param matchKey  The match key that binds the record to the entity.
+     * @param matchKey The match key that binds the record to the entity.
      * @param principle The principle that bound the record to the entity.
      */
     public SzRecord(SzRecordKey recordKey,
                     String      matchKey,
-                    String      principle) 
+                    String      principle)
     {
         Objects.requireNonNull(recordKey, "The record key cannot be null");
 
@@ -90,7 +89,7 @@ public class SzRecord
      * #getRecordKey()}.
      *
      * @return The data source code for the record.
-     * 
+     *
      * @see #getRecordKey()
      * @see SzRecordKey#getDataSource()
      */
@@ -105,7 +104,7 @@ public class SzRecord
      * #getRecordKey()}.
      *
      * @return The record ID for the record.
-     * 
+     *
      * @see #getRecordKey()
      * @see SzRecordKey#getRecordId()
      */
@@ -117,9 +116,9 @@ public class SzRecord
     /**
      * Gets the {@link SzRecordKey} containing the data source code and record
      * ID pair that identify this record.
-     * 
+     *
      * @return The {@link SzRecordKey} containing the data source code and
-     *             record ID pair that identify this record.
+     *         record ID pair that identify this record.
      */
     public SzRecordKey getRecordKey()
     {
@@ -129,10 +128,10 @@ public class SzRecord
     /**
      * Gets the match key that bound this record to its respective entity. This
      * returns <code>null</code> if this is the first record in that entity.
-     * 
+     *
      * @return The match key that bound this record to its its respective
-     *             entity, or <code>null</code> if this is the first record in
-     *             that entity.
+     *         entity, or <code>null</code> if this
+     *         is the first record in that entity.
      */
     public String getMatchKey()
     {
@@ -142,10 +141,10 @@ public class SzRecord
     /**
      * Gets the principle that bound this record to its respective entity. This
      * returns <code>null</code> if this is the first record in that entity.
-     * 
+     *
      * @return The principle that bound this record to its its respective
-     *             entity, or <code>null</code> if this is the first record in
-     *             that entity.
+     *         entity, or <code>null</code> if this
+     *         is the first record in that entity.
      */
     public String getPrinciple()
     {
@@ -155,38 +154,35 @@ public class SzRecord
     /**
      * Overridden to return <code>true</code> if and only if the specified
      * parameter is an instance of the same class with equivalent properties.
-     * 
+     *
      * @param o The object to compare with.
      * @return <code>true</code> if the specified parameter is an instance of
-     *                           the same class with equivalent properties,
-     *                           otherwise <code>false</code>.
+     *         the same class with equivalent
+     *         properties, otherwise <code>false</code>.
      */
     @Override
     public boolean equals(Object o)
     {
-        if (this == o) {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
         SzRecord that = (SzRecord) o;
         return Objects.equals(this.getRecordKey(), that.getRecordKey())
-                && Objects.equals(this.getMatchKey(), that.getMatchKey())
-                && Objects.equals(this.getPrinciple(), that.getPrinciple());
+            && Objects.equals(this.getMatchKey(), that.getMatchKey())
+            && Objects.equals(this.getPrinciple(), that.getPrinciple());
     }
 
     /**
      * Overridden to return a hash code consistent with the {@link
      * #equals(Object)} implementation.
-     * 
+     *
      * @return The hash code for this instance.
      */
     @Override
     public int hashCode()
     {
-        return Objects.hash(
-            this.getRecordKey(), this.getMatchKey(), this.getPrinciple());
+        return Objects.hash(this.getRecordKey(),
+                            this.getMatchKey(),
+                            this.getPrinciple());
     }
 
     /**
@@ -281,7 +277,7 @@ public class SzRecord
     /**
      * Overridden to return this instance formatted as JSON as per
      * {@link #toJsonText()}.
-     * 
+     *
      * @return The result from {@link #toJsonText()}.
      */
     @Override

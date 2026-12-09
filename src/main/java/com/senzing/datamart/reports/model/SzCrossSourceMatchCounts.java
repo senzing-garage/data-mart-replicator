@@ -30,8 +30,7 @@ public class SzCrossSourceMatchCounts implements Serializable
      * counts for matches between records from the primary data source to at
      * least one record from the "versus" data source.
      */
-    private SortedMap<SzCountsKey, SzMatchCounts> counts
-        = null;
+    private SortedMap<SzCountsKey, SzMatchCounts> counts = null;
 
     /**
      * Default constructor.
@@ -46,7 +45,7 @@ public class SzCrossSourceMatchCounts implements Serializable
     /**
      * Constructs with the primary and "versus" data source codes.
      *
-     * @param dataSource   The data source code for the primary data source.
+     * @param dataSource The data source code for the primary data source.
      * @param vsDataSource The data source code for the "versus" data source.
      */
     public SzCrossSourceMatchCounts(String dataSource,
@@ -112,8 +111,8 @@ public class SzCrossSourceMatchCounts implements Serializable
      * source to at least one record from the "versus" data source.
      *
      * @return The {@link List} of {@link SzMatchCounts} instances for each
-     *             requested match key and principle combination that describe
-     *             the entity and record counts for matches for this instance.
+     *         requested match key and principle combination that describe the
+     *         entity and record counts for matches for this instance.
      */
     public List<SzMatchCounts> getCounts()
     {
@@ -139,9 +138,8 @@ public class SzCrossSourceMatchCounts implements Serializable
         this.counts.clear();
         if (matchCounts != null) {
             matchCounts.forEach(counts -> {
-                SzCountsKey key = new SzCountsKey(
-                    counts.getMatchKey(),
-                    counts.getPrinciple());
+                SzCountsKey key = new SzCountsKey(counts.getMatchKey(),
+                                                  counts.getPrinciple());
                 this.counts.put(key, counts);
             });
         }
@@ -157,12 +155,9 @@ public class SzCrossSourceMatchCounts implements Serializable
      */
     public void addCounts(SzMatchCounts matchCounts)
     {
-        if (matchCounts == null) {
-            return;
-        }
-        SzCountsKey key = new SzCountsKey(
-            matchCounts.getMatchKey(),
-            matchCounts.getPrinciple());
+        if (matchCounts == null) return;
+        SzCountsKey key = new SzCountsKey(matchCounts.getMatchKey(),
+                                          matchCounts.getPrinciple());
         this.counts.put(key, matchCounts);
     }
 
@@ -170,9 +165,9 @@ public class SzCrossSourceMatchCounts implements Serializable
      * Removes the {@link SzMatchCounts} describing the match statistics
      * associated with the optionally specified match key and principle.
      *
-     * @param matchKey  The match key for the {@link SzMatchCounts} to remove,
-     *                  or <code>null</code> if removing the statistics
-     *                  associated with any match key.
+     * @param matchKey The match key for the {@link SzMatchCounts} to remove, or
+     *                 <code>null</code> if removing the statistics associated
+     *                 with any match key.
      * @param principle The principle for the {@link SzMatchCounts} to remove,
      *                  or <code>null</code> if removing the statistics
      *                  associated with any principle.
@@ -180,8 +175,7 @@ public class SzCrossSourceMatchCounts implements Serializable
     public void removeCounts(String matchKey,
                              String principle)
     {
-        this.counts.remove(
-            new SzCountsKey(matchKey, principle));
+        this.counts.remove(new SzCountsKey(matchKey, principle));
     }
 
     /**
@@ -203,9 +197,9 @@ public class SzCrossSourceMatchCounts implements Serializable
     public String toString()
     {
         return "dataSource=[ " + this.getDataSource()
-            + " ], versusDataSource=[ "
-            + this.getVersusDataSource()
-            + " ], counts=[ " + this.getCounts() + " ]";
+            + " ], versusDataSource=[ " + this.getVersusDataSource()
+            + " ], counts=[ " + this.getCounts()
+            + " ]";
     }
 
     /**
@@ -217,8 +211,7 @@ public class SzCrossSourceMatchCounts implements Serializable
     @Override
     public int hashCode()
     {
-        return Objects.hash(dataSource,
-                            versusDataSource, counts);
+        return Objects.hash(dataSource, versusDataSource, counts);
     }
 
     /**
@@ -227,26 +220,17 @@ public class SzCrossSourceMatchCounts implements Serializable
      *
      * @param obj The object to compare with.
      * @return <code>true</code> if the specified parameter is an instance of
-     *                           the same class with equivalent properties,
-     *                           otherwise <code>false</code>.
+     *         the same class with equivalent
+     *         properties, otherwise <code>false</code>.
      */
     @Override
     public boolean equals(Object obj)
     {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null
-            || this.getClass() != obj.getClass())
-        {
-            return false;
-        }
-        SzCrossSourceMatchCounts other
-            = (SzCrossSourceMatchCounts) obj;
-        return Objects.equals(dataSource,
-                    other.dataSource)
-                && Objects.equals(versusDataSource,
-                    other.versusDataSource)
-                && Objects.equals(counts, other.counts);
+        if (this == obj) return true;
+        if (obj == null || this.getClass() != obj.getClass()) return false;
+        SzCrossSourceMatchCounts other = (SzCrossSourceMatchCounts) obj;
+        return Objects.equals(dataSource, other.dataSource)
+            && Objects.equals(versusDataSource, other.versusDataSource)
+            && Objects.equals(counts, other.counts);
     }
 }

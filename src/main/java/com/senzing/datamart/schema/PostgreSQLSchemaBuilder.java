@@ -32,11 +32,11 @@ public class PostgreSQLSchemaBuilder extends SchemaBuilder
      */
     @Override
     public void ensureSchema(Connection conn, boolean recreate)
-        throws SQLException 
+        throws SQLException
     {
         List<String> sqlList = new LinkedList<>();
 
-        String createTriggerFunctionSql 
+        String createTriggerFunctionSql
             = "CREATE OR REPLACE FUNCTION sz_maintain_timestamps() "
                 + "RETURNS TRIGGER "
                 + "LANGUAGE PLPGSQL "
@@ -63,83 +63,76 @@ public class PostgreSQLSchemaBuilder extends SchemaBuilder
             = "DROP FUNCTION IF EXISTS sz_maintain_timestamps;";
 
         String createLockTable = "CREATE TABLE IF NOT EXISTS sz_dm_locks ("
-                + "  resource_key TEXT NOT NULL PRIMARY KEY, "
-                + "  modifier_id TEXT NOT NULL);";
+            + "  resource_key TEXT NOT NULL PRIMARY KEY, "
+            + "  modifier_id TEXT NOT NULL);";
 
         String dropLockTable = "DROP TABLE IF EXISTS sz_dm_locks;";
 
-        String createEntityTable
-            = "CREATE TABLE IF NOT EXISTS sz_dm_entity ("
-                + "  entity_id BIGINT NOT NULL PRIMARY KEY, "
-                + "  entity_name TEXT, "
-                + "  record_count INTEGER, "
-                + "  relation_count INTEGER, "
-                + "  entity_hash TEXT, "
-                + "  prev_entity_hash TEXT, "
-                + "  creator_id TEXT NOT NULL, "
-                + "  modifier_id TEXT NOT NULL, "
-                + "  created_on TIMESTAMP DEFAULT CURRENT_TIMESTAMP, "
-                + "  modified_on TIMESTAMP DEFAULT CURRENT_TIMESTAMP);";
+        String createEntityTable = "CREATE TABLE IF NOT EXISTS sz_dm_entity ("
+            + "  entity_id BIGINT NOT NULL PRIMARY KEY, "
+            + "  entity_name TEXT, "
+            + "  record_count INTEGER, "
+            + "  relation_count INTEGER, "
+            + "  entity_hash TEXT, "
+            + "  prev_entity_hash TEXT, "
+            + "  creator_id TEXT NOT NULL, "
+            + "  modifier_id TEXT NOT NULL, "
+            + "  created_on TIMESTAMP DEFAULT CURRENT_TIMESTAMP, "
+            + "  modified_on TIMESTAMP DEFAULT CURRENT_TIMESTAMP);";
 
         String dropEntityTable = "DROP TABLE IF EXISTS sz_dm_entity;";
 
-        String createEntityTrigger 
+        String createEntityTrigger
             = formatCreatePostgreSQLTrigger("sz_dm_entity");
 
-        String dropEntityTrigger
-            = formatDropPostgreSQLTrigger("sz_dm_entity");
+        String dropEntityTrigger = formatDropPostgreSQLTrigger("sz_dm_entity");
 
-        String createEntityNewIndex 
+        String createEntityNewIndex
             = "CREATE INDEX IF NOT EXISTS sz_dm_entity_new_ix "
                 + "ON sz_dm_entity (creator_id);";
 
-        String dropEntityNewIndex
-            = "DROP INDEX IF EXISTS sz_dm_entity_new_ix;";
+        String dropEntityNewIndex = "DROP INDEX IF EXISTS sz_dm_entity_new_ix;";
 
         String createEntityModIndex
             = "CREATE INDEX IF NOT EXISTS sz_dm_entity_mod_ix "
                 + "ON sz_dm_entity (modifier_id);";
 
-        String dropEntityModIndex
-            = "DROP INDEX IF EXISTS sz_dm_entity_mod_ix;";
+        String dropEntityModIndex = "DROP INDEX IF EXISTS sz_dm_entity_mod_ix;";
 
-        String createRecordTable
-            = "CREATE TABLE IF NOT EXISTS sz_dm_record ("
-                + "  data_source TEXT NOT NULL, "
-                + "  record_id TEXT NOT NULL, "
-                + "  entity_id BIGINT NOT NULL, "
-                + "  match_key TEXT, "
-                + "  errule_code TEXT, "
-                + "  prev_entity_id BIGINT, "
-                + "  creator_id TEXT NOT NULL, "
-                + "  modifier_id TEXT NOT NULL, "
-                + "  adopter_id TEXT NULL, "
-                + "  created_on TIMESTAMP DEFAULT CURRENT_TIMESTAMP, "
-                + "  modified_on TIMESTAMP DEFAULT CURRENT_TIMESTAMP, "
-                + "PRIMARY KEY(data_source, record_id));";
+        String createRecordTable = "CREATE TABLE IF NOT EXISTS sz_dm_record ("
+            + "  data_source TEXT NOT NULL, "
+            + "  record_id TEXT NOT NULL, "
+            + "  entity_id BIGINT NOT NULL, "
+            + "  match_key TEXT, "
+            + "  errule_code TEXT, "
+            + "  prev_entity_id BIGINT, "
+            + "  creator_id TEXT NOT NULL, "
+            + "  modifier_id TEXT NOT NULL, "
+            + "  adopter_id TEXT NULL, "
+            + "  created_on TIMESTAMP DEFAULT CURRENT_TIMESTAMP, "
+            + "  modified_on TIMESTAMP DEFAULT CURRENT_TIMESTAMP, "
+            + "PRIMARY KEY(data_source, record_id));";
 
         String dropRecordTable = "DROP TABLE IF EXISTS sz_dm_record;";
 
         String createRecordTrigger
             = formatCreatePostgreSQLTrigger("sz_dm_record");
 
-        String dropRecordTrigger
-            = formatDropPostgreSQLTrigger("sz_dm_record");
+        String dropRecordTrigger = formatDropPostgreSQLTrigger("sz_dm_record");
 
-        String createRecordIndex
-            = "CREATE INDEX IF NOT EXISTS sz_dm_record_ix "
-                + "ON sz_dm_record (entity_id)";
+        String createRecordIndex = "CREATE INDEX IF NOT EXISTS sz_dm_record_ix "
+            + "ON sz_dm_record (entity_id)";
 
         String dropRecordIndex = "DROP INDEX IF EXISTS sz_dm_record_ix;";
 
-        String createMatchKeyRecordIndex 
+        String createMatchKeyRecordIndex
             = "CREATE INDEX IF NOT EXISTS sz_dm_mkey_record_ix "
                 + "ON sz_dm_record (match_key, errule_code);";
 
-        String dropMatchKeyRecordIndex 
+        String dropMatchKeyRecordIndex
             = "DROP INDEX IF EXISTS sz_dm_mkey_record_ix;";
 
-        String createPrincipleRecordIndex 
+        String createPrincipleRecordIndex
             = "CREATE INDEX IF NOT EXISTS sz_dm_rule_record_ix "
                 + "ON sz_dm_record (errule_code, match_key);";
 
@@ -150,17 +143,15 @@ public class PostgreSQLSchemaBuilder extends SchemaBuilder
             = "CREATE INDEX IF NOT EXISTS sz_dm_record_new_ix "
                 + "ON sz_dm_record (creator_id)";
 
-        String dropRecordNewIndex 
-            = "DROP INDEX IF EXISTS sz_dm_record_new_ix;";
+        String dropRecordNewIndex = "DROP INDEX IF EXISTS sz_dm_record_new_ix;";
 
-        String createRecordModIndex 
+        String createRecordModIndex
             = "CREATE INDEX IF NOT EXISTS sz_dm_record_mod_ix "
                 + "ON sz_dm_record (modifier_id)";
 
-        String dropRecordModIndex
-            = "DROP INDEX IF EXISTS sz_dm_record_mod_ix;";
+        String dropRecordModIndex = "DROP INDEX IF EXISTS sz_dm_record_mod_ix;";
 
-        String createRelationTable 
+        String createRelationTable
             = "CREATE TABLE IF NOT EXISTS sz_dm_relation ("
                 + "  entity_id BIGINT NOT NULL, "
                 + "  related_id BIGINT NOT NULL, "
@@ -208,7 +199,7 @@ public class PostgreSQLSchemaBuilder extends SchemaBuilder
         String createRevPrincipleRelIndex
             = "CREATE INDEX IF NOT EXISTS sz_dm_rev_rule_rel_ix "
                 + "ON sz_dm_relation (errule_code, rev_match_key);";
-        
+
         String dropRevPrincipleRelIndex
             = "DROP INDEX IF EXISTS sz_dm_rev_rule_rel_ix;";
 
@@ -232,27 +223,25 @@ public class PostgreSQLSchemaBuilder extends SchemaBuilder
         String dropRelationTrigger
             = formatDropPostgreSQLTrigger("sz_dm_relation");
 
-        String createReportTable 
-            = "CREATE TABLE IF NOT EXISTS sz_dm_report ("
-                + "  report_key TEXT NOT NULL PRIMARY KEY, "
-                + "  report TEXT NOT NULL, "
-                + "  statistic TEXT NOT NULL, "
-                + "  data_source1 TEXT, "
-                + "  data_source2 TEXT, "
-                + "  entity_count BIGINT, "
-                + "  record_count BIGINT, "
-                + "  relation_count BIGINT, "
-                + "  report_notes TEXT, "
-                + "  created_on TIMESTAMP DEFAULT CURRENT_TIMESTAMP, "
-                + "  modified_on TIMESTAMP DEFAULT CURRENT_TIMESTAMP);";
+        String createReportTable = "CREATE TABLE IF NOT EXISTS sz_dm_report ("
+            + "  report_key TEXT NOT NULL PRIMARY KEY, "
+            + "  report TEXT NOT NULL, "
+            + "  statistic TEXT NOT NULL, "
+            + "  data_source1 TEXT, "
+            + "  data_source2 TEXT, "
+            + "  entity_count BIGINT, "
+            + "  record_count BIGINT, "
+            + "  relation_count BIGINT, "
+            + "  report_notes TEXT, "
+            + "  created_on TIMESTAMP DEFAULT CURRENT_TIMESTAMP, "
+            + "  modified_on TIMESTAMP DEFAULT CURRENT_TIMESTAMP);";
 
         String dropReportTable = "DROP TABLE IF EXISTS sz_dm_report;";
 
         String createReportTrigger
             = formatCreatePostgreSQLTrigger("sz_dm_report");
 
-        String dropReportTrigger
-            = formatDropPostgreSQLTrigger("sz_dm_report");
+        String dropReportTrigger = formatDropPostgreSQLTrigger("sz_dm_report");
 
         String createReportDetailTable
             = "CREATE TABLE IF NOT EXISTS sz_dm_report_detail ("
@@ -278,7 +267,7 @@ public class PostgreSQLSchemaBuilder extends SchemaBuilder
         String dropReportDetailIndex1
             = "DROP INDEX IF EXISTS sz_dm_rpt_detail_uix1;";
 
-        String createReportDetailIndex2 
+        String createReportDetailIndex2
             = "CREATE UNIQUE INDEX IF NOT EXISTS sz_dm_rpt_detail_uix2 "
                 + "ON sz_dm_report_detail "
                 + "(related_id, entity_id, report_key);";
@@ -303,7 +292,7 @@ public class PostgreSQLSchemaBuilder extends SchemaBuilder
         String createReportDetailTrigger
             = formatCreatePostgreSQLTrigger("sz_dm_report_detail");
 
-        String dropReportDetailTrigger 
+        String dropReportDetailTrigger
             = formatDropPostgreSQLTrigger("sz_dm_report_detail");
 
         String createPendingReportTable
@@ -334,17 +323,17 @@ public class PostgreSQLSchemaBuilder extends SchemaBuilder
             = "CREATE INDEX IF NOT EXISTS sz_dm_pend_rpt_ix2 "
                 + "ON sz_dm_pending_report (expire_lease_at, lease_id);";
 
-        String dropPendingReportIndex2 
+        String dropPendingReportIndex2
             = "DROP INDEX IF EXISTS sz_dm_pend_rpt_ix2;";
 
-        String createPendingReportIndex3 
+        String createPendingReportIndex3
             = "CREATE INDEX IF NOT EXISTS sz_dm_pend_rpt_ix3 "
                 + "ON sz_dm_pending_report (lease_id);";
 
-        String dropPendingReportIndex3 
+        String dropPendingReportIndex3
             = "DROP INDEX IF EXISTS sz_dm_pend_rpt_ix3;";
 
-        String createPendingReportTrigger 
+        String createPendingReportTrigger
             = formatCreatePostgreSQLTrigger("sz_dm_pending_report");
 
         String dropPendingReportTrigger
@@ -458,11 +447,9 @@ public class PostgreSQLSchemaBuilder extends SchemaBuilder
     protected String formatCreatePostgreSQLTrigger(String tableName)
     {
         return "CREATE TRIGGER " + tableName + "_trig "
-                + "BEFORE INSERT OR UPDATE "
-                + "ON " + tableName + " "
-                + "FOR EACH ROW "
-                + "WHEN (pg_trigger_depth() = 0) "
-                + "EXECUTE PROCEDURE sz_maintain_timestamps();";
+            + "BEFORE INSERT OR UPDATE " + "ON " + tableName + " "
+            + "FOR EACH ROW " + "WHEN (pg_trigger_depth() = 0) "
+            + "EXECUTE PROCEDURE sz_maintain_timestamps();";
     }
 
     /**
@@ -474,7 +461,7 @@ public class PostgreSQLSchemaBuilder extends SchemaBuilder
      */
     protected String formatDropPostgreSQLTrigger(String tableName)
     {
-        return "DROP TRIGGER IF EXISTS " + tableName + "_trig ON "
-                + tableName + ";";
+        return "DROP TRIGGER IF EXISTS " + tableName + "_trig ON " + tableName
+            + ";";
     }
 }

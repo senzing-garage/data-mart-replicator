@@ -1,13 +1,13 @@
 package com.senzing.datamart.reports.model;
 
 import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.*;
 
-class SzEntitySizeCountTest {
-
+class SzEntitySizeCountTest
+{
     @Test
-    void testDefaultConstructor() {
+    void testDefaultConstructor()
+    {
         SzEntitySizeCount count = new SzEntitySizeCount();
 
         assertEquals(0, count.getEntitySize());
@@ -15,7 +15,8 @@ class SzEntitySizeCountTest {
     }
 
     @Test
-    void testSetAndGetEntitySize() {
+    void testSetAndGetEntitySize()
+    {
         SzEntitySizeCount count = new SzEntitySizeCount();
         count.setEntitySize(5);
 
@@ -23,7 +24,8 @@ class SzEntitySizeCountTest {
     }
 
     @Test
-    void testSetAndGetEntityCount() {
+    void testSetAndGetEntityCount()
+    {
         SzEntitySizeCount count = new SzEntitySizeCount();
         count.setEntityCount(100L);
 
@@ -31,7 +33,8 @@ class SzEntitySizeCountTest {
     }
 
     @Test
-    void testEqualsWithSameReference() {
+    void testEqualsWithSameReference()
+    {
         SzEntitySizeCount count = new SzEntitySizeCount();
         count.setEntitySize(5);
         count.setEntityCount(100L);
@@ -40,7 +43,8 @@ class SzEntitySizeCountTest {
     }
 
     @Test
-    void testEqualsWithEqualObjects() {
+    void testEqualsWithEqualObjects()
+    {
         SzEntitySizeCount count1 = new SzEntitySizeCount();
         count1.setEntitySize(5);
         count1.setEntityCount(100L);
@@ -54,7 +58,8 @@ class SzEntitySizeCountTest {
     }
 
     @Test
-    void testEqualsWithDifferentEntitySize() {
+    void testEqualsWithDifferentEntitySize()
+    {
         SzEntitySizeCount count1 = new SzEntitySizeCount();
         count1.setEntitySize(5);
 
@@ -65,7 +70,8 @@ class SzEntitySizeCountTest {
     }
 
     @Test
-    void testEqualsWithDifferentEntityCount() {
+    void testEqualsWithDifferentEntityCount()
+    {
         SzEntitySizeCount count1 = new SzEntitySizeCount();
         count1.setEntitySize(5);
         count1.setEntityCount(100L);
@@ -78,19 +84,22 @@ class SzEntitySizeCountTest {
     }
 
     @Test
-    void testEqualsWithNull() {
+    void testEqualsWithNull()
+    {
         SzEntitySizeCount count = new SzEntitySizeCount();
         assertNotEquals(null, count);
     }
 
     @Test
-    void testEqualsWithDifferentClass() {
+    void testEqualsWithDifferentClass()
+    {
         SzEntitySizeCount count = new SzEntitySizeCount();
         assertNotEquals(count, "not a count");
     }
 
     @Test
-    void testHashCodeConsistency() {
+    void testHashCodeConsistency()
+    {
         SzEntitySizeCount count1 = new SzEntitySizeCount();
         count1.setEntitySize(5);
         count1.setEntityCount(100L);
@@ -103,7 +112,8 @@ class SzEntitySizeCountTest {
     }
 
     @Test
-    void testToString() {
+    void testToString()
+    {
         SzEntitySizeCount count = new SzEntitySizeCount();
         count.setEntitySize(5);
         count.setEntityCount(100L);
@@ -116,13 +126,15 @@ class SzEntitySizeCountTest {
     }
 
     @Test
-    void testSerializable() {
+    void testSerializable()
+    {
         SzEntitySizeCount count = new SzEntitySizeCount();
         assertTrue(count instanceof java.io.Serializable);
     }
 
     @Test
-    void testSetEntitySizeWithZero() {
+    void testSetEntitySizeWithZero()
+    {
         SzEntitySizeCount count = new SzEntitySizeCount();
         assertThrows(IllegalArgumentException.class, () -> {
             count.setEntitySize(0);
@@ -130,7 +142,8 @@ class SzEntitySizeCountTest {
     }
 
     @Test
-    void testSetEntitySizeWithNegative() {
+    void testSetEntitySizeWithNegative()
+    {
         SzEntitySizeCount count = new SzEntitySizeCount();
         assertThrows(IllegalArgumentException.class, () -> {
             count.setEntitySize(-1);
@@ -138,7 +151,8 @@ class SzEntitySizeCountTest {
     }
 
     @Test
-    void testSetEntitySizeWithLargeNegative() {
+    void testSetEntitySizeWithLargeNegative()
+    {
         SzEntitySizeCount count = new SzEntitySizeCount();
         assertThrows(IllegalArgumentException.class, () -> {
             count.setEntitySize(-100);
@@ -146,7 +160,8 @@ class SzEntitySizeCountTest {
     }
 
     @Test
-    void testSetEntityCountWithNegative() {
+    void testSetEntityCountWithNegative()
+    {
         SzEntitySizeCount count = new SzEntitySizeCount();
         assertThrows(IllegalArgumentException.class, () -> {
             count.setEntityCount(-1L);
@@ -154,7 +169,8 @@ class SzEntitySizeCountTest {
     }
 
     @Test
-    void testSetEntityCountWithLargeNegative() {
+    void testSetEntityCountWithLargeNegative()
+    {
         SzEntitySizeCount count = new SzEntitySizeCount();
         assertThrows(IllegalArgumentException.class, () -> {
             count.setEntityCount(-1000L);
@@ -162,7 +178,8 @@ class SzEntitySizeCountTest {
     }
 
     @Test
-    void testSetEntityCountWithZeroIsValid() {
+    void testSetEntityCountWithZeroIsValid()
+    {
         SzEntitySizeCount count = new SzEntitySizeCount();
         // Zero entity count should be valid (no entities of this size)
         assertDoesNotThrow(() -> {

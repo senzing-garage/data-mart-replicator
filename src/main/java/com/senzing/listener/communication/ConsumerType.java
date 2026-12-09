@@ -5,18 +5,18 @@ package com.senzing.listener.communication;
  */
 public enum ConsumerType
 {
-  /**
-   * Uses for database message queue via <code>sz_message_queue</code> table.
-   */
-  DATABASE,
+    /**
+     * Uses for database message queue via <code>sz_message_queue</code> table.
+     */
+    DATABASE,
 
-  /**
-   * Used for Rabbit MQ.
-   */
-  RABBIT_MQ,
+    /**
+     * Used for Rabbit MQ.
+     */
+    RABBIT_MQ,
 
-  /**
-   * Used for Amazon SQS.
-   */
-  SQS
+    /**
+     * Used for Amazon SQS.
+     */
+    SQS;
 }

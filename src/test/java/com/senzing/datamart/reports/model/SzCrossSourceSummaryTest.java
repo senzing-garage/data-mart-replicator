@@ -1,16 +1,15 @@
 package com.senzing.datamart.reports.model;
 
 import org.junit.jupiter.api.Test;
-
 import java.util.Arrays;
 import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.*;
 
-class SzCrossSourceSummaryTest {
-
+class SzCrossSourceSummaryTest
+{
     @Test
-    void testDefaultConstructor() {
+    void testDefaultConstructor()
+    {
         SzCrossSourceSummary summary = new SzCrossSourceSummary();
 
         assertNull(summary.getDataSource());
@@ -28,15 +27,18 @@ class SzCrossSourceSummaryTest {
     }
 
     @Test
-    void testConstructorWithDataSources() {
-        SzCrossSourceSummary summary = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
+    void testConstructorWithDataSources()
+    {
+        SzCrossSourceSummary summary
+            = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
 
         assertEquals("CUSTOMERS", summary.getDataSource());
         assertEquals("VENDORS", summary.getVersusDataSource());
     }
 
     @Test
-    void testSetAndGetDataSource() {
+    void testSetAndGetDataSource()
+    {
         SzCrossSourceSummary summary = new SzCrossSourceSummary();
         summary.setDataSource("CUSTOMERS");
 
@@ -44,7 +46,8 @@ class SzCrossSourceSummaryTest {
     }
 
     @Test
-    void testSetAndGetVersusDataSource() {
+    void testSetAndGetVersusDataSource()
+    {
         SzCrossSourceSummary summary = new SzCrossSourceSummary();
         summary.setVersusDataSource("VENDORS");
 
@@ -53,8 +56,10 @@ class SzCrossSourceSummaryTest {
 
     // Matches tests
     @Test
-    void testAddMatches() {
-        SzCrossSourceSummary summary = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
+    void testAddMatches()
+    {
+        SzCrossSourceSummary summary
+            = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
         SzMatchCounts matchCounts = createTestMatchCounts("NAME+DOB", "MFF");
 
         summary.addMatches(matchCounts);
@@ -65,8 +70,10 @@ class SzCrossSourceSummaryTest {
     }
 
     @Test
-    void testAddMatchesWithNull() {
-        SzCrossSourceSummary summary = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
+    void testAddMatchesWithNull()
+    {
+        SzCrossSourceSummary summary
+            = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
 
         summary.addMatches(null);
 
@@ -74,8 +81,10 @@ class SzCrossSourceSummaryTest {
     }
 
     @Test
-    void testSetMatches() {
-        SzCrossSourceSummary summary = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
+    void testSetMatches()
+    {
+        SzCrossSourceSummary summary
+            = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
         SzMatchCounts counts1 = createTestMatchCounts("NAME+DOB", "MFF");
         SzMatchCounts counts2 = createTestMatchCounts("ADDRESS", "MFS");
 
@@ -85,8 +94,10 @@ class SzCrossSourceSummaryTest {
     }
 
     @Test
-    void testSetMatchesWithNull() {
-        SzCrossSourceSummary summary = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
+    void testSetMatchesWithNull()
+    {
+        SzCrossSourceSummary summary
+            = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
         summary.addMatches(createTestMatchCounts("NAME+DOB", "MFF"));
 
         summary.setMatches(null);
@@ -95,8 +106,10 @@ class SzCrossSourceSummaryTest {
     }
 
     @Test
-    void testRemoveMatches() {
-        SzCrossSourceSummary summary = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
+    void testRemoveMatches()
+    {
+        SzCrossSourceSummary summary
+            = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
         summary.addMatches(createTestMatchCounts("NAME+DOB", "MFF"));
         summary.addMatches(createTestMatchCounts("ADDRESS", "MFS"));
 
@@ -106,8 +119,10 @@ class SzCrossSourceSummaryTest {
     }
 
     @Test
-    void testRemoveAllMatches() {
-        SzCrossSourceSummary summary = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
+    void testRemoveAllMatches()
+    {
+        SzCrossSourceSummary summary
+            = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
         summary.addMatches(createTestMatchCounts("NAME+DOB", "MFF"));
         summary.addMatches(createTestMatchCounts("ADDRESS", "MFS"));
 
@@ -118,9 +133,12 @@ class SzCrossSourceSummaryTest {
 
     // Ambiguous matches tests
     @Test
-    void testAddAmbiguousMatches() {
-        SzCrossSourceSummary summary = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
-        SzRelationCounts relationCounts = createTestRelationCounts("NAME+DOB", "MFF");
+    void testAddAmbiguousMatches()
+    {
+        SzCrossSourceSummary summary
+            = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
+        SzRelationCounts relationCounts
+            = createTestRelationCounts("NAME+DOB", "MFF");
 
         summary.addAmbiguousMatches(relationCounts);
 
@@ -130,8 +148,10 @@ class SzCrossSourceSummaryTest {
     }
 
     @Test
-    void testAddAmbiguousMatchesWithNull() {
-        SzCrossSourceSummary summary = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
+    void testAddAmbiguousMatchesWithNull()
+    {
+        SzCrossSourceSummary summary
+            = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
 
         summary.addAmbiguousMatches(null);
 
@@ -139,8 +159,10 @@ class SzCrossSourceSummaryTest {
     }
 
     @Test
-    void testSetAmbiguousMatches() {
-        SzCrossSourceSummary summary = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
+    void testSetAmbiguousMatches()
+    {
+        SzCrossSourceSummary summary
+            = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
         SzRelationCounts counts1 = createTestRelationCounts("NAME+DOB", "MFF");
         SzRelationCounts counts2 = createTestRelationCounts("ADDRESS", "MFS");
 
@@ -150,9 +172,12 @@ class SzCrossSourceSummaryTest {
     }
 
     @Test
-    void testSetAmbiguousMatchesWithNull() {
-        SzCrossSourceSummary summary = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
-        summary.addAmbiguousMatches(createTestRelationCounts("NAME+DOB", "MFF"));
+    void testSetAmbiguousMatchesWithNull()
+    {
+        SzCrossSourceSummary summary
+            = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
+        summary.addAmbiguousMatches(
+            createTestRelationCounts("NAME+DOB", "MFF"));
 
         summary.setAmbiguousMatches(null);
 
@@ -160,9 +185,12 @@ class SzCrossSourceSummaryTest {
     }
 
     @Test
-    void testRemoveAmbiguousMatches() {
-        SzCrossSourceSummary summary = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
-        summary.addAmbiguousMatches(createTestRelationCounts("NAME+DOB", "MFF"));
+    void testRemoveAmbiguousMatches()
+    {
+        SzCrossSourceSummary summary
+            = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
+        summary.addAmbiguousMatches(
+            createTestRelationCounts("NAME+DOB", "MFF"));
         summary.addAmbiguousMatches(createTestRelationCounts("ADDRESS", "MFS"));
 
         summary.removeAmbiguousMatches("NAME+DOB", "MFF");
@@ -171,9 +199,12 @@ class SzCrossSourceSummaryTest {
     }
 
     @Test
-    void testRemoveAllAmbiguousMatches() {
-        SzCrossSourceSummary summary = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
-        summary.addAmbiguousMatches(createTestRelationCounts("NAME+DOB", "MFF"));
+    void testRemoveAllAmbiguousMatches()
+    {
+        SzCrossSourceSummary summary
+            = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
+        summary.addAmbiguousMatches(
+            createTestRelationCounts("NAME+DOB", "MFF"));
         summary.addAmbiguousMatches(createTestRelationCounts("ADDRESS", "MFS"));
 
         summary.removeAllAmbiguousMatches();
@@ -183,9 +214,12 @@ class SzCrossSourceSummaryTest {
 
     // Possible matches tests
     @Test
-    void testAddPossibleMatches() {
-        SzCrossSourceSummary summary = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
-        SzRelationCounts relationCounts = createTestRelationCounts("NAME+DOB", "MFF");
+    void testAddPossibleMatches()
+    {
+        SzCrossSourceSummary summary
+            = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
+        SzRelationCounts relationCounts
+            = createTestRelationCounts("NAME+DOB", "MFF");
 
         summary.addPossibleMatches(relationCounts);
 
@@ -195,8 +229,10 @@ class SzCrossSourceSummaryTest {
     }
 
     @Test
-    void testAddPossibleMatchesWithNull() {
-        SzCrossSourceSummary summary = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
+    void testAddPossibleMatchesWithNull()
+    {
+        SzCrossSourceSummary summary
+            = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
 
         summary.addPossibleMatches(null);
 
@@ -204,8 +240,10 @@ class SzCrossSourceSummaryTest {
     }
 
     @Test
-    void testSetPossibleMatches() {
-        SzCrossSourceSummary summary = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
+    void testSetPossibleMatches()
+    {
+        SzCrossSourceSummary summary
+            = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
         SzRelationCounts counts1 = createTestRelationCounts("NAME+DOB", "MFF");
         SzRelationCounts counts2 = createTestRelationCounts("ADDRESS", "MFS");
 
@@ -215,8 +253,10 @@ class SzCrossSourceSummaryTest {
     }
 
     @Test
-    void testSetPossibleMatchesWithNull() {
-        SzCrossSourceSummary summary = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
+    void testSetPossibleMatchesWithNull()
+    {
+        SzCrossSourceSummary summary
+            = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
         summary.addPossibleMatches(createTestRelationCounts("NAME+DOB", "MFF"));
 
         summary.setPossibleMatches(null);
@@ -225,8 +265,10 @@ class SzCrossSourceSummaryTest {
     }
 
     @Test
-    void testRemovePossibleMatches() {
-        SzCrossSourceSummary summary = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
+    void testRemovePossibleMatches()
+    {
+        SzCrossSourceSummary summary
+            = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
         summary.addPossibleMatches(createTestRelationCounts("NAME+DOB", "MFF"));
         summary.addPossibleMatches(createTestRelationCounts("ADDRESS", "MFS"));
 
@@ -236,8 +278,10 @@ class SzCrossSourceSummaryTest {
     }
 
     @Test
-    void testRemoveAllPossibleMatches() {
-        SzCrossSourceSummary summary = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
+    void testRemoveAllPossibleMatches()
+    {
+        SzCrossSourceSummary summary
+            = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
         summary.addPossibleMatches(createTestRelationCounts("NAME+DOB", "MFF"));
         summary.addPossibleMatches(createTestRelationCounts("ADDRESS", "MFS"));
 
@@ -248,9 +292,12 @@ class SzCrossSourceSummaryTest {
 
     // Possible relations tests
     @Test
-    void testAddPossibleRelations() {
-        SzCrossSourceSummary summary = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
-        SzRelationCounts relationCounts = createTestRelationCounts("NAME+DOB", "MFF");
+    void testAddPossibleRelations()
+    {
+        SzCrossSourceSummary summary
+            = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
+        SzRelationCounts relationCounts
+            = createTestRelationCounts("NAME+DOB", "MFF");
 
         summary.addPossibleRelations(relationCounts);
 
@@ -260,8 +307,10 @@ class SzCrossSourceSummaryTest {
     }
 
     @Test
-    void testAddPossibleRelationsWithNull() {
-        SzCrossSourceSummary summary = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
+    void testAddPossibleRelationsWithNull()
+    {
+        SzCrossSourceSummary summary
+            = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
 
         summary.addPossibleRelations(null);
 
@@ -269,8 +318,10 @@ class SzCrossSourceSummaryTest {
     }
 
     @Test
-    void testSetPossibleRelations() {
-        SzCrossSourceSummary summary = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
+    void testSetPossibleRelations()
+    {
+        SzCrossSourceSummary summary
+            = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
         SzRelationCounts counts1 = createTestRelationCounts("NAME+DOB", "MFF");
         SzRelationCounts counts2 = createTestRelationCounts("ADDRESS", "MFS");
 
@@ -280,9 +331,12 @@ class SzCrossSourceSummaryTest {
     }
 
     @Test
-    void testSetPossibleRelationsWithNull() {
-        SzCrossSourceSummary summary = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
-        summary.addPossibleRelations(createTestRelationCounts("NAME+DOB", "MFF"));
+    void testSetPossibleRelationsWithNull()
+    {
+        SzCrossSourceSummary summary
+            = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
+        summary.addPossibleRelations(
+            createTestRelationCounts("NAME+DOB", "MFF"));
 
         summary.setPossibleRelations(null);
 
@@ -290,10 +344,14 @@ class SzCrossSourceSummaryTest {
     }
 
     @Test
-    void testRemovePossibleRelations() {
-        SzCrossSourceSummary summary = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
-        summary.addPossibleRelations(createTestRelationCounts("NAME+DOB", "MFF"));
-        summary.addPossibleRelations(createTestRelationCounts("ADDRESS", "MFS"));
+    void testRemovePossibleRelations()
+    {
+        SzCrossSourceSummary summary
+            = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
+        summary.addPossibleRelations(
+            createTestRelationCounts("NAME+DOB", "MFF"));
+        summary.addPossibleRelations(
+            createTestRelationCounts("ADDRESS", "MFS"));
 
         summary.removePossibleRelations("NAME+DOB", "MFF");
 
@@ -301,10 +359,14 @@ class SzCrossSourceSummaryTest {
     }
 
     @Test
-    void testRemoveAllPossibleRelations() {
-        SzCrossSourceSummary summary = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
-        summary.addPossibleRelations(createTestRelationCounts("NAME+DOB", "MFF"));
-        summary.addPossibleRelations(createTestRelationCounts("ADDRESS", "MFS"));
+    void testRemoveAllPossibleRelations()
+    {
+        SzCrossSourceSummary summary
+            = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
+        summary.addPossibleRelations(
+            createTestRelationCounts("NAME+DOB", "MFF"));
+        summary.addPossibleRelations(
+            createTestRelationCounts("ADDRESS", "MFS"));
 
         summary.removeAllPossibleRelations();
 
@@ -313,9 +375,12 @@ class SzCrossSourceSummaryTest {
 
     // Disclosed relations tests
     @Test
-    void testAddDisclosedRelations() {
-        SzCrossSourceSummary summary = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
-        SzRelationCounts relationCounts = createTestRelationCounts("NAME+DOB", "MFF");
+    void testAddDisclosedRelations()
+    {
+        SzCrossSourceSummary summary
+            = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
+        SzRelationCounts relationCounts
+            = createTestRelationCounts("NAME+DOB", "MFF");
 
         summary.addDisclosedRelations(relationCounts);
 
@@ -325,8 +390,10 @@ class SzCrossSourceSummaryTest {
     }
 
     @Test
-    void testAddDisclosedRelationsWithNull() {
-        SzCrossSourceSummary summary = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
+    void testAddDisclosedRelationsWithNull()
+    {
+        SzCrossSourceSummary summary
+            = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
 
         summary.addDisclosedRelations(null);
 
@@ -334,8 +401,10 @@ class SzCrossSourceSummaryTest {
     }
 
     @Test
-    void testSetDisclosedRelations() {
-        SzCrossSourceSummary summary = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
+    void testSetDisclosedRelations()
+    {
+        SzCrossSourceSummary summary
+            = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
         SzRelationCounts counts1 = createTestRelationCounts("NAME+DOB", "MFF");
         SzRelationCounts counts2 = createTestRelationCounts("ADDRESS", "MFS");
 
@@ -345,9 +414,12 @@ class SzCrossSourceSummaryTest {
     }
 
     @Test
-    void testSetDisclosedRelationsWithNull() {
-        SzCrossSourceSummary summary = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
-        summary.addDisclosedRelations(createTestRelationCounts("NAME+DOB", "MFF"));
+    void testSetDisclosedRelationsWithNull()
+    {
+        SzCrossSourceSummary summary
+            = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
+        summary.addDisclosedRelations(
+            createTestRelationCounts("NAME+DOB", "MFF"));
 
         summary.setDisclosedRelations(null);
 
@@ -355,10 +427,14 @@ class SzCrossSourceSummaryTest {
     }
 
     @Test
-    void testRemoveDisclosedRelations() {
-        SzCrossSourceSummary summary = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
-        summary.addDisclosedRelations(createTestRelationCounts("NAME+DOB", "MFF"));
-        summary.addDisclosedRelations(createTestRelationCounts("ADDRESS", "MFS"));
+    void testRemoveDisclosedRelations()
+    {
+        SzCrossSourceSummary summary
+            = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
+        summary.addDisclosedRelations(
+            createTestRelationCounts("NAME+DOB", "MFF"));
+        summary.addDisclosedRelations(
+            createTestRelationCounts("ADDRESS", "MFS"));
 
         summary.removeDisclosedRelations("NAME+DOB", "MFF");
 
@@ -366,10 +442,14 @@ class SzCrossSourceSummaryTest {
     }
 
     @Test
-    void testRemoveAllDisclosedRelations() {
-        SzCrossSourceSummary summary = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
-        summary.addDisclosedRelations(createTestRelationCounts("NAME+DOB", "MFF"));
-        summary.addDisclosedRelations(createTestRelationCounts("ADDRESS", "MFS"));
+    void testRemoveAllDisclosedRelations()
+    {
+        SzCrossSourceSummary summary
+            = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
+        summary.addDisclosedRelations(
+            createTestRelationCounts("NAME+DOB", "MFF"));
+        summary.addDisclosedRelations(
+            createTestRelationCounts("ADDRESS", "MFS"));
 
         summary.removeAllDisclosedRelations();
 
@@ -378,13 +458,15 @@ class SzCrossSourceSummaryTest {
 
     // Equals and hashCode tests
     @Test
-    void testEqualsWithSameReference() {
+    void testEqualsWithSameReference()
+    {
         SzCrossSourceSummary summary = createTestCrossSourceSummary();
         assertEquals(summary, summary);
     }
 
     @Test
-    void testEqualsWithEqualObjects() {
+    void testEqualsWithEqualObjects()
+    {
         SzCrossSourceSummary summary1 = createTestCrossSourceSummary();
         SzCrossSourceSummary summary2 = createTestCrossSourceSummary();
 
@@ -393,7 +475,8 @@ class SzCrossSourceSummaryTest {
     }
 
     @Test
-    void testEqualsWithDifferentDataSource() {
+    void testEqualsWithDifferentDataSource()
+    {
         SzCrossSourceSummary summary1 = createTestCrossSourceSummary();
         SzCrossSourceSummary summary2 = createTestCrossSourceSummary();
         summary2.setDataSource("DIFFERENT");
@@ -402,7 +485,8 @@ class SzCrossSourceSummaryTest {
     }
 
     @Test
-    void testEqualsWithDifferentVersusDataSource() {
+    void testEqualsWithDifferentVersusDataSource()
+    {
         SzCrossSourceSummary summary1 = createTestCrossSourceSummary();
         SzCrossSourceSummary summary2 = createTestCrossSourceSummary();
         summary2.setVersusDataSource("DIFFERENT");
@@ -411,7 +495,8 @@ class SzCrossSourceSummaryTest {
     }
 
     @Test
-    void testEqualsWithDifferentMatches() {
+    void testEqualsWithDifferentMatches()
+    {
         SzCrossSourceSummary summary1 = createTestCrossSourceSummary();
         SzCrossSourceSummary summary2 = createTestCrossSourceSummary();
         summary2.addMatches(createTestMatchCounts("EXTRA", "RULE"));
@@ -420,19 +505,22 @@ class SzCrossSourceSummaryTest {
     }
 
     @Test
-    void testEqualsWithNull() {
+    void testEqualsWithNull()
+    {
         SzCrossSourceSummary summary = createTestCrossSourceSummary();
         assertNotEquals(null, summary);
     }
 
     @Test
-    void testEqualsWithDifferentClass() {
+    void testEqualsWithDifferentClass()
+    {
         SzCrossSourceSummary summary = createTestCrossSourceSummary();
         assertNotEquals(summary, "not a summary");
     }
 
     @Test
-    void testHashCodeConsistency() {
+    void testHashCodeConsistency()
+    {
         SzCrossSourceSummary summary1 = createTestCrossSourceSummary();
         SzCrossSourceSummary summary2 = createTestCrossSourceSummary();
 
@@ -440,7 +528,8 @@ class SzCrossSourceSummaryTest {
     }
 
     @Test
-    void testToString() {
+    void testToString()
+    {
         SzCrossSourceSummary summary = createTestCrossSourceSummary();
         String result = summary.toString();
 
@@ -450,26 +539,32 @@ class SzCrossSourceSummaryTest {
     }
 
     @Test
-    void testToStringWithNullValues() {
+    void testToStringWithNullValues()
+    {
         SzCrossSourceSummary summary = new SzCrossSourceSummary();
 
         assertDoesNotThrow(() -> summary.toString());
     }
 
     @Test
-    void testSerializable() {
+    void testSerializable()
+    {
         SzCrossSourceSummary summary = new SzCrossSourceSummary();
         assertTrue(summary instanceof java.io.Serializable);
     }
 
-    private SzMatchCounts createTestMatchCounts(String matchKey, String principle) {
+    private SzMatchCounts createTestMatchCounts(String  matchKey,
+                                                String  principle)
+    {
         SzMatchCounts counts = new SzMatchCounts(matchKey, principle);
         counts.setEntityCount(100L);
         counts.setRecordCount(200L);
         return counts;
     }
 
-    private SzRelationCounts createTestRelationCounts(String matchKey, String principle) {
+    private SzRelationCounts createTestRelationCounts(String  matchKey,
+                                                      String  principle)
+    {
         SzRelationCounts counts = new SzRelationCounts(matchKey, principle);
         counts.setEntityCount(100L);
         counts.setRecordCount(200L);
@@ -477,8 +572,10 @@ class SzCrossSourceSummaryTest {
         return counts;
     }
 
-    private SzCrossSourceSummary createTestCrossSourceSummary() {
-        SzCrossSourceSummary summary = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
+    private SzCrossSourceSummary createTestCrossSourceSummary()
+    {
+        SzCrossSourceSummary summary
+            = new SzCrossSourceSummary("CUSTOMERS", "VENDORS");
         summary.addMatches(createTestMatchCounts("NAME+DOB", "MFF"));
         summary.addAmbiguousMatches(createTestRelationCounts("NAME", "MFS"));
         return summary;

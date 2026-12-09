@@ -2,24 +2,22 @@ package com.senzing.datamart;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
-
 import javax.json.Json;
 import javax.json.JsonObject;
 import java.io.File;
-import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit tests for {@link SzCoreSettingsUri}.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-public class SzCoreSettingsUriTest {
-
-    static {
+public class SzCoreSettingsUriTest
+{
+    static
+    {
         // Preload URI classes to ensure they're registered with ConnectionUri
         try {
             new PostgreSqlUri("user", "pass", "host", "db");
@@ -37,12 +35,13 @@ public class SzCoreSettingsUriTest {
      * Test constructor with jsonPath only.
      */
     @Test
-    public void testConstructorWithPath() {
+    public void testConstructorWithPath()
+    {
         SzCoreSettingsUri uri = new SzCoreSettingsUri("SQL/CONNECTION");
 
         assertNotNull(uri);
         assertEquals("/SQL/CONNECTION", uri.getPath(),
-            "Path should have leading slash");
+                     "Path should have leading slash");
 
         List<String> elements = uri.getPathElements();
         assertEquals(2, elements.size());
@@ -54,7 +53,8 @@ public class SzCoreSettingsUriTest {
      * Test constructor with path that already has leading slash.
      */
     @Test
-    public void testConstructorWithLeadingSlash() {
+    public void testConstructorWithLeadingSlash()
+    {
         SzCoreSettingsUri uri = new SzCoreSettingsUri("/SQL/CONNECTION");
 
         assertEquals("/SQL/CONNECTION", uri.getPath());
@@ -69,12 +69,14 @@ public class SzCoreSettingsUriTest {
      * Test constructor with jsonPath and query options.
      */
     @Test
-    public void testConstructorWithQueryOptions() {
+    public void testConstructorWithQueryOptions()
+    {
         Map<String, String> queryOptions = new LinkedHashMap<>();
         queryOptions.put("param1", "value1");
         queryOptions.put("param2", "value2");
 
-        SzCoreSettingsUri uri = new SzCoreSettingsUri("SQL/CONNECTION", queryOptions);
+        SzCoreSettingsUri uri
+            = new SzCoreSettingsUri("SQL/CONNECTION", queryOptions);
 
         assertNotNull(uri);
         assertEquals("/SQL/CONNECTION", uri.getPath());
@@ -89,36 +91,44 @@ public class SzCoreSettingsUriTest {
      * Test constructor with null jsonPath throws NullPointerException.
      */
     @Test
-    public void testConstructorWithNullPath() {
+    public void testConstructorWithNullPath()
+    {
         assertThrows(NullPointerException.class, () -> {
             new SzCoreSettingsUri(null);
-        }, "Should throw NullPointerException for null jsonPath");
+        },
+                     "Should throw NullPointerException for null jsonPath");
     }
 
     /**
      * Test constructor with empty path element throws IllegalArgumentException.
      */
     @Test
-    public void testConstructorWithEmptyPathElement() {
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
-            new SzCoreSettingsUri("SQL//CONNECTION");
-        }, "Should throw IllegalArgumentException for empty path element");
+    public void testConstructorWithEmptyPathElement()
+    {
+        IllegalArgumentException exception = assertThrows(
+            IllegalArgumentException.class,
+            () -> {
+                new SzCoreSettingsUri("SQL//CONNECTION");
+            },
+            "Should throw IllegalArgumentException for empty path element");
 
         assertTrue(exception.getMessage().contains("empty"),
-            "Exception message should mention empty path element");
+                   "Exception message should mention empty path element");
     }
 
     /**
      * Test that pathElements list is unmodifiable.
      */
     @Test
-    public void testPathElementsUnmodifiable() {
+    public void testPathElementsUnmodifiable()
+    {
         SzCoreSettingsUri uri = new SzCoreSettingsUri("SQL/CONNECTION");
         List<String> elements = uri.getPathElements();
 
         assertThrows(UnsupportedOperationException.class, () -> {
             elements.add("NEW");
-        }, "Path elements list should be unmodifiable");
+        },
+                     "Path elements list should be unmodifiable");
     }
 
     // ========================================================================
@@ -129,8 +139,10 @@ public class SzCoreSettingsUriTest {
      * Test parse() with valid URI.
      */
     @Test
-    public void testParseValidUri() {
-        SzCoreSettingsUri uri = SzCoreSettingsUri.parse("sz://core-settings/SQL/CONNECTION");
+    public void testParseValidUri()
+    {
+        SzCoreSettingsUri uri
+            = SzCoreSettingsUri.parse("sz://core-settings/SQL/CONNECTION");
 
         assertNotNull(uri);
         assertEquals("/SQL/CONNECTION", uri.getPath());
@@ -140,7 +152,8 @@ public class SzCoreSettingsUriTest {
      * Test parse() with query options.
      */
     @Test
-    public void testParseWithQueryOptions() {
+    public void testParseWithQueryOptions()
+    {
         SzCoreSettingsUri uri = SzCoreSettingsUri.parse(
             "sz://core-settings/SQL/CONNECTION?param1=value1&param2=value2");
 
@@ -157,41 +170,53 @@ public class SzCoreSettingsUriTest {
      * Test parse() with null throws NullPointerException.
      */
     @Test
-    public void testParseWithNull() {
+    public void testParseWithNull()
+    {
         assertThrows(NullPointerException.class, () -> {
             SzCoreSettingsUri.parse(null);
-        }, "Should throw NullPointerException for null URI");
+        },
+                     "Should throw NullPointerException for null URI");
     }
 
     /**
      * Test parse() with invalid prefix throws IllegalArgumentException.
      */
     @Test
-    public void testParseWithInvalidPrefix() {
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
-            SzCoreSettingsUri.parse("http://core-settings/SQL/CONNECTION");
-        }, "Should throw IllegalArgumentException for invalid prefix");
+    public void testParseWithInvalidPrefix()
+    {
+        IllegalArgumentException exception = assertThrows(
+            IllegalArgumentException.class,
+            () -> {
+                SzCoreSettingsUri.parse("http://core-settings/SQL/CONNECTION");
+            },
+            "Should throw IllegalArgumentException for invalid prefix");
 
         assertTrue(exception.getMessage().contains("sz://core-settings/"),
-            "Exception message should mention required prefix");
+                   "Exception message should mention required prefix");
     }
 
     /**
      * Test parse() with missing scheme.
      */
     @Test
-    public void testParseWithMissingScheme() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            SzCoreSettingsUri.parse("SQL/CONNECTION");
-        }, "Should throw IllegalArgumentException for missing scheme");
+    public void testParseWithMissingScheme()
+    {
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> {
+                SzCoreSettingsUri.parse("SQL/CONNECTION");
+            },
+            "Should throw IllegalArgumentException for missing scheme");
     }
 
     /**
      * Test parse() with case-insensitive scheme.
      */
     @Test
-    public void testParseWithUppercaseScheme() {
-        SzCoreSettingsUri uri = SzCoreSettingsUri.parse("SZ://CORE-SETTINGS/SQL/CONNECTION");
+    public void testParseWithUppercaseScheme()
+    {
+        SzCoreSettingsUri uri
+            = SzCoreSettingsUri.parse("SZ://CORE-SETTINGS/SQL/CONNECTION");
 
         assertNotNull(uri, "Parse should be case-insensitive for scheme");
         assertEquals("/SQL/CONNECTION", uri.getPath());
@@ -205,10 +230,14 @@ public class SzCoreSettingsUriTest {
      * Test resolveUri() with valid JSON path.
      */
     @Test
-    public void testResolveUriWithValidPath() {
+    public void testResolveUriWithValidPath()
+    {
         JsonObject coreSettings = Json.createObjectBuilder()
-            .add("SQL", Json.createObjectBuilder()
-                .add("CONNECTION", "postgresql://user:pass@localhost:5432/dbname"))
+            .add(
+                "SQL",
+                Json.createObjectBuilder()
+                    .add("CONNECTION",
+                         "postgresql://user:pass@localhost:5432/dbname"))
             .build();
 
         SzCoreSettingsUri uri = new SzCoreSettingsUri("SQL/CONNECTION");
@@ -216,32 +245,38 @@ public class SzCoreSettingsUriTest {
 
         assertNotNull(resolved, "Should resolve to a ConnectionUri");
         assertTrue(resolved instanceof PostgreSqlUri,
-            "Should resolve to PostgreSqlUri");
+                   "Should resolve to PostgreSqlUri");
     }
 
     /**
      * Test resolveUri() with String parameter.
      */
     @Test
-    public void testResolveUriWithString() {
-        String coreSettings = "{\"SQL\":{\"CONNECTION\":\"sqlite3://na:na@/tmp/testdb.db\"}}";
+    public void testResolveUriWithString()
+    {
+        String coreSettings
+            = "{\"SQL\":{\"CONNECTION\":\"sqlite3://na:na@/tmp/testdb.db\"}}";
 
         SzCoreSettingsUri uri = new SzCoreSettingsUri("SQL/CONNECTION");
         ConnectionUri resolved = uri.resolveUri(coreSettings);
 
         assertNotNull(resolved, "Should resolve to a ConnectionUri");
         assertTrue(resolved instanceof SQLiteUri,
-            "Should resolve to SQLiteUri");
+                   "Should resolve to SQLiteUri");
     }
 
     /**
      * Test resolveUri() with non-existent path returns null.
      */
     @Test
-    public void testResolveUriWithNonExistentPath() {
+    public void testResolveUriWithNonExistentPath()
+    {
         JsonObject coreSettings = Json.createObjectBuilder()
-            .add("SQL", Json.createObjectBuilder()
-                .add("CONNECTION", "postgresql://user:pass@localhost:5432/G2"))
+            .add(
+                "SQL",
+                Json.createObjectBuilder()
+                    .add("CONNECTION",
+                         "postgresql://user:pass@localhost:5432/G2"))
             .build();
 
         SzCoreSettingsUri uri = new SzCoreSettingsUri("NONEXISTENT/PATH");
@@ -254,11 +289,14 @@ public class SzCoreSettingsUriTest {
      * Test resolveUri() with array index in path.
      */
     @Test
-    public void testResolveUriWithArrayIndex() {
+    public void testResolveUriWithArrayIndex()
+    {
         JsonObject coreSettings = Json.createObjectBuilder()
-            .add("DATABASES", Json.createArrayBuilder()
-                .add("postgresql://user:pass@localhost:5432/db1")
-                .add("postgresql://user:pass@localhost:5432/db2"))
+            .add(
+                "DATABASES",
+                Json.createArrayBuilder()
+                    .add("postgresql://user:pass@localhost:5432/db1")
+                    .add("postgresql://user:pass@localhost:5432/db2"))
             .build();
 
         SzCoreSettingsUri uri = new SzCoreSettingsUri("DATABASES/0");
@@ -266,76 +304,100 @@ public class SzCoreSettingsUriTest {
 
         assertNotNull(resolved, "Should resolve array element");
         assertTrue(resolved instanceof PostgreSqlUri,
-            "Should resolve to PostgreSqlUri");
+                   "Should resolve to PostgreSqlUri");
     }
 
     /**
-     * Test resolveUri() with invalid array index throws IllegalArgumentException.
+     * Test resolveUri() with invalid array
+     * index throws IllegalArgumentException.
      */
     @Test
-    public void testResolveUriWithInvalidArrayIndex() {
+    public void testResolveUriWithInvalidArrayIndex()
+    {
         JsonObject coreSettings = Json.createObjectBuilder()
-            .add("DATABASES", Json.createArrayBuilder()
-                .add("postgresql://user:pass@localhost:5432/db1"))
+            .add(
+                "DATABASES",
+                Json.createArrayBuilder()
+                    .add("postgresql://user:pass@localhost:5432/db1"))
             .build();
 
         SzCoreSettingsUri uri = new SzCoreSettingsUri("DATABASES/notanumber");
 
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
-            uri.resolveUri(coreSettings);
-        }, "Should throw IllegalArgumentException for non-numeric array index");
+        IllegalArgumentException exception = assertThrows(
+            IllegalArgumentException.class,
+            () -> {
+                uri.resolveUri(coreSettings);
+            },
+            "Should throw IllegalArgumentException for non-numeric array "
+            + "index");
 
         assertTrue(exception.getMessage().contains("array index"),
-            "Exception message should mention array index");
+                   "Exception message should mention array index");
     }
 
     /**
-     * Test resolveUri() with negative array index throws IllegalArgumentException.
+     * Test resolveUri() with negative array
+     * index throws IllegalArgumentException.
      */
     @Test
-    public void testResolveUriWithNegativeArrayIndex() {
+    public void testResolveUriWithNegativeArrayIndex()
+    {
         JsonObject coreSettings = Json.createObjectBuilder()
-            .add("DATABASES", Json.createArrayBuilder()
-                .add("postgresql://user:pass@localhost:5432/db1"))
+            .add(
+                "DATABASES",
+                Json.createArrayBuilder()
+                    .add("postgresql://user:pass@localhost:5432/db1"))
             .build();
 
         SzCoreSettingsUri uri = new SzCoreSettingsUri("DATABASES/-1");
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            uri.resolveUri(coreSettings);
-        }, "Should throw IllegalArgumentException for negative array index");
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> {
+                uri.resolveUri(coreSettings);
+            },
+            "Should throw IllegalArgumentException for negative array index");
     }
 
     /**
      * Test resolveUri() with array index out of bounds returns null.
      */
     @Test
-    public void testResolveUriWithArrayIndexOutOfBounds() {
+    public void testResolveUriWithArrayIndexOutOfBounds()
+    {
         JsonObject coreSettings = Json.createObjectBuilder()
-            .add("DATABASES", Json.createArrayBuilder()
-                .add("postgresql://user:pass@localhost:5432/db1"))
+            .add(
+                "DATABASES",
+                Json.createArrayBuilder()
+                    .add("postgresql://user:pass@localhost:5432/db1"))
             .build();
 
         SzCoreSettingsUri uri = new SzCoreSettingsUri("DATABASES/5");
         ConnectionUri resolved = uri.resolveUri(coreSettings);
 
-        assertNull(resolved, "Should return null for out-of-bounds array index");
+        assertNull(resolved,
+                   "Should return null for out-of-bounds array index");
     }
 
     /**
      * Test resolveUri() with null coreSettings throws NullPointerException.
      */
     @Test
-    public void testResolveUriWithNullSettings() {
+    public void testResolveUriWithNullSettings()
+    {
         SzCoreSettingsUri uri = new SzCoreSettingsUri("SQL/CONNECTION");
 
         assertThrows(NullPointerException.class, () -> {
             uri.resolveUri((JsonObject) null);
-        }, "Should throw NullPointerException for null coreSettings");
+        },
+                     "Should throw NullPointerException for null coreSettings");
 
-        assertThrows(NullPointerException.class, () -> {
-            uri.resolveUri((String) null);
-        }, "Should throw NullPointerException for null coreSettings string");
+        assertThrows(
+            NullPointerException.class,
+            () -> {
+                uri.resolveUri((String) null);
+            },
+            "Should throw NullPointerException for null coreSettings string");
     }
 
     // ========================================================================
@@ -346,7 +408,8 @@ public class SzCoreSettingsUriTest {
      * Test toString() without query options.
      */
     @Test
-    public void testToStringWithoutQueryOptions() {
+    public void testToStringWithoutQueryOptions()
+    {
         SzCoreSettingsUri uri = new SzCoreSettingsUri("SQL/CONNECTION");
         String result = uri.toString();
 
@@ -357,17 +420,19 @@ public class SzCoreSettingsUriTest {
      * Test toString() with query options.
      */
     @Test
-    public void testToStringWithQueryOptions() {
+    public void testToStringWithQueryOptions()
+    {
         Map<String, String> queryOptions = new LinkedHashMap<>();
         queryOptions.put("param1", "value1");
 
-        SzCoreSettingsUri uri = new SzCoreSettingsUri("SQL/CONNECTION", queryOptions);
+        SzCoreSettingsUri uri
+            = new SzCoreSettingsUri("SQL/CONNECTION", queryOptions);
         String result = uri.toString();
 
         assertTrue(result.startsWith("sz://core-settings/SQL/CONNECTION"),
-            "Should start with scheme and path");
+                   "Should start with scheme and path");
         assertTrue(result.contains("param1=value1"),
-            "Should contain query parameter");
+                   "Should contain query parameter");
     }
 
     // ========================================================================
@@ -378,7 +443,8 @@ public class SzCoreSettingsUriTest {
      * Test equals() with same instance returns true.
      */
     @Test
-    public void testEqualsSameInstance() {
+    public void testEqualsSameInstance()
+    {
         SzCoreSettingsUri uri = new SzCoreSettingsUri("SQL/CONNECTION");
 
         assertTrue(uri.equals(uri), "Should equal itself");
@@ -388,7 +454,8 @@ public class SzCoreSettingsUriTest {
      * Test equals() with null returns false.
      */
     @Test
-    public void testEqualsWithNull() {
+    public void testEqualsWithNull()
+    {
         SzCoreSettingsUri uri = new SzCoreSettingsUri("SQL/CONNECTION");
 
         assertFalse(uri.equals(null), "Should not equal null");
@@ -398,30 +465,34 @@ public class SzCoreSettingsUriTest {
      * Test equals() with different class returns false.
      */
     @Test
-    public void testEqualsWithDifferentClass() {
+    public void testEqualsWithDifferentClass()
+    {
         SzCoreSettingsUri uri = new SzCoreSettingsUri("SQL/CONNECTION");
 
-        assertFalse(uri.equals("not a URI"), "Should not equal different class");
+        assertFalse(uri.equals("not a URI"),
+                    "Should not equal different class");
     }
 
     /**
      * Test equals() with equal instances.
      */
     @Test
-    public void testEqualsWithEqualInstances() {
+    public void testEqualsWithEqualInstances()
+    {
         SzCoreSettingsUri uri1 = new SzCoreSettingsUri("SQL/CONNECTION");
         SzCoreSettingsUri uri2 = new SzCoreSettingsUri("SQL/CONNECTION");
 
         assertTrue(uri1.equals(uri2), "Equal instances should be equal");
         assertEquals(uri1.hashCode(), uri2.hashCode(),
-            "Equal instances should have equal hash codes");
+                     "Equal instances should have equal hash codes");
     }
 
     /**
      * Test equals() with different paths.
      */
     @Test
-    public void testEqualsWithDifferentPaths() {
+    public void testEqualsWithDifferentPaths()
+    {
         SzCoreSettingsUri uri1 = new SzCoreSettingsUri("SQL/CONNECTION");
         SzCoreSettingsUri uri2 = new SzCoreSettingsUri("SQL/OTHER");
 
@@ -432,21 +503,26 @@ public class SzCoreSettingsUriTest {
      * Test equals() with different query options.
      */
     @Test
-    public void testEqualsWithDifferentQueryOptions() {
+    public void testEqualsWithDifferentQueryOptions()
+    {
         Map<String, String> options1 = Map.of("param1", "value1");
         Map<String, String> options2 = Map.of("param2", "value2");
 
-        SzCoreSettingsUri uri1 = new SzCoreSettingsUri("SQL/CONNECTION", options1);
-        SzCoreSettingsUri uri2 = new SzCoreSettingsUri("SQL/CONNECTION", options2);
+        SzCoreSettingsUri uri1
+            = new SzCoreSettingsUri("SQL/CONNECTION", options1);
+        SzCoreSettingsUri uri2
+            = new SzCoreSettingsUri("SQL/CONNECTION", options2);
 
-        assertFalse(uri1.equals(uri2), "Different query options should not be equal");
+        assertFalse(uri1.equals(uri2),
+                    "Different query options should not be equal");
     }
 
     /**
      * Test hashCode() consistency.
      */
     @Test
-    public void testHashCodeConsistency() {
+    public void testHashCodeConsistency()
+    {
         SzCoreSettingsUri uri = new SzCoreSettingsUri("SQL/CONNECTION");
 
         int hash1 = uri.hashCode();
@@ -463,7 +539,8 @@ public class SzCoreSettingsUriTest {
      * Test with single path element.
      */
     @Test
-    public void testSinglePathElement() {
+    public void testSinglePathElement()
+    {
         SzCoreSettingsUri uri = new SzCoreSettingsUri("CONNECTION");
 
         assertEquals("/CONNECTION", uri.getPath());
@@ -475,8 +552,10 @@ public class SzCoreSettingsUriTest {
      * Test with complex path.
      */
     @Test
-    public void testComplexPath() {
-        SzCoreSettingsUri uri = new SzCoreSettingsUri("LEVEL1/LEVEL2/LEVEL3/CONNECTION");
+    public void testComplexPath()
+    {
+        SzCoreSettingsUri uri
+            = new SzCoreSettingsUri("LEVEL1/LEVEL2/LEVEL3/CONNECTION");
 
         assertEquals("/LEVEL1/LEVEL2/LEVEL3/CONNECTION", uri.getPath());
         assertEquals(4, uri.getPathElements().size());
@@ -490,49 +569,62 @@ public class SzCoreSettingsUriTest {
      * Test parse() and toString() round-trip.
      */
     @Test
-    public void testParseToStringRoundTrip() {
+    public void testParseToStringRoundTrip()
+    {
         String original = "sz://core-settings/SQL/CONNECTION?param=value";
         SzCoreSettingsUri uri = SzCoreSettingsUri.parse(original);
         String result = uri.toString();
 
         assertTrue(result.contains("sz://core-settings/SQL/CONNECTION"),
-            "Should preserve scheme and path");
+                   "Should preserve scheme and path");
         assertTrue(result.contains("param=value"),
-            "Should preserve query parameters");
+                   "Should preserve query parameters");
     }
 
     /**
      * Test resolveUri() with nested JSON objects.
      */
     @Test
-    public void testResolveUriWithNestedObjects() {
+    public void testResolveUriWithNestedObjects()
+    {
         JsonObject coreSettings = Json.createObjectBuilder()
-            .add("LEVEL1", Json.createObjectBuilder()
-                .add("LEVEL2", Json.createObjectBuilder()
-                    .add("CONNECTION", "sqlite3://na:na@/tmp/testdb.db")))
+            .add(
+                "LEVEL1",
+                Json.createObjectBuilder()
+                    .add(
+                        "LEVEL2",
+                        Json.createObjectBuilder()
+                            .add("CONNECTION",
+                                 "sqlite3://na:na@/tmp/testdb.db")))
             .build();
 
-        SzCoreSettingsUri uri = new SzCoreSettingsUri("LEVEL1/LEVEL2/CONNECTION");
+        SzCoreSettingsUri uri
+            = new SzCoreSettingsUri("LEVEL1/LEVEL2/CONNECTION");
         ConnectionUri resolved = uri.resolveUri(coreSettings);
 
         assertNotNull(resolved, "Should resolve nested path");
         assertTrue(resolved instanceof SQLiteUri,
-            "Should resolve to SQLiteUri");
+                   "Should resolve to SQLiteUri");
     }
 
     /**
      * Test resolveUri() returns null when intermediate path doesn't exist.
      */
     @Test
-    public void testResolveUriWithMissingIntermediatePath() {
+    public void testResolveUriWithMissingIntermediatePath()
+    {
         JsonObject coreSettings = Json.createObjectBuilder()
-            .add("SQL", Json.createObjectBuilder()
-                .add("CONNECTION", "postgresql://user:pass@localhost:5432/G2"))
+            .add(
+                "SQL",
+                Json.createObjectBuilder()
+                    .add("CONNECTION",
+                         "postgresql://user:pass@localhost:5432/G2"))
             .build();
 
         SzCoreSettingsUri uri = new SzCoreSettingsUri("NOSQL/CONNECTION");
         ConnectionUri resolved = uri.resolveUri(coreSettings);
 
-        assertNull(resolved, "Should return null when intermediate path doesn't exist");
+        assertNull(resolved,
+                   "Should return null when intermediate path doesn't exist");
     }
 }

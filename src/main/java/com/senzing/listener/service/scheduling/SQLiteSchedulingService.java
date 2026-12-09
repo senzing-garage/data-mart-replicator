@@ -1,7 +1,6 @@
 package com.senzing.listener.service.scheduling;
 
 import com.senzing.sql.DatabaseType;
-
 import java.sql.*;
 import java.util.*;
 
@@ -32,56 +31,56 @@ public class SQLiteSchedulingService extends AbstractSQLSchedulingService
     protected void ensureSchema(boolean recreate)
         throws SQLException
     {
-        String createTableSql = 
-            "CREATE TABLE IF NOT EXISTS sz_follow_up_tasks ( "
-            + "task_id INTEGER PRIMARY KEY, "
-            + "signature TEXT NOT NULL, " 
-            + "allow_collapse_flag INTEGER(1) DEFAULT 0, " 
-            + "lease_id TEXT, "
-            + "expire_lease_at TIMESTAMP," 
-            + "multiplicity INTEGER DEFAULT 1," 
-            + "json_text TEXT NOT NULL,"
-            + "created_on TIMESTAMP NOT NULL " 
-            + "DEFAULT (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')), "
-            + "modified_on TIMESTAMP NOT NULL " 
-            + "DEFAULT (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')))";
+        String createTableSql
+            = "CREATE TABLE IF NOT EXISTS sz_follow_up_tasks ( "
+                + "task_id INTEGER PRIMARY KEY, "
+                + "signature TEXT NOT NULL, "
+                + "allow_collapse_flag INTEGER(1) DEFAULT 0, "
+                + "lease_id TEXT, "
+                + "expire_lease_at TIMESTAMP,"
+                + "multiplicity INTEGER DEFAULT 1,"
+                + "json_text TEXT NOT NULL,"
+                + "created_on TIMESTAMP NOT NULL "
+                + "DEFAULT (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')), "
+                + "modified_on TIMESTAMP NOT NULL "
+                + "DEFAULT (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')))";
 
         String dropTableSql = "DROP TABLE IF EXISTS sz_follow_up_tasks";
 
-        String createIndexSql1 = 
-            "CREATE INDEX IF NOT EXISTS sz_task_dup ON sz_follow_up_tasks ("
-            + "signature, allow_collapse_flag, expire_lease_at)";
+        String createIndexSql1
+            = "CREATE INDEX IF NOT EXISTS sz_task_dup ON sz_follow_up_tasks ("
+                + "signature, allow_collapse_flag, expire_lease_at)";
 
         String dropIndexSql1 = "DROP INDEX IF EXISTS sz_task_dup";
 
-        String createIndexSql2 = 
-            "CREATE INDEX IF NOT EXISTS sz_task_lease ON sz_follow_up_tasks (" 
-            + "lease_id)";
+        String createIndexSql2
+            = "CREATE INDEX IF NOT EXISTS sz_task_lease ON sz_follow_up_tasks ("
+                + "lease_id)";
 
         String dropIndexSql2 = "DROP INDEX IF EXISTS sz_task_lease";
 
-        String createUpdateTriggerSql = 
-            "CREATE TRIGGER IF NOT EXISTS sz_follow_up_tasks_mod AFTER UPDATE "
-            + "ON sz_follow_up_tasks FOR EACH ROW " 
-            + "BEGIN UPDATE sz_follow_up_tasks "
-            + "SET created_on = old.created_on," 
-            + " modified_on = (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')) "
-            + " WHERE task_id = old.task_id; END;";
+        String createUpdateTriggerSql
+            = "CREATE TRIGGER IF NOT EXISTS sz_follow_up_tasks_mod AFTER "
+                + "UPDATE "
+                + "ON sz_follow_up_tasks FOR EACH ROW "
+                + "BEGIN UPDATE sz_follow_up_tasks "
+                + "SET created_on = old.created_on,"
+                + " modified_on = (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')) "
+                + " WHERE task_id = old.task_id; END;";
 
         String dropUpdateTriggerSql
-                = "DROP TRIGGER IF EXISTS sz_follow_up_tasks_mod";
+            = "DROP TRIGGER IF EXISTS sz_follow_up_tasks_mod";
 
-        String createInsertTriggerSql = 
-            "CREATE TRIGGER IF NOT EXISTS"
+        String createInsertTriggerSql = "CREATE TRIGGER IF NOT EXISTS"
             + " sz_follow_up_tasks_create AFTER INSERT "
-            + "ON sz_follow_up_tasks FOR EACH ROW " 
+            + "ON sz_follow_up_tasks FOR EACH ROW "
             + "BEGIN UPDATE sz_follow_up_tasks "
             + "SET created_on = (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')),"
-            + " modified_on = (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')) " 
+            + " modified_on = (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')) "
             + " WHERE task_id = new.task_id; END;";
 
-        String dropInsertTriggerSql = 
-            "DROP TRIGGER IF EXISTS sz_follow_up_tasks_create";
+        String dropInsertTriggerSql
+            = "DROP TRIGGER IF EXISTS sz_follow_up_tasks_create";
 
         List<String> sqlList = new ArrayList<>();
 

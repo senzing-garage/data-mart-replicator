@@ -1,10 +1,8 @@
 package com.senzing.datamart.reports.model;
 
 import static com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL;
-
 import java.io.Serializable;
 import java.util.Objects;
-
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 /**
@@ -47,10 +45,9 @@ public class SzMatchCounts implements Serializable
 
     /**
      * Constructs with the optional match key and principle.
-     * 
-     * @param matchKey  The optionally associated match key, or
-     *                  <code>null</code> if no specific match key is
-     *                  associated.
+     *
+     * @param matchKey The optionally associated match key, or <code>null</code>
+     *                 if no specific match key is associated.
      * @param principle The optionally associated principle, or
      *                  <code>null</code> if no specific principle is
      *                  associated.
@@ -69,8 +66,8 @@ public class SzMatchCounts implements Serializable
      * match key.
      *
      * @return The optional match key associated with the statistics, or
-     *             <code>null</code> or absent if the statistics are not
-     *             associated with a match key.
+     *         <code>null</code> or absent if the statistics are not associated
+     *         with a match key.
      */
     @JsonInclude(NON_NULL)
     public String getMatchKey()
@@ -82,10 +79,10 @@ public class SzMatchCounts implements Serializable
      * Gets the optional principle associated with the statistics. This may be
      * <code>null</code> or absent if the statistics are not associated with a
      * principle.
-     * 
+     *
      * @return The optional principle associated with the statistics, or
-     *             <code>null</code> or absent if the statistics are not
-     *             associated with a principle.
+     *         <code>null</code> or absent if the
+     *         statistics are not associated with a principle.
      */
     @JsonInclude(NON_NULL)
     public String getPrinciple()
@@ -99,8 +96,8 @@ public class SzMatchCounts implements Serializable
      * source.
      *
      * @return The number of entities having at least one record from the
-     *             primary data source matching to at least one record from the
-     *             "versus" data source.
+     *         primary data source matching to at least one record from the
+     *         "versus" data source.
      */
     public long getEntityCount()
     {
@@ -129,8 +126,8 @@ public class SzMatchCounts implements Serializable
      * count of those records from the primary data source.
      *
      * @return The number of records from the primary data source in the
-     *             entities described by the {@linkplain #getEntityCount()
-     *             entityCount}.
+     *         entities described by the {@linkplain #getEntityCount()
+     *         entityCount}.
      */
     public long getRecordCount()
     {
@@ -153,32 +150,33 @@ public class SzMatchCounts implements Serializable
         this.recordCount = recordCount;
     }
 
-   /**
+    /**
      * Overridden to return a diagnostic {@link String} describing this
      * instance.
-     * 
+     *
      * @return A diagnostic {@link String} describing this instance.
      */
     @Override
     public String toString()
     {
-        return "matchKey=[ " + this.getMatchKey() 
-                + " ], principle=[ " + this.getPrinciple()
-                + " ], entityCount=[ " + this.getEntityCount()
-                + " ], recordCount=[ " + this.getRecordCount() + " ]";
+        return "matchKey=[ " + this.getMatchKey()
+            + " ], principle=[ " + this.getPrinciple()
+            + " ], entityCount=[ " + this.getEntityCount()
+            + " ], recordCount=[ " + this.getRecordCount()
+            + " ]";
     }
 
     /**
      * Overridden to return a hash code consistent with the
      * {@link #equals(Object)} implementation.
-     * 
+     *
      * @return The hash code for this instance.
      */
-   @Override
-   public int hashCode()
-   {
-    return Objects.hash(matchKey, principle, entityCount, recordCount);
-   }
+    @Override
+    public int hashCode()
+    {
+        return Objects.hash(matchKey, principle, entityCount, recordCount);
+    }
 
     /**
      * Overridden to return <code>true</code> if and only if the specified
@@ -186,23 +184,18 @@ public class SzMatchCounts implements Serializable
      *
      * @param obj The object to compare with.
      * @return <code>true</code> if the specified parameter is an instance of
-     *                           the same class with equivalent properties,
-     *                           otherwise <code>false</code>.
+     *         the same class with equivalent
+     *         properties, otherwise <code>false</code>.
      */
-   @Override
-   public boolean equals(Object obj)
-   {
-    if (this == obj) {
-        return true;
-    }
-    if (!(obj instanceof SzMatchCounts)) {
-        return false;
-    }
-    SzMatchCounts other = (SzMatchCounts) obj;
-    return Objects.equals(matchKey, other.matchKey)
+    @Override
+    public boolean equals(Object obj)
+    {
+        if (this == obj) return true;
+        if (!(obj instanceof SzMatchCounts)) return false;
+        SzMatchCounts other = (SzMatchCounts) obj;
+        return Objects.equals(matchKey, other.matchKey)
             && Objects.equals(principle, other.principle)
             && entityCount == other.entityCount
             && recordCount == other.recordCount;
-   }
-
+    }
 }

@@ -1,13 +1,14 @@
 package com.senzing.test;
 
 import java.io.*;
-
 import static com.senzing.util.OperatingSystemFamily.*;
 
-public class GenerateTestJVMScript {
-    public static void main(String[] args) {
+public class GenerateTestJVMScript
+{
+    public static void main(String[] args)
+    {
         String homePath = System.getProperty("user.home");
-        File   homeDir  = (homePath == null) ? null : new File(homePath);
+        File homeDir = (homePath == null) ? null : new File(homePath);
         String targetFileName = "target/java-wrapper/bin/java-wrapper.bat";
         if (args.length > 0) {
             targetFileName = args[0];
@@ -26,12 +27,13 @@ public class GenerateTestJVMScript {
         }
 
         if ((senzingDirPath == null || senzingDirPath.trim().length() == 0)
-                && senzingPath != null && senzingPath.trim().length() > 0) {
-            File baseDir    = new File(senzingPath);
-            File erDir      = new File(baseDir, "er");
+            && senzingPath != null
+            && senzingPath.trim().length() > 0)
+        {
+            File baseDir = new File(senzingPath);
+            File erDir = new File(baseDir, "er");
             try {
                 senzingDirPath = erDir.getCanonicalPath();
-
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
@@ -43,14 +45,16 @@ public class GenerateTestJVMScript {
         String javaHome = System.getProperty("java.home");
         File javaHomeDir = new File(javaHome);
         File javaBinDir = new File(javaHomeDir, "bin");
-        String javaExeName = (RUNTIME_OS_FAMILY == WINDOWS) ? "javaw.exe" : "java";
+        String javaExeName
+            = (RUNTIME_OS_FAMILY == WINDOWS) ? "javaw.exe" : "java";
         File javaExecutable = new File(javaBinDir, javaExeName);
-        File senzingDir = (senzingDirPath != null && senzingDirPath.trim().length() > 0)
-                ? new File(senzingDirPath)
-                : null;
+        File senzingDir = (senzingDirPath != null
+                           && senzingDirPath.trim().length() > 0)
+            ? new File(senzingDirPath) : null;
 
         // check if we are building within the dev structure
-        String[] directoryStructure = { "sz-sdk-java", "java", "g2", "apps", "dev" };
+        String[] directoryStructure
+            = { "sz-sdk-java", "java", "g2", "apps", "dev" };
         File workingDir = new File(System.getProperty("user.dir"));
         File previousDir = null;
         boolean devStructure = true;
@@ -77,8 +81,9 @@ public class GenerateTestJVMScript {
         }
 
         // default the dev lib path to empty string if null
-        if (devLibPath == null)
+        if (devLibPath == null) {
             devLibPath = "";
+        }
 
         // normalize the senzing directory path
         if (senzingDir != null) {
@@ -88,10 +93,10 @@ public class GenerateTestJVMScript {
                     senzingDirPath = senzingDir.toString();
                     senzingDir = null;
                     devBuild = true;
-
                 } else if (!dirName.equalsIgnoreCase("er")) {
                     if (RUNTIME_OS_FAMILY == MAC_OS) {
-                        // for macOS be tolerant of Senzing.app or the electron app dir
+                        // for macOS be tolerant of
+                        // Senzing.app or the electron app dir
                         if (dirName.equalsIgnoreCase("Senzing.app")) {
                             File contents = new File(senzingDir, "Contents");
                             File resources = new File(contents, "Resources");
@@ -101,7 +106,6 @@ public class GenerateTestJVMScript {
                         if (dirName.equalsIgnoreCase("app")) {
                             senzingDir = new File(senzingDir, "er");
                         }
-
                     } else if (dirName.equalsIgnoreCase("senzing")) {
                         // for windows or linux allow the "Senzing" dir as well
                         senzingDir = new File(senzingDir, "er");
@@ -152,7 +156,8 @@ public class GenerateTestJVMScript {
                     }
                 }
                 if (senzingDir == null) {
-                    senzingDir = new File("/Applications/Senzing.app/Contents/Resources/app/er");
+                    senzingDir = new File(
+                        "/Applications/Senzing.app/Contents/Resources/app/er");
                 }
                 libDir = new File(senzingDir, "lib");
                 // NOTE: Intel-based Macs are not supported; only Apple Silicon
@@ -169,41 +174,42 @@ public class GenerateTestJVMScript {
         }
 
         String libraryPath = quote + libDir.toString() + quote
-                + ((platformLibDir != null)
-                        ? pathSep + quote + platformLibDir + quote
-                        : "");
+            + ((platformLibDir != null)
+               ? pathSep + quote + platformLibDir + quote : "");
 
         try {
             try (FileOutputStream fos = new FileOutputStream(targetFile);
-                    OutputStreamWriter osw = new OutputStreamWriter(fos, "UTF-8");
-                    PrintWriter pw = new PrintWriter(osw)) {
+                 OutputStreamWriter osw = new OutputStreamWriter(fos, "UTF-8");
+                 PrintWriter pw = new PrintWriter(osw))
+            {
                 if (RUNTIME_OS_FAMILY == WINDOWS) {
                     if (devBuild) {
-                        if (devLibPath.length() > 0)
+                        if (devLibPath.length() > 0) {
                             devLibPath = ";" + devLibPath;
+                        }
                     }
                     pw.println("@echo off");
-                    pw.println("set Path=" + libraryPath + devLibPath + ";%Path%");
+                    pw.println("set Path=" + libraryPath + devLibPath
+                               + ";%Path%");
                     pw.println("\"" + javaExecutable.toString() + "\" %*");
-
                 } else {
                     if (devBuild) {
-                        if (devLibPath.length() > 0)
+                        if (devLibPath.length() > 0) {
                             devLibPath = ":" + devLibPath;
+                        }
                     }
 
                     pw.println("#!/bin/sh");
                     if (RUNTIME_OS_FAMILY == MAC_OS) {
-                        pw.println("export DYLD_LIBRARY_PATH=" + libraryPath + devLibPath
-                                + ":$DYLD_LIBRARY_PATH");
+                        pw.println("export DYLD_LIBRARY_PATH=" + libraryPath
+                                   + devLibPath + ":$DYLD_LIBRARY_PATH");
                     }
-                    pw.println("export LD_LIBRARY_PATH=" + libraryPath + devLibPath
-                            + ":$LD_LIBRARY_PATH");
+                    pw.println("export LD_LIBRARY_PATH=" + libraryPath
+                               + devLibPath + ":$LD_LIBRARY_PATH");
                     pw.println("\"" + javaExecutable.toString() + "\" \"$@\"");
                 }
             }
             targetFile.setExecutable(true);
-
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

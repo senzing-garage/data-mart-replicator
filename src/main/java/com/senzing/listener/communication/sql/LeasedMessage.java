@@ -30,30 +30,30 @@ public class LeasedMessage implements Serializable
 
     /**
      * Constructs with the specified parameters.
-     * 
+     *
      * @param messageId The unique ID identifying the message in the database.
      * @param messageText The message text.
      * @param leaseId The lease ID identifying the lease for the message.
      * @param leaseExpiration The millisecond UTC time for the expiration of the
      *                        lease on this message.
      */
-    public LeasedMessage(long       messageId, 
+    public LeasedMessage(long       messageId,
                          String     messageText,
                          String     leaseId,
-                         long       leaseExpiration)   
+                         long       leaseExpiration)
     {
-        this.messageId          = messageId;
-        this.messageText        = messageText;
-        this.leaseId            = leaseId;
-        this.leaseExpiration    = leaseExpiration;
+        this.messageId = messageId;
+        this.messageText = messageText;
+        this.leaseId = leaseId;
+        this.leaseExpiration = leaseExpiration;
     }
-    
+
     /**
      * Gets the unique message ID that has been assigned to this message in the
      * database.
-     * 
+     *
      * @return The unique message ID that has been assigned to this message in
-     *             the database.
+     *         the database.
      */
     public long getMessageId()
     {
@@ -62,7 +62,7 @@ public class LeasedMessage implements Serializable
 
     /**
      * Gets the lease ID for the lease on this message.
-     * 
+     *
      * @return the lease ID for the lease on this message.
      */
     public String getLeaseId()
@@ -73,19 +73,19 @@ public class LeasedMessage implements Serializable
     /**
      * Gets the millisecond UTC time indicating when the lease on this message
      * will expire.
-     * 
+     *
      * @return The millisecond UTC time indicating when the lease on this
-     *             message will expire.
+     *         message will expire.
      */
     public long getLeaseExpiration()
     {
         return this.leaseExpiration;
     }
-    
+
     /**
      * Sets the millisecond UTC time indicating the updated time when the lease
      * on this message will expire.
-     * 
+     *
      * @param leaseExpiration The millisecond UTC time when the lease on the
      *                        message will expire.
      */
@@ -96,7 +96,7 @@ public class LeasedMessage implements Serializable
 
     /**
      * Gets the text for the message.
-     * 
+     *
      * @return The text for the message.
      */
     public String getMessageText()

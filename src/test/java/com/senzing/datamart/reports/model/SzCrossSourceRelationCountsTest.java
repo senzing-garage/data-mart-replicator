@@ -1,16 +1,15 @@
 package com.senzing.datamart.reports.model;
 
 import org.junit.jupiter.api.Test;
-
 import java.util.Arrays;
 import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.*;
 
-class SzCrossSourceRelationCountsTest {
-
+class SzCrossSourceRelationCountsTest
+{
     @Test
-    void testDefaultConstructor() {
+    void testDefaultConstructor()
+    {
         SzCrossSourceRelationCounts counts = new SzCrossSourceRelationCounts();
 
         assertNull(counts.getDataSource());
@@ -21,9 +20,10 @@ class SzCrossSourceRelationCountsTest {
     }
 
     @Test
-    void testConstructorWithParameters() {
+    void testConstructorWithParameters()
+    {
         SzCrossSourceRelationCounts counts = new SzCrossSourceRelationCounts(
-                "CUSTOMERS", "VENDORS", SzRelationType.POSSIBLE_MATCH);
+            "CUSTOMERS", "VENDORS", SzRelationType.POSSIBLE_MATCH);
 
         assertEquals("CUSTOMERS", counts.getDataSource());
         assertEquals("VENDORS", counts.getVersusDataSource());
@@ -33,7 +33,8 @@ class SzCrossSourceRelationCountsTest {
     }
 
     @Test
-    void testSetAndGetDataSource() {
+    void testSetAndGetDataSource()
+    {
         SzCrossSourceRelationCounts counts = new SzCrossSourceRelationCounts();
         counts.setDataSource("CUSTOMERS");
 
@@ -41,7 +42,8 @@ class SzCrossSourceRelationCountsTest {
     }
 
     @Test
-    void testSetAndGetVersusDataSource() {
+    void testSetAndGetVersusDataSource()
+    {
         SzCrossSourceRelationCounts counts = new SzCrossSourceRelationCounts();
         counts.setVersusDataSource("VENDORS");
 
@@ -49,7 +51,8 @@ class SzCrossSourceRelationCountsTest {
     }
 
     @Test
-    void testSetAndGetRelationType() {
+    void testSetAndGetRelationType()
+    {
         SzCrossSourceRelationCounts counts = new SzCrossSourceRelationCounts();
         counts.setRelationType(SzRelationType.AMBIGUOUS_MATCH);
 
@@ -57,10 +60,12 @@ class SzCrossSourceRelationCountsTest {
     }
 
     @Test
-    void testAddCounts() {
+    void testAddCounts()
+    {
         SzCrossSourceRelationCounts counts = new SzCrossSourceRelationCounts(
-                "CUSTOMERS", "VENDORS", SzRelationType.POSSIBLE_MATCH);
-        SzRelationCounts relationCounts = createTestRelationCounts("NAME+DOB", "MFF");
+            "CUSTOMERS", "VENDORS", SzRelationType.POSSIBLE_MATCH);
+        SzRelationCounts relationCounts
+            = createTestRelationCounts("NAME+DOB", "MFF");
 
         counts.addCounts(relationCounts);
 
@@ -71,9 +76,10 @@ class SzCrossSourceRelationCountsTest {
     }
 
     @Test
-    void testAddCountsWithNull() {
+    void testAddCountsWithNull()
+    {
         SzCrossSourceRelationCounts counts = new SzCrossSourceRelationCounts(
-                "CUSTOMERS", "VENDORS", SzRelationType.POSSIBLE_MATCH);
+            "CUSTOMERS", "VENDORS", SzRelationType.POSSIBLE_MATCH);
 
         counts.addCounts(null);
 
@@ -81,15 +87,18 @@ class SzCrossSourceRelationCountsTest {
     }
 
     @Test
-    void testAddCountsReplacesExisting() {
+    void testAddCountsReplacesExisting()
+    {
         SzCrossSourceRelationCounts counts = new SzCrossSourceRelationCounts(
-                "CUSTOMERS", "VENDORS", SzRelationType.POSSIBLE_MATCH);
+            "CUSTOMERS", "VENDORS", SzRelationType.POSSIBLE_MATCH);
 
-        SzRelationCounts relationCounts1 = createTestRelationCounts("NAME+DOB", "MFF");
+        SzRelationCounts relationCounts1
+            = createTestRelationCounts("NAME+DOB", "MFF");
         relationCounts1.setEntityCount(100L);
         counts.addCounts(relationCounts1);
 
-        SzRelationCounts relationCounts2 = createTestRelationCounts("NAME+DOB", "MFF");
+        SzRelationCounts relationCounts2
+            = createTestRelationCounts("NAME+DOB", "MFF");
         relationCounts2.setEntityCount(200L);
         counts.addCounts(relationCounts2);
 
@@ -99,12 +108,15 @@ class SzCrossSourceRelationCountsTest {
     }
 
     @Test
-    void testSetCounts() {
+    void testSetCounts()
+    {
         SzCrossSourceRelationCounts counts = new SzCrossSourceRelationCounts(
-                "CUSTOMERS", "VENDORS", SzRelationType.POSSIBLE_MATCH);
+            "CUSTOMERS", "VENDORS", SzRelationType.POSSIBLE_MATCH);
 
-        SzRelationCounts relationCounts1 = createTestRelationCounts("NAME+DOB", "MFF");
-        SzRelationCounts relationCounts2 = createTestRelationCounts("ADDRESS", "MFS");
+        SzRelationCounts relationCounts1
+            = createTestRelationCounts("NAME+DOB", "MFF");
+        SzRelationCounts relationCounts2
+            = createTestRelationCounts("ADDRESS", "MFS");
 
         counts.setCounts(Arrays.asList(relationCounts1, relationCounts2));
 
@@ -112,9 +124,10 @@ class SzCrossSourceRelationCountsTest {
     }
 
     @Test
-    void testSetCountsWithNull() {
+    void testSetCountsWithNull()
+    {
         SzCrossSourceRelationCounts counts = new SzCrossSourceRelationCounts(
-                "CUSTOMERS", "VENDORS", SzRelationType.POSSIBLE_MATCH);
+            "CUSTOMERS", "VENDORS", SzRelationType.POSSIBLE_MATCH);
         counts.addCounts(createTestRelationCounts("NAME+DOB", "MFF"));
 
         counts.setCounts(null);
@@ -123,9 +136,10 @@ class SzCrossSourceRelationCountsTest {
     }
 
     @Test
-    void testRemoveCounts() {
+    void testRemoveCounts()
+    {
         SzCrossSourceRelationCounts counts = new SzCrossSourceRelationCounts(
-                "CUSTOMERS", "VENDORS", SzRelationType.POSSIBLE_MATCH);
+            "CUSTOMERS", "VENDORS", SzRelationType.POSSIBLE_MATCH);
         counts.addCounts(createTestRelationCounts("NAME+DOB", "MFF"));
         counts.addCounts(createTestRelationCounts("ADDRESS", "MFS"));
 
@@ -137,9 +151,10 @@ class SzCrossSourceRelationCountsTest {
     }
 
     @Test
-    void testRemoveAllCounts() {
+    void testRemoveAllCounts()
+    {
         SzCrossSourceRelationCounts counts = new SzCrossSourceRelationCounts(
-                "CUSTOMERS", "VENDORS", SzRelationType.POSSIBLE_MATCH);
+            "CUSTOMERS", "VENDORS", SzRelationType.POSSIBLE_MATCH);
         counts.addCounts(createTestRelationCounts("NAME+DOB", "MFF"));
         counts.addCounts(createTestRelationCounts("ADDRESS", "MFS"));
 
@@ -149,79 +164,105 @@ class SzCrossSourceRelationCountsTest {
     }
 
     @Test
-    void testEqualsWithSameReference() {
-        SzCrossSourceRelationCounts counts = createTestCrossSourceRelationCounts();
+    void testEqualsWithSameReference()
+    {
+        SzCrossSourceRelationCounts counts
+            = createTestCrossSourceRelationCounts();
         assertEquals(counts, counts);
     }
 
     @Test
-    void testEqualsWithEqualObjects() {
-        SzCrossSourceRelationCounts counts1 = createTestCrossSourceRelationCounts();
-        SzCrossSourceRelationCounts counts2 = createTestCrossSourceRelationCounts();
+    void testEqualsWithEqualObjects()
+    {
+        SzCrossSourceRelationCounts counts1
+            = createTestCrossSourceRelationCounts();
+        SzCrossSourceRelationCounts counts2
+            = createTestCrossSourceRelationCounts();
 
         assertEquals(counts1, counts2);
         assertEquals(counts2, counts1);
     }
 
     @Test
-    void testEqualsWithDifferentDataSource() {
-        SzCrossSourceRelationCounts counts1 = createTestCrossSourceRelationCounts();
-        SzCrossSourceRelationCounts counts2 = createTestCrossSourceRelationCounts();
+    void testEqualsWithDifferentDataSource()
+    {
+        SzCrossSourceRelationCounts counts1
+            = createTestCrossSourceRelationCounts();
+        SzCrossSourceRelationCounts counts2
+            = createTestCrossSourceRelationCounts();
         counts2.setDataSource("DIFFERENT");
 
         assertNotEquals(counts1, counts2);
     }
 
     @Test
-    void testEqualsWithDifferentVersusDataSource() {
-        SzCrossSourceRelationCounts counts1 = createTestCrossSourceRelationCounts();
-        SzCrossSourceRelationCounts counts2 = createTestCrossSourceRelationCounts();
+    void testEqualsWithDifferentVersusDataSource()
+    {
+        SzCrossSourceRelationCounts counts1
+            = createTestCrossSourceRelationCounts();
+        SzCrossSourceRelationCounts counts2
+            = createTestCrossSourceRelationCounts();
         counts2.setVersusDataSource("DIFFERENT");
 
         assertNotEquals(counts1, counts2);
     }
 
     @Test
-    void testEqualsWithDifferentRelationType() {
-        SzCrossSourceRelationCounts counts1 = createTestCrossSourceRelationCounts();
-        SzCrossSourceRelationCounts counts2 = createTestCrossSourceRelationCounts();
+    void testEqualsWithDifferentRelationType()
+    {
+        SzCrossSourceRelationCounts counts1
+            = createTestCrossSourceRelationCounts();
+        SzCrossSourceRelationCounts counts2
+            = createTestCrossSourceRelationCounts();
         counts2.setRelationType(SzRelationType.DISCLOSED_RELATION);
 
         assertNotEquals(counts1, counts2);
     }
 
     @Test
-    void testEqualsWithDifferentCounts() {
-        SzCrossSourceRelationCounts counts1 = createTestCrossSourceRelationCounts();
-        SzCrossSourceRelationCounts counts2 = createTestCrossSourceRelationCounts();
+    void testEqualsWithDifferentCounts()
+    {
+        SzCrossSourceRelationCounts counts1
+            = createTestCrossSourceRelationCounts();
+        SzCrossSourceRelationCounts counts2
+            = createTestCrossSourceRelationCounts();
         counts2.addCounts(createTestRelationCounts("EXTRA", "RULE"));
 
         assertNotEquals(counts1, counts2);
     }
 
     @Test
-    void testEqualsWithNull() {
-        SzCrossSourceRelationCounts counts = createTestCrossSourceRelationCounts();
+    void testEqualsWithNull()
+    {
+        SzCrossSourceRelationCounts counts
+            = createTestCrossSourceRelationCounts();
         assertNotEquals(null, counts);
     }
 
     @Test
-    void testEqualsWithDifferentClass() {
-        SzCrossSourceRelationCounts counts = createTestCrossSourceRelationCounts();
+    void testEqualsWithDifferentClass()
+    {
+        SzCrossSourceRelationCounts counts
+            = createTestCrossSourceRelationCounts();
         assertNotEquals(counts, "not counts");
     }
 
     @Test
-    void testHashCodeConsistency() {
-        SzCrossSourceRelationCounts counts1 = createTestCrossSourceRelationCounts();
-        SzCrossSourceRelationCounts counts2 = createTestCrossSourceRelationCounts();
+    void testHashCodeConsistency()
+    {
+        SzCrossSourceRelationCounts counts1
+            = createTestCrossSourceRelationCounts();
+        SzCrossSourceRelationCounts counts2
+            = createTestCrossSourceRelationCounts();
 
         assertEquals(counts1.hashCode(), counts2.hashCode());
     }
 
     @Test
-    void testToString() {
-        SzCrossSourceRelationCounts counts = createTestCrossSourceRelationCounts();
+    void testToString()
+    {
+        SzCrossSourceRelationCounts counts
+            = createTestCrossSourceRelationCounts();
         String result = counts.toString();
 
         assertNotNull(result);
@@ -231,19 +272,23 @@ class SzCrossSourceRelationCountsTest {
     }
 
     @Test
-    void testToStringWithNullValues() {
+    void testToStringWithNullValues()
+    {
         SzCrossSourceRelationCounts counts = new SzCrossSourceRelationCounts();
 
         assertDoesNotThrow(() -> counts.toString());
     }
 
     @Test
-    void testSerializable() {
+    void testSerializable()
+    {
         SzCrossSourceRelationCounts counts = new SzCrossSourceRelationCounts();
         assertTrue(counts instanceof java.io.Serializable);
     }
 
-    private SzRelationCounts createTestRelationCounts(String matchKey, String principle) {
+    private SzRelationCounts createTestRelationCounts(String  matchKey,
+                                                      String  principle)
+    {
         SzRelationCounts counts = new SzRelationCounts(matchKey, principle);
         counts.setEntityCount(100L);
         counts.setRecordCount(200L);
@@ -251,9 +296,10 @@ class SzCrossSourceRelationCountsTest {
         return counts;
     }
 
-    private SzCrossSourceRelationCounts createTestCrossSourceRelationCounts() {
+    private SzCrossSourceRelationCounts createTestCrossSourceRelationCounts()
+    {
         SzCrossSourceRelationCounts counts = new SzCrossSourceRelationCounts(
-                "CUSTOMERS", "VENDORS", SzRelationType.POSSIBLE_MATCH);
+            "CUSTOMERS", "VENDORS", SzRelationType.POSSIBLE_MATCH);
         counts.addCounts(createTestRelationCounts("NAME+DOB", "MFF"));
         return counts;
     }

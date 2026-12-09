@@ -1,16 +1,15 @@
 package com.senzing.datamart.reports.model;
 
 import org.junit.jupiter.api.Test;
-
 import java.util.Arrays;
 import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.*;
 
-class SzLoadedStatsTest {
-
+class SzLoadedStatsTest
+{
     @Test
-    void testDefaultConstructor() {
+    void testDefaultConstructor()
+    {
         SzLoadedStats stats = new SzLoadedStats();
 
         assertEquals(0L, stats.getTotalRecordCount());
@@ -21,7 +20,8 @@ class SzLoadedStatsTest {
     }
 
     @Test
-    void testSetAndGetTotalRecordCount() {
+    void testSetAndGetTotalRecordCount()
+    {
         SzLoadedStats stats = new SzLoadedStats();
         stats.setTotalRecordCount(1000L);
 
@@ -29,7 +29,8 @@ class SzLoadedStatsTest {
     }
 
     @Test
-    void testSetAndGetTotalEntityCount() {
+    void testSetAndGetTotalEntityCount()
+    {
         SzLoadedStats stats = new SzLoadedStats();
         stats.setTotalEntityCount(500L);
 
@@ -37,7 +38,8 @@ class SzLoadedStatsTest {
     }
 
     @Test
-    void testSetAndGetTotalUnmatchedRecordCount() {
+    void testSetAndGetTotalUnmatchedRecordCount()
+    {
         SzLoadedStats stats = new SzLoadedStats();
         stats.setTotalUnmatchedRecordCount(200L);
 
@@ -45,7 +47,8 @@ class SzLoadedStatsTest {
     }
 
     @Test
-    void testAddDataSourceCount() {
+    void testAddDataSourceCount()
+    {
         SzLoadedStats stats = new SzLoadedStats();
         SzSourceLoadedStats sourceStats = new SzSourceLoadedStats("CUSTOMERS");
         sourceStats.setRecordCount(100L);
@@ -58,7 +61,8 @@ class SzLoadedStatsTest {
     }
 
     @Test
-    void testAddDataSourceCountWithNull() {
+    void testAddDataSourceCountWithNull()
+    {
         SzLoadedStats stats = new SzLoadedStats();
 
         stats.addDataSourceCount(null);
@@ -67,7 +71,8 @@ class SzLoadedStatsTest {
     }
 
     @Test
-    void testAddDataSourceCountReplacesExisting() {
+    void testAddDataSourceCountReplacesExisting()
+    {
         SzLoadedStats stats = new SzLoadedStats();
 
         SzSourceLoadedStats sourceStats1 = new SzSourceLoadedStats("CUSTOMERS");
@@ -84,7 +89,8 @@ class SzLoadedStatsTest {
     }
 
     @Test
-    void testSetDataSourceCounts() {
+    void testSetDataSourceCounts()
+    {
         SzLoadedStats stats = new SzLoadedStats();
 
         SzSourceLoadedStats sourceStats1 = new SzSourceLoadedStats("CUSTOMERS");
@@ -96,7 +102,8 @@ class SzLoadedStatsTest {
     }
 
     @Test
-    void testSetDataSourceCountsWithNull() {
+    void testSetDataSourceCountsWithNull()
+    {
         SzLoadedStats stats = new SzLoadedStats();
         stats.addDataSourceCount(new SzSourceLoadedStats("CUSTOMERS"));
 
@@ -106,7 +113,8 @@ class SzLoadedStatsTest {
     }
 
     @Test
-    void testSetDataSourceCountsWithNullElementsIgnored() {
+    void testSetDataSourceCountsWithNullElementsIgnored()
+    {
         SzLoadedStats stats = new SzLoadedStats();
 
         SzSourceLoadedStats sourceStats1 = new SzSourceLoadedStats("CUSTOMERS");
@@ -117,13 +125,15 @@ class SzLoadedStatsTest {
     }
 
     @Test
-    void testEqualsWithSameReference() {
+    void testEqualsWithSameReference()
+    {
         SzLoadedStats stats = createTestLoadedStats();
         assertEquals(stats, stats);
     }
 
     @Test
-    void testEqualsWithEqualObjects() {
+    void testEqualsWithEqualObjects()
+    {
         SzLoadedStats stats1 = createTestLoadedStats();
         SzLoadedStats stats2 = createTestLoadedStats();
 
@@ -132,7 +142,8 @@ class SzLoadedStatsTest {
     }
 
     @Test
-    void testEqualsWithDifferentTotalRecordCount() {
+    void testEqualsWithDifferentTotalRecordCount()
+    {
         SzLoadedStats stats1 = createTestLoadedStats();
         SzLoadedStats stats2 = createTestLoadedStats();
         stats2.setTotalRecordCount(9999L);
@@ -141,7 +152,8 @@ class SzLoadedStatsTest {
     }
 
     @Test
-    void testEqualsWithDifferentTotalEntityCount() {
+    void testEqualsWithDifferentTotalEntityCount()
+    {
         SzLoadedStats stats1 = createTestLoadedStats();
         SzLoadedStats stats2 = createTestLoadedStats();
         stats2.setTotalEntityCount(9999L);
@@ -150,7 +162,8 @@ class SzLoadedStatsTest {
     }
 
     @Test
-    void testEqualsWithDifferentTotalUnmatchedRecordCount() {
+    void testEqualsWithDifferentTotalUnmatchedRecordCount()
+    {
         SzLoadedStats stats1 = createTestLoadedStats();
         SzLoadedStats stats2 = createTestLoadedStats();
         stats2.setTotalUnmatchedRecordCount(9999L);
@@ -159,7 +172,8 @@ class SzLoadedStatsTest {
     }
 
     @Test
-    void testEqualsWithDifferentDataSourceCounts() {
+    void testEqualsWithDifferentDataSourceCounts()
+    {
         SzLoadedStats stats1 = createTestLoadedStats();
         SzLoadedStats stats2 = createTestLoadedStats();
         stats2.addDataSourceCount(new SzSourceLoadedStats("EXTRA"));
@@ -168,19 +182,22 @@ class SzLoadedStatsTest {
     }
 
     @Test
-    void testEqualsWithNull() {
+    void testEqualsWithNull()
+    {
         SzLoadedStats stats = createTestLoadedStats();
         assertNotEquals(null, stats);
     }
 
     @Test
-    void testEqualsWithDifferentClass() {
+    void testEqualsWithDifferentClass()
+    {
         SzLoadedStats stats = createTestLoadedStats();
         assertNotEquals(stats, "not stats");
     }
 
     @Test
-    void testHashCodeConsistency() {
+    void testHashCodeConsistency()
+    {
         SzLoadedStats stats1 = createTestLoadedStats();
         SzLoadedStats stats2 = createTestLoadedStats();
 
@@ -188,7 +205,8 @@ class SzLoadedStatsTest {
     }
 
     @Test
-    void testToString() {
+    void testToString()
+    {
         SzLoadedStats stats = createTestLoadedStats();
         String result = stats.toString();
 
@@ -199,19 +217,22 @@ class SzLoadedStatsTest {
     }
 
     @Test
-    void testToStringWithNullValues() {
+    void testToStringWithNullValues()
+    {
         SzLoadedStats stats = new SzLoadedStats();
 
         assertDoesNotThrow(() -> stats.toString());
     }
 
     @Test
-    void testSerializable() {
+    void testSerializable()
+    {
         SzLoadedStats stats = new SzLoadedStats();
         assertTrue(stats instanceof java.io.Serializable);
     }
 
-    private SzLoadedStats createTestLoadedStats() {
+    private SzLoadedStats createTestLoadedStats()
+    {
         SzLoadedStats stats = new SzLoadedStats();
         stats.setTotalRecordCount(1000L);
         stats.setTotalEntityCount(500L);

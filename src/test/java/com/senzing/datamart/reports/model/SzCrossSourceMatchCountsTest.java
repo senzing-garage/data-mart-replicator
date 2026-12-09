@@ -1,16 +1,15 @@
 package com.senzing.datamart.reports.model;
 
 import org.junit.jupiter.api.Test;
-
 import java.util.Arrays;
 import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.*;
 
-class SzCrossSourceMatchCountsTest {
-
+class SzCrossSourceMatchCountsTest
+{
     @Test
-    void testDefaultConstructor() {
+    void testDefaultConstructor()
+    {
         SzCrossSourceMatchCounts counts = new SzCrossSourceMatchCounts();
 
         assertNull(counts.getDataSource());
@@ -20,8 +19,10 @@ class SzCrossSourceMatchCountsTest {
     }
 
     @Test
-    void testConstructorWithDataSources() {
-        SzCrossSourceMatchCounts counts = new SzCrossSourceMatchCounts("CUSTOMERS", "VENDORS");
+    void testConstructorWithDataSources()
+    {
+        SzCrossSourceMatchCounts counts
+            = new SzCrossSourceMatchCounts("CUSTOMERS", "VENDORS");
 
         assertEquals("CUSTOMERS", counts.getDataSource());
         assertEquals("VENDORS", counts.getVersusDataSource());
@@ -30,7 +31,8 @@ class SzCrossSourceMatchCountsTest {
     }
 
     @Test
-    void testSetAndGetDataSource() {
+    void testSetAndGetDataSource()
+    {
         SzCrossSourceMatchCounts counts = new SzCrossSourceMatchCounts();
         counts.setDataSource("CUSTOMERS");
 
@@ -38,7 +40,8 @@ class SzCrossSourceMatchCountsTest {
     }
 
     @Test
-    void testSetAndGetVersusDataSource() {
+    void testSetAndGetVersusDataSource()
+    {
         SzCrossSourceMatchCounts counts = new SzCrossSourceMatchCounts();
         counts.setVersusDataSource("VENDORS");
 
@@ -46,8 +49,10 @@ class SzCrossSourceMatchCountsTest {
     }
 
     @Test
-    void testAddCounts() {
-        SzCrossSourceMatchCounts counts = new SzCrossSourceMatchCounts("CUSTOMERS", "VENDORS");
+    void testAddCounts()
+    {
+        SzCrossSourceMatchCounts counts
+            = new SzCrossSourceMatchCounts("CUSTOMERS", "VENDORS");
         SzMatchCounts matchCounts = createTestMatchCounts("NAME+DOB", "MFF");
 
         counts.addCounts(matchCounts);
@@ -59,8 +64,10 @@ class SzCrossSourceMatchCountsTest {
     }
 
     @Test
-    void testAddCountsWithNull() {
-        SzCrossSourceMatchCounts counts = new SzCrossSourceMatchCounts("CUSTOMERS", "VENDORS");
+    void testAddCountsWithNull()
+    {
+        SzCrossSourceMatchCounts counts
+            = new SzCrossSourceMatchCounts("CUSTOMERS", "VENDORS");
 
         counts.addCounts(null);
 
@@ -68,8 +75,10 @@ class SzCrossSourceMatchCountsTest {
     }
 
     @Test
-    void testAddCountsReplacesExisting() {
-        SzCrossSourceMatchCounts counts = new SzCrossSourceMatchCounts("CUSTOMERS", "VENDORS");
+    void testAddCountsReplacesExisting()
+    {
+        SzCrossSourceMatchCounts counts
+            = new SzCrossSourceMatchCounts("CUSTOMERS", "VENDORS");
 
         SzMatchCounts matchCounts1 = createTestMatchCounts("NAME+DOB", "MFF");
         matchCounts1.setEntityCount(100L);
@@ -85,8 +94,10 @@ class SzCrossSourceMatchCountsTest {
     }
 
     @Test
-    void testSetCounts() {
-        SzCrossSourceMatchCounts counts = new SzCrossSourceMatchCounts("CUSTOMERS", "VENDORS");
+    void testSetCounts()
+    {
+        SzCrossSourceMatchCounts counts
+            = new SzCrossSourceMatchCounts("CUSTOMERS", "VENDORS");
 
         SzMatchCounts matchCounts1 = createTestMatchCounts("NAME+DOB", "MFF");
         SzMatchCounts matchCounts2 = createTestMatchCounts("ADDRESS", "MFS");
@@ -97,8 +108,10 @@ class SzCrossSourceMatchCountsTest {
     }
 
     @Test
-    void testSetCountsWithNull() {
-        SzCrossSourceMatchCounts counts = new SzCrossSourceMatchCounts("CUSTOMERS", "VENDORS");
+    void testSetCountsWithNull()
+    {
+        SzCrossSourceMatchCounts counts
+            = new SzCrossSourceMatchCounts("CUSTOMERS", "VENDORS");
         counts.addCounts(createTestMatchCounts("NAME+DOB", "MFF"));
 
         counts.setCounts(null);
@@ -107,8 +120,10 @@ class SzCrossSourceMatchCountsTest {
     }
 
     @Test
-    void testRemoveCounts() {
-        SzCrossSourceMatchCounts counts = new SzCrossSourceMatchCounts("CUSTOMERS", "VENDORS");
+    void testRemoveCounts()
+    {
+        SzCrossSourceMatchCounts counts
+            = new SzCrossSourceMatchCounts("CUSTOMERS", "VENDORS");
         counts.addCounts(createTestMatchCounts("NAME+DOB", "MFF"));
         counts.addCounts(createTestMatchCounts("ADDRESS", "MFS"));
 
@@ -120,8 +135,10 @@ class SzCrossSourceMatchCountsTest {
     }
 
     @Test
-    void testRemoveAllCounts() {
-        SzCrossSourceMatchCounts counts = new SzCrossSourceMatchCounts("CUSTOMERS", "VENDORS");
+    void testRemoveAllCounts()
+    {
+        SzCrossSourceMatchCounts counts
+            = new SzCrossSourceMatchCounts("CUSTOMERS", "VENDORS");
         counts.addCounts(createTestMatchCounts("NAME+DOB", "MFF"));
         counts.addCounts(createTestMatchCounts("ADDRESS", "MFS"));
 
@@ -131,13 +148,15 @@ class SzCrossSourceMatchCountsTest {
     }
 
     @Test
-    void testEqualsWithSameReference() {
+    void testEqualsWithSameReference()
+    {
         SzCrossSourceMatchCounts counts = createTestCrossSourceMatchCounts();
         assertEquals(counts, counts);
     }
 
     @Test
-    void testEqualsWithEqualObjects() {
+    void testEqualsWithEqualObjects()
+    {
         SzCrossSourceMatchCounts counts1 = createTestCrossSourceMatchCounts();
         SzCrossSourceMatchCounts counts2 = createTestCrossSourceMatchCounts();
 
@@ -146,7 +165,8 @@ class SzCrossSourceMatchCountsTest {
     }
 
     @Test
-    void testEqualsWithDifferentDataSource() {
+    void testEqualsWithDifferentDataSource()
+    {
         SzCrossSourceMatchCounts counts1 = createTestCrossSourceMatchCounts();
         SzCrossSourceMatchCounts counts2 = createTestCrossSourceMatchCounts();
         counts2.setDataSource("DIFFERENT");
@@ -155,7 +175,8 @@ class SzCrossSourceMatchCountsTest {
     }
 
     @Test
-    void testEqualsWithDifferentVersusDataSource() {
+    void testEqualsWithDifferentVersusDataSource()
+    {
         SzCrossSourceMatchCounts counts1 = createTestCrossSourceMatchCounts();
         SzCrossSourceMatchCounts counts2 = createTestCrossSourceMatchCounts();
         counts2.setVersusDataSource("DIFFERENT");
@@ -164,7 +185,8 @@ class SzCrossSourceMatchCountsTest {
     }
 
     @Test
-    void testEqualsWithDifferentCounts() {
+    void testEqualsWithDifferentCounts()
+    {
         SzCrossSourceMatchCounts counts1 = createTestCrossSourceMatchCounts();
         SzCrossSourceMatchCounts counts2 = createTestCrossSourceMatchCounts();
         counts2.addCounts(createTestMatchCounts("EXTRA", "RULE"));
@@ -173,19 +195,22 @@ class SzCrossSourceMatchCountsTest {
     }
 
     @Test
-    void testEqualsWithNull() {
+    void testEqualsWithNull()
+    {
         SzCrossSourceMatchCounts counts = createTestCrossSourceMatchCounts();
         assertNotEquals(null, counts);
     }
 
     @Test
-    void testEqualsWithDifferentClass() {
+    void testEqualsWithDifferentClass()
+    {
         SzCrossSourceMatchCounts counts = createTestCrossSourceMatchCounts();
         assertNotEquals(counts, "not counts");
     }
 
     @Test
-    void testHashCodeConsistency() {
+    void testHashCodeConsistency()
+    {
         SzCrossSourceMatchCounts counts1 = createTestCrossSourceMatchCounts();
         SzCrossSourceMatchCounts counts2 = createTestCrossSourceMatchCounts();
 
@@ -193,7 +218,8 @@ class SzCrossSourceMatchCountsTest {
     }
 
     @Test
-    void testToString() {
+    void testToString()
+    {
         SzCrossSourceMatchCounts counts = createTestCrossSourceMatchCounts();
         String result = counts.toString();
 
@@ -203,27 +229,33 @@ class SzCrossSourceMatchCountsTest {
     }
 
     @Test
-    void testToStringWithNullValues() {
+    void testToStringWithNullValues()
+    {
         SzCrossSourceMatchCounts counts = new SzCrossSourceMatchCounts();
 
         assertDoesNotThrow(() -> counts.toString());
     }
 
     @Test
-    void testSerializable() {
+    void testSerializable()
+    {
         SzCrossSourceMatchCounts counts = new SzCrossSourceMatchCounts();
         assertTrue(counts instanceof java.io.Serializable);
     }
 
-    private SzMatchCounts createTestMatchCounts(String matchKey, String principle) {
+    private SzMatchCounts createTestMatchCounts(String  matchKey,
+                                                String  principle)
+    {
         SzMatchCounts counts = new SzMatchCounts(matchKey, principle);
         counts.setEntityCount(100L);
         counts.setRecordCount(200L);
         return counts;
     }
 
-    private SzCrossSourceMatchCounts createTestCrossSourceMatchCounts() {
-        SzCrossSourceMatchCounts counts = new SzCrossSourceMatchCounts("CUSTOMERS", "VENDORS");
+    private SzCrossSourceMatchCounts createTestCrossSourceMatchCounts()
+    {
+        SzCrossSourceMatchCounts counts
+            = new SzCrossSourceMatchCounts("CUSTOMERS", "VENDORS");
         counts.addCounts(createTestMatchCounts("NAME+DOB", "MFF"));
         return counts;
     }

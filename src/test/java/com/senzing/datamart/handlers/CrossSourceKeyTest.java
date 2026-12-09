@@ -7,53 +7,54 @@ import org.junit.jupiter.api.TestMethodOrder;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
-
 import static org.junit.jupiter.api.Assertions.*;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 /**
- * Comprehensive unit tests for {@link CrossSourceKey}.
- * Tests immutability, constructors, getters, equals, hashCode, compareTo, and toString.
+ * Comprehensive unit tests for {@link CrossSourceKey}. Tests immutability,
+ * constructors, getters, equals, hashCode, compareTo, and toString.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @Execution(ExecutionMode.SAME_THREAD)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-public class CrossSourceKeyTest {
-
+public class CrossSourceKeyTest
+{
     /**
-     * Test single-source constructor with valid parameter.
-     * Documentation says this constructor uses the same source for both source1 and source2.
+     * Test single-source constructor with valid parameter. Documentation says
+     * this constructor uses the same source for both source1 and source2.
      */
     @Test
     @Order(100)
-    void testSingleSourceConstructor() {
+    void testSingleSourceConstructor()
+    {
         String source = "TEST";
 
         CrossSourceKey key = new CrossSourceKey(source);
 
         assertNotNull(key, "Key should not be null");
         assertEquals(source, key.getSource1(), "Source1 should match");
-        assertEquals(source, key.getSource2(), "Source2 should match source (same source)");
+        assertEquals(source, key.getSource2(),
+                     "Source2 should match source (same source)");
     }
 
     /**
-     * Test single-source constructor with null source throws NullPointerException.
-     * Documentation says it throws NullPointerException if source is null.
+     * Test single-source constructor with null source throws
+     * NullPointerException. Documentation says it throws NullPointerException
+     * if source is null.
      */
     @Test
     @Order(200)
-    void testSingleSourceConstructorWithNullSource() {
+    void testSingleSourceConstructorWithNullSource()
+    {
         NullPointerException exception = assertThrows(
             NullPointerException.class,
             () -> new CrossSourceKey((String) null),
-            "Should throw NullPointerException for null source"
-        );
+            "Should throw NullPointerException for null source");
 
         assertTrue(exception.getMessage().contains("data source"),
-            "Exception message should mention data source");
+                   "Exception message should mention data source");
     }
 
     /**
@@ -61,7 +62,8 @@ public class CrossSourceKeyTest {
      */
     @Test
     @Order(300)
-    void testTwoSourceConstructor() {
+    void testTwoSourceConstructor()
+    {
         String source1 = "TEST";
         String source2 = "CUSTOMERS";
 
@@ -73,37 +75,39 @@ public class CrossSourceKeyTest {
     }
 
     /**
-     * Test two-source constructor with null source1 throws NullPointerException.
-     * Documentation says both sources are required (non-null).
+     * Test two-source constructor with null source1
+     * throws NullPointerException. Documentation
+     * says both sources are required (non-null).
      */
     @Test
     @Order(400)
-    void testTwoSourceConstructorWithNullSource1() {
+    void testTwoSourceConstructorWithNullSource1()
+    {
         NullPointerException exception = assertThrows(
             NullPointerException.class,
             () -> new CrossSourceKey(null, "CUSTOMERS"),
-            "Should throw NullPointerException for null source1"
-        );
+            "Should throw NullPointerException for null source1");
 
         assertTrue(exception.getMessage().contains("first"),
-            "Exception message should mention first data source");
+                   "Exception message should mention first data source");
     }
 
     /**
-     * Test two-source constructor with null source2 throws NullPointerException.
-     * Documentation says either data source cannot be null.
+     * Test two-source constructor with null source2
+     * throws NullPointerException. Documentation
+     * says either data source cannot be null.
      */
     @Test
     @Order(500)
-    void testTwoSourceConstructorWithNullSource2() {
+    void testTwoSourceConstructorWithNullSource2()
+    {
         NullPointerException exception = assertThrows(
             NullPointerException.class,
             () -> new CrossSourceKey("TEST", null),
-            "Should throw NullPointerException for null source2"
-        );
+            "Should throw NullPointerException for null source2");
 
         assertTrue(exception.getMessage().contains("second"),
-            "Exception message should mention second data source");
+                   "Exception message should mention second data source");
     }
 
     /**
@@ -111,12 +115,12 @@ public class CrossSourceKeyTest {
      */
     @Test
     @Order(600)
-    void testTwoSourceConstructorWithBothSourcesNull() {
+    void testTwoSourceConstructorWithBothSourcesNull()
+    {
         assertThrows(
             NullPointerException.class,
             () -> new CrossSourceKey(null, null),
-            "Should throw NullPointerException when both sources are null"
-        );
+            "Should throw NullPointerException when both sources are null");
     }
 
     /**
@@ -124,13 +128,14 @@ public class CrossSourceKeyTest {
      */
     @Test
     @Order(700)
-    void testGetters() {
+    void testGetters()
+    {
         CrossSourceKey key = new CrossSourceKey("TEST", "CUSTOMERS");
 
         assertEquals("TEST", key.getSource1(),
-            "getSource1 should return first source");
+                     "getSource1 should return first source");
         assertEquals("CUSTOMERS", key.getSource2(),
-            "getSource2 should return second source");
+                     "getSource2 should return second source");
     }
 
     /**
@@ -138,19 +143,20 @@ public class CrossSourceKeyTest {
      */
     @Test
     @Order(800)
-    void testEqualsReflexive() {
+    void testEqualsReflexive()
+    {
         CrossSourceKey key = new CrossSourceKey("TEST", "CUSTOMERS");
 
         assertEquals(key, key, "Instance should equal itself");
     }
 
     /**
-     * Test equals with null.
-     * Documentation says it returns false for null.
+     * Test equals with null. Documentation says it returns false for null.
      */
     @Test
     @Order(900)
-    void testEqualsWithNull() {
+    void testEqualsWithNull()
+    {
         CrossSourceKey key = new CrossSourceKey("TEST", "CUSTOMERS");
 
         assertNotEquals(key, null, "Should not equal null");
@@ -163,7 +169,8 @@ public class CrossSourceKeyTest {
      */
     @Test
     @Order(1000)
-    void testEqualsWithDifferentClass() {
+    void testEqualsWithDifferentClass()
+    {
         CrossSourceKey key = new CrossSourceKey("TEST", "CUSTOMERS");
 
         assertNotEquals(key, "not a CrossSourceKey");
@@ -175,7 +182,8 @@ public class CrossSourceKeyTest {
      */
     @Test
     @Order(1100)
-    void testEqualsSymmetric() {
+    void testEqualsSymmetric()
+    {
         CrossSourceKey key1 = new CrossSourceKey("TEST", "CUSTOMERS");
         CrossSourceKey key2 = new CrossSourceKey("TEST", "CUSTOMERS");
 
@@ -188,7 +196,8 @@ public class CrossSourceKeyTest {
      */
     @Test
     @Order(1200)
-    void testEqualsWithDifferentSource1() {
+    void testEqualsWithDifferentSource1()
+    {
         CrossSourceKey key1 = new CrossSourceKey("TEST", "CUSTOMERS");
         CrossSourceKey key2 = new CrossSourceKey("OTHER", "CUSTOMERS");
 
@@ -200,7 +209,8 @@ public class CrossSourceKeyTest {
      */
     @Test
     @Order(1300)
-    void testEqualsWithDifferentSource2() {
+    void testEqualsWithDifferentSource2()
+    {
         CrossSourceKey key1 = new CrossSourceKey("TEST", "CUSTOMERS");
         CrossSourceKey key2 = new CrossSourceKey("TEST", "OTHER");
 
@@ -212,7 +222,8 @@ public class CrossSourceKeyTest {
      */
     @Test
     @Order(1400)
-    void testEqualsTransitive() {
+    void testEqualsTransitive()
+    {
         CrossSourceKey key1 = new CrossSourceKey("TEST", "CUSTOMERS");
         CrossSourceKey key2 = new CrossSourceKey("TEST", "CUSTOMERS");
         CrossSourceKey key3 = new CrossSourceKey("TEST", "CUSTOMERS");
@@ -228,13 +239,14 @@ public class CrossSourceKeyTest {
      */
     @Test
     @Order(1500)
-    void testHashCodeConsistentWithEquals() {
+    void testHashCodeConsistentWithEquals()
+    {
         CrossSourceKey key1 = new CrossSourceKey("TEST", "CUSTOMERS");
         CrossSourceKey key2 = new CrossSourceKey("TEST", "CUSTOMERS");
 
         assertEquals(key1, key2, "Keys should be equal");
         assertEquals(key1.hashCode(), key2.hashCode(),
-            "Equal objects must have equal hash codes");
+                     "Equal objects must have equal hash codes");
     }
 
     /**
@@ -242,7 +254,8 @@ public class CrossSourceKeyTest {
      */
     @Test
     @Order(1600)
-    void testHashCodeStable() {
+    void testHashCodeStable()
+    {
         CrossSourceKey key = new CrossSourceKey("TEST", "CUSTOMERS");
 
         int hashCode1 = key.hashCode();
@@ -257,11 +270,11 @@ public class CrossSourceKeyTest {
      */
     @Test
     @Order(1700)
-    void testCompareToWithNull() {
+    void testCompareToWithNull()
+    {
         CrossSourceKey key = new CrossSourceKey("TEST", "CUSTOMERS");
 
-        assertEquals(1, key.compareTo(null),
-            "compareTo(null) should return 1");
+        assertEquals(1, key.compareTo(null), "compareTo(null) should return 1");
     }
 
     /**
@@ -270,11 +283,12 @@ public class CrossSourceKeyTest {
      */
     @Test
     @Order(1800)
-    void testCompareToWithSameInstance() {
+    void testCompareToWithSameInstance()
+    {
         CrossSourceKey key = new CrossSourceKey("TEST", "CUSTOMERS");
 
         assertEquals(0, key.compareTo(key),
-            "compareTo same instance should return 0");
+                     "compareTo same instance should return 0");
     }
 
     /**
@@ -282,14 +296,14 @@ public class CrossSourceKeyTest {
      */
     @Test
     @Order(1900)
-    void testCompareToWithEqualInstance() {
+    void testCompareToWithEqualInstance()
+    {
         CrossSourceKey key1 = new CrossSourceKey("TEST", "CUSTOMERS");
         CrossSourceKey key2 = new CrossSourceKey("TEST", "CUSTOMERS");
 
         assertEquals(0, key1.compareTo(key2),
-            "Equal instances should compare as 0");
-        assertEquals(0, key2.compareTo(key1),
-            "Comparison should be symmetric");
+                     "Equal instances should compare as 0");
+        assertEquals(0, key2.compareTo(key1), "Comparison should be symmetric");
     }
 
     /**
@@ -298,30 +312,30 @@ public class CrossSourceKeyTest {
      */
     @Test
     @Order(2000)
-    void testCompareToSortsBySource1First() {
+    void testCompareToSortsBySource1First()
+    {
         CrossSourceKey key1 = new CrossSourceKey("ALPHA", "CUSTOMERS");
         CrossSourceKey key2 = new CrossSourceKey("BETA", "CUSTOMERS");
 
-        assertTrue(key1.compareTo(key2) < 0,
-            "ALPHA should sort before BETA");
-        assertTrue(key2.compareTo(key1) > 0,
-            "BETA should sort after ALPHA");
+        assertTrue(key1.compareTo(key2) < 0, "ALPHA should sort before BETA");
+        assertTrue(key2.compareTo(key1) > 0, "BETA should sort after ALPHA");
     }
 
     /**
-     * Test compareTo sorts by source2 when source1 is equal.
-     * Documentation says it sorts on data sources.
+     * Test compareTo sorts by source2 when source1 is equal. Documentation says
+     * it sorts on data sources.
      */
     @Test
     @Order(2100)
-    void testCompareToSortsBySource2Second() {
+    void testCompareToSortsBySource2Second()
+    {
         CrossSourceKey key1 = new CrossSourceKey("TEST", "ALPHA");
         CrossSourceKey key2 = new CrossSourceKey("TEST", "BETA");
 
         assertTrue(key1.compareTo(key2) < 0,
-            "ALPHA should sort before BETA when source1 is equal");
+                   "ALPHA should sort before BETA when source1 is equal");
         assertTrue(key2.compareTo(key1) > 0,
-            "BETA should sort after ALPHA when source1 is equal");
+                   "BETA should sort after ALPHA when source1 is equal");
     }
 
     /**
@@ -329,11 +343,13 @@ public class CrossSourceKeyTest {
      */
     @Test
     @Order(2200)
-    void testCompareToConsistentWithEquals() {
+    void testCompareToConsistentWithEquals()
+    {
         CrossSourceKey key1 = new CrossSourceKey("TEST", "CUSTOMERS");
         CrossSourceKey key2 = new CrossSourceKey("TEST", "CUSTOMERS");
 
-        assertEquals(0, key1.compareTo(key2), "Equal objects should compare as 0");
+        assertEquals(0, key1.compareTo(key2),
+                     "Equal objects should compare as 0");
         assertEquals(key1, key2, "Objects that compare as 0 should be equal");
     }
 
@@ -342,7 +358,8 @@ public class CrossSourceKeyTest {
      */
     @Test
     @Order(2300)
-    void testCompareToTransitive() {
+    void testCompareToTransitive()
+    {
         CrossSourceKey key1 = new CrossSourceKey("TEST", "ALPHA");
         CrossSourceKey key2 = new CrossSourceKey("TEST", "BETA");
         CrossSourceKey key3 = new CrossSourceKey("TEST", "GAMMA");
@@ -357,7 +374,8 @@ public class CrossSourceKeyTest {
      */
     @Test
     @Order(2400)
-    void testSortingWithCompareTo() {
+    void testSortingWithCompareTo()
+    {
         List<CrossSourceKey> keys = new ArrayList<>();
         keys.add(new CrossSourceKey("TEST", "GAMMA"));
         keys.add(new CrossSourceKey("ALPHA", "BETA"));
@@ -368,9 +386,9 @@ public class CrossSourceKeyTest {
 
         // First should be ALPHA:BETA (source1 sorts first)
         assertEquals("ALPHA", keys.get(0).getSource1(),
-            "First should have source1=ALPHA");
+                     "First should have source1=ALPHA");
         assertEquals("BETA", keys.get(0).getSource2(),
-            "First should have source2=BETA");
+                     "First should have source2=BETA");
 
         // Second should be BETA:ALPHA
         assertEquals("BETA", keys.get(1).getSource1());
@@ -384,21 +402,22 @@ public class CrossSourceKeyTest {
     }
 
     /**
-     * Test toString format.
-     * Documentation shows format as source1:source2.
+     * Test toString format. Documentation shows format as source1:source2.
      */
     @Test
     @Order(2500)
-    void testToStringFormat() {
+    void testToStringFormat()
+    {
         CrossSourceKey key = new CrossSourceKey("TEST", "CUSTOMERS");
 
         String result = key.toString();
 
         assertNotNull(result, "toString should not return null");
         assertTrue(result.contains("TEST"), "toString should contain source1");
-        assertTrue(result.contains("CUSTOMERS"), "toString should contain source2");
+        assertTrue(result.contains("CUSTOMERS"),
+                   "toString should contain source2");
         assertEquals("TEST:CUSTOMERS", result,
-            "toString should return source1:source2");
+                     "toString should return source1:source2");
     }
 
     /**
@@ -406,7 +425,8 @@ public class CrossSourceKeyTest {
      */
     @Test
     @Order(2600)
-    void testToStringWithDifferentSources() {
+    void testToStringWithDifferentSources()
+    {
         CrossSourceKey key = new CrossSourceKey("ALPHA", "BETA");
 
         String result = key.toString();
@@ -419,13 +439,14 @@ public class CrossSourceKeyTest {
      */
     @Test
     @Order(2700)
-    void testToStringWithSameSources() {
+    void testToStringWithSameSources()
+    {
         CrossSourceKey key = new CrossSourceKey("TEST");
 
         String result = key.toString();
 
         assertEquals("TEST:TEST", result,
-            "Single source constructor should produce TEST:TEST");
+                     "Single source constructor should produce TEST:TEST");
     }
 
     /**
@@ -433,7 +454,8 @@ public class CrossSourceKeyTest {
      */
     @Test
     @Order(2800)
-    void testImmutability() {
+    void testImmutability()
+    {
         String source1 = "TEST";
         String source2 = "CUSTOMERS";
 
@@ -447,57 +469,67 @@ public class CrossSourceKeyTest {
     }
 
     /**
-     * Test single-source constructor delegates to two-source constructor correctly.
-     * Documentation says single-source constructor uses same source for both.
+     * Test single-source constructor delegates to
+     * two-source constructor correctly. Documentation says
+     * single-source constructor uses same source for both.
      */
     @Test
     @Order(2900)
-    void testSingleSourceDelegation() {
+    void testSingleSourceDelegation()
+    {
         CrossSourceKey keySingle = new CrossSourceKey("TEST");
         CrossSourceKey keyDouble = new CrossSourceKey("TEST", "TEST");
 
-        assertEquals(keySingle, keyDouble,
-            "Single-source and two-source constructors should produce equal keys");
+        assertEquals(
+            keySingle,
+            keyDouble,
+            "Single-source and two-source constructors should produce "
+            + "equal keys");
         assertEquals(keySingle.hashCode(), keyDouble.hashCode(),
-            "Hash codes should match");
+                     "Hash codes should match");
         assertEquals(0, keySingle.compareTo(keyDouble),
-            "Keys should compare as equal");
+                     "Keys should compare as equal");
     }
 
     /**
-     * Test that modifying source strings after construction doesn't affect key.
-     * (Strings are immutable in Java, but verify the reference is stored correctly)
+     * Test that modifying source strings after construction
+     * doesn't affect key. (Strings are immutable in
+     * Java, but verify the reference is stored correctly)
      */
     @Test
     @Order(3000)
-    void testSourceStringIndependence() {
+    void testSourceStringIndependence()
+    {
         StringBuilder source1Builder = new StringBuilder("TEST");
         StringBuilder source2Builder = new StringBuilder("CUSTOMERS");
 
-        CrossSourceKey key = new CrossSourceKey(
-            source1Builder.toString(),
-            source2Builder.toString());
+        CrossSourceKey key = new CrossSourceKey(source1Builder.toString(),
+                                                source2Builder.toString());
 
-        // Modify the source builders (doesn't affect the strings passed to constructor)
+        // Modify the source builders (doesn't
+        // affect the strings passed to constructor)
         source1Builder.append("_MODIFIED");
         source2Builder.append("_MODIFIED");
 
         assertEquals("TEST", key.getSource1(),
-            "Source1 should not be affected");
+                     "Source1 should not be affected");
         assertEquals("CUSTOMERS", key.getSource2(),
-            "Source2 should not be affected");
+                     "Source2 should not be affected");
     }
 
     /**
-     * Test documentation accuracy: compareTo javadoc mentions principles and match keys
-     * but CrossSourceKey only has data sources.
-     * This test documents that the javadoc is incorrect/copy-pasted.
+     * Test documentation accuracy: compareTo javadoc mentions principles and
+     * match keys but CrossSourceKey only has data sources. This test documents
+     * that the javadoc is incorrect/copy-pasted.
      */
     @Test
     @Order(3100)
-    void testCompareToDocumentationNote() {
-        // NOTE: The compareTo javadoc says "sort first on the associated data sources,
-        // then on principles and then on match keys" but CrossSourceKey doesn't have
+    void testCompareToDocumentationNote()
+    {
+        // NOTE: The compareTo javadoc says "sort
+        // first on the associated data sources,
+        // then on principles and then on match
+        // keys" but CrossSourceKey doesn't have
         // principles or match keys - only data sources.
         // This is likely copied from CrossMatchKey or CrossRelationKey.
 
@@ -506,6 +538,6 @@ public class CrossSourceKeyTest {
         CrossSourceKey key2 = new CrossSourceKey("A", "C");
 
         assertTrue(key1.compareTo(key2) < 0,
-            "Actually sorts only by sources, not principles/match keys");
+                   "Actually sorts only by sources, not principles/match keys");
     }
 }

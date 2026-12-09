@@ -22,7 +22,7 @@ public abstract class Scheduler
      *
      * @param action The non-null {@link String} describing the action to take.
      * @return The {@link TaskBuilder} created to create and schedule a task
-     *             with this instance.
+     *         with this instance.
      */
     public abstract TaskBuilder createTaskBuilder(String action);
 
@@ -32,7 +32,7 @@ public abstract class Scheduler
      * the case of creating follow-up tasks).
      *
      * @return The associated {@link TaskGroup}, or <code>null</code> if no
-     *             {@link TaskGroup} is associated.
+     *         {@link TaskGroup} is associated.
      */
     public abstract TaskGroup getTaskGroup();
 
@@ -56,7 +56,7 @@ public abstract class Scheduler
      * with the scheduler instance.
      *
      * @return The number of tasks that have been scheduled that are pending
-     *             commit.
+     *         commit.
      */
     public abstract int getPendingCount();
 
@@ -73,5 +73,6 @@ public abstract class Scheduler
      *                                   tasks with the {@link
      *                                   SchedulingService}.
      */
-    public abstract int commit() throws ServiceExecutionException;
+    public abstract int commit()
+        throws ServiceExecutionException;
 }

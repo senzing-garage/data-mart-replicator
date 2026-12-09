@@ -14,7 +14,7 @@ public enum SzRelationType
      * The relationship describes a possible match.
      */
     POSSIBLE_MATCH,
-    
+
     /**
      * The relationship describes a disclosed relationship.
      */

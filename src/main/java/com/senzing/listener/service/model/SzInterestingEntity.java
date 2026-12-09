@@ -1,7 +1,6 @@
 package com.senzing.listener.service.model;
 
 import com.senzing.util.JsonUtilities;
-
 import javax.json.*;
 import java.io.Serializable;
 import java.util.*;
@@ -101,9 +100,9 @@ public class SzInterestingEntity implements Serializable
      * Constructs with the entity ID, degrees of separation, flags amd sample
      * records.
      *
-     * @param entityId      The entity ID for this instance.
+     * @param entityId The entity ID for this instance.
      * @param degrees The number of degrees of separation for this instance.
-     * @param flags         The {@link Collection} of flags for this instance.
+     * @param flags The {@link Collection} of flags for this instance.
      * @param sampleRecords The {@link Collection} of {@link SzSampleRecord}
      *                      instances describing the sample records for this
      *                      instance.
@@ -116,13 +115,13 @@ public class SzInterestingEntity implements Serializable
         this.entityId = entityId;
         this.degrees = degrees;
 
-        this.flags = (flags == null) ? new LinkedHashSet<>()
-                : new LinkedHashSet<>(flags);
-        this.flags.remove(null); // remove any null entries
+        this.flags = (flags == null)
+            ? new LinkedHashSet<>() : new LinkedHashSet<>(flags);
+        this.flags.remove(null);  // remove any null entries
 
-        this.sampleRecords = (sampleRecords == null) ? new LinkedList<>()
-                : new ArrayList<>(sampleRecords);
-        this.sampleRecords.remove(null); // remove any null entries
+        this.sampleRecords = (sampleRecords == null)
+            ? new LinkedList<>() : new ArrayList<>(sampleRecords);
+        this.sampleRecords.remove(null);  // remove any null entries
     }
 
     /**
@@ -170,7 +169,7 @@ public class SzInterestingEntity implements Serializable
      * Set}.
      *
      * @return The flags for the sample record as an <b>unmodifiable</b> {@link
-     *             Set}.
+     *         Set}.
      */
     public Set<String> getFlags()
     {
@@ -186,8 +185,7 @@ public class SzInterestingEntity implements Serializable
     public void setFlags(Collection<String> flags)
     {
         this.flags.clear();
-        if (flags != null)
-        {
+        if (flags != null) {
             this.flags.addAll(flags);
         }
     }
@@ -211,7 +209,7 @@ public class SzInterestingEntity implements Serializable
      * {@link List} of {@link SzSampleRecord}.
      *
      * @return The sample records for the interesting entity as an
-     *             <b>unmodifiable</b> {@link List} of {@link SzSampleRecord}.
+     *         <b>unmodifiable</b> {@link List} of {@link SzSampleRecord}.
      */
     public List<SzSampleRecord> getSampleRecords()
     {
@@ -244,43 +242,42 @@ public class SzInterestingEntity implements Serializable
     public void addSampleRecord(SzSampleRecord sampleRecord)
     {
         Objects.requireNonNull(sampleRecord,
-                "The specified sample record cannot be null");
+                               "The specified sample record cannot be null");
         this.sampleRecords.add(sampleRecord);
     }
 
     /**
      * Overridden to return <code>true</code> if and only if the specified
      * parameter is an instance of the same class with equivalent properties.
-     * 
+     *
      * @param o The object to compare with.
      * @return <code>true</code> if the specified parameter is an instance of
-     *                           the same class with equivalent properties,
-     *                           otherwise <code>false</code>.
+     *         the same class with equivalent
+     *         properties, otherwise <code>false</code>.
      */
     @Override
     public boolean equals(Object o)
     {
-        if (this == o) { return true; }
-        if (o == null || this.getClass() != o.getClass()) { return false; }
+        if (this == o) return true;
+        if (o == null || this.getClass() != o.getClass()) return false;
         SzInterestingEntity that = (SzInterestingEntity) o;
         return Objects.equals(this.getEntityId(), that.getEntityId())
-                && Objects.equals(this.getDegrees(), that.getDegrees())
-                && Objects.equals(this.getFlags(), that.getFlags())
-                && Objects.equals(this.getSampleRecords(),
-                        that.getSampleRecords());
+            && Objects.equals(this.getDegrees(), that.getDegrees())
+            && Objects.equals(this.getFlags(), that.getFlags())
+            && Objects.equals(this.getSampleRecords(), that.getSampleRecords());
     }
 
     /**
      * Overridden to return a hash code consistent with the {@link
      * #equals(Object)} implementation.
-     * 
+     *
      * @return The hash code for this instance.
      */
     @Override
     public int hashCode()
     {
         return Objects.hash(this.getEntityId(), this.getDegrees(),
-                this.getFlags(), this.getSampleRecords());
+                            this.getFlags(), this.getSampleRecords());
     }
 
     /**
@@ -299,23 +296,20 @@ public class SzInterestingEntity implements Serializable
      */
     public JsonObjectBuilder toJsonObjectBuilder(JsonObjectBuilder builder)
     {
-        if (builder == null)
-        {
+        if (builder == null) {
             builder = Json.createObjectBuilder();
         }
         JsonUtilities.add(builder, ENTITY_ID_KEY, this.getEntityId());
         JsonUtilities.add(builder, DEGREES_KEY, this.getDegrees());
 
         JsonArrayBuilder jab = Json.createArrayBuilder();
-        for (String flag : this.getFlags())
-        {
+        for (String flag : this.getFlags()) {
             JsonUtilities.add(jab, flag);
         }
         builder.add(FLAGS_KEY, jab);
 
         jab = Json.createArrayBuilder();
-        for (SzSampleRecord record : this.getSampleRecords())
-        {
+        for (SzSampleRecord record : this.getSampleRecords()) {
             jab.add(record.toJsonObjectBuilder());
         }
         builder.add(SAMPLE_RECORDS_KEY, jab);
@@ -342,7 +336,7 @@ public class SzInterestingEntity implements Serializable
      * the created {@link JsonObject}.
      *
      * @return The {@link JsonObject} that was created to describe the
-     *             serialized form of this instance.
+     *         serialized form of this instance.
      *
      * @see #toJsonObjectBuilder(JsonObjectBuilder)
      * @see #toJsonObjectBuilder()
@@ -386,7 +380,7 @@ public class SzInterestingEntity implements Serializable
      * @param jsonText The JSON text to parse.
      *
      * @return The created {@link SzInterestingEntity} instance, or
-     *             <code>null</code> if the specified text is <code>null</code>.
+     *         <code>null</code> if the specified text is <code>null</code>.
      *
      * @throws IllegalArgumentException If the specified text is not valid JSON
      *                                  or does not contain the required JSON
@@ -395,7 +389,7 @@ public class SzInterestingEntity implements Serializable
     public static SzInterestingEntity fromJson(String jsonText)
         throws IllegalArgumentException
     {
-        if (jsonText == null) { return null; }
+        if (jsonText == null) return null;
         return fromJson(JsonUtilities.parseJsonObject(jsonText));
     }
 
@@ -409,8 +403,8 @@ public class SzInterestingEntity implements Serializable
      * @param jsonObject The {@link JsonObject} describing the JSON to parse.
      *
      * @return The created {@link SzInterestingEntity} instance, or
-     *             <code>null</code> if the specified parameter is
-     *             <code>null</code>.
+     *         <code>null</code> if the specified parameter is
+     *         <code>null</code>.
      *
      * @throws IllegalArgumentException If the specified text is not valid JSON
      *                                  or does not contain the required JSON
@@ -420,8 +414,8 @@ public class SzInterestingEntity implements Serializable
     public static SzInterestingEntity fromJson(JsonObject jsonObject)
         throws IllegalArgumentException
     {
-        return fromJson(jsonObject, ENTITY_ID_KEY, DEGREES_KEY, FLAGS_KEY,
-                SAMPLE_RECORDS_KEY, false);
+        return fromJson(jsonObject, ENTITY_ID_KEY, DEGREES_KEY,
+                        FLAGS_KEY, SAMPLE_RECORDS_KEY, false);
     }
 
     /**
@@ -433,7 +427,7 @@ public class SzInterestingEntity implements Serializable
      * @param jsonText The JSON text to parse.
      *
      * @return The created {@link SzInterestingEntity} instance, or
-     *             <code>null</code> if the specified text is <code>null</code>.
+     *         <code>null</code> if the specified text is <code>null</code>.
      *
      * @throws IllegalArgumentException If the specified text is not valid JSON
      *                                  or does not contain the required JSON
@@ -442,7 +436,7 @@ public class SzInterestingEntity implements Serializable
     public static SzInterestingEntity fromRawJson(String jsonText)
         throws IllegalArgumentException
     {
-        if (jsonText == null) { return null; }
+        if (jsonText == null) return null;
         return fromRawJson(JsonUtilities.parseJsonObject(jsonText));
     }
 
@@ -455,8 +449,8 @@ public class SzInterestingEntity implements Serializable
      * @param jsonObject The {@link JsonObject} describing the JSON to parse.
      *
      * @return The created {@link SzInterestingEntity} instance, or
-     *             <code>null</code> if the specified parameter is
-     *             <code>null</code>.
+     *         <code>null</code> if the specified parameter is
+     *         <code>null</code>.
      *
      * @throws IllegalArgumentException If the specified text is not valid JSON
      *                                  or does not contain the required JSON
@@ -467,7 +461,7 @@ public class SzInterestingEntity implements Serializable
         throws IllegalArgumentException
     {
         return fromJson(jsonObject, RAW_ENTITY_ID_KEY, RAW_DEGREES_KEY,
-                RAW_FLAGS_KEY, RAW_SAMPLE_RECORDS_KEY, true);
+                        RAW_FLAGS_KEY, RAW_SAMPLE_RECORDS_KEY, true);
     }
 
     /**
@@ -477,22 +471,22 @@ public class SzInterestingEntity implements Serializable
      *
      * @param jsonObject The {@link JsonObject} describing the JSON to parse.
      *
-     * @param entityIdKey      The JSON property key for the entity ID property.
+     * @param entityIdKey The JSON property key for the entity ID property.
      *
-     * @param degreesKey       The JSON property key for the degrees property.
+     * @param degreesKey The JSON property key for the degrees property.
      *
-     * @param flagsKey         The JSON property key for the flags property.
+     * @param flagsKey The JSON property key for the flags property.
      *
      * @param sampleRecordsKey The JSON property key for the sample records
      *                         property.
      *
-     * @param rawJson          <code>true</code> if parsing raw Senzing INFO
-     *                         message JSON, <code>false</code> if parsing the
-     *                         serialized form from this class.
+     * @param rawJson <code>true</code> if parsing raw Senzing INFO message
+     *                JSON, <code>false</code> if parsing
+     *                the serialized form from this class.
      *
      * @return The created {@link SzInterestingEntity} instance, or
-     *             <code>null</code> if the specified parameter is
-     *             <code>null</code>.
+     *         <code>null</code> if the specified parameter is
+     *         <code>null</code>.
      *
      * @throws IllegalArgumentException If the specified text is not valid JSON
      *                                  or does not contain the required JSON
@@ -507,14 +501,14 @@ public class SzInterestingEntity implements Serializable
                                                 boolean rawJson)
         throws IllegalArgumentException
     {
-        if (jsonObject == null) { return null; }
+        if (jsonObject == null) return null;
         if (!jsonObject.containsKey(entityIdKey)
-                || !jsonObject.containsKey(degreesKey))
+            || !jsonObject.containsKey(degreesKey))
         {
             throw new IllegalArgumentException(
-                    "The specified JSON must contain the \"" + entityIdKey
-                            + "\" and \"" + degreesKey + "\" properties: "
-                            + JsonUtilities.toJsonText(jsonObject));
+                "The specified JSON must contain the \"" + entityIdKey
+                + "\" and \"" + degreesKey + "\" properties: "
+                + JsonUtilities.toJsonText(jsonObject));
         }
 
         Long entityId = JsonUtilities.getLong(jsonObject, entityIdKey);
@@ -526,15 +520,15 @@ public class SzInterestingEntity implements Serializable
 
         // absent sample records key treated as null, constructor normalizes to
         // empty
-        JsonArray arr = JsonUtilities.getJsonArray(jsonObject,
-                sampleRecordsKey);
+        JsonArray arr
+            = JsonUtilities.getJsonArray(jsonObject, sampleRecordsKey);
         List<SzSampleRecord> sampleRecords = null;
-        if (arr != null)
-        {
+        if (arr != null) {
             sampleRecords = new ArrayList<>(arr.size());
-            for (JsonObject obj : arr.getValuesAs(JsonObject.class))
-            {
-                sampleRecords.add(rawJson ? SzSampleRecord.fromRawJson(obj)
+            for (JsonObject obj : arr.getValuesAs(JsonObject.class)) {
+                sampleRecords.add(
+                    rawJson
+                        ? SzSampleRecord.fromRawJson(obj)
                         : SzSampleRecord.fromJson(obj));
             }
         }

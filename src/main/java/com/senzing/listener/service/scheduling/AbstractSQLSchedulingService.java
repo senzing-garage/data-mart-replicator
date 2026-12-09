@@ -6,13 +6,11 @@ import com.senzing.sql.DatabaseType;
 import com.senzing.sql.SQLUtilities;
 import com.senzing.text.TextUtilities;
 import com.senzing.sql.ConnectionProvider;
-
 import javax.json.JsonObject;
 import javax.naming.NameNotFoundException;
 import java.sql.*;
 import java.time.Instant;
 import java.util.*;
-
 import static com.senzing.listener.service.ServiceUtilities.getConfigBoolean;
 import static com.senzing.listener.service.ServiceUtilities.getConfigString;
 import static com.senzing.sql.SQLUtilities.close;
@@ -29,12 +27,12 @@ import static com.senzing.util.LoggingUtilities.*;
  * #CONNECTION_PROVIDER_KEY key} which is specified during initialization.
  */
 public abstract class AbstractSQLSchedulingService
-        extends AbstractSchedulingService
+    extends AbstractSchedulingService
 {
     /**
      * The {@link Calendar} to use for retrieving timestamps from the database.
      */
-    private static final Calendar UTC_CALENDAR 
+    private static final Calendar UTC_CALENDAR
         = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
 
     /**
@@ -133,21 +131,16 @@ public abstract class AbstractSQLSchedulingService
         try {
             Boolean clean = getConfigBoolean(config, CLEAN_DATABASE_KEY, FALSE);
 
-            String providerKey = getConfigString(
-                    config,
-                    CONNECTION_PROVIDER_KEY, true);
+            String providerKey = getConfigString(config,
+                                                 CONNECTION_PROVIDER_KEY, true);
 
             try {
                 this.connectionProvider
-                        = ConnectionProvider.REGISTRY
-                        .lookup(providerKey);
+                    = ConnectionProvider.REGISTRY.lookup(providerKey);
             } catch (NameNotFoundException e) {
-                throw new ServiceSetupException(
-                    "No ConnectionProvider was"
-                    + " registered to the name"
-                    + " specified by the \""
-                    + CONNECTION_PROVIDER_KEY
-                    + "\" initialization parameter: "
+                throw new ServiceSetupException("No ConnectionProvider was"
+                    + " registered to the name" + " specified by the \""
+                    + CONNECTION_PROVIDER_KEY + "\" initialization parameter: "
                     + providerKey);
             }
 
@@ -156,7 +149,6 @@ public abstract class AbstractSQLSchedulingService
 
             // ensure the schema exists
             this.ensureSchema(clean);
-
         } catch (SQLException e) {
             throw new ServiceSetupException(
                 "Failed to connect to database or initialize schema.", e);
@@ -201,7 +193,8 @@ public abstract class AbstractSQLSchedulingService
      *
      * @throws SQLException If a failure occurs.
      */
-    protected abstract void ensureSchema(boolean recreate) throws SQLException;
+    protected abstract void ensureSchema(boolean recreate)
+        throws SQLException;
 
     /**
      * Overridden to do nothing.
@@ -223,17 +216,16 @@ public abstract class AbstractSQLSchedulingService
     @Override
     protected Long countScheduledFollowUpTasks()
     {
-        Connection          conn = null;
-        PreparedStatement   ps = null;
-        ResultSet           rs = null;
+        Connection conn = null;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
         try {
             // get the connection
             conn = this.getConnection();
 
             // prepare the statement
-            ps = conn.prepareStatement(
-                "SELECT COUNT(*) "
-                + "from sz_follow_up_tasks");
+            ps = conn.prepareStatement("SELECT COUNT(*) "
+                                       + "from sz_follow_up_tasks");
 
             // execute the query
             rs = ps.executeQuery();
@@ -241,11 +233,9 @@ public abstract class AbstractSQLSchedulingService
             // read the result
             rs.next();
             return rs.getLong(1);
-            
         } catch (Exception e) {
             logWarning(e, "Failed to get follow-up task count");
             return null;
-
         } finally {
             SQLUtilities.close(rs);
             SQLUtilities.close(ps);
@@ -258,8 +248,8 @@ public abstract class AbstractSQLSchedulingService
      * persistent store.
      */
     @Override
-    protected synchronized void enqueueFollowUpTask(Task task) 
-        throws ServiceExecutionException 
+    protected synchronized void enqueueFollowUpTask(Task task)
+        throws ServiceExecutionException
     {
         Connection conn = null;
         boolean success = false;
@@ -278,12 +268,10 @@ public abstract class AbstractSQLSchedulingService
             // commit the connection
             conn.commit();
             success = true;
-
         } catch (SQLException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw new ServiceExecutionException("JDBC failure occurred", e);
-
         } finally {
             if (!success) {
                 rollback(conn);
@@ -301,7 +289,7 @@ public abstract class AbstractSQLSchedulingService
      * @param conn The {@link Connection} to use to connect to the database.
      * @param task The {@link Task} describing the row to update.
      * @return <code>true</code> if the row existed and was updated, otherwise
-     *                           <code>false</code>.
+     *         <code>false</code>.
      * @throws SQLException If a JDBC failure occurs.
      */
     protected boolean incrementFollowUpMultiplicity(
@@ -312,8 +300,7 @@ public abstract class AbstractSQLSchedulingService
         PreparedStatement ps = null;
         try {
             // prepare the statement
-            ps = conn.prepareStatement(
-                "UPDATE sz_follow_up_tasks "
+            ps = conn.prepareStatement("UPDATE sz_follow_up_tasks "
                 + "SET multiplicity "
                 + "= multiplicity + 1 "
                 + "WHERE signature = ? "
@@ -336,17 +323,13 @@ public abstract class AbstractSQLSchedulingService
             } else if (rowCount == 1) {
                 return true;
             } else {
-                logError(
-                    "MULTIPLE ROWS UPDATED "
-                    + "FOR FOLLOW-UP TASK: ",
-                    task);
-                throw new IllegalStateException(
-                    "Somehow updated multiple "
-                    + "rows when updating task "
-                    + "multiplicity.  task=[ "
-                    + task + " ]");
+                logError("MULTIPLE ROWS UPDATED " + "FOR FOLLOW-UP TASK: ",
+                         task);
+                throw new IllegalStateException("Somehow updated multiple "
+                                                + "rows when updating task "
+                                                + "multiplicity.  task=[ "
+                                                + task + " ]");
             }
-
         } finally {
             ps = close(ps);
         }
@@ -366,11 +349,10 @@ public abstract class AbstractSQLSchedulingService
     {
         PreparedStatement ps = null;
         try {
-            ps = conn.prepareStatement(
-                "INSERT INTO sz_follow_up_tasks ("
+            ps = conn.prepareStatement("INSERT INTO sz_follow_up_tasks ("
                 + "signature, allow_collapse_flag, "
                 + "json_text) VALUES (?, ?, ?)");
-            
+
             ps.setString(1, task.getSignature());
             ps.setInt(2, (task.isAllowingCollapse() ? 1 : 0));
             ps.setString(3, task.toJsonText());
@@ -378,9 +360,8 @@ public abstract class AbstractSQLSchedulingService
             int rowCount = ps.executeUpdate();
 
             if (rowCount != 1) {
-                throw new SQLException(
-                    "Unexpected row count on "
-                    + "insert: " + rowCount);
+                throw new SQLException("Unexpected row count on " + "insert: "
+                                       + rowCount);
             }
         } finally {
             ps = close(ps);
@@ -414,32 +395,30 @@ public abstract class AbstractSQLSchedulingService
             rs = ps.executeQuery();
 
             long now = System.currentTimeMillis();
-            long delayTime
-                = now - this.getFollowUpDelay();
-            long timeoutTime
-                = now - this.getFollowUpTimeout();
+            long delayTime = now - this.getFollowUpDelay();
+            long timeoutTime = now - this.getFollowUpTimeout();
 
             // CSOFF
             System.err.println();
-            System.err.println("-------------------------------------------------");
+            System.err.println(
+                "-------------------------------------------------");
             while (rs.next()) {
-                System.err.println(rs.getLong(1) + " / " + rs.getString(2) + " / " + rs.getInt(4) + " / "
-                        + rs.getString(5) + " / " + rs.getTimestamp(6, UTC_CALENDAR) + " / "
-                        + rs.getTimestamp(7, UTC_CALENDAR) + " vs " + (new Timestamp(delayTime)) + " / "
-                        + rs.getTimestamp(8, UTC_CALENDAR) + " vs " + (new Timestamp(timeoutTime)));
+                System.err.println(rs.getLong(1) + " / " + rs.getString(2)
+                                   + " / " + rs.getInt(4) + " / "
+                                   + rs.getString(5) + " / "
+                                   + rs.getTimestamp(6, UTC_CALENDAR) + " / "
+                                   + rs.getTimestamp(7, UTC_CALENDAR) + " vs "
+                                   + (new Timestamp(delayTime)) + " / "
+                                   + rs.getTimestamp(8, UTC_CALENDAR) + " vs "
+                                   + (new Timestamp(timeoutTime)));
             }
             // CSON
             rs = close(rs);
             ps = close(ps);
-
         } catch (SQLException e) {
-            System.err.println(
-                e.getMessage());
-            System.err.println(
-                formatStackTrace(
-                    e.getStackTrace()));
+            System.err.println(e.getMessage());
+            System.err.println(formatStackTrace(e.getStackTrace()));
             throw e;
-
         } finally {
             rs = close(rs);
             ps = close(ps);
@@ -460,7 +439,7 @@ public abstract class AbstractSQLSchedulingService
      */
     @Override
     protected synchronized List<ScheduledTask> dequeueFollowUpTasks(int count)
-        throws ServiceExecutionException 
+        throws ServiceExecutionException
     {
         Connection conn = null;
         boolean success = false;
@@ -487,14 +466,11 @@ public abstract class AbstractSQLSchedulingService
             // this.dumpFollowUpTable();
 
             // check if no rows were updated
-            if (leasedCount == 0) {
-                return new ArrayList<>(0);
-            }
+            if (leasedCount == 0) return new ArrayList<>(0);
 
             // now get the leased rows
             List<ScheduledTask> result
-                = this.getLeasedFollowUpTasks(
-                    conn, leaseId);
+                = this.getLeasedFollowUpTasks(conn, leaseId);
 
             // commit the transaction
             conn.commit();
@@ -502,12 +478,9 @@ public abstract class AbstractSQLSchedulingService
 
             // return the result list
             return result;
-
         } catch (SQLException e) {
             throw new ServiceExecutionException(
-                "Failed to dequeue follow-up "
-                + "task", e);
-
+                "Failed to dequeue follow-up " + "task", e);
         } finally {
             if (!success) {
                 try {
@@ -541,14 +514,12 @@ public abstract class AbstractSQLSchedulingService
             try {
                 // first release the lease on any task where the lease has
                 // expired
-                ps = conn.prepareStatement(
-                    "UPDATE sz_follow_up_tasks "
-                    + "SET lease_id = NULL, "
-                    + "expire_lease_at = NULL "
-                    + "WHERE lease_id IS NOT NULL "
-                    + "AND expire_lease_at < "
-                    + dbType
-                        .getTimestampBindingSQL());
+                ps = conn.prepareStatement("UPDATE sz_follow_up_tasks "
+                                           + "SET lease_id = NULL, "
+                                           + "expire_lease_at = NULL "
+                                           + "WHERE lease_id IS NOT NULL "
+                                           + "AND expire_lease_at < "
+                                           + dbType.getTimestampBindingSQL());
 
                 // don't be too aggressive on expiring leases
                 long now = System.currentTimeMillis();
@@ -558,7 +529,6 @@ public abstract class AbstractSQLSchedulingService
                 dbType.setTimestamp(ps, 1, expireTime);
 
                 return ps.executeUpdate();
-
             } finally {
                 ps = close(ps);
             }
@@ -569,14 +539,14 @@ public abstract class AbstractSQLSchedulingService
      * Marks the specified number of unleased follow-up tasks as leased with the
      * specified lease ID using the specified {@link Connection}.
      *
-     * @param conn    The {@link Connection} to use.
-     * @param limit   The upper-limit on the number of follow-up tasks to lease.
+     * @param conn The {@link Connection} to use.
+     * @param limit The upper-limit on the number of follow-up tasks to lease.
      * @param leaseId The lease ID to use for marking the tasks as leased.
      * @return The actual number of follow-up tasks that were leased.
      * @throws SQLException If a JDBC failure occurs.
      */
     protected int leaseFollowUpTasks(Connection conn, int limit, String leaseId)
-        throws SQLException 
+        throws SQLException
     {
         DatabaseType dbType = this.getDatabaseType();
 
@@ -584,20 +554,14 @@ public abstract class AbstractSQLSchedulingService
         try {
             // count the non-follow-up tasks
             int taskCount
-                = this.getPendingTaskCount()
-                + this.getPostponedTaskCount();
+                = this.getPendingTaskCount() + this.getPostponedTaskCount();
             if (taskCount == 0) {
-                logDebug(
-                    "FOLLOW-UP LEASE: Foregoing"
-                    + " full follow-up delay"
-                    + " since it appears there"
-                    + " are no other tasks to"
-                    + " handle.");
+                logDebug("FOLLOW-UP LEASE: Foregoing" + " full follow-up delay"
+                         + " since it appears there" + " are no other tasks to"
+                         + " handle.");
             }
             long followUpOffset
-                = (taskCount == 0)
-                ? 0L
-                : this.getFollowUpDelay();
+                = (taskCount == 0) ? 0L : this.getFollowUpDelay();
 
             // don't be too aggressive on expiring leases
             long now = System.currentTimeMillis();
@@ -607,16 +571,14 @@ public abstract class AbstractSQLSchedulingService
             Timestamp timeoutTime = new Timestamp(timeoutMillis);
 
             // now let's lease some new follow up tasks
-            ps = conn.prepareStatement(
-                "UPDATE sz_follow_up_tasks " 
-                + "SET lease_id = ?, " 
-                + "expire_lease_at = " + dbType.getTimestampBindingSQL() + " "
+            ps = conn.prepareStatement("UPDATE sz_follow_up_tasks "
+                + "SET lease_id = ?, " + "expire_lease_at = "
+                + dbType.getTimestampBindingSQL() + " "
                 + "WHERE task_id IN (SELECT task_id FROM sz_follow_up_tasks "
-                + "WHERE lease_id IS NULL AND expire_lease_at IS NULL " 
-                + "AND (modified_on < " + dbType.getTimestampBindingSQL() + " " 
-                + "OR created_on < " + dbType.getTimestampBindingSQL() + ") " 
-                + "ORDER BY created_on " 
-                + "LIMIT ?)");
+                + "WHERE lease_id IS NULL AND expire_lease_at IS NULL "
+                + "AND (modified_on < " + dbType.getTimestampBindingSQL() + " "
+                + "OR created_on < " + dbType.getTimestampBindingSQL() + ") "
+                + "ORDER BY created_on " + "LIMIT ?)");
 
             long leaseExpire = now + (2 * this.getFollowUpTimeout());
             Timestamp expireTime = new Timestamp(leaseExpire);
@@ -629,7 +591,6 @@ public abstract class AbstractSQLSchedulingService
 
             // execute the update and return the number of affected rows
             return ps.executeUpdate();
-
         } finally {
             ps = close(ps);
         }
@@ -640,10 +601,10 @@ public abstract class AbstractSQLSchedulingService
      * follow-up tasks in the database that are marked as leased with the
      * specified lease ID.
      *
-     * @param conn    The {@link Connection} to use.
+     * @param conn The {@link Connection} to use.
      * @param leaseId The lease ID of the follow-up tasks to retrieve.
      * @return The {@link List} of {@link ScheduledTask} instances describing
-     *             the leased follow-up tasks.
+     *         the leased follow-up tasks.
      * @throws SQLException If a JDBC failure occurs.
      */
     protected List<ScheduledTask> getLeasedFollowUpTasks(
@@ -655,8 +616,7 @@ public abstract class AbstractSQLSchedulingService
         ResultSet rs = null;
         try {
             // set the leased rows
-            ps = conn.prepareStatement(
-                "SELECT task_id, "
+            ps = conn.prepareStatement("SELECT task_id, "
                 + "expire_lease_at, "
                 + "multiplicity, json_text, "
                 + "created_on "
@@ -679,7 +639,7 @@ public abstract class AbstractSQLSchedulingService
                 long now = System.currentTimeMillis();
                 long elapsedSinceCreation = now - createdOn.getTime();
 
-                ScheduledTask task = new ScheduledTask(jsonText, 
+                ScheduledTask task = new ScheduledTask(jsonText,
                                                        followUpId,
                                                        multiplicity,
                                                        expTime.getTime(),
@@ -690,7 +650,6 @@ public abstract class AbstractSQLSchedulingService
 
             // return the result list
             return result;
-
         } finally {
             rs = close(rs);
             ps = close(ps);
@@ -718,7 +677,7 @@ public abstract class AbstractSQLSchedulingService
      * {@inheritDoc}
      */
     protected synchronized void renewFollowUpTasks(List<ScheduledTask> tasks)
-        throws ServiceExecutionException 
+        throws ServiceExecutionException
     {
         Connection conn = null;
         boolean success = false;
@@ -739,25 +698,21 @@ public abstract class AbstractSQLSchedulingService
             long leaseExpire = now + (2 * this.getFollowUpTimeout());
             Timestamp expireTime = new Timestamp(leaseExpire);
 
-            int updateCount
-                = this.updateLeaseExpiration(
-                    conn, expireTime, leaseIdSet);
+            int updateCount = this.updateLeaseExpiration(conn, expireTime,
+                                                         leaseIdSet);
 
             if (updateCount != tasks.size()) {
-                logWarning("WARNING: Renewed lease on " + updateCount 
-                    + " follow-up tasks when expected to update "
-                    + tasks.size() + " follow-up tasks: " + leaseIdSet);
+                logWarning("WARNING: Renewed lease on " + updateCount
+                           + " follow-up tasks when expected to update "
+                           + tasks.size() + " follow-up tasks: " + leaseIdSet);
             }
 
             // commit the change
             conn.commit();
             success = true;
-
         } catch (SQLException e) {
             throw new ServiceExecutionException(
-                "Failed to enqueue follow-up "
-                + "task", e);
-
+                "Failed to enqueue follow-up " + "task", e);
         } finally {
             if (!success) {
                 rollback(conn);
@@ -772,16 +727,16 @@ public abstract class AbstractSQLSchedulingService
      * specified
      * {@link Connection}.
      *
-     * @param conn       The {@link Connection} to use.
+     * @param conn The {@link Connection} to use.
      * @param expireTime The new expiration time as a {@link Timestamp}.
      * @param leaseIdSet The {@link Set} of {@link String} lease ID's.
      * @return The number of follow-up tasks updated.
      * @throws SQLException If a JDBC failure occurs.
      */
-    protected int updateLeaseExpiration(Connection  conn, 
-                                        Timestamp   expireTime, 
-                                        Set<String> leaseIdSet) 
-        throws SQLException 
+    protected int updateLeaseExpiration(Connection  conn,
+                                        Timestamp   expireTime,
+                                        Set<String> leaseIdSet)
+        throws SQLException
     {
         DatabaseType dbType = this.getDatabaseType();
 
@@ -790,11 +745,10 @@ public abstract class AbstractSQLSchedulingService
             int count = leaseIdSet.size();
 
             // build the SQL
-            StringBuilder sb = new StringBuilder("UPDATE sz_follow_up_tasks " 
-                    + "SET expire_lease_at = "
-                    + dbType.getTimestampBindingSQL() + " " 
-                    + "WHERE lease_id IN (");
-            
+            StringBuilder sb = new StringBuilder("UPDATE sz_follow_up_tasks "
+                + "SET expire_lease_at = " + dbType.getTimestampBindingSQL()
+                + " " + "WHERE lease_id IN (");
+
             String prefix = "";
             for (int index = 0; index < count; index++) {
                 sb.append(prefix).append("?");
@@ -816,7 +770,6 @@ public abstract class AbstractSQLSchedulingService
 
             // execute the update and return the row count
             return ps.executeUpdate();
-
         } finally {
             ps = close(ps);
         }
@@ -829,7 +782,7 @@ public abstract class AbstractSQLSchedulingService
      * {@inheritDoc}
      */
     protected synchronized void completeFollowUpTask(ScheduledTask task)
-        throws ServiceExecutionException 
+        throws ServiceExecutionException
     {
         Connection conn = null;
         boolean success = false;
@@ -840,19 +793,16 @@ public abstract class AbstractSQLSchedulingService
 
             if (!deleted) {
                 logWarning(
-                    "WARNING: Follow-up task "
-                    + "was already completed: ",
+                    "WARNING: Follow-up task " + "was already completed: ",
                     task);
             }
 
             // commit the transaction
             conn.commit();
             success = true;
-
         } catch (SQLException e) {
             throw new ServiceExecutionException(
                 "Failed to delete completed follow-up task", e);
-
         } finally {
             if (!success) {
                 rollback(conn);
@@ -869,18 +819,17 @@ public abstract class AbstractSQLSchedulingService
      * @param conn The {@link Connection} to use.
      * @param task The {@link ScheduledTask} describing the task to delete.
      * @return <code>true</code> if a follow-up was deleted and
-     *                           <code>false</code> if not (usually because it
-     *                           was already deleted).
+     *         <code>false</code> if not
+     *         (usually because it was already deleted).
      * @throws SQLException If a JDBC failure occurs.
      */
-    protected boolean deleteFollowUpTask(Connection conn, ScheduledTask task) 
-        throws SQLException 
+    protected boolean deleteFollowUpTask(Connection conn, ScheduledTask task)
+        throws SQLException
     {
         PreparedStatement ps = null;
         try {
-            ps = conn.prepareStatement(
-                "DELETE FROM sz_follow_up_tasks "
-                + "WHERE task_id = ?");
+            ps = conn.prepareStatement("DELETE FROM sz_follow_up_tasks "
+                                       + "WHERE task_id = ?");
 
             String followUpId = task.getFollowUpId();
             int index = followUpId.indexOf(":");
@@ -891,14 +840,12 @@ public abstract class AbstractSQLSchedulingService
             int rowCount = ps.executeUpdate();
 
             if (rowCount > 1) {
-                throw new SQLException(
-                    "Multiple follow-up rows "
-                    + "deleted when one was "
-                    + "expected: " + rowCount);
+                throw new SQLException("Multiple follow-up rows "
+                                       + "deleted when one was " + "expected: "
+                                       + rowCount);
             }
 
             return (rowCount == 1);
-
         } finally {
             ps = close(ps);
         }
@@ -909,7 +856,7 @@ public abstract class AbstractSQLSchedulingService
      * before being handled.
      *
      * @return The total number of follow-up tasks that were dequeued and
-     *             expired before being handled.
+     *         expired before being handled.
      */
     public long getTotalExpiredFollowUpTaskCount()
     {

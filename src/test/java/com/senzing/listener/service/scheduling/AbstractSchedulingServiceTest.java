@@ -1,29 +1,26 @@
 package com.senzing.listener.service.scheduling;
 
 import com.senzing.listener.service.exception.ServiceExecutionException;
-import com.senzing.listener.service.exception.ServiceSetupException;
-import com.senzing.listener.service.locking.ResourceKey;
+import com.senzing.listener.service.locking.ProcessScopeLockingService;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import uk.org.webcompere.systemstubs.stream.SystemErr;
-
 import javax.json.Json;
 import javax.json.JsonObject;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Comprehensive unit tests for {@link AbstractSchedulingService}.
- * Uses {@link MockSchedulingService} to test abstract class functionality.
- * Tests with System Stubs use SAME_THREAD execution.
+ * Uses {@link MockSchedulingService} to test abstract class
+ * functionality. Tests with System Stubs use SAME_THREAD execution.
  */
 @Execution(ExecutionMode.SAME_THREAD)
-class AbstractSchedulingServiceTest {
-
+class AbstractSchedulingServiceTest
+{
     // ========================================================================
     // Helper Methods
     // ========================================================================
@@ -33,9 +30,12 @@ class AbstractSchedulingServiceTest {
      * After init(), the background thread may transition from READY to ACTIVE
      * before this assertion runs, so both states are valid.
      */
-    private void assertInitializedState(MockSchedulingService service) {
+    private void assertInitializedState(MockSchedulingService service)
+    {
         SchedulingService.State state = service.getState();
-        assertTrue(state == SchedulingService.State.READY || state == SchedulingService.State.ACTIVE,
+        assertTrue(
+            state == SchedulingService.State.READY
+            || state == SchedulingService.State.ACTIVE,
             "State should be READY or ACTIVE after init, but was: " + state);
     }
 
@@ -46,27 +46,33 @@ class AbstractSchedulingServiceTest {
     /**
      * Simple handler that always succeeds.
      */
-    private static class SuccessTaskHandler implements TaskHandler {
+    private static class SuccessTaskHandler implements TaskHandler
+    {
         private final AtomicInteger handledCount = new AtomicInteger(0);
-        private final List<String> handledActions = new CopyOnWriteArrayList<>();
+        private final List<String> handledActions
+            = new CopyOnWriteArrayList<>();
 
         @Override
-        public Boolean waitUntilReady(long timeoutMillis) {
+        public Boolean waitUntilReady(long timeoutMillis)
+        {
             return Boolean.TRUE;
         }
 
         @Override
         public void handleTask(String action, Map<String, Object> parameters,
-                             int multiplicity, Scheduler followUpScheduler) {
+                             int multiplicity, Scheduler followUpScheduler)
+        {
             handledCount.incrementAndGet();
             handledActions.add(action);
         }
 
-        public int getHandledCount() {
+        public int getHandledCount()
+        {
             return handledCount.get();
         }
 
-        public List<String> getHandledActions() {
+        public List<String> getHandledActions()
+        {
             return new ArrayList<>(handledActions);
         }
     }
@@ -74,24 +80,29 @@ class AbstractSchedulingServiceTest {
     /**
      * Handler that fails on specific actions.
      */
-    private static class FailingTaskHandler implements TaskHandler {
+    private static class FailingTaskHandler implements TaskHandler
+    {
         private final Set<String> actionsToFail;
 
-        public FailingTaskHandler(String... actionsToFail) {
+        public FailingTaskHandler(String... actionsToFail)
+        {
             this.actionsToFail = new HashSet<>(Arrays.asList(actionsToFail));
         }
 
         @Override
-        public Boolean waitUntilReady(long timeoutMillis) {
+        public Boolean waitUntilReady(long timeoutMillis)
+        {
             return Boolean.TRUE;
         }
 
         @Override
         public void handleTask(String action, Map<String, Object> parameters,
                              int multiplicity, Scheduler followUpScheduler)
-            throws ServiceExecutionException {
+            throws ServiceExecutionException
+        {
             if (actionsToFail.contains(action)) {
-                throw new ServiceExecutionException("Simulated failure for action: " + action);
+                throw new ServiceExecutionException(
+                    "Simulated failure for action: " + action);
             }
         }
     }
@@ -99,16 +110,19 @@ class AbstractSchedulingServiceTest {
     /**
      * Handler that throws for unknown actions.
      */
-    private static class UnknownActionHandler implements TaskHandler {
+    private static class UnknownActionHandler implements TaskHandler
+    {
         @Override
-        public Boolean waitUntilReady(long timeoutMillis) {
+        public Boolean waitUntilReady(long timeoutMillis)
+        {
             return Boolean.TRUE;
         }
 
         @Override
         public void handleTask(String action, Map<String, Object> parameters,
                              int multiplicity, Scheduler followUpScheduler)
-            throws ServiceExecutionException {
+            throws ServiceExecutionException
+        {
             throw new ServiceExecutionException("Unknown action: " + action);
         }
     }
@@ -118,7 +132,9 @@ class AbstractSchedulingServiceTest {
     // ========================================================================
 
     @Test
-    void testInitWithNullConfig() throws Exception {
+    void testInitWithNullConfig()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
@@ -129,7 +145,9 @@ class AbstractSchedulingServiceTest {
     }
 
     @Test
-    void testInitWithEmptyConfig() throws Exception {
+    void testInitWithEmptyConfig()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
@@ -142,13 +160,16 @@ class AbstractSchedulingServiceTest {
     }
 
     @Test
-    void testInitWithConcurrencyConfig() throws Exception {
+    void testInitWithConcurrencyConfig()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
-        JsonObject config = Json.createObjectBuilder()
-            .add(AbstractSchedulingService.CONCURRENCY_KEY, 4)
-            .build();
+        JsonObject config
+            = Json.createObjectBuilder()
+                  .add(AbstractSchedulingService.CONCURRENCY_KEY, 4)
+                  .build();
 
         service.init(config, handler);
         assertInitializedState(service);
@@ -157,17 +178,20 @@ class AbstractSchedulingServiceTest {
     }
 
     @Test
-    void testInitWithAllTimeoutConfigs() throws Exception {
+    void testInitWithAllTimeoutConfigs()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
-        JsonObject config = Json.createObjectBuilder()
-            .add(AbstractSchedulingService.POSTPONED_TIMEOUT_KEY, 100)
-            .add(AbstractSchedulingService.STANDARD_TIMEOUT_KEY, 200)
-            .add(AbstractSchedulingService.FOLLOW_UP_DELAY_KEY, 50)
-            .add(AbstractSchedulingService.FOLLOW_UP_TIMEOUT_KEY, 5000)
-            .add(AbstractSchedulingService.FOLLOW_UP_FETCH_KEY, 10)
-            .build();
+        JsonObject config
+            = Json.createObjectBuilder()
+                  .add(AbstractSchedulingService.POSTPONED_TIMEOUT_KEY, 100)
+                  .add(AbstractSchedulingService.STANDARD_TIMEOUT_KEY, 200)
+                  .add(AbstractSchedulingService.FOLLOW_UP_DELAY_KEY, 50)
+                  .add(AbstractSchedulingService.FOLLOW_UP_TIMEOUT_KEY, 5000)
+                  .add(AbstractSchedulingService.FOLLOW_UP_FETCH_KEY, 10)
+                  .build();
 
         service.init(config, handler);
         assertInitializedState(service);
@@ -176,21 +200,26 @@ class AbstractSchedulingServiceTest {
     }
 
     @Test
-    void testInitWithNullTaskHandlerThrows() {
+    void testInitWithNullTaskHandlerThrows()
+    {
         MockSchedulingService service = new MockSchedulingService();
 
-        assertThrows(NullPointerException.class, () -> service.init(null, null));
+        assertThrows(NullPointerException.class,
+                     () -> service.init(null, null));
     }
 
     @Test
-    void testInitWhenAlreadyInitializedThrows() throws Exception {
+    void testInitWhenAlreadyInitializedThrows()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
         service.init(null, handler);
 
         // Try to init again
-        assertThrows(IllegalStateException.class, () -> service.init(null, handler));
+        assertThrows(IllegalStateException.class,
+                     () -> service.init(null, handler));
 
         service.destroy();
     }
@@ -200,13 +229,16 @@ class AbstractSchedulingServiceTest {
     // ========================================================================
 
     @Test
-    void testInitialState() {
+    void testInitialState()
+    {
         MockSchedulingService service = new MockSchedulingService();
         assertEquals(SchedulingService.State.UNINITIALIZED, service.getState());
     }
 
     @Test
-    void testStateTransitionAfterInit() throws Exception {
+    void testStateTransitionAfterInit()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
@@ -220,7 +252,9 @@ class AbstractSchedulingServiceTest {
     }
 
     @Test
-    void testStateTransitionAfterDestroy() throws Exception {
+    void testStateTransitionAfterDestroy()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
@@ -233,7 +267,9 @@ class AbstractSchedulingServiceTest {
     }
 
     @Test
-    void testDestroyIsIdempotent() throws Exception {
+    void testDestroyIsIdempotent()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
@@ -242,7 +278,7 @@ class AbstractSchedulingServiceTest {
 
         SchedulingService.State firstState = service.getState();
 
-        service.destroy(); // Second destroy
+        service.destroy();  // Second destroy
 
         assertEquals(firstState, service.getState());
     }
@@ -252,7 +288,9 @@ class AbstractSchedulingServiceTest {
     // ========================================================================
 
     @Test
-    void testScheduleAndHandleSingleTask() throws Exception {
+    void testScheduleAndHandleSingleTask()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
@@ -261,8 +299,8 @@ class AbstractSchedulingServiceTest {
         Scheduler scheduler = service.createScheduler(false);
 
         scheduler.createTaskBuilder("TEST_ACTION")
-            .parameter("key", "value")
-            .schedule(true);
+                 .parameter("key", "value")
+                 .schedule(true);
 
         int count = scheduler.commit();
         assertEquals(1, count);
@@ -278,21 +316,30 @@ class AbstractSchedulingServiceTest {
     }
 
     @Test
-    void testScheduleMultipleTasks() throws Exception {
+    void testScheduleMultipleTasks()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
-        JsonObject config = Json.createObjectBuilder()
-            .add(AbstractSchedulingService.CONCURRENCY_KEY, 2)
-            .build();
+        JsonObject config
+            = Json.createObjectBuilder()
+                  .add(AbstractSchedulingService.CONCURRENCY_KEY, 2)
+                  .build();
 
         service.init(config, handler);
 
         Scheduler scheduler = service.createScheduler(false);
 
-        scheduler.createTaskBuilder("ACTION1").parameter("id", 1).schedule(true);
-        scheduler.createTaskBuilder("ACTION2").parameter("id", 2).schedule(true);
-        scheduler.createTaskBuilder("ACTION3").parameter("id", 3).schedule(true);
+        scheduler.createTaskBuilder("ACTION1")
+                 .parameter("id", 1)
+                 .schedule(true);
+        scheduler.createTaskBuilder("ACTION2")
+                 .parameter("id", 2)
+                 .schedule(true);
+        scheduler.createTaskBuilder("ACTION3")
+                 .parameter("id", 3)
+                 .schedule(true);
 
         scheduler.commit();
 
@@ -305,7 +352,9 @@ class AbstractSchedulingServiceTest {
     }
 
     @Test
-    void testTaskCollapsing() throws Exception {
+    void testTaskCollapsing()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
@@ -314,11 +363,21 @@ class AbstractSchedulingServiceTest {
         Scheduler scheduler = service.createScheduler(false);
 
         // Schedule 5 identical tasks that allow collapse
-        scheduler.createTaskBuilder("ACTION").parameter("key", "val").schedule(true);
-        scheduler.createTaskBuilder("ACTION").parameter("key", "val").schedule(true);
-        scheduler.createTaskBuilder("ACTION").parameter("key", "val").schedule(true);
-        scheduler.createTaskBuilder("ACTION").parameter("key", "val").schedule(true);
-        scheduler.createTaskBuilder("ACTION").parameter("key", "val").schedule(true);
+        scheduler.createTaskBuilder("ACTION")
+                 .parameter("key", "val")
+                 .schedule(true);
+        scheduler.createTaskBuilder("ACTION")
+                 .parameter("key", "val")
+                 .schedule(true);
+        scheduler.createTaskBuilder("ACTION")
+                 .parameter("key", "val")
+                 .schedule(true);
+        scheduler.createTaskBuilder("ACTION")
+                 .parameter("key", "val")
+                 .schedule(true);
+        scheduler.createTaskBuilder("ACTION")
+                 .parameter("key", "val")
+                 .schedule(true);
 
         scheduler.commit();
 
@@ -327,14 +386,18 @@ class AbstractSchedulingServiceTest {
 
         // Should handle fewer than 5 times due to collapse, but at least once
         int handledCount = handler.getHandledCount();
-        assertTrue(handledCount > 0 && handledCount < 5,
-            "Expected collapsing to result in 1-4 handler calls, got: " + handledCount);
+        assertTrue(
+            handledCount > 0 && handledCount < 5,
+            "Expected collapsing to result in 1-4 handler calls, got: "
+            + handledCount);
 
         service.destroy();
     }
 
     @Test
-    void testTasksWithoutCollapseAllHandled() throws Exception {
+    void testTasksWithoutCollapseAllHandled()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
@@ -343,9 +406,15 @@ class AbstractSchedulingServiceTest {
         Scheduler scheduler = service.createScheduler(false);
 
         // Schedule identical tasks that don't allow collapse
-        scheduler.createTaskBuilder("ACTION").parameter("key", "val").schedule(false);
-        scheduler.createTaskBuilder("ACTION").parameter("key", "val").schedule(false);
-        scheduler.createTaskBuilder("ACTION").parameter("key", "val").schedule(false);
+        scheduler.createTaskBuilder("ACTION")
+                 .parameter("key", "val")
+                 .schedule(false);
+        scheduler.createTaskBuilder("ACTION")
+                 .parameter("key", "val")
+                 .schedule(false);
+        scheduler.createTaskBuilder("ACTION")
+                 .parameter("key", "val")
+                 .schedule(false);
 
         scheduler.commit();
 
@@ -359,14 +428,17 @@ class AbstractSchedulingServiceTest {
     }
 
     @Test
-    void testFollowUpTasks() throws Exception {
+    void testFollowUpTasks()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
-        JsonObject config = Json.createObjectBuilder()
-            .add(AbstractSchedulingService.FOLLOW_UP_DELAY_KEY, 50)
-            .add(AbstractSchedulingService.FOLLOW_UP_TIMEOUT_KEY, 100)
-            .build();
+        JsonObject config
+            = Json.createObjectBuilder()
+                  .add(AbstractSchedulingService.FOLLOW_UP_DELAY_KEY, 50)
+                  .add(AbstractSchedulingService.FOLLOW_UP_TIMEOUT_KEY, 100)
+                  .build();
 
         service.init(config, handler);
 
@@ -374,8 +446,8 @@ class AbstractSchedulingServiceTest {
         Scheduler scheduler = service.createScheduler(true);
 
         scheduler.createTaskBuilder("FOLLOW_UP_ACTION")
-            .parameter("followUp", true)
-            .schedule(true);
+                 .parameter("followUp", true)
+                 .schedule(true);
 
         scheduler.commit();
 
@@ -384,7 +456,7 @@ class AbstractSchedulingServiceTest {
 
         // Follow-up tasks should eventually be handled
         // Note: May be 0 if mock's dequeueFollowUpTasks isn't being called
-        assertTrue(handler.getHandledCount() >= 0); // Just verify no crash
+        assertTrue(handler.getHandledCount() >= 0);  // Just verify no crash
 
         service.destroy();
     }
@@ -394,7 +466,9 @@ class AbstractSchedulingServiceTest {
     // ========================================================================
 
     @Test
-    void testTaskWithResourceLocking() throws Exception {
+    void testTaskWithResourceLocking()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
@@ -403,10 +477,10 @@ class AbstractSchedulingServiceTest {
         Scheduler scheduler = service.createScheduler(false);
 
         scheduler.createTaskBuilder("ACTION")
-            .resource("ENTITY", "123")
-            .resource("RECORD", "DS1", "R001")
-            .parameter("test", "value")
-            .schedule(true);
+                 .resource("ENTITY", "123")
+                 .resource("RECORD", "DS1", "R001")
+                 .parameter("test", "value")
+                 .schedule(true);
 
         scheduler.commit();
 
@@ -419,13 +493,16 @@ class AbstractSchedulingServiceTest {
     }
 
     @Test
-    void testConcurrentTasksWithDifferentResources() throws Exception {
+    void testConcurrentTasksWithDifferentResources()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
-        JsonObject config = Json.createObjectBuilder()
-            .add(AbstractSchedulingService.CONCURRENCY_KEY, 4)
-            .build();
+        JsonObject config
+            = Json.createObjectBuilder()
+                  .add(AbstractSchedulingService.CONCURRENCY_KEY, 4)
+                  .build();
 
         service.init(config, handler);
 
@@ -434,9 +511,9 @@ class AbstractSchedulingServiceTest {
         // Schedule tasks with different resources (can run concurrently)
         for (int i = 0; i < 5; i++) {
             scheduler.createTaskBuilder("ACTION_" + i)
-                .resource("ENTITY", String.valueOf(i))
-                .parameter("id", i)
-                .schedule(true);
+                     .resource("ENTITY", String.valueOf(i))
+                     .parameter("id", i)
+                     .schedule(true);
         }
 
         scheduler.commit();
@@ -454,7 +531,9 @@ class AbstractSchedulingServiceTest {
     // ========================================================================
 
     @Test
-    void testTaskHandlerFailure() throws Exception {
+    void testTaskHandlerFailure()
+        throws Exception
+    {
         SystemErr systemErr = new SystemErr();
         systemErr.execute(() -> {
             FailingTaskHandler handler = new FailingTaskHandler("FAIL_ACTION");
@@ -465,8 +544,8 @@ class AbstractSchedulingServiceTest {
             Scheduler scheduler = service.createScheduler(false);
 
             scheduler.createTaskBuilder("FAIL_ACTION")
-                .parameter("test", "value")
-                .schedule(true);
+                     .parameter("test", "value")
+                     .schedule(true);
 
             scheduler.commit();
 
@@ -481,7 +560,9 @@ class AbstractSchedulingServiceTest {
     }
 
     @Test
-    void testUnknownActionHandling() throws Exception {
+    void testUnknownActionHandling()
+        throws Exception
+    {
         SystemErr systemErr = new SystemErr();
         systemErr.execute(() -> {
             UnknownActionHandler handler = new UnknownActionHandler();
@@ -492,8 +573,8 @@ class AbstractSchedulingServiceTest {
             Scheduler scheduler = service.createScheduler(false);
 
             scheduler.createTaskBuilder("UNKNOWN_ACTION")
-                .parameter("test", "value")
-                .schedule(true);
+                     .parameter("test", "value")
+                     .schedule(true);
 
             scheduler.commit();
 
@@ -505,15 +586,18 @@ class AbstractSchedulingServiceTest {
     }
 
     @Test
-    void testInitWithInvalidConcurrencyThrows() throws Exception {
+    void testInitWithInvalidConcurrencyThrows()
+        throws Exception
+    {
         SystemErr systemErr = new SystemErr();
         systemErr.execute(() -> {
             SuccessTaskHandler handler = new SuccessTaskHandler();
             MockSchedulingService service = new MockSchedulingService();
 
-            JsonObject config = Json.createObjectBuilder()
-                .add(AbstractSchedulingService.CONCURRENCY_KEY, -1)
-                .build();
+            JsonObject config
+                = Json.createObjectBuilder()
+                      .add(AbstractSchedulingService.CONCURRENCY_KEY, -1)
+                      .build();
 
             // May throw RuntimeException wrapping ServiceSetupException
             assertThrows(Exception.class, () -> service.init(config, handler));
@@ -521,7 +605,9 @@ class AbstractSchedulingServiceTest {
     }
 
     @Test
-    void testInitWithInvalidTimeoutThrows() throws Exception {
+    void testInitWithInvalidTimeoutThrows()
+        throws Exception
+    {
         SystemErr systemErr = new SystemErr();
         systemErr.execute(() -> {
             SuccessTaskHandler handler = new SuccessTaskHandler();
@@ -542,23 +628,30 @@ class AbstractSchedulingServiceTest {
     // ========================================================================
 
     @Test
-    void testGetStatistics() throws Exception {
+    void testGetStatistics()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
         service.init(null, handler);
 
-        Map<SchedulingService.Statistic, Number> stats = service.getStatistics();
+        Map<SchedulingService.Statistic, Number> stats
+            = service.getStatistics();
 
         assertNotNull(stats);
-        assertTrue(stats.containsKey(AbstractSchedulingService.Stat.concurrency));
-        assertTrue(stats.containsKey(AbstractSchedulingService.Stat.standardTimeout));
+        assertTrue(
+            stats.containsKey(AbstractSchedulingService.Stat.concurrency));
+        assertTrue(
+            stats.containsKey(AbstractSchedulingService.Stat.standardTimeout));
 
         service.destroy();
     }
 
     @Test
-    void testStatisticsAfterHandlingTasks() throws Exception {
+    void testStatisticsAfterHandlingTasks()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
@@ -574,10 +667,13 @@ class AbstractSchedulingServiceTest {
         // Wait for tasks
         Thread.sleep(300);
 
-        Map<SchedulingService.Statistic, Number> stats = service.getStatistics();
+        Map<SchedulingService.Statistic, Number> stats
+            = service.getStatistics();
 
         // Check for task-related statistics
-        assertTrue(stats.containsKey(AbstractSchedulingService.Stat.taskCompleteCount));
+        assertTrue(
+            stats.containsKey(
+                AbstractSchedulingService.Stat.taskCompleteCount));
 
         service.destroy();
     }
@@ -587,37 +683,42 @@ class AbstractSchedulingServiceTest {
     // ========================================================================
 
     @Test
-    void testCreateSchedulerForPrimaryTasks() throws Exception {
+    void testCreateSchedulerForPrimaryTasks()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
         service.init(null, handler);
 
-        Scheduler scheduler = service.createScheduler(false); // false = primary tasks
+        Scheduler scheduler = service.createScheduler(false);  // false = primary tasks
 
         assertNotNull(scheduler);
-        assertNotNull(scheduler.getTaskGroup()); // Primary tasks have a TaskGroup
+        assertNotNull(scheduler.getTaskGroup());  // Primary tasks have a TaskGroup
 
         service.destroy();
     }
 
     @Test
-    void testCreateSchedulerForFollowUpTasks() throws Exception {
+    void testCreateSchedulerForFollowUpTasks()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
         service.init(null, handler);
 
-        Scheduler scheduler = service.createScheduler(true); // true = follow-up tasks
+        Scheduler scheduler = service.createScheduler(true);  // true = follow-up tasks
 
         assertNotNull(scheduler);
-        assertNull(scheduler.getTaskGroup()); // Follow-up tasks have no TaskGroup
+        assertNull(scheduler.getTaskGroup());  // Follow-up tasks have no TaskGroup
 
         service.destroy();
     }
 
     @Test
-    void testCreateSchedulerBeforeInit() {
+    void testCreateSchedulerBeforeInit()
+    {
         MockSchedulingService service = new MockSchedulingService();
 
         // createScheduler may allow creation before init, but commit will fail
@@ -636,7 +737,9 @@ class AbstractSchedulingServiceTest {
     // ========================================================================
 
     @Test
-    void testTaskGroupCompletionWithAllSuccess() throws Exception {
+    void testTaskGroupCompletionWithAllSuccess()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
@@ -661,7 +764,9 @@ class AbstractSchedulingServiceTest {
     }
 
     @Test
-    void testTaskGroupCompletionWithFailure() throws Exception {
+    void testTaskGroupCompletionWithFailure()
+        throws Exception
+    {
         SystemErr systemErr = new SystemErr();
         systemErr.execute(() -> {
             FailingTaskHandler handler = new FailingTaskHandler("FAIL");
@@ -688,7 +793,9 @@ class AbstractSchedulingServiceTest {
     }
 
     @Test
-    void testFastFailAbortsPendingTasks() throws Exception {
+    void testFastFailAbortsPendingTasks()
+        throws Exception
+    {
         SystemErr systemErr = new SystemErr();
         systemErr.execute(() -> {
             FailingTaskHandler handler = new FailingTaskHandler("FAIL");
@@ -721,13 +828,16 @@ class AbstractSchedulingServiceTest {
     // ========================================================================
 
     @Test
-    void testGetConcurrencyFromConfig() throws Exception {
+    void testGetConcurrencyFromConfig()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
-        JsonObject config = Json.createObjectBuilder()
-            .add(AbstractSchedulingService.CONCURRENCY_KEY, 8)
-            .build();
+        JsonObject config
+            = Json.createObjectBuilder()
+                  .add(AbstractSchedulingService.CONCURRENCY_KEY, 8)
+                  .build();
 
         service.init(config, handler);
 
@@ -737,15 +847,18 @@ class AbstractSchedulingServiceTest {
     }
 
     @Test
-    void testInvalidConcurrencyValueThrows() throws Exception {
+    void testInvalidConcurrencyValueThrows()
+        throws Exception
+    {
         SystemErr systemErr = new SystemErr();
         systemErr.execute(() -> {
             SuccessTaskHandler handler = new SuccessTaskHandler();
             MockSchedulingService service = new MockSchedulingService();
 
-            JsonObject config = Json.createObjectBuilder()
-                .add(AbstractSchedulingService.CONCURRENCY_KEY, 0)
-                .build();
+            JsonObject config
+                = Json.createObjectBuilder()
+                      .add(AbstractSchedulingService.CONCURRENCY_KEY, 0)
+                      .build();
 
             // May throw RuntimeException wrapping ServiceSetupException
             assertThrows(Exception.class, () -> service.init(config, handler));
@@ -757,7 +870,9 @@ class AbstractSchedulingServiceTest {
     // ========================================================================
 
     @Test
-    void testDestroyWithoutInit() throws Exception {
+    void testDestroyWithoutInit()
+        throws Exception
+    {
         SystemErr systemErr = new SystemErr();
         systemErr.execute(() -> {
             MockSchedulingService service = new MockSchedulingService();
@@ -772,8 +887,9 @@ class AbstractSchedulingServiceTest {
 
             // State transitions to DESTROYING or DESTROYED
             SchedulingService.State state = service.getState();
-            assertTrue(state == SchedulingService.State.DESTROYING ||
-                      state == SchedulingService.State.DESTROYED,
+            assertTrue(
+                state == SchedulingService.State.DESTROYING
+                || state == SchedulingService.State.DESTROYED,
                 "State should be DESTROYING or DESTROYED, but was: " + state);
         });
     }
@@ -783,7 +899,9 @@ class AbstractSchedulingServiceTest {
     // ========================================================================
 
     @Test
-    void testMixedSuccessAndFailureTasks() throws Exception {
+    void testMixedSuccessAndFailureTasks()
+        throws Exception
+    {
         SystemErr systemErr = new SystemErr();
         systemErr.execute(() -> {
             FailingTaskHandler handler = new FailingTaskHandler("FAIL_THIS");
@@ -793,7 +911,7 @@ class AbstractSchedulingServiceTest {
 
             Scheduler scheduler = service.createScheduler(false);
             TaskGroup group = scheduler.getTaskGroup();
-            group.setFastFail(false); // Handle all tasks
+            group.setFastFail(false);  // Handle all tasks
 
             scheduler.createTaskBuilder("SUCCESS1").schedule(true);
             scheduler.createTaskBuilder("FAIL_THIS").schedule(true);
@@ -813,12 +931,18 @@ class AbstractSchedulingServiceTest {
     }
 
     @Test
-    void testAbstractSchedulingServiceStatGetUnits() {
+    void testAbstractSchedulingServiceStatGetUnits()
+    {
         // Test getUnits() on AbstractSchedulingService.Stat enum
-        assertEquals("threads", AbstractSchedulingService.Stat.concurrency.getUnits());
-        assertEquals("ms", AbstractSchedulingService.Stat.standardTimeout.getUnits());
-        assertEquals("ms", AbstractSchedulingService.Stat.postponedTimeout.getUnits());
-        assertEquals("tasks", AbstractSchedulingService.Stat.taskCompleteCount.getUnits());
+        assertEquals("threads",
+                     AbstractSchedulingService.Stat.concurrency.getUnits());
+        assertEquals("ms",
+                     AbstractSchedulingService.Stat.standardTimeout.getUnits());
+        assertEquals(
+            "ms", AbstractSchedulingService.Stat.postponedTimeout.getUnits());
+        assertEquals(
+            "tasks",
+            AbstractSchedulingService.Stat.taskCompleteCount.getUnits());
     }
 
     // ========================================================================
@@ -826,14 +950,17 @@ class AbstractSchedulingServiceTest {
     // ========================================================================
 
     @Test
-    void testTasksWithOverlappingResourcesArePostponed() throws Exception {
+    void testTasksWithOverlappingResourcesArePostponed()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
-        JsonObject config = Json.createObjectBuilder()
-            .add(AbstractSchedulingService.CONCURRENCY_KEY, 1) // Single thread to force serialization
-            .add(AbstractSchedulingService.POSTPONED_TIMEOUT_KEY, 100)
-            .build();
+        JsonObject config
+            = Json.createObjectBuilder()
+                  .add(AbstractSchedulingService.CONCURRENCY_KEY, 1)  // Single thread to force serialization
+                  .add(AbstractSchedulingService.POSTPONED_TIMEOUT_KEY, 100)
+                  .build();
 
         service.init(config, handler);
 
@@ -841,14 +968,14 @@ class AbstractSchedulingServiceTest {
 
         // Schedule multiple tasks with the same resource
         scheduler.createTaskBuilder("ACTION1")
-            .resource("ENTITY", "100")
-            .parameter("id", 1)
-            .schedule(true);
+                 .resource("ENTITY", "100")
+                 .parameter("id", 1)
+                 .schedule(true);
 
         scheduler.createTaskBuilder("ACTION2")
-            .resource("ENTITY", "100") // Same resource - will be postponed
-            .parameter("id", 2)
-            .schedule(true);
+                 .resource("ENTITY", "100")  // Same resource - will be postponed
+                 .parameter("id", 2)
+                 .schedule(true);
 
         scheduler.commit();
 
@@ -856,20 +983,24 @@ class AbstractSchedulingServiceTest {
         Thread.sleep(500);
 
         // Both should eventually be handled
-        assertTrue(handler.getHandledCount() >= 2 || handler.getHandledCount() == 1,
+        assertTrue(
+            handler.getHandledCount() >= 2 || handler.getHandledCount() == 1,
             "Tasks should be handled sequentially");
 
         service.destroy();
     }
 
     @Test
-    void testTasksWithNoResourcesExecuteConcurrently() throws Exception {
+    void testTasksWithNoResourcesExecuteConcurrently()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
-        JsonObject config = Json.createObjectBuilder()
-            .add(AbstractSchedulingService.CONCURRENCY_KEY, 4)
-            .build();
+        JsonObject config
+            = Json.createObjectBuilder()
+                  .add(AbstractSchedulingService.CONCURRENCY_KEY, 4)
+                  .build();
 
         service.init(config, handler);
 
@@ -878,8 +1009,8 @@ class AbstractSchedulingServiceTest {
         // Schedule tasks without resources (no locking needed)
         for (int i = 0; i < 10; i++) {
             scheduler.createTaskBuilder("NO_RESOURCE_" + i)
-                .parameter("id", i)
-                .schedule(true);
+                     .parameter("id", i)
+                     .schedule(true);
         }
 
         scheduler.commit();
@@ -893,65 +1024,83 @@ class AbstractSchedulingServiceTest {
     }
 
     @Test
-    void testPostponedTimeoutConfiguration() throws Exception {
+    void testPostponedTimeoutConfiguration()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
-        JsonObject config = Json.createObjectBuilder()
-            .add(AbstractSchedulingService.POSTPONED_TIMEOUT_KEY, 50)
-            .build();
+        JsonObject config
+            = Json.createObjectBuilder()
+                  .add(AbstractSchedulingService.POSTPONED_TIMEOUT_KEY, 50)
+                  .build();
 
         service.init(config, handler);
 
         // Verify config was applied via statistics
-        Map<SchedulingService.Statistic, Number> stats = service.getStatistics();
-        assertTrue(stats.containsKey(AbstractSchedulingService.Stat.postponedTimeout));
+        Map<SchedulingService.Statistic, Number> stats
+            = service.getStatistics();
+        assertTrue(
+            stats.containsKey(AbstractSchedulingService.Stat.postponedTimeout));
 
         service.destroy();
     }
 
     @Test
-    void testFollowUpDelayConfiguration() throws Exception {
+    void testFollowUpDelayConfiguration()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
-        JsonObject config = Json.createObjectBuilder()
-            .add(AbstractSchedulingService.FOLLOW_UP_DELAY_KEY, 200)
-            .build();
+        JsonObject config
+            = Json.createObjectBuilder()
+                  .add(AbstractSchedulingService.FOLLOW_UP_DELAY_KEY, 200)
+                  .build();
 
         service.init(config, handler);
 
-        Map<SchedulingService.Statistic, Number> stats = service.getStatistics();
-        assertTrue(stats.containsKey(AbstractSchedulingService.Stat.followUpDelay));
+        Map<SchedulingService.Statistic, Number> stats
+            = service.getStatistics();
+        assertTrue(
+            stats.containsKey(AbstractSchedulingService.Stat.followUpDelay));
 
         service.destroy();
     }
 
     @Test
-    void testFollowUpTimeoutConfiguration() throws Exception {
+    void testFollowUpTimeoutConfiguration()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
-        JsonObject config = Json.createObjectBuilder()
-            .add(AbstractSchedulingService.FOLLOW_UP_TIMEOUT_KEY, 10000)
-            .build();
+        JsonObject config
+            = Json.createObjectBuilder()
+                  .add(AbstractSchedulingService.FOLLOW_UP_TIMEOUT_KEY, 10000)
+                  .build();
 
         service.init(config, handler);
 
-        Map<SchedulingService.Statistic, Number> stats = service.getStatistics();
-        assertTrue(stats.containsKey(AbstractSchedulingService.Stat.followUpTimeout));
+        Map<SchedulingService.Statistic, Number> stats
+            = service.getStatistics();
+        assertTrue(
+            stats.containsKey(AbstractSchedulingService.Stat.followUpTimeout));
 
         service.destroy();
     }
 
     @Test
-    void testFollowUpFetchCountConfiguration() throws Exception {
+    void testFollowUpFetchCountConfiguration()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
-        JsonObject config = Json.createObjectBuilder()
-            .add(AbstractSchedulingService.FOLLOW_UP_FETCH_KEY, 20)
-            .build();
+        JsonObject config
+            = Json.createObjectBuilder()
+                  .add(AbstractSchedulingService.FOLLOW_UP_FETCH_KEY, 20)
+                  .build();
 
         service.init(config, handler);
 
@@ -966,35 +1115,42 @@ class AbstractSchedulingServiceTest {
     // ========================================================================
 
     @Test
-    void testTaskHandlerWaitUntilReadyWithSynchronization() throws Exception {
+    void testTaskHandlerWaitUntilReadyWithSynchronization()
+        throws Exception
+    {
         // Handler that uses proper synchronization
-        class SynchronizedReadyHandler implements TaskHandler {
+        class SynchronizedReadyHandler implements TaskHandler
+        {
             private final Object monitor = new Object();
             private volatile boolean waitUntilReadyCalled = false;
 
             @Override
-            public Boolean waitUntilReady(long timeoutMillis) {
+            public Boolean waitUntilReady(long timeoutMillis)
+            {
                 synchronized (monitor) {
                     waitUntilReadyCalled = true;
-                    monitor.notifyAll(); // Notify waiting test thread
+                    monitor.notifyAll();  // Notify waiting test thread
                 }
                 return Boolean.TRUE;
             }
 
             @Override
-            public void handleTask(String action, Map<String, Object> parameters,
-                                 int multiplicity, Scheduler followUpScheduler) {
+            public void handleTask(String              action,
+                                   Map<String, Object> parameters,
+                                   int                 multiplicity,
+                                   Scheduler           followUpScheduler)
+            {
                 // No-op
             }
 
-            public boolean waitForReadyCall(long timeoutMillis) throws InterruptedException {
+            public boolean waitForReadyCall(long timeoutMillis)
+                throws InterruptedException
+            {
                 synchronized (monitor) {
                     long endTime = System.currentTimeMillis() + timeoutMillis;
                     while (!waitUntilReadyCalled) {
                         long remaining = endTime - System.currentTimeMillis();
-                        if (remaining <= 0) {
-                            return false;
-                        }
+                        if (remaining <= 0) return false;
                         monitor.wait(remaining);
                     }
                     return waitUntilReadyCalled;
@@ -1015,22 +1171,29 @@ class AbstractSchedulingServiceTest {
     }
 
     @Test
-    void testTaskHandlerMultiplicityParameter() throws Exception {
+    void testTaskHandlerMultiplicityParameter()
+        throws Exception
+    {
         // Use latch to ensure all tasks are scheduled before handling starts
         CountDownLatch schedulingComplete = new CountDownLatch(1);
         CountDownLatch handlingComplete = new CountDownLatch(1);
 
-        class MultiplicityCheckHandler implements TaskHandler {
+        class MultiplicityCheckHandler implements TaskHandler
+        {
             private int lastMultiplicity = -1;
 
             @Override
-            public Boolean waitUntilReady(long timeoutMillis) {
+            public Boolean waitUntilReady(long timeoutMillis)
+            {
                 return Boolean.TRUE;
             }
 
             @Override
-            public void handleTask(String action, Map<String, Object> parameters,
-                                 int multiplicity, Scheduler followUpScheduler) {
+            public void handleTask(String              action,
+                                   Map<String, Object> parameters,
+                                   int                 multiplicity,
+                                   Scheduler           followUpScheduler)
+            {
                 // Wait for all tasks to be scheduled before handling
                 try {
                     schedulingComplete.await(2000, TimeUnit.MILLISECONDS);
@@ -1042,7 +1205,8 @@ class AbstractSchedulingServiceTest {
                 handlingComplete.countDown();
             }
 
-            public int getLastMultiplicity() {
+            public int getLastMultiplicity()
+            {
                 return lastMultiplicity;
             }
         }
@@ -1069,29 +1233,40 @@ class AbstractSchedulingServiceTest {
         assertTrue(completed, "Handling should complete");
 
         // Should have been called with multiplicity=3 (all tasks collapsed)
-        assertEquals(3, handler.getLastMultiplicity(),
+        assertEquals(
+            3,
+            handler.getLastMultiplicity(),
             "Multiplicity should be 3 when tasks are properly collapsed");
 
         service.destroy();
     }
 
     @Test
-    void testSchedulerWithFollowUpTasksFromHandler() throws Exception {
-        class FollowUpCreatingHandler implements TaskHandler {
+    void testSchedulerWithFollowUpTasksFromHandler()
+        throws Exception
+    {
+        class FollowUpCreatingHandler implements TaskHandler
+        {
             @Override
-            public Boolean waitUntilReady(long timeoutMillis) {
+            public Boolean waitUntilReady(long timeoutMillis)
+            {
                 return Boolean.TRUE;
             }
 
             @Override
-            public void handleTask(String action, Map<String, Object> parameters,
-                                 int multiplicity, Scheduler followUpScheduler) {
-                if (followUpScheduler != null && action.equals("CREATE_FOLLOWUP")) {
+            public void handleTask(String              action,
+                                   Map<String, Object> parameters,
+                                   int                 multiplicity,
+                                   Scheduler           followUpScheduler)
+            {
+                if (followUpScheduler != null
+                    && action.equals("CREATE_FOLLOWUP"))
+                {
                     try {
                         // Create a follow-up task
                         followUpScheduler.createTaskBuilder("FOLLOWUP_CREATED")
-                            .parameter("from", action)
-                            .schedule(true);
+                                         .parameter("from", action)
+                                         .schedule(true);
                         followUpScheduler.commit();
                     } catch (ServiceExecutionException e) {
                         // Ignore in test
@@ -1108,8 +1283,8 @@ class AbstractSchedulingServiceTest {
         Scheduler scheduler = service.createScheduler(false);
 
         scheduler.createTaskBuilder("CREATE_FOLLOWUP")
-            .parameter("test", true)
-            .schedule(true);
+                 .parameter("test", true)
+                 .schedule(true);
 
         scheduler.commit();
 
@@ -1120,19 +1295,26 @@ class AbstractSchedulingServiceTest {
     }
 
     @Test
-    void testConcurrentTaskHandling() throws Exception {
-        class CountingHandler implements TaskHandler {
+    void testConcurrentTaskHandling()
+        throws Exception
+    {
+        class CountingHandler implements TaskHandler
+        {
             private final AtomicInteger concurrentCount = new AtomicInteger(0);
             private final AtomicInteger maxConcurrent = new AtomicInteger(0);
 
             @Override
-            public Boolean waitUntilReady(long timeoutMillis) {
+            public Boolean waitUntilReady(long timeoutMillis)
+            {
                 return Boolean.TRUE;
             }
 
             @Override
-            public void handleTask(String action, Map<String, Object> parameters,
-                                 int multiplicity, Scheduler followUpScheduler) {
+            public void handleTask(String              action,
+                                   Map<String, Object> parameters,
+                                   int                 multiplicity,
+                                   Scheduler           followUpScheduler)
+            {
                 int current = concurrentCount.incrementAndGet();
 
                 // Update max
@@ -1158,7 +1340,8 @@ class AbstractSchedulingServiceTest {
                 concurrentCount.decrementAndGet();
             }
 
-            public int getMaxConcurrent() {
+            public int getMaxConcurrent()
+            {
                 return maxConcurrent.get();
             }
         }
@@ -1166,9 +1349,10 @@ class AbstractSchedulingServiceTest {
         CountingHandler handler = new CountingHandler();
         MockSchedulingService service = new MockSchedulingService();
 
-        JsonObject config = Json.createObjectBuilder()
-            .add(AbstractSchedulingService.CONCURRENCY_KEY, 4)
-            .build();
+        JsonObject config
+            = Json.createObjectBuilder()
+                  .add(AbstractSchedulingService.CONCURRENCY_KEY, 4)
+                  .build();
 
         service.init(config, handler);
 
@@ -1177,8 +1361,8 @@ class AbstractSchedulingServiceTest {
         // Schedule many tasks
         for (int i = 0; i < 10; i++) {
             scheduler.createTaskBuilder("CONCURRENT_" + i)
-                .parameter("id", i)
-                .schedule(true);
+                     .parameter("id", i)
+                     .schedule(true);
         }
 
         scheduler.commit();
@@ -1187,8 +1371,10 @@ class AbstractSchedulingServiceTest {
         Thread.sleep(1000);
 
         // Should have had concurrent execution
-        assertTrue(handler.getMaxConcurrent() > 1,
-            "Should have concurrent execution, max was: " + handler.getMaxConcurrent());
+        assertTrue(
+            handler.getMaxConcurrent() > 1,
+            "Should have concurrent execution, max was: "
+            + handler.getMaxConcurrent());
 
         service.destroy();
     }
@@ -1198,7 +1384,9 @@ class AbstractSchedulingServiceTest {
     // ========================================================================
 
     @Test
-    void testStatisticsContainAllExpectedKeys() throws Exception {
+    void testStatisticsContainAllExpectedKeys()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
@@ -1211,12 +1399,17 @@ class AbstractSchedulingServiceTest {
 
         Thread.sleep(300);
 
-        Map<SchedulingService.Statistic, Number> stats = service.getStatistics();
+        Map<SchedulingService.Statistic, Number> stats
+            = service.getStatistics();
 
         // Verify key statistics are present
-        assertTrue(stats.containsKey(AbstractSchedulingService.Stat.concurrency));
-        assertTrue(stats.containsKey(AbstractSchedulingService.Stat.taskCompleteCount));
-        assertTrue(stats.containsKey(AbstractSchedulingService.Stat.taskSuccessCount));
+        assertTrue(
+            stats.containsKey(AbstractSchedulingService.Stat.concurrency));
+        assertTrue(
+            stats.containsKey(
+                AbstractSchedulingService.Stat.taskCompleteCount));
+        assertTrue(
+            stats.containsKey(AbstractSchedulingService.Stat.taskSuccessCount));
 
         service.destroy();
     }
@@ -1226,7 +1419,9 @@ class AbstractSchedulingServiceTest {
     // ========================================================================
 
     @Test
-    void testConcurrentDestroyCalls() throws Exception {
+    void testConcurrentDestroyCalls()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
@@ -1240,7 +1435,7 @@ class AbstractSchedulingServiceTest {
         // Create thread 2 that also calls destroy (should wait for thread1)
         Thread thread2 = new Thread(() -> {
             try {
-                Thread.sleep(50); // Start slightly after thread1
+                Thread.sleep(50);  // Start slightly after thread1
             } catch (InterruptedException e) {
                 // Ignore
             }
@@ -1266,15 +1461,20 @@ class AbstractSchedulingServiceTest {
     // ========================================================================
 
     @Test
-    void testTimerResume() throws Exception {
+    void testTimerResume()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
         service.init(null, handler);
 
         // timerResume is protected - directly accessible in same package
-        service.timerResume(AbstractSchedulingService.Stat.concurrency,
-            new AbstractSchedulingService.Stat[]{AbstractSchedulingService.Stat.standardTimeout});
+        service.timerResume(
+            AbstractSchedulingService.Stat.concurrency,
+            new AbstractSchedulingService.Stat[] {
+                AbstractSchedulingService.Stat.standardTimeout
+            });
 
         // Should complete without error
 
@@ -1282,7 +1482,9 @@ class AbstractSchedulingServiceTest {
     }
 
     @Test
-    void testTimerMerge() throws Exception {
+    void testTimerMerge()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
@@ -1304,20 +1506,26 @@ class AbstractSchedulingServiceTest {
     // ========================================================================
 
     @Test
-    void testTaskResultGetTimers() throws Exception {
-        Task task = new Task("ACTION", new TreeMap<>(), new TreeSet<>(), null, true);
-        AbstractSchedulingService.ScheduledTask scheduledTask =
-            new AbstractSchedulingService.ScheduledTask(task);
+    void testTaskResultGetTimers()
+        throws Exception
+    {
+        Task task = new Task("ACTION", new TreeMap<>(),
+                             new TreeSet<>(), null, true);
+        AbstractSchedulingService.ScheduledTask scheduledTask
+            = new AbstractSchedulingService.ScheduledTask(task);
 
         com.senzing.util.Timers timers = new com.senzing.util.Timers();
 
         // TaskResult constructor is package-private - need reflection
-        java.lang.reflect.Constructor<?> constructor = AbstractSchedulingService.TaskResult.class.getDeclaredConstructor(
-            AbstractSchedulingService.ScheduledTask.class, com.senzing.util.Timers.class);
+        java.lang.reflect.Constructor<?> constructor
+            = AbstractSchedulingService.TaskResult.class.getDeclaredConstructor(
+                AbstractSchedulingService.ScheduledTask.class,
+                com.senzing.util.Timers.class);
         constructor.setAccessible(true);
 
-        AbstractSchedulingService.TaskResult taskResult =
-            (AbstractSchedulingService.TaskResult) constructor.newInstance(scheduledTask, timers);
+        AbstractSchedulingService.TaskResult taskResult
+            = (AbstractSchedulingService.TaskResult) constructor.newInstance(
+                scheduledTask, timers);
 
         // getTimers() is PUBLIC - can call directly
         com.senzing.util.Timers retrievedTimers = taskResult.getTimers();
@@ -1331,13 +1539,15 @@ class AbstractSchedulingServiceTest {
     // ========================================================================
 
     @Test
-    void testSetLockingService() throws Exception {
+    void testSetLockingService()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
         // Create a custom locking service
-        com.senzing.listener.service.locking.ProcessScopeLockingService lockingService =
-            new com.senzing.listener.service.locking.ProcessScopeLockingService();
+        ProcessScopeLockingService lockingService
+            = new ProcessScopeLockingService();
 
         // setLockingService is protected - directly accessible in same package
         service.setLockingService(lockingService);
@@ -1356,7 +1566,9 @@ class AbstractSchedulingServiceTest {
     // ========================================================================
 
     @Test
-    void testGetPendingTasksCountInitiallyZero() throws Exception {
+    void testGetPendingTasksCountInitiallyZero()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
@@ -1371,33 +1583,44 @@ class AbstractSchedulingServiceTest {
     }
 
     @Test
-    void testGetPendingTasksCountAfterScheduling() throws Exception {
+    void testGetPendingTasksCountAfterScheduling()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
         // Use longer timeout to ensure tasks stay pending
-        JsonObject config = Json.createObjectBuilder()
-            .add(AbstractSchedulingService.STANDARD_TIMEOUT_KEY, 10000)
-            .build();
+        JsonObject config
+            = Json.createObjectBuilder()
+                  .add(AbstractSchedulingService.STANDARD_TIMEOUT_KEY, 10000)
+                  .build();
 
         service.init(config, handler);
 
         Scheduler scheduler = service.createScheduler(false);
 
         // Schedule multiple tasks
-        scheduler.createTaskBuilder("ACTION1").parameter("id", 1).schedule(true);
-        scheduler.createTaskBuilder("ACTION2").parameter("id", 2).schedule(true);
-        scheduler.createTaskBuilder("ACTION3").parameter("id", 3).schedule(true);
+        scheduler.createTaskBuilder("ACTION1")
+                 .parameter("id", 1)
+                 .schedule(true);
+        scheduler.createTaskBuilder("ACTION2")
+                 .parameter("id", 2)
+                 .schedule(true);
+        scheduler.createTaskBuilder("ACTION3")
+                 .parameter("id", 3)
+                 .schedule(true);
 
         scheduler.commit();
 
         // Give a brief moment for tasks to be queued but not yet processed
         Thread.sleep(50);
 
-        // Pending count should reflect scheduled tasks (though may be processed quickly)
+        // Pending count should reflect scheduled
+        // tasks (though may be processed quickly)
         Long count = service.getRemainingTasksCount();
         assertNotNull(count);
-        // Count could be 0-3 depending on timing, but method should not return null
+        // Count could be 0-3 depending on
+        // timing, but method should not return null
         assertTrue(count >= 0);
 
         // Wait for completion
@@ -1407,7 +1630,9 @@ class AbstractSchedulingServiceTest {
     }
 
     @Test
-    void testGetLastTaskScheduledNanoTimeInitiallyNegativeOne() throws Exception {
+    void testGetLastTaskScheduledNanoTimeInitiallyNegativeOne()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
@@ -1421,7 +1646,9 @@ class AbstractSchedulingServiceTest {
     }
 
     @Test
-    void testGetLastTaskScheduledNanoTimeAfterScheduling() throws Exception {
+    void testGetLastTaskScheduledNanoTimeAfterScheduling()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
@@ -1430,7 +1657,9 @@ class AbstractSchedulingServiceTest {
         long beforeSchedule = System.nanoTime();
 
         Scheduler scheduler = service.createScheduler(false);
-        scheduler.createTaskBuilder("ACTION").parameter("key", "value").schedule(true);
+        scheduler.createTaskBuilder("ACTION")
+                 .parameter("key", "value")
+                 .schedule(true);
         scheduler.commit();
 
         long afterSchedule = System.nanoTime();
@@ -1439,9 +1668,14 @@ class AbstractSchedulingServiceTest {
         long lastNanoTime = service.getLastTaskActivityNanoTime();
 
         // Should be greater than -1 and within our timing window
-        assertTrue(lastNanoTime > 0, "Last task scheduled time should be positive after scheduling");
-        assertTrue(lastNanoTime >= beforeSchedule, "Last task scheduled time should be >= time before schedule");
-        assertTrue(lastNanoTime <= afterSchedule, "Last task scheduled time should be <= time after schedule");
+        assertTrue(
+            lastNanoTime > 0,
+            "Last task scheduled time should be positive after scheduling");
+        assertTrue(
+            lastNanoTime >= beforeSchedule,
+            "Last task scheduled time should be >= time before schedule");
+        assertTrue(lastNanoTime <= afterSchedule,
+                   "Last task scheduled time should be <= time after schedule");
 
         // Wait for task to complete
         Thread.sleep(200);
@@ -1450,7 +1684,9 @@ class AbstractSchedulingServiceTest {
     }
 
     @Test
-    void testGetLastTaskScheduledNanoTimeUpdatesOnSubsequentScheduling() throws Exception {
+    void testGetLastTaskScheduledNanoTimeUpdatesOnSubsequentScheduling()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
@@ -1475,7 +1711,8 @@ class AbstractSchedulingServiceTest {
         long secondNanoTime = service.getLastTaskActivityNanoTime();
 
         // Second time should be greater than first
-        assertTrue(secondNanoTime > firstNanoTime,
+        assertTrue(
+            secondNanoTime > firstNanoTime,
             "Last scheduled time should update on subsequent scheduling");
 
         // Wait for tasks to complete
@@ -1485,7 +1722,9 @@ class AbstractSchedulingServiceTest {
     }
 
     @Test
-    void testGetAllPendingTasksCountCombinesBothCounts() throws Exception {
+    void testGetAllPendingTasksCountCombinesBothCounts()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 
@@ -1498,7 +1737,9 @@ class AbstractSchedulingServiceTest {
 
         // Schedule a follow-up task to increase follow-up count
         Scheduler followUpScheduler = service.createScheduler(true);
-        followUpScheduler.createTaskBuilder("FOLLOWUP").parameter("test", true).schedule(true);
+        followUpScheduler.createTaskBuilder("FOLLOWUP")
+                         .parameter("test", true)
+                         .schedule(true);
         followUpScheduler.commit();
 
         // Give time for follow-up to be enqueued
@@ -1513,7 +1754,9 @@ class AbstractSchedulingServiceTest {
     }
 
     @Test
-    void testGetPendingFollowUpTasksCountFromMock() throws Exception {
+    void testGetPendingFollowUpTasksCountFromMock()
+        throws Exception
+    {
         SuccessTaskHandler handler = new SuccessTaskHandler();
         MockSchedulingService service = new MockSchedulingService();
 

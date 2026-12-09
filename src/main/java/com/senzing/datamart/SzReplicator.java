@@ -22,11 +22,9 @@ import com.senzing.util.JsonUtilities;
 import com.senzing.sql.*;
 import com.senzing.util.LoggingUtilities;
 import com.senzing.util.Quantified.Statistic;
-
 import javax.json.Json;
 import javax.json.JsonObject;
 import javax.json.JsonObjectBuilder;
-
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.lang.reflect.Method;
@@ -38,7 +36,6 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.function.Supplier;
-
 import static com.senzing.cmdline.CommandLineUtilities.getJarName;
 import static com.senzing.datamart.SzReplicatorOption.*;
 import static com.senzing.datamart.SzReplicatorConstants.*;
@@ -80,8 +77,7 @@ public class SzReplicator extends Thread
      * LocalDateTime instance.
      */
     private static final DateTimeFormatter BUILD_DATE_FORMATTER
-            = DateTimeFormatter.ofPattern(BUILD_DATE_PATTERN)
-                               .withZone(BUILD_ZONE);
+        = DateTimeFormatter.ofPattern(BUILD_DATE_PATTERN).withZone(BUILD_ZONE);
 
     /**
      * The date-time pattern for the build number.
@@ -93,20 +89,21 @@ public class SzReplicator extends Thread
      * LocalDateTime instance.
      */
     private static final DateTimeFormatter BUILD_NUMBER_FORMATTER
-            = DateTimeFormatter.ofPattern(BUILD_NUMBER_PATTERN);
+        = DateTimeFormatter.ofPattern(BUILD_NUMBER_PATTERN);
 
     /**
      * The {@link String} token used to identify development builds when parsing
      * the version info.
      */
     private static final String DEVELOPMENT_VERSION_TOKEN
-            = "DEVELOPMENT_VERSION";
+        = "DEVELOPMENT_VERSION";
 
     /**
      * A constant for the {@link SzEnvironment#destroy()} method.
      */
     private static final Method DESTROY_METHOD;
-    static {
+    static
+    {
         Method method = null;
         try {
             method = SzEnvironment.class.getMethod("destroy");
@@ -143,7 +140,7 @@ public class SzReplicator extends Thread
      * {@link Map} of {@link CommandLineOption} keys to {@link Object} command
      * line values.
      *
-     * @param args                The arguments to parse.
+     * @param args The arguments to parse.
      * @param deprecationWarnings The {@link List} to populate with deprecation
      *                            warnings if any are found in the command line.
      * @return The {@link Map} describing the command-line arguments.
@@ -151,16 +148,16 @@ public class SzReplicator extends Thread
      */
     @SuppressWarnings({ "rawtypes" })
     protected static Map<CommandLineOption, Object> parseCommandLine(
-            String[] args, 
+            String[] args,
             List<DeprecatedOptionWarning> deprecationWarnings)
-        throws CommandLineException 
+        throws CommandLineException
     {
-        Map<CommandLineOption, CommandLineValue> optionValues 
+        Map<CommandLineOption, CommandLineValue> optionValues
             = CommandLineUtilities.parseCommandLine(
-                SzReplicatorOption.class, 
-                           args, 
-                           SzReplicatorOption.PARAMETER_PROCESSOR,
-                           deprecationWarnings);
+                SzReplicatorOption.class,
+                args,
+                SzReplicatorOption.PARAMETER_PROCESSOR,
+                deprecationWarnings);
 
         // iterate over the option values and handle them
         JsonObjectBuilder job = Json.createObjectBuilder();
@@ -173,12 +170,12 @@ public class SzReplicator extends Thread
         CommandLineUtilities.processCommandLine(optionValues, result, job, sb);
 
         // log the options
-        if (!optionValues.containsKey(HELP) 
-            && !optionValues.containsKey(VERSION)) 
+        if (!optionValues.containsKey(HELP)
+            && !optionValues.containsKey(VERSION))
         {
-            System.out.println(
-                "[" + (new Date()) + "] Senzing Data Mart Replicator: "
-                + sb.toString());
+            System.out.println("[" + (new Date())
+                               + "] Senzing Data Mart Replicator: "
+                               + sb.toString());
         }
 
         // return the result
@@ -196,7 +193,7 @@ public class SzReplicator extends Thread
      */
     @SuppressWarnings("rawtypes")
     private static SzReplicator build(Map<CommandLineOption, Object> options)
-        throws Exception 
+        throws Exception
     {
         return new SzReplicator(new SzReplicatorOptions(options));
     }
@@ -205,23 +202,23 @@ public class SzReplicator extends Thread
      * Starts an instance of the server from the command line using the
      * specified arguments and the specified function helpers.
      *
-     * @param args           The command-line arguments.
-     * @param cmdLineParser  The {@link CommandLineParser} to parse the command
-     *                       line arguments.
-     * @param usageMessage   The {@link Supplier} for the usage message.
+     * @param args The command-line arguments.
+     * @param cmdLineParser The {@link CommandLineParser} to parse the command
+     *                      line arguments.
+     * @param usageMessage The {@link Supplier} for the usage message.
      * @param versionMessage The {@link Supplier} for the version message.
-     * @param appBuilder     The {@link CommandLineBuilder} to create the server
-     *                       instance from the command line options.
+     * @param appBuilder The {@link CommandLineBuilder} to create the server
+     *                   instance from the command line options.
      * @throws Exception If a failure occurs.
      */
     @SuppressWarnings("rawtypes")
     protected static void commandLineStart(
-            String[]                            args, 
+            String[]                            args,
             CommandLineParser                   cmdLineParser,
-            Supplier<String>                    usageMessage, 
-            Supplier<String>                    versionMessage, 
+            Supplier<String>                    usageMessage,
+            Supplier<String>                    versionMessage,
             CommandLineBuilder<SzReplicator>    appBuilder)
-        throws Exception 
+        throws Exception
     {
         Map<CommandLineOption, Object> options = null;
         List<DeprecatedOptionWarning> warnings = new LinkedList<>();
@@ -232,17 +229,15 @@ public class SzReplicator extends Thread
                 System.out.println(warning);
                 System.out.println();
             }
-
         } catch (CommandLineException e) {
             System.out.println();
             System.out.println(e.getMessage());
 
             System.err.println();
-            System.err.println(
-                "Try the " + HELP.getCommandLineFlag() + " option for help.");
+            System.err.println("Try the " + HELP.getCommandLineFlag()
+                               + " option for help.");
             System.err.println();
             throw e;
-
         } catch (Exception e) {
             if (!isLastLoggedException(e)) {
                 System.err.println();
@@ -263,16 +258,14 @@ public class SzReplicator extends Thread
             return;
         }
 
-        System.out.println(
-            "os.arch        = " + System.getProperty("os.arch"));
-        System.out.println(
-            "os.name        = " + System.getProperty("os.name"));
-        System.out.println(
-            "user.dir       = " + System.getProperty("user.dir"));
-        System.out.println(
-            "user.home      = " + System.getProperty("user.home"));
-        System.out.println(
-            "java.io.tmpdir = " + System.getProperty("java.io.tmpdir"));
+        System.out.println("os.arch        = " + System.getProperty("os.arch"));
+        System.out.println("os.name        = " + System.getProperty("os.name"));
+        System.out.println("user.dir       = "
+                           + System.getProperty("user.dir"));
+        System.out.println("user.home      = "
+                           + System.getProperty("user.home"));
+        System.out.println("java.io.tmpdir = "
+                           + System.getProperty("java.io.tmpdir"));
 
         SzReplicator replicator = null;
         try {
@@ -286,7 +279,6 @@ public class SzReplicator extends Thread
                 throw new IllegalStateException(
                     "FAILED TO INITIALIZE REPLICATOR");
             }
-
         } catch (Exception e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
@@ -314,15 +306,15 @@ public class SzReplicator extends Thread
             synchronized (monitor) {
                 while (true) {
                     this.monitor.wait(5000L);
-                    ListenerService.State listenerState 
-                            = this.replicatorService.getState();
+                    ListenerService.State listenerState
+                        = this.replicatorService.getState();
 
-                    MessageConsumer.State consumerState 
-                            = this.messageConsumer.getState();
+                    MessageConsumer.State consumerState
+                        = this.messageConsumer.getState();
 
                     // check if something has interrupted processing
                     if (listenerState != ListenerService.State.AVAILABLE
-                        || consumerState != MessageConsumer.State.CONSUMING) 
+                        || consumerState != MessageConsumer.State.CONSUMING)
                     {
                         break;
                     }
@@ -333,7 +325,6 @@ public class SzReplicator extends Thread
         } catch (Exception e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
-
         } finally {
             this.shutdown();
         }
@@ -353,7 +344,7 @@ public class SzReplicator extends Thread
             if (Thread.currentThread() != this && this.isAlive()) {
                 this.join();
             }
-            
+
             // cleanup the connection pool and clear it out
             ConnectionPool pool = null;
             synchronized (this) {
@@ -376,18 +367,20 @@ public class SzReplicator extends Thread
             }
             if (token != null) {
                 try {
-                    ConnectionProvider.REGISTRY.unbind(
-                        this.connProviderName, token);
+                    ConnectionProvider.REGISTRY.unbind(this.connProviderName,
+                                                       token);
                 } catch (Exception e) {
-                    logWarning(e,
-                               "Failed to unbind connection provider: " 
-                                    + this.connProviderName);
+                    logWarning(
+                        e,
+                        "Failed to unbind connection provider: "
+                        + this.connProviderName);
                 }
             }
-
         } catch (InterruptedException e) {
-            logWarning(e, "Interrupted while joining against "
-                    + "replicator during destroy()");
+            logWarning(
+                e,
+                "Interrupted while joining against "
+                + "replicator during destroy()");
         } finally {
             if (this.manageEnv) {
                 this.environment.destroy();
@@ -398,9 +391,9 @@ public class SzReplicator extends Thread
     /**
      * Gets the {@link Map} of {@link Statistic} keys to {@link Number} values
      * for this instance.
-     * 
+     *
      * @return The {@link Map} of {@link Statistic} keys to {@link Number}
-     *             values for this instance.
+     *         values for this instance.
      */
     public Map<Statistic, Number> getStatistics()
     {
@@ -414,7 +407,7 @@ public class SzReplicator extends Thread
     /**
      * Formats and prints the specified {@link Map} of {@link Statistic} keys to
      * {@link Number} values.
-     * 
+     *
      * @param stats The {@link Map} of {@link Statistic} keys to {@link Number}
      *              values to print.
      */
@@ -422,9 +415,8 @@ public class SzReplicator extends Thread
     {
         stats.forEach((key, value) -> {
             String units = key.getUnits();
-            System.out.println(
-                "  " + key.getName() + ": " + value 
-                    + ((units != null) ? " " + units : ""));
+            System.out.println("  " + key.getName() + ": " + value
+                               + ((units != null) ? " " + units : ""));
         });
     }
 
@@ -474,8 +466,9 @@ public class SzReplicator extends Thread
      */
     protected static void printJarVersion(PrintWriter pw)
     {
-        pw.println("[ " + JAR_FILE_NAME + " version " 
-                    + BuildInfo.MAVEN_VERSION + " ]");
+        pw.println("[ " + JAR_FILE_NAME
+                   + " version " + BuildInfo.MAVEN_VERSION
+                   + " ]");
     }
 
     /**
@@ -498,53 +491,53 @@ public class SzReplicator extends Thread
             String jsonText = env.getProduct().getVersion();
             JsonObject jsonObj = JsonUtilities.parseJsonObject(jsonText);
 
-            String nativeApiVersion 
-                    = JsonUtilities.getString(jsonObj, "VERSION");
+            String nativeApiVersion
+                = JsonUtilities.getString(jsonObj, "VERSION");
             String buildVersion
-                    = JsonUtilities.getString(jsonObj, "BUILD_VERSION");
+                = JsonUtilities.getString(jsonObj, "BUILD_VERSION");
             String buildNumber
-                    = JsonUtilities.getString(jsonObj, "BUILD_NUMBER");
+                = JsonUtilities.getString(jsonObj, "BUILD_NUMBER");
 
             Date buildDate = null;
-            if (buildNumber != null && buildNumber.length() > 0
-                && buildNumber.indexOf(DEVELOPMENT_VERSION_TOKEN) < 0) 
+            if (buildNumber != null
+                && buildNumber.length() > 0
+                && buildNumber.indexOf(DEVELOPMENT_VERSION_TOKEN) < 0)
             {
-                LocalDateTime localDateTime = LocalDateTime.parse(
-                    buildNumber, BUILD_NUMBER_FORMATTER);
-                
-                ZonedDateTime zonedDateTime 
-                        = localDateTime.atZone(BUILD_ZONE);
+                LocalDateTime localDateTime
+                    = LocalDateTime.parse(buildNumber, BUILD_NUMBER_FORMATTER);
+
+                ZonedDateTime zonedDateTime = localDateTime.atZone(BUILD_ZONE);
 
                 buildDate = Date.from(zonedDateTime.toInstant());
-
             } else {
                 buildDate = new Date();
             }
 
             String formattedBuildDate = BUILD_DATE_FORMATTER.format(
-                    Instant.ofEpochMilli(buildDate.getTime()));
+                Instant.ofEpochMilli(buildDate.getTime()));
 
-            JsonObject compatVersion = JsonUtilities.getJsonObject(
-                    jsonObj, "COMPATIBILITY_VERSION");
+            JsonObject compatVersion
+                = JsonUtilities.getJsonObject(jsonObj, "COMPATIBILITY_VERSION");
 
-            String configCompatVersion = JsonUtilities.getString(
-                compatVersion, "CONFIG_VERSION");
+            String configCompatVersion
+                = JsonUtilities.getString(compatVersion, "CONFIG_VERSION");
 
             // CSOFF
-            pw.println(" - Senzing Replicator Version   : " + BuildInfo.MAVEN_VERSION);
+            pw.println(" - Senzing Replicator Version   : "
+                       + BuildInfo.MAVEN_VERSION);
             pw.println(" - Senzing Native API Version   : " + nativeApiVersion);
             pw.println(" - Senzing Native Build Version : " + buildVersion);
             pw.println(" - Senzing Native Build Number  : " + buildNumber);
-            pw.println(" - Senzing Native Build Date    : " + formattedBuildDate);
-            pw.println(" - Config Compatibility Version : " + configCompatVersion);
+            pw.println(" - Senzing Native Build Date    : "
+                       + formattedBuildDate);
+            pw.println(" - Config Compatibility Version : "
+                       + configCompatVersion);
             pw.flush();
             // CSON
-
         } catch (SzException e) {
             pw.println("Failure in getting version: " + e.getMessage());
             pw.println(LoggingUtilities.formatStackTrace(e.getStackTrace()));
             pw.flush();
-
         } finally {
             if (manageEnv) {
                 env.destroy();
@@ -560,9 +553,10 @@ public class SzReplicator extends Thread
      */
     protected static void printUsageIntro(PrintWriter pw)
     {
-        pw.println(multilineFormat("java -jar " + JAR_FILE_NAME + " <options>",
-                                   "", 
-                                   "<options> includes: "));
+        pw.println(
+            multilineFormat("java -jar " + JAR_FILE_NAME + " <options>",
+                            "",
+                            "<options> includes: "));
     }
 
     /**
@@ -845,18 +839,18 @@ public class SzReplicator extends Thread
     /**
      * Creates a new instance of {@link SzAutoCoreEnvironment} using the
      * specified options.
-     * 
+     *
      * @param options The {@link SzReplicatorOptions} to use.
      * @return The {@link SzAutoCoreEnvironment} that was created using the
-     *             specified options.
-     * 
+     *         specified options.
+     *
      * @throws IllegalStateException If there is already an active instance of
      *                               {@link
      *                               com.senzing.sdk.core.SzCoreEnvironment}.
      */
     protected static SzAutoCoreEnvironment createSzAutoCoreEnvironment(
             SzReplicatorOptions options)
-        throws IllegalStateException 
+        throws IllegalStateException
     {
         String settings = JsonUtilities.toJsonText(options.getCoreSettings());
 
@@ -867,15 +861,16 @@ public class SzReplicator extends Thread
         int concurrency = options.getCoreConcurrency();
 
         long refreshSeconds = options.getRefreshConfigSeconds();
-        Duration duration = (refreshSeconds < 0) 
-                          ? null : Duration.ofSeconds(refreshSeconds);
+        Duration duration
+            = (refreshSeconds < 0) ? null : Duration.ofSeconds(refreshSeconds);
 
         return SzAutoCoreEnvironment.newAutoBuilder()
                                     .concurrency(concurrency)
                                     .configRefreshPeriod(duration)
                                     .settings(settings)
                                     .instanceName(instanceName)
-                                    .verboseLogging(verbose).build();
+                                    .verboseLogging(verbose)
+                                    .build();
     }
 
     /**
@@ -888,14 +883,14 @@ public class SzReplicator extends Thread
      * {@link SzAutoCoreEnvironment} and only one active instance of
      * {@link com.senzing.sdk.core.SzCoreEnvironment} is allowed in a
      * process at any given time.
-     * 
+     *
      * @param options The {@link SzReplicatorOptions} instance with which to
      *                construct the API server instance.
-     * 
+     *
      * @throws IllegalStateException If another instance of Senzing Core SDK is
      *                               already actively initialized.
-     * 
-     * @throws Exception             If a failure occurs.
+     *
+     * @throws Exception If a failure occurs.
      */
     public SzReplicator(SzReplicatorOptions options)
         throws Exception
@@ -908,21 +903,19 @@ public class SzReplicator extends Thread
      * {@link SzReplicatorOptions} instance, optionally {@linkplain #start()
      * starting} processing upon construction.
      *
-     * @param options         The {@link SzReplicatorOptions} instance with
-     *                        which to construct the API server instance.
-     * 
+     * @param options The {@link SzReplicatorOptions} instance with which to
+     *                construct the API server instance.
+     *
      * @param startProcessing <code>true</code> if processing should be started
      *                        upon construction, otherwise <code>false</code>.
-     * 
+     *
      * @throws Exception If a failure occurs.
      */
     public SzReplicator(SzReplicatorOptions options, boolean startProcessing)
-        throws Exception 
+        throws Exception
     {
         this(createSzAutoCoreEnvironment(options),
-             true,
-             options,
-             startProcessing);
+             true, options, startProcessing);
     }
 
     /**
@@ -937,21 +930,21 @@ public class SzReplicator extends Thread
      * <b>NOTE:</b> Any of the {@linkplain SzReplicatorOptions options}
      * specified pertaining to the creation of an {@link SzAutoCoreEnvironment}
      * will be ignored.
-     * 
-     * @param environment     The {@link SzEnvironment} to use.
-     * 
-     * @param options         The {@link SzReplicatorOptions} instance with
-     *                        which to construct the API server instance.
-     * 
+     *
+     * @param environment The {@link SzEnvironment} to use.
+     *
+     * @param options The {@link SzReplicatorOptions} instance with which to
+     *                construct the API server instance.
+     *
      * @param startProcessing <code>true</code> if processing should be started
      *                        upon construction, otherwise <code>false</code>.
-     * 
+     *
      * @throws Exception If a failure occurs.
      */
-    public SzReplicator(SzEnvironment       environment, 
-                        SzReplicatorOptions options, 
+    public SzReplicator(SzEnvironment       environment,
+                        SzReplicatorOptions options,
                         boolean             startProcessing)
-        throws Exception 
+        throws Exception
     {
         this(environment, false, options, startProcessing);
     }
@@ -960,21 +953,20 @@ public class SzReplicator extends Thread
      * Constructs an instance of {@link SzReplicator} with the specified
      * {@link SzReplicatorOptions} instance.
      *
-     * @param environment     The {@link SzEnvironment} to use.
-     * 
-     * @param manageEnv       <code>true</code> if this instance should destroy
-     *                        the environment when done, otherwise
-     *                        <code>false</code>.
-     * 
-     * @param options         The {@link SzReplicatorOptions} instance with
-     *                        which to construct the API server instance.
-     * 
+     * @param environment The {@link SzEnvironment} to use.
+     *
+     * @param manageEnv <code>true</code> if this instance should destroy the
+     *                  environment when done, otherwise <code>false</code>.
+     *
+     * @param options The {@link SzReplicatorOptions} instance with which to
+     *                construct the API server instance.
+     *
      * @param startProcessing <code>true</code> if processing should be started
      *                        upon construction, otherwise <code>false</code>.
-     * 
+     *
      * @throws Exception If a failure occurs.
      */
-    protected SzReplicator(SzEnvironment        environment, 
+    protected SzReplicator(SzEnvironment        environment,
                            boolean              manageEnv,
                            SzReplicatorOptions  options,
                            boolean              startProcessing)
@@ -1000,9 +992,9 @@ public class SzReplicator extends Thread
             this.manageEnv = manageEnv;
 
             // proxy the environment
-            this.proxyEnvironment = (SzEnvironment)
-                    ReflectionUtilities.restrictedProxy(
-                                this.environment, DESTROY_METHOD);
+            this.proxyEnvironment
+                = (SzEnvironment) ReflectionUtilities.restrictedProxy(
+                    this.environment, DESTROY_METHOD);
 
             // declare the scheduling service class
             // (determine based on database type)
@@ -1015,29 +1007,26 @@ public class SzReplicator extends Thread
                 // get the core settings
                 JsonObject coreSettings = options.getCoreSettings();
                 if (coreSettings == null) {
-                    throw new IllegalArgumentException(
-                        "Cannot specify an "
-                        + databaseUri.getClass().getSimpleName()
-                        + " URI (" + databaseUri.toString() 
-                        + ") if the core settings "
+                    throw new IllegalArgumentException("Cannot specify an "
+                        + databaseUri.getClass().getSimpleName() + " URI ("
+                        + databaseUri.toString() + ") if the core settings "
                         + "have not been provided.");
                 }
-                SzCoreSettingsUri coreSettingsUri 
-                        = (SzCoreSettingsUri) databaseUri;
-                
-                ConnectionUri resolvedUri 
-                        = coreSettingsUri.resolveUri(coreSettings);
-                
+                SzCoreSettingsUri coreSettingsUri
+                    = (SzCoreSettingsUri) databaseUri;
+
+                ConnectionUri resolvedUri
+                    = coreSettingsUri.resolveUri(coreSettings);
+
                 if (resolvedUri == null) {
-                    throw new IllegalArgumentException(
-                        "Unable to resolve " + databaseUri
-                        + " Data Mart URI using "
+                    throw new IllegalArgumentException("Unable to resolve "
+                        + databaseUri + " Data Mart URI using "
                         + "the provided core settings: "
                         + toJsonText(coreSettings, true));
                 }
                 if (resolvedUri instanceof SzCoreSettingsUri
                     || !SUPPORTED_DATABASE_URI_TYPES.contains(
-                                resolvedUri.getClass()))
+                        resolvedUri.getClass()))
                 {
                     StringBuilder sb = new StringBuilder();
                     sb.append("supportedTypes=[ ");
@@ -1050,13 +1039,12 @@ public class SzReplicator extends Thread
                     }
                     sb.append(" ]");
 
-                    throw new IllegalArgumentException(
-                        "Resolved the " + databaseUri 
-                        + " Data Mart URI to a database "
-                        + "URI that is not supported. resolvedType=[ " 
+                    throw new IllegalArgumentException("Resolved the "
+                        + databaseUri + " Data Mart URI to a database "
+                        + "URI that is not supported. resolvedType=[ "
                         + resolvedUri.getClass().getSimpleName()
                         + " ], resolvedText=[ " + resolvedUri.toString()
-                        + " ], " + sb.toString()); 
+                        + " ], " + sb.toString());
                 }
                 databaseUri = resolvedUri;
             }
@@ -1065,84 +1053,79 @@ public class SzReplicator extends Thread
                 SQLiteUri sqliteUri = (SQLiteUri) databaseUri;
                 Map<String, String> connProps = sqliteUri.getQueryOptions();
 
-                this.connector = (sqliteUri.isMemory()) 
+                this.connector = (sqliteUri.isMemory())
                     ? new SQLiteConnector(sqliteUri.getInMemoryIdentifier(),
                                           connProps)
                     : new SQLiteConnector(sqliteUri.getFile(), connProps);
 
-                this.connPool = new ConnectionPool(
-                    this.connector, poolSize, maxPoolSize);
+                this.connPool = new ConnectionPool(this.connector,
+                                                   poolSize, maxPoolSize);
 
                 schedulingServiceClassName
                     = SQLiteSchedulingService.class.getName();
-
             } else if (databaseUri instanceof PostgreSqlUri) {
                 PostgreSqlUri postgreSqlUri = (PostgreSqlUri) databaseUri;
 
                 this.connector = new PostgreSqlConnector(
-                        postgreSqlUri.getHost(),
-                        postgreSqlUri.getPort(),
-                        postgreSqlUri.getDatabase(),
-                        postgreSqlUri.getUser(),
-                        postgreSqlUri.getPassword());
+                    postgreSqlUri.getHost(),
+                    postgreSqlUri.getPort(),
+                    postgreSqlUri.getDatabase(),
+                    postgreSqlUri.getUser(),
+                    postgreSqlUri.getPassword());
 
                 this.connPool = new ConnectionPool(
-                        this.connector,
-                        TransactionIsolation.READ_COMMITTED,
-                        poolSize,
-                        maxPoolSize);
+                    this.connector,
+                    TransactionIsolation.READ_COMMITTED,
+                    poolSize,
+                    maxPoolSize);
 
                 schedulingServiceClassName
                     = PostgreSQLSchedulingService.class.getName();
-
             } else {
-                throw new IllegalStateException(
-                    "Unhandled database URI type ("
-                    + databaseUri.getClass().getName()
-                    + "): " + databaseUri);
+                throw new IllegalStateException("Unhandled database URI type ("
+                                                + databaseUri.getClass()
+                                                             .getName()
+                                                + "): " + databaseUri);
             }
 
-            this.connProvider = new PoolConnectionProvider(
-                    this.connPool, MAX_POOL_WAIT_TIME);
+            this.connProvider
+                = new PoolConnectionProvider(this.connPool, MAX_POOL_WAIT_TIME);
 
             this.connProviderName = TextUtilities.randomAlphanumericText(30);
 
             this.connProviderToken = ConnectionProvider.REGISTRY.bind(
-                    this.connProviderName, this.connProvider);
+                this.connProviderName, this.connProvider);
 
             // get the processing rate
             ProcessingRate processingRate = options.getProcessingRate();
 
             // handle the scheduling service config
             JsonObjectBuilder schedulingJOB
-                    = processingRate.addSchedulingServiceOptions(null);
-            
+                = processingRate.addSchedulingServiceOptions(null);
+
             schedulingJOB.add(AbstractSchedulingService.CONCURRENCY_KEY,
                               scheduleConcurrency);
-            
+
             schedulingJOB.add(
                 AbstractSQLSchedulingService.CONNECTION_PROVIDER_KEY,
                 this.connProviderName);
 
             // handle the replicator config
-            JsonObjectBuilder replicatorJOB 
-                    = processingRate.addReplicatorServiceOptions(null);
-            
-            replicatorJOB.add(
-                SzReplicatorService.SCHEDULING_SERVICE_CLASS_KEY,
-                schedulingServiceClassName);
+            JsonObjectBuilder replicatorJOB
+                = processingRate.addReplicatorServiceOptions(null);
 
-            replicatorJOB.add(
-                SzReplicatorService.SCHEDULING_SERVICE_CONFIG_KEY,
-                schedulingJOB);
+            replicatorJOB.add(SzReplicatorService.SCHEDULING_SERVICE_CLASS_KEY,
+                              schedulingServiceClassName);
 
-            replicatorJOB.add(
-                SzReplicatorService.CONNECTION_PROVIDER_KEY,
-                this.connProviderName);
+            replicatorJOB.add(SzReplicatorService.SCHEDULING_SERVICE_CONFIG_KEY,
+                              schedulingJOB);
+
+            replicatorJOB.add(SzReplicatorService.CONNECTION_PROVIDER_KEY,
+                              this.connProviderName);
 
             this.replicatorService
-                    = new SzReplicatorService(this.proxyEnvironment);
-            
+                = new SzReplicatorService(this.proxyEnvironment);
+
             this.replicatorService.init(replicatorJOB.build());
 
             // build the message consumer
@@ -1157,18 +1140,17 @@ public class SzReplicator extends Thread
 
                 consumerJOB.add(SQLConsumer.CONNECTION_PROVIDER_KEY,
                                 this.connProviderName);
-                
+
                 consumerJOB.add(SQLConsumer.QUEUE_REGISTRY_NAME_KEY,
                                 this.queueRegistryName);
-                
-                this.messageConsumer = new SQLConsumer();
 
+                this.messageConsumer = new SQLConsumer();
             } else if (rabbitMqUri != null) {
                 String queueName = options.getRabbitMqInfoQueue();
                 if (queueName == null) {
                     throw new IllegalArgumentException(
-                            "The RabbitMQ MQ must be specified if the "
-                            + "RabbitMQ URI is provided.");
+                        "The RabbitMQ MQ must be specified if the "
+                        + "RabbitMQ URI is provided.");
                 }
                 consumerJOB.add(RabbitMQConsumer.CONCURRENCY_KEY,
                                 consumerConcurrency);
@@ -1193,7 +1175,6 @@ public class SzReplicator extends Thread
                 }
 
                 this.messageConsumer = this.createRabbitMQConsumer();
-
             } else if (sqsUri != null) {
                 consumerJOB.add(SQSConsumer.CONCURRENCY_KEY,
                                 consumerConcurrency);
@@ -1201,14 +1182,13 @@ public class SzReplicator extends Thread
                 // build an SQS message consumer
                 consumerJOB.add(SQSConsumer.SQS_URL_KEY, sqsUri.toString());
                 this.messageConsumer = this.createSQSConsumer();
-
             } else {
-                throw new IllegalStateException(
-                    "Missing INFO queue option: " + options);
+                throw new IllegalStateException("Missing INFO queue option: "
+                                                + options);
             }
             this.messageConsumer.init(consumerJOB.build());
             if (this.queueRegistryName != null) {
-                this.sqlMessageQueue 
+                this.sqlMessageQueue
                     = SQLConsumer.MESSAGE_QUEUE_REGISTRY.lookup(
                         this.queueRegistryName);
             }
@@ -1217,7 +1197,6 @@ public class SzReplicator extends Thread
                 this.start();
             }
             success = true;
-
         } finally {
             if (!success && manageEnv && this.environment != null) {
                 this.environment.destroy();
@@ -1227,7 +1206,7 @@ public class SzReplicator extends Thread
 
     /**
      * Gets the {@link SzReplicationProvider} for this instance.
-     * 
+     *
      * @return The {@link SzReplicationProvider} for this instance.
      */
     public SzReplicationProvider getReplicationProvider()
@@ -1239,30 +1218,31 @@ public class SzReplicator extends Thread
      * Checks if this replicator has been idle for at least the specified number
      * of milliseconds, optionally waiting for the specified maximum wait tine
      * for it to become idle.
-     * 
+     *
      * @param idleTime The number of milliseconds that the replicator must be
      *                 idle before this will return <code>true</code>.
-     * 
+     *
      * @param maxWaitTime The maximum wait time in milliseconds to wait for the
      *                    replicator to become idle, or zero (0) if just
      *                    checking without waiting and a negative number to wait
      *                    indefinitely.
-     * 
+     *
      * @return <code>true</code> if idle, otherwise <code>false</code>.
      */
     public boolean waitUntilIdle(long idleTime, long maxWaitTime)
     {
         logInfo("Beginning SzReplicator.waitUntilIdle()");
-        long    start           = System.nanoTime();
-        long    maxWaitNanos    = maxWaitTime * ONE_MILLION;
-        boolean firstPass       = true;
+        long start = System.nanoTime();
+        long maxWaitNanos = maxWaitTime * ONE_MILLION;
+        boolean firstPass = true;
         do {
             // check if we should sleep before checking if idle
             if (!firstPass && maxWaitTime != 0L) {
                 long now = System.nanoTime();
                 long sleepTime = 1000L;
-                if (maxWaitTime > 0L && ((maxWaitNanos - (now - start))
-                        / ONE_MILLION < sleepTime)) 
+                if (maxWaitTime > 0L
+                    && ((maxWaitNanos - (now - start)) / ONE_MILLION
+                        < sleepTime))
                 {
                     sleepTime = (maxWaitNanos - (now - start)) / ONE_MILLION;
                 }
@@ -1272,26 +1252,26 @@ public class SzReplicator extends Thread
                     // do nothing
                 }
             }
-            
-            firstPass = false; // ensure we wait on subsequent passes
+
+            firstPass = false;  // ensure we wait on subsequent passes
 
             long messageCount = this.messageConsumer.getMessageCount();
-            
+
             // check if nothing pending
             if (messageCount == 0L) {
                 // check the idle time
                 long nowNanos = System.nanoTime();
-                long messageNanos 
+                long messageNanos
                     = this.messageConsumer.getLastMessageNanoTime();
-                
+
                 // check if the scheduler and the report updates have been
                 // idle for long enough
-                if (((nowNanos - messageNanos) / ONE_MILLION) >= idleTime)
-                {
-                    long remainingTime = (maxWaitTime <= 0L) ? maxWaitTime
-                        : ((maxWaitNanos - (System.nanoTime() - start))
-                            / ONE_MILLION);
-                    if (this.replicatorService.waitUntilIdle(idleTime, 
+                if (((nowNanos - messageNanos) / ONE_MILLION) >= idleTime) {
+                    long remainingTime = (maxWaitTime <= 0L)
+                        ? maxWaitTime : ((maxWaitNanos
+                                          - (System.nanoTime() - start))
+                                         / ONE_MILLION);
+                    if (this.replicatorService.waitUntilIdle(idleTime,
                                                              remainingTime))
                     {
                         logInfo("SzReplicator found to be idle");
@@ -1299,11 +1279,10 @@ public class SzReplicator extends Thread
                     }
                 }
             }
-            
-        } while (maxWaitTime < 0L 
-                 || (maxWaitTime > 0L && (System.nanoTime() - start)
-                     < maxWaitNanos));
-        
+        } while (maxWaitTime < 0L
+                 || (maxWaitTime > 0L
+                     && (System.nanoTime() - start) < maxWaitNanos));
+
         // CSOFF
         logInfo("SzReplicator NOT found to be idle: ",
                 " - - - - - - - - - - - - - - - - - - - - - - - ",
@@ -1320,15 +1299,14 @@ public class SzReplicator extends Thread
      * than RabbitMQ or Amazon SQS. This returns
      * <code>null</code> if this instance is configured to use a RabbitMQ
      * or Amazon SQS queue.
-     * 
+     *
      * @return The {@link SQLConsumer.MessageQueue} instance backing the
-     *             underlying {@link SQLConsumer} if database message queue is
-     *             being employed, or <code>null</code> if the configured
-     *             message queue for this instance is RabbitMQ or Amazon SQS.
+     *         underlying {@link SQLConsumer} if database message queue is being
+     *         employed, or <code>null</code> if the configured message queue
+     *         for this instance is RabbitMQ or Amazon SQS.
      */
     public SQLConsumer.MessageQueue getDatabaseMessageQueue()
     {
         return this.sqlMessageQueue;
     }
-
 }

@@ -1,10 +1,8 @@
 package com.senzing.datamart;
 
 import static java.util.Objects.requireNonNull;
-
 import java.util.Map;
 import java.util.Objects;
-
 import static com.senzing.text.TextUtilities.urlDecodeUtf8;
 import static com.senzing.text.TextUtilities.urlEncodeUtf8;
 
@@ -71,13 +69,13 @@ public class RabbitMqUri extends ConnectionUri
      * port} should be used for insecure communication and
      * {@linkplain #DEFAULT_SECURE_PORT default secure port}
      * should be used for secure communication.
-     * 
+     *
      * @param secure <code>true</code> if the connection to RabbitMQ should be
      *               secure, otherwise <code>false</code>.
      * @param user The user with which to authenticate.
      * @param password The user with which to authenticate.
      * @param host THe host for the RabbitMQ server.
-     * 
+     *
      * @throws NullPointerException If any of the parameters is
      *                              <code>null</code>.
      */
@@ -95,7 +93,7 @@ public class RabbitMqUri extends ConnectionUri
      * port} should be used for insecure communication and
      * {@linkplain #DEFAULT_SECURE_PORT default secure port}
      * should be used for secure communication.
-     * 
+     *
      * @param secure <code>true</code> if the connection to RabbitMQ should be
      *               secure, otherwise <code>false</code>.
      * @param user The user with which to authenticate.
@@ -103,7 +101,7 @@ public class RabbitMqUri extends ConnectionUri
      * @param host THe host for the RabbitMQ server.
      * @param virtualHost The optional virtual host name, or <code>null</code>
      *                    if no virtual host.
-     * 
+     *
      * @throws NullPointerException If any of the required parameters is
      *                              <code>null</code>.
      */
@@ -120,7 +118,7 @@ public class RabbitMqUri extends ConnectionUri
      * Constructs with the specified parameters. The port number may be
      * specified as <code>null</code> indicating that the
      * {@linkplain #DEFAULT_PORT default port} should be used.
-     * 
+     *
      * @param secure <code>true</code> if secure communication should be used
      *               for the connection, otherwise <code>false</code>.
      * @param user The non-null user with which to authenticate.
@@ -128,10 +126,10 @@ public class RabbitMqUri extends ConnectionUri
      * @param host THe non-null host for the RabbitMQ server.
      * @param port The port for the RabbitMQ server, or <code>null</code> if the
      *             {@linkplain #DEFAULT_PORT default port} should be used.
-     * 
+     *
      * @throws NullPointerException If any of the required parameters is
      *                              <code>null</code>.
-     * 
+     *
      * @throws IllegalArgumentException If the specified port is not a positive
      *                                  integer.
      */
@@ -146,7 +144,7 @@ public class RabbitMqUri extends ConnectionUri
 
     /**
      * Constructs with the specified parameters.
-     * 
+     *
      * @param secure <code>true</code> if secure communication should be used
      *               for the connection, otherwise <code>false</code>.
      * @param user The non-null user with which to authenticate.
@@ -155,10 +153,10 @@ public class RabbitMqUri extends ConnectionUri
      * @param queryOptions The optional {@link Map} of {@link String} query
      *                     parameter keys to {@link String} query parameter
      *                     values, or <code>null</code> if no parameters.
-     * 
+     *
      * @throws NullPointerException If any of the required parameters is
      *                              <code>null</code>.
-     * 
+     *
      * @throws IllegalArgumentException If the specified port is not a positive
      *                                  integer.
      */
@@ -175,7 +173,7 @@ public class RabbitMqUri extends ConnectionUri
      * Constructs with the specified parameters. The port number may be
      * specified as <code>null</code> indicating that the
      * {@linkplain #DEFAULT_PORT default port} should be used.
-     * 
+     *
      * @param secure <code>true</code> if secure communication should be used
      *               for the connection, otherwise <code>false</code>.
      * @param user The non-null user with which to authenticate.
@@ -185,10 +183,10 @@ public class RabbitMqUri extends ConnectionUri
      *             {@linkplain #DEFAULT_PORT default port} should be used.
      * @param virtualHost The optional virtual host name, or <code>null</code>
      *                    if no virtual host.
-     * 
+     *
      * @throws NullPointerException If any of the required parameters is
      *                              <code>null</code>.
-     * 
+     *
      * @throws IllegalArgumentException If the specified port is not a positive
      *                                  integer.
      */
@@ -206,7 +204,7 @@ public class RabbitMqUri extends ConnectionUri
      * Constructs with the specified parameters. The port number may be
      * specified as <code>null</code> indicating that the
      * {@linkplain #DEFAULT_PORT default port} should be used.
-     * 
+     *
      * @param secure <code>true</code> if secure communication should be used
      *               for the connection, otherwise <code>false</code>.
      * @param user The non-null user with which to authenticate.
@@ -217,10 +215,10 @@ public class RabbitMqUri extends ConnectionUri
      * @param queryOptions The optional {@link Map} of {@link String} query
      *                     parameter keys to {@link String} query parameter
      *                     values, or <code>null</code> if no parameters.
-     * 
+     *
      * @throws NullPointerException If any of the required parameters is
      *                              <code>null</code>.
-     * 
+     *
      * @throws IllegalArgumentException If the specified port is not a positive
      *                                  integer.
      */
@@ -234,10 +232,9 @@ public class RabbitMqUri extends ConnectionUri
         this(secure, user, password, host, port, null, queryOptions);
     }
 
-
     /**
      * Constructs with the specified parameters.
-     * 
+     *
      * @param secure <code>true</code> if secure communication should be used
      *               for the connection, otherwise <code>false</code>.
      * @param user The non-null user with which to authenticate.
@@ -248,10 +245,10 @@ public class RabbitMqUri extends ConnectionUri
      * @param queryOptions The optional {@link Map} of {@link String} query
      *                     parameter keys to {@link String} query parameter
      *                     values, or <code>null</code> if no parameters.
-     * 
+     *
      * @throws NullPointerException If any of the required parameters is
      *                              <code>null</code>.
-     * 
+     *
      * @throws IllegalArgumentException If the specified port is not a positive
      *                                  integer.
      */
@@ -264,13 +261,12 @@ public class RabbitMqUri extends ConnectionUri
     {
         this(secure, user, password, host, null, virtualHost, queryOptions);
     }
-    
 
     /**
      * Constructs with the specified parameters. The port number may be
      * specified as <code>null</code> indicating that the
      * {@linkplain #DEFAULT_PORT default port} should be used.
-     * 
+     *
      * @param secure <code>true</code> if secure communication should be used
      *               for the connection, otherwise <code>false</code>.
      * @param user The non-null user with which to authenticate.
@@ -283,10 +279,10 @@ public class RabbitMqUri extends ConnectionUri
      * @param queryOptions The optional {@link Map} of {@link String} query
      *                     parameter keys to {@link String} query parameter
      *                     values, or <code>null</code> if no parameters.
-     * 
+     *
      * @throws NullPointerException If any of the required parameters is
      *                              <code>null</code>.
-     * 
+     *
      * @throws IllegalArgumentException If the specified port is not a positive
      *                                  integer.
      */
@@ -305,24 +301,23 @@ public class RabbitMqUri extends ConnectionUri
         requireNonNull(host, "The host cannot be null");
         if (port != null && port <= 0) {
             throw new IllegalArgumentException(
-                "The specified port must be a positive integer: "
-                + port);
+                "The specified port must be a positive integer: " + port);
         }
 
         // set the fields
-        this.secure         = secure;
-        this.user           = user;
-        this.password       = password;
-        this.host           = host;
-        this.port           = port;
-        this.virtualHost    = virtualHost;
+        this.secure = secure;
+        this.user = user;
+        this.password = password;
+        this.host = host;
+        this.port = port;
+        this.virtualHost = virtualHost;
     }
 
     /**
      * Checks if this instance describes a secure connection to RabbitMQ.
-     * 
+     *
      * @return <code>true</code> if this instance describes a secure connection
-     *                           to RabbitMQ, otherwise <code>false</code>.
+     *         to RabbitMQ, otherwise <code>false</code>.
      */
     public boolean isSecure()
     {
@@ -331,7 +326,7 @@ public class RabbitMqUri extends ConnectionUri
 
     /**
      * Gets the user name for the RabbitMQ connection.
-     * 
+     *
      * @return The user name for the RabbitMQ connection.
      */
     public String getUser()
@@ -341,7 +336,7 @@ public class RabbitMqUri extends ConnectionUri
 
     /**
      * Gets the password for the RabbitMQ connection.
-     * 
+     *
      * @return The password for the RabbitMQ connection.
      */
     public String getPassword()
@@ -351,7 +346,7 @@ public class RabbitMqUri extends ConnectionUri
 
     /**
      * Gets the host for the RabbitMQ connection.
-     * 
+     *
      * @return The host for the RabbitMQ connection.
      */
     public String getHost()
@@ -364,27 +359,25 @@ public class RabbitMqUri extends ConnectionUri
      * provided during construction then this returns {@link #DEFAULT_PORT} for
      * insecure communication and {@link #DEFAULT_SECURE_PORT} for secure
      * communication as determined by {@link #isSecure()}.
-     * 
+     *
      * @return The port for the RabbitMQ connection.
      */
     public int getPort()
     {
-        return (this.port != null 
-                ? this.port
-                : (this.secure ? DEFAULT_SECURE_PORT : DEFAULT_PORT));
+        return (this.port != null
+                ? this.port : (this.secure
+                               ? DEFAULT_SECURE_PORT : DEFAULT_PORT));
     }
 
     /**
      * Checks if this instance had an explicit port specified or if no port was
      * provided, indicating the {@linkplain #DEFAULT_PORT default port} or
      * {@linkplain #DEFAULT_SECURE_PORT default secure port} should be used.
-     * 
+     *
      * @return <code>true</code> if this instance had explicit port specified,
-     *                           or <code>false</code> if the port number is
-     *                           excluded, indicating the {@linkplain
-     *                           #DEFAULT_PORT default port} or {@linkplain
-     *                           #DEFAULT_SECURE_PORT default secure port}
-     *                           should be used.
+     *         or <code>false</code> if the port number is excluded, indicating
+     *         the {@linkplain #DEFAULT_PORT default port} or {@linkplain
+     *         #DEFAULT_SECURE_PORT default secure port} should be used.
      */
     public boolean hasPort()
     {
@@ -393,7 +386,7 @@ public class RabbitMqUri extends ConnectionUri
 
     /**
      * Gets the virtual host name for the RabbitMQ connection.
-     * 
+     *
      * @return The virtual host name for the RabbitMQ connection.
      */
     public String getVirtualHost()
@@ -404,68 +397,60 @@ public class RabbitMqUri extends ConnectionUri
     /**
      * Implemented to format the URI as a {@link String} with proper URI
      * encoding.
-     * 
+     *
      * @return The formatted URI for this instance.
      */
     public String toString()
     {
-        String prefix = (this.isSecure() 
-            ? SECURE_SCHEME_PREFIX : SCHEME_PREFIX);
+        String prefix
+            = (this.isSecure() ? SECURE_SCHEME_PREFIX : SCHEME_PREFIX);
 
-        return prefix + urlEncodeUtf8(this.getUser()) + ":" 
-            + urlEncodeUtf8(this.getPassword())
-            + "@" + urlEncodeUtf8(this.getHost()) 
-            + (this.hasPort() ? (":" + this.getPort()) : "")
-            + "/" 
+        return prefix + urlEncodeUtf8(this.getUser()) + ":"
+            + urlEncodeUtf8(this.getPassword()) + "@"
+            + urlEncodeUtf8(this.getHost())
+            + (this.hasPort() ? (":" + this.getPort()) : "") + "/"
             + ((this.getVirtualHost() == null)
-                ? "" : urlEncodeUtf8(this.getVirtualHost())
-            + this.getQueryString());
+               ? "" : urlEncodeUtf8(this.getVirtualHost())
+               + this.getQueryString());
     }
 
     /**
      * Implemented to return a hash code consistent with the
      * {@link #equals(Object)} implementation.
-     * 
+     *
      * @return The hash code for this instance.
      */
     public int hashCode()
     {
         return Objects.hash(this.isSecure(),
-                            this.getUser(), 
+                            this.getUser(),
                             this.getPassword(),
                             this.getHost(),
                             (this.hasPort() ? this.getPort() : null),
                             this.getVirtualHost(),
                             this.getQueryOptions());
-
     }
 
     /**
      * Implemented to return <code>true</code> if and only if the specified
      * parameter is a non-null reference to an object of the same class with
      * equivalent properties.
-     * 
+     *
      * <p>
      * <b>NOTE:</b> An explicitly specified default port is <b>NOT</b>
      * considered equal to excluded/unspecified (<code>null</code>) port number.
      * </p>
-     *  
+     *
      * @param obj The object to compare with.
-     * 
+     *
      * @return <code>true</code> if and only if the objects are equal, otherwise
-     *                           <code>false</code>.
+     *         <code>false</code>.
      */
     public boolean equals(Object obj)
     {
-        if (obj == null) {
-            return false;
-        }
-        if (this == obj) {
-            return true;
-        }
-        if (this.getClass() != obj.getClass()) {
-            return false;
-        }
+        if (obj == null) return false;
+        if (this == obj) return true;
+        if (this.getClass() != obj.getClass()) return false;
         RabbitMqUri uri = (RabbitMqUri) obj;
         return Objects.equals(this.isSecure(), uri.isSecure())
             && Objects.equals(this.getUser(), uri.getUser())
@@ -480,14 +465,14 @@ public class RabbitMqUri extends ConnectionUri
     /**
      * Provides a static factory method for parsing a RabbitMQ connection URI
      * formatted as a {@link String}.
-     * 
+     *
      * @param uri The URI to parse.
-     * 
+     *
      * @return The newly constructed {@link RabbitMqUri} instance.
-     * 
+     *
      * @throws NullPointerException If the specified parameter is
      *                              <code>null</code>.
-     * 
+     *
      * @throws IllegalArgumentException If the specified URI is not properly
      *                                  formatted.
      */
@@ -496,14 +481,15 @@ public class RabbitMqUri extends ConnectionUri
         requireNonNull(uri, "The URI cannot be null");
 
         // check the prefix
-        if (!(uri.toLowerCase().startsWith(SCHEME_PREFIX) 
+        if (!(uri.toLowerCase().startsWith(SCHEME_PREFIX)
               && uri.length() > SCHEME_PREFIX.length())
-            && !(uri.toLowerCase().startsWith(SECURE_SCHEME_PREFIX) 
+            && !(uri.toLowerCase().startsWith(SECURE_SCHEME_PREFIX)
                  && uri.length() > SECURE_SCHEME_PREFIX.length()))
         {
-            throw new IllegalArgumentException(
-                "URI must begin with " + SCHEME_PREFIX + " or " 
-                + SECURE_SCHEME_PREFIX + ": " + uri);
+            throw new IllegalArgumentException("URI must begin with "
+                                               + SCHEME_PREFIX + " or "
+                                               + SECURE_SCHEME_PREFIX + ": "
+                                               + uri);
         }
 
         // check if secure
@@ -523,7 +509,7 @@ public class RabbitMqUri extends ConnectionUri
                 "Unable to parse user name from uri: " + uri);
         }
         user = urlDecodeUtf8(suffix.substring(0, index).trim());
-        
+
         // get the suffix
         suffix = suffix.substring(index + 1);
 
@@ -573,16 +559,14 @@ public class RabbitMqUri extends ConnectionUri
                     throw new IllegalArgumentException(
                         "The port number must be a positive integer: " + port);
                 }
-
             } catch (IllegalArgumentException e) {
                 throw new IllegalArgumentException(
                     "Unable to parse port from uri: " + uri, e);
             }
 
             // get the suffix
-            suffix = (index < suffix.length() - 1) 
-                   ? suffix.substring(index + 1) : "";
-
+            suffix = (index < suffix.length() - 1)
+                ? suffix.substring(index + 1) : "";
         } else {
             // set the port to null
             port = null;
@@ -594,15 +578,13 @@ public class RabbitMqUri extends ConnectionUri
         if (index < 0) {
             virtualHost = urlDecodeUtf8(suffix.trim());
             suffix = null;
-
         } else {
             // check if we have a virtual host
             if (index > 0) {
-                virtualHost = urlDecodeUtf8(
-                    suffix.substring(0, index).trim());
+                virtualHost = urlDecodeUtf8(suffix.substring(0, index).trim());
             }
             suffix = (index == suffix.length() - 1)
-                   ? "" : suffix.substring(index + 1);
+                ? "" : suffix.substring(index + 1);
         }
 
         // parse the query parameters if found
@@ -610,11 +592,12 @@ public class RabbitMqUri extends ConnectionUri
             = ConnectionUri.parseQueryOptions(suffix);
 
         // construct the instance
-        return new RabbitMqUri(
-            secure, user, password, host, port, virtualHost, queryOptions);
+        return new RabbitMqUri(secure, user, password, host,
+                               port, virtualHost, queryOptions);
     }
 
-    static {
+    static
+    {
         registerConnectionType(SCHEME_PREFIX, RabbitMqUri.class);
         registerConnectionType(SECURE_SCHEME_PREFIX, RabbitMqUri.class);
     }

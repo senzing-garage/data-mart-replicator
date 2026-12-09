@@ -11,10 +11,8 @@ import com.senzing.datamart.reports.model.SzEntitiesPage;
 import com.senzing.datamart.reports.model.SzEntityRelationsBreakdown;
 import com.senzing.datamart.reports.model.SzEntityRelationsCount;
 import com.senzing.util.Timers;
-
 import static com.senzing.sql.SQLUtilities.close;
 import static com.senzing.util.LoggingUtilities.formatStackTrace;
-
 import java.sql.Connection;
 import java.sql.SQLException;
 
@@ -36,23 +34,23 @@ public interface EntityRelationsReportsService extends ReportsService
     /**
      * The endpoint for the entity relations count report.
      */
-    String ENTITY_RELATIONS_COUNT_ENDPOINT = ENTITY_RELATIONS_PREFIX
-            + "/{relationCount}";
+    String ENTITY_RELATIONS_COUNT_ENDPOINT
+        = ENTITY_RELATIONS_PREFIX + "/{relationCount}";
 
     /**
      * The endpoint for the entities report based on entity relations count.
      */
-    String ENTITY_RELATIONS_ENTITIES_ENDPOINT = ENTITY_RELATIONS_COUNT_ENDPOINT
-            + "/entities";
+    String ENTITY_RELATIONS_ENTITIES_ENDPOINT
+        = ENTITY_RELATIONS_COUNT_ENDPOINT + "/entities";
 
     /**
      * Exposes
      * {@link EntityRelationsReports#getEntityRelationsBreakdown(Connection,
      * Timers)} as a REST/JSON service at {@link
      * #ENTITY_RELATIONS_BREAKDOWN_ENDPOINT}.
-     * 
+     *
      * @return The {@link SzEntityRelationsBreakdown} describing the report.
-     * 
+     *
      * @throws ReportsServiceException If a failure occurs.
      */
     @Get
@@ -70,19 +68,15 @@ public interface EntityRelationsReportsService extends ReportsService
             Timers timers = this.getTimers();
 
             return EntityRelationsReports.getEntityRelationsBreakdown(conn,
-                    timers);
-
+                                                                      timers);
         } catch (SQLException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw new ReportsServiceException(e);
-
         } catch (RuntimeException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw e;
-
-
         } finally {
             conn = close(conn);
         }
@@ -93,19 +87,19 @@ public interface EntityRelationsReportsService extends ReportsService
      * {@link EntityRelationsReports#getEntityRelationsCount( Connection, int,
      * Timers)} as a REST/JSON service at {@link
      * #ENTITY_RELATIONS_COUNT_ENDPOINT}.
-     * 
+     *
      * @param relationCount The number of relations for which the entity count
      *                      is being requested.
-     * 
+     *
      * @return The {@link SzEntityRelationsCount} describing the report.
-     * 
+     *
      * @throws ReportsServiceException If a failure occurs.
      */
     @Get(ENTITY_RELATIONS_COUNT_ENDPOINT)
     @ProducesJson
     default SzEntityRelationsCount getEntityRelationsCount(
             @Param("relationCount") int relationCount)
-            throws ReportsServiceException
+        throws ReportsServiceException
     {
         Connection conn = null;
         try {
@@ -113,23 +107,19 @@ public interface EntityRelationsReportsService extends ReportsService
 
             Timers timers = this.getTimers();
 
-            return EntityRelationsReports.getEntityRelationsCount(conn,
-                    relationCount, timers);
-
+            return EntityRelationsReports.getEntityRelationsCount(
+                conn, relationCount, timers);
         } catch (SQLException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw new ReportsServiceException(e);
-
         } catch (RuntimeException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw e;
-
         } finally {
             conn = close(conn);
         }
-
     }
 
     /**
@@ -137,20 +127,20 @@ public interface EntityRelationsReportsService extends ReportsService
      * {@link EntityRelationsReports#getEntityIdsForRelationCount(Connection,
      * int, String, SzBoundType, Integer, Integer, Timers)} as a REST/JSON
      * service at {@link #ENTITY_RELATIONS_ENTITIES_ENDPOINT}.
-     * 
+     *
      * @param relationCount The number of relations for which the entity count
      *                      is being requested.
      * @param entityIdBound The bound value for the entity ID's that will be
      *                      returned.
      * @param boundType The {@link SzBoundType} that describes how to apply the
      *                  specified entity ID bound.
-     * @param pageSize      The maximum number of entity ID's to return.
+     * @param pageSize The maximum number of entity ID's to return.
      * @param sampleSize The optional number of results to randomly sample from
      *                   the page, which, if specified, must be strictly
      *                   less-than the page size.
-     * 
+     *
      * @return The {@link SzEntitiesPage} describing the report.
-     * 
+     *
      * @throws ReportsServiceException If a failure occurs.
      */
     @Get
@@ -165,7 +155,7 @@ public interface EntityRelationsReportsService extends ReportsService
                     SzBoundType boundType,
             @Param("pageSize") @Nullable Integer pageSize,
             @Param("sampleSize") @Nullable Integer sampleSize)
-            throws ReportsServiceException
+        throws ReportsServiceException
     {
         Connection conn = null;
         try {
@@ -173,24 +163,24 @@ public interface EntityRelationsReportsService extends ReportsService
 
             Timers timers = this.getTimers();
 
-            return EntityRelationsReports.getEntityIdsForRelationCount(conn,
-                    relationCount, entityIdBound, boundType,
-                    pageSize, sampleSize, timers);
-
+            return EntityRelationsReports.getEntityIdsForRelationCount(
+                conn,
+                relationCount,
+                entityIdBound,
+                boundType,
+                pageSize,
+                sampleSize,
+                timers);
         } catch (SQLException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw new ReportsServiceException(e);
-
         } catch (RuntimeException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw e;
-
         } finally {
             conn = close(conn);
         }
-
     }
-
 }

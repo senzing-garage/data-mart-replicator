@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+
+<!DOCTYPE suppressions PUBLIC
+        "-//Puppy Crawl//DTD Suppressions 1.0//EN"
+        "http://www.puppycrawl.com/dtds/suppressions_1_0.dtd">
+
+<!--
+  Project-local checkstyle suppressions. Auto-loaded by the shared
+  config at .java-coding-standards/checkstyle/senzing-checkstyle.xml
+  via an embedded SuppressionFilter when this file exists at the
+  project root. No pom wiring needed.
+
+  Add entries here for project-specific exclusions only. Shared
+  exclusions live in
+  .java-coding-standards/checkstyle/senzing-checkstyle-suppressions.xml.
+-->
+
+<suppressions>
+</suppressions>

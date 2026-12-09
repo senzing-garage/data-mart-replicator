@@ -1,10 +1,8 @@
 package com.senzing.datamart.model;
 
 import com.senzing.util.JsonUtilities;
-
 import javax.json.*;
 import java.util.*;
-
 import static com.senzing.util.JsonUtilities.*;
 
 /**
@@ -87,8 +85,8 @@ public class SzEntity
      * source codes to {@link Integer} values.
      *
      * @return The <b>unmodifiable</b> {@link Map} of data source keys to {@link
-     *             Integer} values representing the number of records for that
-     *             data source.
+     *         Integer} values representing the
+     *         number of records for that data source.
      */
     public Map<String, Integer> getSourceSummary()
     {
@@ -100,8 +98,7 @@ public class SzEntity
      * {@link SzRecordKey} keys to {@link SzRecord} values.
      *
      * @return An <b>unmodifiable</b> {@link Map} of {@link SzRecordKey} keys to
-     *            {@link SzRecord} values describing the records for this
-     *            entity.
+     *         {@link SzRecord} values describing the records for this entity.
      */
     public Map<SzRecordKey, SzRecord> getRecords()
     {
@@ -132,9 +129,7 @@ public class SzEntity
      */
     public void addRecord(SzRecord record)
     {
-        if (this.records.containsKey(record.getRecordKey())) {
-            return;
-        }
+        if (this.records.containsKey(record.getRecordKey())) return;
 
         String dataSource = record.getDataSource();
         Integer count = this.sourceSummary.get(dataSource);
@@ -220,7 +215,7 @@ public class SzEntity
      * with the properties of the specified {@link JsonObject}.
      *
      * @param jsonObject The {@link JsonObject} describing the entity.
-     * 
+     *
      * @return The {@link SzEntity} that was parsed from the {@link JsonObject}.
      */
     public static SzEntity parse(JsonObject jsonObject)
@@ -231,10 +226,10 @@ public class SzEntity
     /**
      * Parses the specified JSON and populates the specified {@link SzEntity}.
      *
-     * @param entity     The non-null {@link SzEntity} to populate.
+     * @param entity The non-null {@link SzEntity} to populate.
      * @param jsonObject The {@link JsonObject} describing the entity.
-     * @param <T>        The type of {@link SzEntity} that will be populated.
-     * 
+     * @param <T> The type of {@link SzEntity} that will be populated.
+     *
      * @return The specified {@link SzEntity} that was populated.
      */
     public static <T extends SzEntity> T parse(T            entity,
@@ -260,8 +255,8 @@ public class SzEntity
         List<SzRecord> records = null;
         if (recordArray != null) {
             records = new ArrayList<>(recordArray.size());
-            for (JsonObject jsonObj 
-                    : recordArray.getValuesAs(JsonObject.class)) 
+            for (JsonObject jsonObj
+                    : recordArray.getValuesAs(JsonObject.class))
             {
                 SzRecord record = SzRecord.parse(jsonObj);
                 records.add(record);
@@ -275,47 +270,41 @@ public class SzEntity
     /**
      * Overridden to return <code>true</code> if and only if the specified
      * parameter is an instance of the same class with equivalent properties.
-     * 
+     *
      * @param o The object to compare with.
      * @return <code>true</code> if the specified parameter is an instance of
-     *                           the same class with equivalent properties,
-     *                           otherwise <code>false</code>.
+     *         the same class with equivalent
+     *         properties, otherwise <code>false</code>.
      */
     @Override
     public boolean equals(Object o)
     {
-        if (this == o) {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
         SzEntity that = (SzEntity) o;
         return this.getEntityId() == that.getEntityId()
-                && Objects.equals(this.getEntityName(), that.getEntityName())
-                && this.getSourceSummary().equals(that.getSourceSummary())
-                && this.getRecords().equals(that.getRecords());
+            && Objects.equals(this.getEntityName(), that.getEntityName())
+            && this.getSourceSummary().equals(that.getSourceSummary())
+            && this.getRecords().equals(that.getRecords());
     }
 
     /**
      * Overridden to return a hash code consistent with the
      * {@link #equals(Object)} implementation.
-     * 
+     *
      * @return The hash code for this instance.
      */
     @Override
     public int hashCode()
     {
-        return Objects.hash(this.getEntityId(),
-                            this.getEntityName(),
-                            this.getSourceSummary(),
-                            this.getRecords());
+        return Objects.hash(this.getEntityId(), this.getEntityName(),
+                            this.getSourceSummary(), this.getRecords());
     }
 
     /**
      * Overridden to return this instance formatted as JSON as per
      * {@link #toJsonText()}.
-     * 
+     *
      * @return The result from {@link #toJsonText()}.
      */
     @Override

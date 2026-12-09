@@ -23,14 +23,11 @@ public final class BuildInfo
             Properties buildProps = new Properties();
             buildProps.load(is);
             version = buildProps.getProperty("Maven-Version");
-
         } catch (IOException e) {
             logWarning(e, "FAILED TO READ RESOURCE FILE: " + resource);
-
         } catch (Exception e) {
             logError(e, "FAILED TO READ RESOURCE FILE: " + resource);
             throw new ExceptionInInitializerError(e);
-
         } finally {
             MAVEN_VERSION = version;
         }

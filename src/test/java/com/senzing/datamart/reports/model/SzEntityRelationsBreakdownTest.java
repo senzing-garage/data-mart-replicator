@@ -1,16 +1,15 @@
 package com.senzing.datamart.reports.model;
 
 import org.junit.jupiter.api.Test;
-
 import java.util.Arrays;
 import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.*;
 
-class SzEntityRelationsBreakdownTest {
-
+class SzEntityRelationsBreakdownTest
+{
     @Test
-    void testDefaultConstructor() {
+    void testDefaultConstructor()
+    {
         SzEntityRelationsBreakdown breakdown = new SzEntityRelationsBreakdown();
 
         assertNotNull(breakdown.getEntityRelationsCounts());
@@ -18,7 +17,8 @@ class SzEntityRelationsBreakdownTest {
     }
 
     @Test
-    void testAddEntityRelationsCount() {
+    void testAddEntityRelationsCount()
+    {
         SzEntityRelationsBreakdown breakdown = new SzEntityRelationsBreakdown();
 
         SzEntityRelationsCount count = new SzEntityRelationsCount();
@@ -27,14 +27,16 @@ class SzEntityRelationsBreakdownTest {
 
         breakdown.addEntityRelationsCount(count);
 
-        List<SzEntityRelationsCount> counts = breakdown.getEntityRelationsCounts();
+        List<SzEntityRelationsCount> counts
+            = breakdown.getEntityRelationsCounts();
         assertEquals(1, counts.size());
         assertEquals(5, counts.get(0).getRelationsCount());
         assertEquals(100L, counts.get(0).getEntityCount());
     }
 
     @Test
-    void testAddEntityRelationsCountWithNull() {
+    void testAddEntityRelationsCountWithNull()
+    {
         SzEntityRelationsBreakdown breakdown = new SzEntityRelationsBreakdown();
 
         breakdown.addEntityRelationsCount(null);
@@ -43,7 +45,8 @@ class SzEntityRelationsBreakdownTest {
     }
 
     @Test
-    void testAddEntityRelationsCountWithZeroEntityCount() {
+    void testAddEntityRelationsCountWithZeroEntityCount()
+    {
         SzEntityRelationsBreakdown breakdown = new SzEntityRelationsBreakdown();
 
         SzEntityRelationsCount count = new SzEntityRelationsCount();
@@ -56,7 +59,8 @@ class SzEntityRelationsBreakdownTest {
     }
 
     @Test
-    void testAddEntityRelationsCountRemovesExistingWithZeroCount() {
+    void testAddEntityRelationsCountRemovesExistingWithZeroCount()
+    {
         SzEntityRelationsBreakdown breakdown = new SzEntityRelationsBreakdown();
 
         SzEntityRelationsCount count1 = new SzEntityRelationsCount();
@@ -73,7 +77,8 @@ class SzEntityRelationsBreakdownTest {
     }
 
     @Test
-    void testSetEntityRelationsCounts() {
+    void testSetEntityRelationsCounts()
+    {
         SzEntityRelationsBreakdown breakdown = new SzEntityRelationsBreakdown();
 
         SzEntityRelationsCount count1 = new SzEntityRelationsCount();
@@ -86,12 +91,14 @@ class SzEntityRelationsBreakdownTest {
 
         breakdown.setEntityRelationsCounts(Arrays.asList(count1, count2));
 
-        List<SzEntityRelationsCount> counts = breakdown.getEntityRelationsCounts();
+        List<SzEntityRelationsCount> counts
+            = breakdown.getEntityRelationsCounts();
         assertEquals(2, counts.size());
     }
 
     @Test
-    void testSetEntityRelationsCountsWithNull() {
+    void testSetEntityRelationsCountsWithNull()
+    {
         SzEntityRelationsBreakdown breakdown = new SzEntityRelationsBreakdown();
 
         SzEntityRelationsCount count = new SzEntityRelationsCount();
@@ -105,7 +112,8 @@ class SzEntityRelationsBreakdownTest {
     }
 
     @Test
-    void testGetEntityRelationsCountsReturnsSortedDescending() {
+    void testGetEntityRelationsCountsReturnsSortedDescending()
+    {
         SzEntityRelationsBreakdown breakdown = new SzEntityRelationsBreakdown();
 
         SzEntityRelationsCount count1 = new SzEntityRelationsCount();
@@ -120,29 +128,35 @@ class SzEntityRelationsBreakdownTest {
         count3.setRelationsCount(1);
         count3.setEntityCount(200L);
 
-        breakdown.setEntityRelationsCounts(Arrays.asList(count1, count2, count3));
+        breakdown.setEntityRelationsCounts(
+            Arrays.asList(count1, count2, count3));
 
-        List<SzEntityRelationsCount> counts = breakdown.getEntityRelationsCounts();
+        List<SzEntityRelationsCount> counts
+            = breakdown.getEntityRelationsCounts();
         assertEquals(10, counts.get(0).getRelationsCount());
         assertEquals(5, counts.get(1).getRelationsCount());
         assertEquals(1, counts.get(2).getRelationsCount());
     }
 
     @Test
-    void testEqualsWithSameReference() {
+    void testEqualsWithSameReference()
+    {
         SzEntityRelationsBreakdown breakdown = new SzEntityRelationsBreakdown();
         assertEquals(breakdown, breakdown);
     }
 
     @Test
-    void testEqualsWithEqualObjects() {
-        SzEntityRelationsBreakdown breakdown1 = new SzEntityRelationsBreakdown();
+    void testEqualsWithEqualObjects()
+    {
+        SzEntityRelationsBreakdown breakdown1
+            = new SzEntityRelationsBreakdown();
         SzEntityRelationsCount count1 = new SzEntityRelationsCount();
         count1.setRelationsCount(5);
         count1.setEntityCount(100L);
         breakdown1.addEntityRelationsCount(count1);
 
-        SzEntityRelationsBreakdown breakdown2 = new SzEntityRelationsBreakdown();
+        SzEntityRelationsBreakdown breakdown2
+            = new SzEntityRelationsBreakdown();
         SzEntityRelationsCount count2 = new SzEntityRelationsCount();
         count2.setRelationsCount(5);
         count2.setEntityCount(100L);
@@ -153,14 +167,17 @@ class SzEntityRelationsBreakdownTest {
     }
 
     @Test
-    void testEqualsWithDifferentCounts() {
-        SzEntityRelationsBreakdown breakdown1 = new SzEntityRelationsBreakdown();
+    void testEqualsWithDifferentCounts()
+    {
+        SzEntityRelationsBreakdown breakdown1
+            = new SzEntityRelationsBreakdown();
         SzEntityRelationsCount count1 = new SzEntityRelationsCount();
         count1.setRelationsCount(5);
         count1.setEntityCount(100L);
         breakdown1.addEntityRelationsCount(count1);
 
-        SzEntityRelationsBreakdown breakdown2 = new SzEntityRelationsBreakdown();
+        SzEntityRelationsBreakdown breakdown2
+            = new SzEntityRelationsBreakdown();
         SzEntityRelationsCount count2 = new SzEntityRelationsCount();
         count2.setRelationsCount(10);
         count2.setEntityCount(100L);
@@ -170,26 +187,31 @@ class SzEntityRelationsBreakdownTest {
     }
 
     @Test
-    void testEqualsWithNull() {
+    void testEqualsWithNull()
+    {
         SzEntityRelationsBreakdown breakdown = new SzEntityRelationsBreakdown();
         assertNotEquals(null, breakdown);
     }
 
     @Test
-    void testEqualsWithDifferentClass() {
+    void testEqualsWithDifferentClass()
+    {
         SzEntityRelationsBreakdown breakdown = new SzEntityRelationsBreakdown();
         assertNotEquals(breakdown, "not a breakdown");
     }
 
     @Test
-    void testHashCodeConsistency() {
-        SzEntityRelationsBreakdown breakdown1 = new SzEntityRelationsBreakdown();
+    void testHashCodeConsistency()
+    {
+        SzEntityRelationsBreakdown breakdown1
+            = new SzEntityRelationsBreakdown();
         SzEntityRelationsCount count1 = new SzEntityRelationsCount();
         count1.setRelationsCount(5);
         count1.setEntityCount(100L);
         breakdown1.addEntityRelationsCount(count1);
 
-        SzEntityRelationsBreakdown breakdown2 = new SzEntityRelationsBreakdown();
+        SzEntityRelationsBreakdown breakdown2
+            = new SzEntityRelationsBreakdown();
         SzEntityRelationsCount count2 = new SzEntityRelationsCount();
         count2.setRelationsCount(5);
         count2.setEntityCount(100L);
@@ -199,7 +221,8 @@ class SzEntityRelationsBreakdownTest {
     }
 
     @Test
-    void testToString() {
+    void testToString()
+    {
         SzEntityRelationsBreakdown breakdown = new SzEntityRelationsBreakdown();
         SzEntityRelationsCount count = new SzEntityRelationsCount();
         count.setRelationsCount(5);
@@ -212,7 +235,8 @@ class SzEntityRelationsBreakdownTest {
     }
 
     @Test
-    void testSerializable() {
+    void testSerializable()
+    {
         SzEntityRelationsBreakdown breakdown = new SzEntityRelationsBreakdown();
         assertTrue(breakdown instanceof java.io.Serializable);
     }

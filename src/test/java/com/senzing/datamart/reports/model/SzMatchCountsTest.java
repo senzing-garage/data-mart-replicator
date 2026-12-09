@@ -1,13 +1,13 @@
 package com.senzing.datamart.reports.model;
 
 import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.*;
 
-class SzMatchCountsTest {
-
+class SzMatchCountsTest
+{
     @Test
-    void testDefaultConstructor() {
+    void testDefaultConstructor()
+    {
         SzMatchCounts counts = new SzMatchCounts();
 
         assertNull(counts.getMatchKey());
@@ -17,7 +17,8 @@ class SzMatchCountsTest {
     }
 
     @Test
-    void testConstructorWithMatchKeyAndPrinciple() {
+    void testConstructorWithMatchKeyAndPrinciple()
+    {
         SzMatchCounts counts = new SzMatchCounts("NAME+DOB", "MFF");
 
         assertEquals("NAME+DOB", counts.getMatchKey());
@@ -27,7 +28,8 @@ class SzMatchCountsTest {
     }
 
     @Test
-    void testConstructorWithNullMatchKey() {
+    void testConstructorWithNullMatchKey()
+    {
         SzMatchCounts counts = new SzMatchCounts(null, "MFF");
 
         assertNull(counts.getMatchKey());
@@ -35,7 +37,8 @@ class SzMatchCountsTest {
     }
 
     @Test
-    void testConstructorWithNullPrinciple() {
+    void testConstructorWithNullPrinciple()
+    {
         SzMatchCounts counts = new SzMatchCounts("NAME+DOB", null);
 
         assertEquals("NAME+DOB", counts.getMatchKey());
@@ -43,7 +46,8 @@ class SzMatchCountsTest {
     }
 
     @Test
-    void testSetAndGetEntityCount() {
+    void testSetAndGetEntityCount()
+    {
         SzMatchCounts counts = new SzMatchCounts();
         counts.setEntityCount(100L);
 
@@ -51,7 +55,8 @@ class SzMatchCountsTest {
     }
 
     @Test
-    void testSetAndGetRecordCount() {
+    void testSetAndGetRecordCount()
+    {
         SzMatchCounts counts = new SzMatchCounts();
         counts.setRecordCount(500L);
 
@@ -59,13 +64,15 @@ class SzMatchCountsTest {
     }
 
     @Test
-    void testEqualsWithSameReference() {
+    void testEqualsWithSameReference()
+    {
         SzMatchCounts counts = new SzMatchCounts("NAME+DOB", "MFF");
         assertEquals(counts, counts);
     }
 
     @Test
-    void testEqualsWithEqualObjects() {
+    void testEqualsWithEqualObjects()
+    {
         SzMatchCounts counts1 = new SzMatchCounts("NAME+DOB", "MFF");
         counts1.setEntityCount(100L);
         counts1.setRecordCount(500L);
@@ -79,7 +86,8 @@ class SzMatchCountsTest {
     }
 
     @Test
-    void testEqualsWithDifferentMatchKey() {
+    void testEqualsWithDifferentMatchKey()
+    {
         SzMatchCounts counts1 = new SzMatchCounts("NAME+DOB", "MFF");
         SzMatchCounts counts2 = new SzMatchCounts("ADDRESS", "MFF");
 
@@ -87,7 +95,8 @@ class SzMatchCountsTest {
     }
 
     @Test
-    void testEqualsWithDifferentPrinciple() {
+    void testEqualsWithDifferentPrinciple()
+    {
         SzMatchCounts counts1 = new SzMatchCounts("NAME+DOB", "MFF");
         SzMatchCounts counts2 = new SzMatchCounts("NAME+DOB", "MFS");
 
@@ -95,7 +104,8 @@ class SzMatchCountsTest {
     }
 
     @Test
-    void testEqualsWithDifferentEntityCount() {
+    void testEqualsWithDifferentEntityCount()
+    {
         SzMatchCounts counts1 = new SzMatchCounts("NAME+DOB", "MFF");
         counts1.setEntityCount(100L);
 
@@ -106,7 +116,8 @@ class SzMatchCountsTest {
     }
 
     @Test
-    void testEqualsWithDifferentRecordCount() {
+    void testEqualsWithDifferentRecordCount()
+    {
         SzMatchCounts counts1 = new SzMatchCounts("NAME+DOB", "MFF");
         counts1.setRecordCount(100L);
 
@@ -117,19 +128,22 @@ class SzMatchCountsTest {
     }
 
     @Test
-    void testEqualsWithNull() {
+    void testEqualsWithNull()
+    {
         SzMatchCounts counts = new SzMatchCounts("NAME+DOB", "MFF");
         assertNotEquals(null, counts);
     }
 
     @Test
-    void testEqualsWithDifferentClass() {
+    void testEqualsWithDifferentClass()
+    {
         SzMatchCounts counts = new SzMatchCounts("NAME+DOB", "MFF");
         assertNotEquals(counts, "not counts");
     }
 
     @Test
-    void testHashCodeConsistency() {
+    void testHashCodeConsistency()
+    {
         SzMatchCounts counts1 = new SzMatchCounts("NAME+DOB", "MFF");
         counts1.setEntityCount(100L);
         counts1.setRecordCount(500L);
@@ -142,7 +156,8 @@ class SzMatchCountsTest {
     }
 
     @Test
-    void testToString() {
+    void testToString()
+    {
         SzMatchCounts counts = new SzMatchCounts("NAME+DOB", "MFF");
         counts.setEntityCount(100L);
         counts.setRecordCount(500L);
@@ -157,14 +172,16 @@ class SzMatchCountsTest {
     }
 
     @Test
-    void testToStringWithNullValues() {
+    void testToStringWithNullValues()
+    {
         SzMatchCounts counts = new SzMatchCounts(null, null);
 
         assertDoesNotThrow(() -> counts.toString());
     }
 
     @Test
-    void testSerializable() {
+    void testSerializable()
+    {
         SzMatchCounts counts = new SzMatchCounts("NAME+DOB", "MFF");
         assertTrue(counts instanceof java.io.Serializable);
     }

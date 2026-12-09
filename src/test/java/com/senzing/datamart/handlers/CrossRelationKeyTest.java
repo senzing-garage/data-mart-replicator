@@ -7,37 +7,36 @@ import org.junit.jupiter.api.TestMethodOrder;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
-
 import static org.junit.jupiter.api.Assertions.*;
-
 import com.senzing.datamart.model.SzMatchType;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 /**
- * Comprehensive unit tests for {@link CrossRelationKey}.
- * Tests immutability, constructors, getters, equals, hashCode, compareTo, and toString.
+ * Comprehensive unit tests for {@link CrossRelationKey}. Tests immutability,
+ * constructors, getters, equals, hashCode, compareTo, and toString.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @Execution(ExecutionMode.SAME_THREAD)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-public class CrossRelationKeyTest {
-
+public class CrossRelationKeyTest
+{
     /**
-     * Test single-source constructor with valid parameters.
-     * Documentation says this constructor uses the same source for both source1 and source2.
+     * Test single-source constructor with valid parameters. Documentation says
+     * this constructor uses the same source for both source1 and source2.
      */
     @Test
     @Order(100)
-    void testSingleSourceConstructor() {
+    void testSingleSourceConstructor()
+    {
         String source = "TEST";
         SzMatchType matchType = SzMatchType.POSSIBLE_MATCH;
         String matchKey = "NAME";
         String principle = "JOHN";
 
-        CrossRelationKey key = new CrossRelationKey(source, matchType, matchKey, principle);
+        CrossRelationKey key = new CrossRelationKey(source, matchType,
+                                                    matchKey, principle);
 
         assertNotNull(key, "Key should not be null");
         assertEquals(source, key.getSource1(), "Source1 should match");
@@ -48,36 +47,40 @@ public class CrossRelationKeyTest {
     }
 
     /**
-     * Test single-source constructor with null source throws NullPointerException.
+     * Test single-source constructor with
+     * null source throws NullPointerException.
      */
     @Test
     @Order(200)
-    void testSingleSourceConstructorWithNullSource() {
+    void testSingleSourceConstructorWithNullSource()
+    {
         NullPointerException exception = assertThrows(
             NullPointerException.class,
-            () -> new CrossRelationKey(null, SzMatchType.POSSIBLE_MATCH, "NAME", "JOHN"),
-            "Should throw NullPointerException for null source"
-        );
+            () -> new CrossRelationKey(null,
+                                       SzMatchType.POSSIBLE_MATCH,
+                                       "NAME",
+                                       "JOHN"),
+            "Should throw NullPointerException for null source");
 
         assertTrue(exception.getMessage().contains("data source"),
-            "Exception message should mention data source");
+                   "Exception message should mention data source");
     }
 
     /**
-     * Test single-source constructor with null matchType throws NullPointerException.
-     * Documentation says matchType is required.
+     * Test single-source constructor with null matchType throws
+     * NullPointerException. Documentation says matchType is required.
      */
     @Test
     @Order(300)
-    void testSingleSourceConstructorWithNullMatchType() {
+    void testSingleSourceConstructorWithNullMatchType()
+    {
         NullPointerException exception = assertThrows(
             NullPointerException.class,
             () -> new CrossRelationKey("TEST", null, "NAME", "JOHN"),
-            "Should throw NullPointerException for null match type"
-        );
+            "Should throw NullPointerException for null match type");
 
         assertTrue(exception.getMessage().contains("match type"),
-            "Exception message should mention match type");
+                   "Exception message should mention match type");
     }
 
     /**
@@ -85,15 +88,16 @@ public class CrossRelationKeyTest {
      */
     @Test
     @Order(400)
-    void testTwoSourceConstructor() {
+    void testTwoSourceConstructor()
+    {
         String source1 = "TEST";
         String source2 = "CUSTOMERS";
         SzMatchType matchType = SzMatchType.DISCLOSED_RELATION;
         String matchKey = "NAME";
         String principle = "JOHN";
 
-        CrossRelationKey key = new CrossRelationKey(
-            source1, source2, matchType, matchKey, principle);
+        CrossRelationKey key = new CrossRelationKey(source1, source2, matchType,
+                                                    matchKey, principle);
 
         assertNotNull(key, "Key should not be null");
         assertEquals(source1, key.getSource1());
@@ -104,55 +108,66 @@ public class CrossRelationKeyTest {
     }
 
     /**
-     * Test two-source constructor with null source1 throws NullPointerException.
-     * Documentation says both sources are required.
+     * Test two-source constructor with null source1 throws
+     * NullPointerException. Documentation says both sources are required.
      */
     @Test
     @Order(500)
-    void testTwoSourceConstructorWithNullSource1() {
+    void testTwoSourceConstructorWithNullSource1()
+    {
         NullPointerException exception = assertThrows(
             NullPointerException.class,
-            () -> new CrossRelationKey(
-                null, "CUSTOMERS", SzMatchType.POSSIBLE_MATCH, "NAME", "JOHN"),
-            "Should throw NullPointerException for null source1"
-        );
+            () -> new CrossRelationKey(null,
+                                       "CUSTOMERS",
+                                       SzMatchType.POSSIBLE_MATCH,
+                                       "NAME",
+                                       "JOHN"),
+            "Should throw NullPointerException for null source1");
 
         assertTrue(exception.getMessage().contains("first"),
-            "Exception message should mention first data source");
+                   "Exception message should mention first data source");
     }
 
     /**
-     * Test two-source constructor with null source2 throws NullPointerException.
+     * Test two-source constructor with null
+     * source2 throws NullPointerException.
      */
     @Test
     @Order(600)
-    void testTwoSourceConstructorWithNullSource2() {
+    void testTwoSourceConstructorWithNullSource2()
+    {
         NullPointerException exception = assertThrows(
             NullPointerException.class,
-            () -> new CrossRelationKey(
-                "TEST", null, SzMatchType.POSSIBLE_MATCH, "NAME", "JOHN"),
-            "Should throw NullPointerException for null source2"
-        );
+            () -> new CrossRelationKey("TEST",
+                                       null,
+                                       SzMatchType.POSSIBLE_MATCH,
+                                       "NAME",
+                                       "JOHN"),
+            "Should throw NullPointerException for null source2");
 
         assertTrue(exception.getMessage().contains("second"),
-            "Exception message should mention second data source");
+                   "Exception message should mention second data source");
     }
 
     /**
-     * Test two-source constructor with null matchType throws NullPointerException.
-     * Documentation says matchType is required.
+     * Test two-source constructor with null matchType throws
+     * NullPointerException. Documentation says matchType is required.
      */
     @Test
     @Order(700)
-    void testTwoSourceConstructorWithNullMatchType() {
+    void testTwoSourceConstructorWithNullMatchType()
+    {
         NullPointerException exception = assertThrows(
             NullPointerException.class,
-            () -> new CrossRelationKey("TEST", "CUSTOMERS", null, "NAME", "JOHN"),
-            "Should throw NullPointerException for null match type"
-        );
+            () -> new CrossRelationKey("TEST",
+                                       "CUSTOMERS",
+                                       null,
+                                       "NAME",
+                                       "JOHN"),
+            "Should throw NullPointerException for null match type");
 
         assertTrue(exception.getMessage().contains("match type"),
-            "Exception message should mention match type");
+                   "Exception message should mention match type");
     }
 
     /**
@@ -161,7 +176,8 @@ public class CrossRelationKeyTest {
      */
     @Test
     @Order(800)
-    void testConstructorWithNullOptionals() {
+    void testConstructorWithNullOptionals()
+    {
         CrossRelationKey key = new CrossRelationKey(
             "TEST", "CUSTOMERS", SzMatchType.POSSIBLE_MATCH, null, null);
 
@@ -175,7 +191,8 @@ public class CrossRelationKeyTest {
      */
     @Test
     @Order(900)
-    void testGetters() {
+    void testGetters()
+    {
         CrossRelationKey key = new CrossRelationKey(
             "TEST", "CUSTOMERS", SzMatchType.AMBIGUOUS_MATCH, "NAME", "JOHN");
 
@@ -191,7 +208,8 @@ public class CrossRelationKeyTest {
      */
     @Test
     @Order(1000)
-    void testEqualsReflexive() {
+    void testEqualsReflexive()
+    {
         CrossRelationKey key = new CrossRelationKey(
             "TEST", "CUSTOMERS", SzMatchType.POSSIBLE_MATCH, "NAME", "JOHN");
 
@@ -203,7 +221,8 @@ public class CrossRelationKeyTest {
      */
     @Test
     @Order(1100)
-    void testEqualsWithNull() {
+    void testEqualsWithNull()
+    {
         CrossRelationKey key = new CrossRelationKey(
             "TEST", SzMatchType.POSSIBLE_MATCH, "NAME", "JOHN");
 
@@ -216,7 +235,8 @@ public class CrossRelationKeyTest {
      */
     @Test
     @Order(1200)
-    void testEqualsWithDifferentClass() {
+    void testEqualsWithDifferentClass()
+    {
         CrossRelationKey key = new CrossRelationKey(
             "TEST", SzMatchType.POSSIBLE_MATCH, "NAME", "JOHN");
 
@@ -229,7 +249,8 @@ public class CrossRelationKeyTest {
      */
     @Test
     @Order(1300)
-    void testEqualsSymmetric() {
+    void testEqualsSymmetric()
+    {
         CrossRelationKey key1 = new CrossRelationKey(
             "TEST", "CUSTOMERS", SzMatchType.POSSIBLE_MATCH, "NAME", "JOHN");
         CrossRelationKey key2 = new CrossRelationKey(
@@ -244,7 +265,8 @@ public class CrossRelationKeyTest {
      */
     @Test
     @Order(1400)
-    void testEqualsWithDifferentSource1() {
+    void testEqualsWithDifferentSource1()
+    {
         CrossRelationKey key1 = new CrossRelationKey(
             "TEST", "CUSTOMERS", SzMatchType.POSSIBLE_MATCH, "NAME", "JOHN");
         CrossRelationKey key2 = new CrossRelationKey(
@@ -258,7 +280,8 @@ public class CrossRelationKeyTest {
      */
     @Test
     @Order(1500)
-    void testEqualsWithDifferentSource2() {
+    void testEqualsWithDifferentSource2()
+    {
         CrossRelationKey key1 = new CrossRelationKey(
             "TEST", "CUSTOMERS", SzMatchType.POSSIBLE_MATCH, "NAME", "JOHN");
         CrossRelationKey key2 = new CrossRelationKey(
@@ -272,7 +295,8 @@ public class CrossRelationKeyTest {
      */
     @Test
     @Order(1600)
-    void testEqualsWithDifferentMatchType() {
+    void testEqualsWithDifferentMatchType()
+    {
         CrossRelationKey key1 = new CrossRelationKey(
             "TEST", "CUSTOMERS", SzMatchType.POSSIBLE_MATCH, "NAME", "JOHN");
         CrossRelationKey key2 = new CrossRelationKey(
@@ -286,7 +310,8 @@ public class CrossRelationKeyTest {
      */
     @Test
     @Order(1700)
-    void testEqualsWithDifferentMatchKey() {
+    void testEqualsWithDifferentMatchKey()
+    {
         CrossRelationKey key1 = new CrossRelationKey(
             "TEST", "CUSTOMERS", SzMatchType.POSSIBLE_MATCH, "NAME", "JOHN");
         CrossRelationKey key2 = new CrossRelationKey(
@@ -300,7 +325,8 @@ public class CrossRelationKeyTest {
      */
     @Test
     @Order(1800)
-    void testEqualsWithDifferentPrinciple() {
+    void testEqualsWithDifferentPrinciple()
+    {
         CrossRelationKey key1 = new CrossRelationKey(
             "TEST", "CUSTOMERS", SzMatchType.POSSIBLE_MATCH, "NAME", "JOHN");
         CrossRelationKey key2 = new CrossRelationKey(
@@ -314,7 +340,8 @@ public class CrossRelationKeyTest {
      */
     @Test
     @Order(1900)
-    void testHashCodeConsistentWithEquals() {
+    void testHashCodeConsistentWithEquals()
+    {
         CrossRelationKey key1 = new CrossRelationKey(
             "TEST", "CUSTOMERS", SzMatchType.POSSIBLE_MATCH, "NAME", "JOHN");
         CrossRelationKey key2 = new CrossRelationKey(
@@ -329,7 +356,8 @@ public class CrossRelationKeyTest {
      */
     @Test
     @Order(2000)
-    void testHashCodeStable() {
+    void testHashCodeStable()
+    {
         CrossRelationKey key = new CrossRelationKey(
             "TEST", "CUSTOMERS", SzMatchType.POSSIBLE_MATCH, "NAME", "JOHN");
 
@@ -345,7 +373,8 @@ public class CrossRelationKeyTest {
      */
     @Test
     @Order(2100)
-    void testCompareToWithNull() {
+    void testCompareToWithNull()
+    {
         CrossRelationKey key = new CrossRelationKey(
             "TEST", SzMatchType.POSSIBLE_MATCH, "NAME", "JOHN");
 
@@ -357,7 +386,8 @@ public class CrossRelationKeyTest {
      */
     @Test
     @Order(2200)
-    void testCompareToWithSameInstance() {
+    void testCompareToWithSameInstance()
+    {
         CrossRelationKey key = new CrossRelationKey(
             "TEST", SzMatchType.POSSIBLE_MATCH, "NAME", "JOHN");
 
@@ -369,7 +399,8 @@ public class CrossRelationKeyTest {
      */
     @Test
     @Order(2300)
-    void testCompareToWithEqualInstance() {
+    void testCompareToWithEqualInstance()
+    {
         CrossRelationKey key1 = new CrossRelationKey(
             "TEST", "CUSTOMERS", SzMatchType.POSSIBLE_MATCH, "NAME", "JOHN");
         CrossRelationKey key2 = new CrossRelationKey(
@@ -384,7 +415,8 @@ public class CrossRelationKeyTest {
      */
     @Test
     @Order(2400)
-    void testCompareToSortsBySource1First() {
+    void testCompareToSortsBySource1First()
+    {
         CrossRelationKey key1 = new CrossRelationKey(
             "ALPHA", "CUSTOMERS", SzMatchType.POSSIBLE_MATCH, "NAME", "JOHN");
         CrossRelationKey key2 = new CrossRelationKey(
@@ -398,7 +430,8 @@ public class CrossRelationKeyTest {
      */
     @Test
     @Order(2500)
-    void testCompareToSortsBySource2Second() {
+    void testCompareToSortsBySource2Second()
+    {
         CrossRelationKey key1 = new CrossRelationKey(
             "TEST", "ALPHA", SzMatchType.POSSIBLE_MATCH, "NAME", "JOHN");
         CrossRelationKey key2 = new CrossRelationKey(
@@ -408,12 +441,13 @@ public class CrossRelationKeyTest {
     }
 
     /**
-     * Test compareTo sorts by match type when sources are equal.
-     * Documentation says it sorts on match type after data sources.
+     * Test compareTo sorts by match type when sources are equal. Documentation
+     * says it sorts on match type after data sources.
      */
     @Test
     @Order(2600)
-    void testCompareToSortsByMatchTypeThird() {
+    void testCompareToSortsByMatchTypeThird()
+    {
         CrossRelationKey key1 = new CrossRelationKey(
             "TEST", "CUSTOMERS", SzMatchType.AMBIGUOUS_MATCH, "NAME", "JOHN");
         CrossRelationKey key2 = new CrossRelationKey(
@@ -428,7 +462,8 @@ public class CrossRelationKeyTest {
      */
     @Test
     @Order(2700)
-    void testCompareToSortsByPrincipleFourth() {
+    void testCompareToSortsByPrincipleFourth()
+    {
         CrossRelationKey key1 = new CrossRelationKey(
             "TEST", "CUSTOMERS", SzMatchType.POSSIBLE_MATCH, "NAME", "ALICE");
         CrossRelationKey key2 = new CrossRelationKey(
@@ -438,12 +473,13 @@ public class CrossRelationKeyTest {
     }
 
     /**
-     * Test compareTo sorts by match key last.
-     * Documentation says it sorts on match keys after principles.
+     * Test compareTo sorts by match key last. Documentation says it sorts on
+     * match keys after principles.
      */
     @Test
     @Order(2800)
-    void testCompareToSortsByMatchKeyLast() {
+    void testCompareToSortsByMatchKeyLast()
+    {
         CrossRelationKey key1 = new CrossRelationKey(
             "TEST", "CUSTOMERS", SzMatchType.POSSIBLE_MATCH, "ADDR", "JOHN");
         CrossRelationKey key2 = new CrossRelationKey(
@@ -453,14 +489,17 @@ public class CrossRelationKeyTest {
     }
 
     /**
-     * Test compareTo with null match type sorts before non-null.
-     * Documentation mentions null handling.
+     * Test compareTo with null match type sorts before
+     * non-null. Documentation mentions null handling.
      */
     @Test
     @Order(2900)
-    void testCompareToNullMatchTypeSortsFirst() {
-        // Note: Constructor requires non-null matchType, but compareTo handles it
-        // This test documents the behavior when comparing with a key that somehow has null
+    void testCompareToNullMatchTypeSortsFirst()
+    {
+        // Note: Constructor requires non-null
+        // matchType, but compareTo handles it
+        // This test documents the behavior when
+        // comparing with a key that somehow has null
     }
 
     /**
@@ -468,7 +507,8 @@ public class CrossRelationKeyTest {
      */
     @Test
     @Order(3000)
-    void testCompareToNullPrincipleSortsFirst() {
+    void testCompareToNullPrincipleSortsFirst()
+    {
         CrossRelationKey key1 = new CrossRelationKey(
             "TEST", "CUSTOMERS", SzMatchType.POSSIBLE_MATCH, "NAME", null);
         CrossRelationKey key2 = new CrossRelationKey(
@@ -482,7 +522,8 @@ public class CrossRelationKeyTest {
      */
     @Test
     @Order(3100)
-    void testCompareToNullMatchKeySortsFirst() {
+    void testCompareToNullMatchKeySortsFirst()
+    {
         CrossRelationKey key1 = new CrossRelationKey(
             "TEST", "CUSTOMERS", SzMatchType.POSSIBLE_MATCH, null, "JOHN");
         CrossRelationKey key2 = new CrossRelationKey(
@@ -496,7 +537,8 @@ public class CrossRelationKeyTest {
      */
     @Test
     @Order(3200)
-    void testCompareToConsistentWithEquals() {
+    void testCompareToConsistentWithEquals()
+    {
         CrossRelationKey key1 = new CrossRelationKey(
             "TEST", "CUSTOMERS", SzMatchType.POSSIBLE_MATCH, "NAME", "JOHN");
         CrossRelationKey key2 = new CrossRelationKey(
@@ -511,11 +553,27 @@ public class CrossRelationKeyTest {
      */
     @Test
     @Order(3300)
-    void testSortingWithCompareTo() {
+    void testSortingWithCompareTo()
+    {
         List<CrossRelationKey> keys = new ArrayList<>();
-        keys.add(new CrossRelationKey("TEST", "BETA", SzMatchType.POSSIBLE_MATCH, "NAME", "C"));
-        keys.add(new CrossRelationKey("TEST", "ALPHA", SzMatchType.POSSIBLE_MATCH, "NAME", "B"));
-        keys.add(new CrossRelationKey("ALPHA", "BETA", SzMatchType.POSSIBLE_MATCH, "NAME", "A"));
+        keys.add(
+            new CrossRelationKey("TEST",
+                                 "BETA",
+                                 SzMatchType.POSSIBLE_MATCH,
+                                 "NAME",
+                                 "C"));
+        keys.add(
+            new CrossRelationKey("TEST",
+                                 "ALPHA",
+                                 SzMatchType.POSSIBLE_MATCH,
+                                 "NAME",
+                                 "B"));
+        keys.add(
+            new CrossRelationKey("ALPHA",
+                                 "BETA",
+                                 SzMatchType.POSSIBLE_MATCH,
+                                 "NAME",
+                                 "A"));
 
         Collections.sort(keys);
 
@@ -523,12 +581,13 @@ public class CrossRelationKeyTest {
     }
 
     /**
-     * Test toString format.
-     * Documentation shows format as source1:source2[matchType:principle:matchKey].
+     * Test toString format. Documentation shows format
+     * as source1:source2[matchType:principle:matchKey].
      */
     @Test
     @Order(3400)
-    void testToStringFormat() {
+    void testToStringFormat()
+    {
         CrossRelationKey key = new CrossRelationKey(
             "TEST", "CUSTOMERS", SzMatchType.POSSIBLE_MATCH, "NAME", "JOHN");
 
@@ -548,7 +607,8 @@ public class CrossRelationKeyTest {
      */
     @Test
     @Order(3500)
-    void testToStringWithNulls() {
+    void testToStringWithNulls()
+    {
         CrossRelationKey key = new CrossRelationKey(
             "TEST", "CUSTOMERS", SzMatchType.POSSIBLE_MATCH, null, null);
 
@@ -564,15 +624,16 @@ public class CrossRelationKeyTest {
      */
     @Test
     @Order(3600)
-    void testImmutability() {
+    void testImmutability()
+    {
         String source1 = "TEST";
         String source2 = "CUSTOMERS";
         SzMatchType matchType = SzMatchType.POSSIBLE_MATCH;
         String matchKey = "NAME";
         String principle = "JOHN";
 
-        CrossRelationKey key = new CrossRelationKey(
-            source1, source2, matchType, matchKey, principle);
+        CrossRelationKey key = new CrossRelationKey(source1, source2, matchType,
+                                                    matchKey, principle);
 
         assertEquals(source1, key.getSource1());
         assertEquals(source2, key.getSource2());
@@ -590,7 +651,8 @@ public class CrossRelationKeyTest {
      */
     @Test
     @Order(3700)
-    void testSingleSourceDelegation() {
+    void testSingleSourceDelegation()
+    {
         CrossRelationKey keySingle = new CrossRelationKey(
             "TEST", SzMatchType.POSSIBLE_MATCH, "NAME", "JOHN");
         CrossRelationKey keyDouble = new CrossRelationKey(

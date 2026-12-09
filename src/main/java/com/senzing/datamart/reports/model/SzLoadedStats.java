@@ -54,7 +54,7 @@ public class SzLoadedStats implements Serializable
      * repository.
      *
      * @return The total number of records that have been loaded to the entity
-     *             repository.
+     *         repository.
      */
     public long getTotalRecordCount()
     {
@@ -78,7 +78,7 @@ public class SzLoadedStats implements Serializable
      * repository.
      *
      * @return The total number of entities that have been resolved in the
-     *             entity repository.
+     *         entity repository.
      */
     public long getTotalEntityCount()
     {
@@ -103,7 +103,7 @@ public class SzLoadedStats implements Serializable
      * also the total number of entities that only have a single record.
      *
      * @return The total number of records that have been loaded to the entity
-     *             repository.
+     *         repository.
      */
     public long getTotalUnmatchedRecordCount()
     {
@@ -129,8 +129,8 @@ public class SzLoadedStats implements Serializable
      * only one element for each data source.
      *
      * @return The {@link List} of {@link SzSourceLoadedStats} describing the
-     *             count statistics for each data source. The returned {@link
-     *             List} should contain only one element for each data source.
+     *         count statistics for each data source. The returned {@link List}
+     *         should contain only one element for each data source.
      */
     public List<SzSourceLoadedStats> getDataSourceCounts()
     {
@@ -147,7 +147,7 @@ public class SzLoadedStats implements Serializable
      * overwriting prior values from the {@link List}. Specifying a
      * <code>null</code> {@link List} is equivalent to specifying an empty
      * {@link List}.
-     * 
+     *
      * @param statsList The {@link Collection} of {@link SzSourceLoadedStats}
      *                  describing the count statistics for each data source.
      */
@@ -170,46 +170,43 @@ public class SzLoadedStats implements Serializable
      * same data source code as an existing {@link SzSourceLoadedStats} instance
      * then the specified value replaces the existing one for that data source
      * code.
-     * 
+     *
      * @param stats The {@link SzSourceLoadedStats} describing count statistics
      *              for a specific data source.
      */
     public void addDataSourceCount(SzSourceLoadedStats stats)
     {
-        if (stats == null) {
-            return;
-        }
+        if (stats == null) return;
         this.dataSourceCounts.put(stats.getDataSource(), stats);
     }
 
     /**
      * Overridden to return a diagnostic {@link String} describing this
      * instance.
-     * 
+     *
      * @return A diagnostic {@link String} describing this instance.
      */
     @Override
     public String toString()
     {
-        return "totalRecordCount=[ " + this.getTotalRecordCount() 
-                + " ], totalEntityCount=[ " + this.getTotalEntityCount()
-                + " ], totalUnmatchedRecordCount=[ " 
-                + this.getTotalUnmatchedRecordCount()
-                + " ], dataSourceCounts=[ " + this.getDataSourceCounts() + " ]";
+        return "totalRecordCount=[ " + this.getTotalRecordCount()
+            + " ], totalEntityCount=[ " + this.getTotalEntityCount()
+            + " ], totalUnmatchedRecordCount=[ "
+            + this.getTotalUnmatchedRecordCount() + " ], dataSourceCounts=[ "
+            + this.getDataSourceCounts() + " ]";
     }
 
     /**
      * Overridden to return a hash code consistent with the
      * {@link #equals(Object)} implementation.
-     * 
+     *
      * @return The hash code for this instance.
      */
     @Override
     public int hashCode()
     {
-        return Objects.hash(totalRecordCount,
-                totalEntityCount, totalUnmatchedRecordCount,
-                dataSourceCounts);
+        return Objects.hash(totalRecordCount, totalEntityCount,
+                            totalUnmatchedRecordCount, dataSourceCounts);
     }
 
     /**
@@ -218,24 +215,18 @@ public class SzLoadedStats implements Serializable
      *
      * @param obj The object to compare with.
      * @return <code>true</code> if the specified parameter is an instance of
-     *                           the same class with equivalent properties,
-     *                           otherwise <code>false</code>.
+     *         the same class with equivalent
+     *         properties, otherwise <code>false</code>.
      */
     @Override
     public boolean equals(Object obj)
     {
-        if (this == obj) {
-            return true;
-        }
-        if (!(obj instanceof SzLoadedStats)) {
-            return false;
-        }
+        if (this == obj) return true;
+        if (!(obj instanceof SzLoadedStats)) return false;
         SzLoadedStats other = (SzLoadedStats) obj;
         return totalRecordCount == other.totalRecordCount
-                && totalEntityCount == other.totalEntityCount
-                && totalUnmatchedRecordCount
-                    == other.totalUnmatchedRecordCount
-                && Objects.equals(dataSourceCounts, other.dataSourceCounts);
+            && totalEntityCount == other.totalEntityCount
+            && totalUnmatchedRecordCount == other.totalUnmatchedRecordCount
+            && Objects.equals(dataSourceCounts, other.dataSourceCounts);
     }
-
 }

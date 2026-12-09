@@ -6,14 +6,15 @@ import software.amazon.awssdk.services.sqs.SqsClient;
  * A testable subclass of {@link SQSConsumer} that allows injecting a mock
  * {@link SqsClient} for testing purposes.
  */
-public class TestableSQSConsumer extends SQSConsumer {
-
+public class TestableSQSConsumer extends SQSConsumer
+{
     private SqsClient injectedClient;
 
     /**
      * Default constructor.
      */
-    public TestableSQSConsumer() {
+    public TestableSQSConsumer()
+    {
         super();
     }
 
@@ -22,7 +23,8 @@ public class TestableSQSConsumer extends SQSConsumer {
      *
      * @param client The {@link SqsClient} to use.
      */
-    public void setInjectedClient(SqsClient client) {
+    public void setInjectedClient(SqsClient client)
+    {
         this.injectedClient = client;
     }
 
@@ -31,17 +33,20 @@ public class TestableSQSConsumer extends SQSConsumer {
      *
      * @return The injected {@link SqsClient}, or null if not set.
      */
-    public SqsClient getInjectedClient() {
+    public SqsClient getInjectedClient()
+    {
         return this.injectedClient;
     }
 
     /**
-     * Override to return the injected mock client instead of creating a real one.
+     * Override to return the injected mock
+     * client instead of creating a real one.
      *
      * @return The injected {@link SqsClient}.
      */
     @Override
-    protected SqsClient createSqsClient() {
+    protected SqsClient createSqsClient()
+    {
         return this.injectedClient;
     }
 }

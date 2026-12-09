@@ -2,9 +2,7 @@ package com.senzing.datamart.handlers;
 
 import com.senzing.datamart.model.*;
 import com.senzing.listener.service.locking.ResourceKey;
-
 import java.util.*;
-
 import static com.senzing.datamart.model.SzReportCode.*;
 import static com.senzing.datamart.model.SzReportStatistic.*;
 import static com.senzing.datamart.model.SzReportUpdate.builder;
@@ -23,12 +21,15 @@ public class EntityDelta
      * The lookup {@link Map} of {@link SzMatchType} keys to
      * {@link SzReportStatistic} values.
      */
-    private static final Map<SzMatchType, SzReportStatistic>
-        STATISTIC_LOOKUP = Map.of(
-            AMBIGUOUS_MATCH, AMBIGUOUS_MATCH_COUNT,
-            POSSIBLE_MATCH, POSSIBLE_MATCH_COUNT,
-            DISCLOSED_RELATION, DISCLOSED_RELATION_COUNT,
-            POSSIBLE_RELATION, POSSIBLE_RELATION_COUNT);
+    private static final Map<SzMatchType, SzReportStatistic> STATISTIC_LOOKUP
+        = Map.of(AMBIGUOUS_MATCH,
+                 AMBIGUOUS_MATCH_COUNT,
+                 POSSIBLE_MATCH,
+                 POSSIBLE_MATCH_COUNT,
+                 DISCLOSED_RELATION,
+                 DISCLOSED_RELATION_COUNT,
+                 POSSIBLE_RELATION,
+                 POSSIBLE_RELATION_COUNT);
 
     /**
      * The {@link SzResolvedEntity} describing the old version of the entity, or
@@ -136,19 +137,17 @@ public class EntityDelta
     public EntityDelta(SzResolvedEntity oldEntity,
                        SzResolvedEntity newEntity)
     {
-        if (oldEntity != null && newEntity != null
-            && oldEntity.getEntityId()
-               != newEntity.getEntityId())
+        if (oldEntity != null
+            && newEntity != null
+            && oldEntity.getEntityId() != newEntity.getEntityId())
         {
             throw new IllegalArgumentException(
                 "The entities for which the differences"
                 + " are being discovered must describe"
                 + " the same entity at different points"
                 + " in time, rather than two different"
-                + " entities.  oldEntityId=[ "
-                + oldEntity.getEntityId()
-                + " ], newEntityId=[ "
-                + newEntity.getEntityId() + " ]");
+                + " entities.  oldEntityId=[ " + oldEntity.getEntityId()
+                + " ], newEntityId=[ " + newEntity.getEntityId() + " ]");
         }
 
         // create the resource key set
@@ -168,9 +167,7 @@ public class EntityDelta
         this.dataSourceDeltas = new LinkedHashMap<>();
         oldSourceSummary.forEach((source, oldCount) -> {
             Integer newCount = newSourceSummary.get(source);
-            if (newCount == null) {
-                return;
-            }
+            if (newCount == null) return;
             this.dataSourceDeltas.put(source, -1 * oldCount);
         });
         newSourceSummary.forEach((source, newCount) -> {
@@ -198,26 +195,29 @@ public class EntityDelta
         this.addedRecords = findAddedRecords(oldRecords, newRecords);
 
         this.addedRecords.values().forEach(record -> {
-            this.resourceKeys.add(new ResourceKey(
-                "RECORD", record.getDataSource(),
-                record.getRecordId()));
+            this.resourceKeys.add(
+                new ResourceKey("RECORD",
+                                record.getDataSource(),
+                                record.getRecordId()));
         });
 
         // determine the removed records
         this.removedRecords = findRemovedRecords(oldRecords, newRecords);
 
         this.removedRecords.values().forEach(record -> {
-            this.resourceKeys.add(new ResourceKey(
-                "RECORD", record.getDataSource(),
-                record.getRecordId()));
+            this.resourceKeys.add(
+                new ResourceKey("RECORD",
+                                record.getDataSource(),
+                                record.getRecordId()));
         });
 
         // find records that have changed how they match the entity
         this.changedRecords = findChangedRecords(oldRecords, newRecords);
         this.changedRecords.values().forEach(record -> {
-            this.resourceKeys.add(new ResourceKey(
-                "RECORD", record.getDataSource(),
-                record.getRecordId()));
+            this.resourceKeys.add(
+                new ResourceKey("RECORD",
+                                record.getDataSource(),
+                                record.getRecordId()));
         });
 
         // determine the relationship count delta
@@ -233,33 +233,32 @@ public class EntityDelta
             long relId = relatedEntity.getEntityId();
             long entityId1 = (entityId < relId) ? entityId : relId;
             long entityId2 = (entityId < relId) ? relId : entityId;
-            this.resourceKeys.add(new ResourceKey(
-                "RELATIONSHIP", entityId1, entityId2));
+            this.resourceKeys.add(
+                new ResourceKey("RELATIONSHIP", entityId1, entityId2));
         });
 
         // determine the removed relationships
-        this.removedRelations = findRemovedRelations(oldRelations,
-                newRelations);
+        this.removedRelations
+            = findRemovedRelations(oldRelations, newRelations);
 
         this.removedRelations.values().forEach(relatedEntity -> {
             long relId = relatedEntity.getEntityId();
             long entityId1 = (entityId < relId) ? entityId : relId;
             long entityId2 = (entityId < relId) ? relId : entityId;
-            this.resourceKeys.add(new ResourceKey(
-                "RELATIONSHIP", entityId1, entityId2));
+            this.resourceKeys.add(
+                new ResourceKey("RELATIONSHIP", entityId1, entityId2));
         });
 
         // determine the changed relationships
         this.changedRelations = findChangedRelations(
-            oldDataSources, newDataSources,
-            oldRelations, newRelations);
+            oldDataSources, newDataSources, oldRelations, newRelations);
 
         this.changedRelations.values().forEach(relatedEntity -> {
             long relId = relatedEntity.getEntityId();
             long entityId1 = (entityId < relId) ? entityId : relId;
             long entityId2 = (entityId < relId) ? relId : entityId;
-            this.resourceKeys.add(new ResourceKey(
-                "RELATIONSHIP", entityId1, entityId2));
+            this.resourceKeys.add(
+                new ResourceKey("RELATIONSHIP", entityId1, entityId2));
         });
 
         // determine the ECB (Entity Count Breakdown) changes
@@ -269,22 +268,20 @@ public class EntityDelta
         findRelatedSourceChanges(this.reportUpdates, oldEntity, newEntity);
 
         // check the entity size breakdown
-        findEntitySizeChanges(this.reportUpdates,
-            oldEntity, newEntity, oldRecords, newRecords);
+        findEntitySizeChanges(this.reportUpdates, oldEntity,
+                              newEntity, oldRecords, newRecords);
 
         // check the entity relation breakdown
-        findEntityRelationChanges(this.reportUpdates,
-            oldEntity, newEntity, oldRelations, newRelations);
+        findEntityRelationChanges(this.reportUpdates, oldEntity,
+                                  newEntity, oldRelations, newRelations);
 
         // check the data source summary
-        findSourceSummaryChanges(this.reportUpdates,
-            oldEntity, newEntity,
-            oldSourceSummary, newSourceSummary);
+        findSourceSummaryChanges(this.reportUpdates, oldEntity, newEntity,
+                                 oldSourceSummary, newSourceSummary);
 
         // check the cross source summary
-        findCrossMatchChanges(this.reportUpdates,
-            oldEntity, newEntity,
-            oldSourceSummary, newSourceSummary);
+        findCrossMatchChanges(this.reportUpdates, oldEntity, newEntity,
+                              oldSourceSummary, newSourceSummary);
 
         // initialize the remaining members
         this.createdRecords = new LinkedHashMap<>();
@@ -334,9 +331,8 @@ public class EntityDelta
      * {@link Map}.
      *
      * @return The {@link Map} of {@link SzRecordKey} keys to {@link SzRecord}
-     *             values describing the records for the old version of the
-     *             entity, or an empty {@link Map} if the entity did not
-     *             previously exist.
+     *         values describing the records for the old version of the entity,
+     *         or an empty {@link Map} if the entity did not previously exist.
      */
     public Map<SzRecordKey, SzRecord> getOldRecords()
     {
@@ -351,8 +347,8 @@ public class EntityDelta
      * entity is <code>null</code>) then this returns an empty {@link Map}.
      *
      * @return The {@link Map} of {@link SzRecordKey} keys to {@link SzRecord}
-     *             values describing the records for the new version of the
-     *             entity, or an empty {@link Map} if the entity was deleted.
+     *         values describing the records for the new version of the entity,
+     *         or an empty {@link Map} if the entity was deleted.
      */
     public Map<SzRecordKey, SzRecord> getNewRecords()
     {
@@ -367,8 +363,8 @@ public class EntityDelta
      * old entity is <code>null</code>) then this returns an empty {@link Map}.
      *
      * @return The {@link Map} of {@link String} data source code keys to {@link
-     *             Integer} describing the record counts per data source for the
-     *             old version of the entity.
+     *         Integer} describing the record counts per data source for the old
+     *         version of the entity.
      */
     public Map<String, Integer> getOldSourceSummary()
     {
@@ -382,8 +378,8 @@ public class EntityDelta
      * <code>null</code>) then this returns an empty {@link Map}.
      *
      * @return The {@link Map} of {@link String} data source code keys to {@link
-     *             Integer} describing the record counts per data source for the
-     *             new version of the entity.
+     *         Integer} describing the record counts per data source for the new
+     *         version of the entity.
      */
     public Map<String, Integer> getNewSourceSummary()
     {
@@ -399,8 +395,7 @@ public class EntityDelta
      * {@link Set}.
      *
      * @return The {@link Set} of {@link String} data source codes for the data
-     *             sources of the records in all entities related to the old
-     *             entity.
+     *         sources of the records in all entities related to the old entity.
      */
     public SortedMap<SourceRelationKey, SortedSet<String>>
         getOldRelatedSources()
@@ -416,8 +411,7 @@ public class EntityDelta
      * {@link Set}.
      *
      * @return The {@link Set} of {@link String} data source codes for the data
-     *             sources of the records in all entities related to the new
-     *             entity.
+     *         sources of the records in all entities related to the new entity.
      */
     public SortedMap<SourceRelationKey, SortedSet<String>>
         getNewRelatedSources()
@@ -433,8 +427,8 @@ public class EntityDelta
      * {@link Map}.
      *
      * @return The {@link Map} of {@link Long} entity ID keys to {@link
-     *             SzRelatedEntity} instances describing the entities previously
-     *             related to this entity.
+     *         SzRelatedEntity} instances describing the entities previously
+     *         related to this entity.
      */
     public Map<Long, SzRelatedEntity> getOldRelatedEntities()
     {
@@ -449,11 +443,10 @@ public class EntityDelta
      * {@link Map}.
      *
      * @return The {@link Map} of {@link Long} entity ID keys to {@link
-     *             SzRelatedEntity} instances describing the entities currently
-     *             related to this entity.
+     *         SzRelatedEntity} instances describing the entities currently
+     *         related to this entity.
      */
-    public Map<Long, SzRelatedEntity>
-        getNewRelatedEntities()
+    public Map<Long, SzRelatedEntity> getNewRelatedEntities()
     {
         return getRelatedEntities(this.getNewEntity());
     }
@@ -484,9 +477,8 @@ public class EntityDelta
      * source between the old and the new version of the entity.
      *
      * @return The {@link Map} of {@link String} data source code keys to {@link
-     *             Integer} values describing the deltas in the record counts by
-     *             data source between the old and the new version of the
-     *             entity.
+     *         Integer} values describing the deltas in the record counts by
+     *         data source between the old and the new version of the entity.
      */
     public Map<String, Integer> getDataSourceDeltas()
     {
@@ -498,7 +490,7 @@ public class EntityDelta
      * that were added at the entity.
      *
      * @return The {@link Set} of {@link SzRecord} instances describing the
-     *             records that were added to the entity.
+     *         records that were added to the entity.
      */
     public Map<SzRecordKey, SzRecord> getAddedRecords()
     {
@@ -520,33 +512,34 @@ public class EntityDelta
      */
     public void createdRecord(SzRecord record)
     {
-        logDebug("ENTITY " + this.getEntityId()
-                 + " RECORD CREATED: " + record);
+        logDebug("ENTITY " + this.getEntityId() + " RECORD CREATED: " + record);
         Objects.requireNonNull(record, "The record cannot be null");
         if (!this.getAddedRecords().containsKey(record.getRecordKey())
             && !this.getChangedRecords().containsKey(record.getRecordKey()))
         {
             throw new IllegalArgumentException(
                 "The specified record is not one of the added OR "
-                        + "changed records.  "
-                + "record=[ " + record + " ], added=[ "
-                + this.getAddedRecords()
-                + " ], changed=[ "
+                + "changed records.  " + "record=[ " + record + " ], added=[ "
+                + this.getAddedRecords() + " ], changed=[ "
                 + this.getChangedRecords() + " ]");
         }
         if (this.createdRecords.containsKey(record.getRecordKey())) {
             throw new IllegalArgumentException(
-                    "The specified record has already been marked as "
-                            + "created.  record=[ " + record + " ]");
+                "The specified record has already been marked as "
+                + "created.  record=[ " + record + " ]");
         }
         this.createdRecords.put(record.getRecordKey(), record);
 
         String source = record.getDataSource();
         long entityId = this.getEntityId();
         this.reportUpdates.add(
-            builder(DATA_SOURCE_SUMMARY, ENTITY_COUNT,
-                    source, source, entityId)
-                .records(1).build());
+            builder(DATA_SOURCE_SUMMARY,
+                    ENTITY_COUNT,
+                    source,
+                    source,
+                    entityId)
+                .records(1)
+                .build());
     }
 
     /**
@@ -554,8 +547,7 @@ public class EntityDelta
      * values describing the records that were removed from the entity.
      *
      * @return The {@link Map} of {@link SzRecordKey} keys to {@link SzRecord}
-     *             values describing the records that were removed from the
-     *             entity.
+     *         values describing the records that were removed from the entity.
      */
     public Map<SzRecordKey, SzRecord> getRemovedRecords()
     {
@@ -566,10 +558,10 @@ public class EntityDelta
      * Gets the {@link Map} of {@link SzRecordKey} keys to {@link SzRecord}
      * values describing the records that have changed how they match against
      * the entity.
-     * 
+     *
      * @return The {@link Map} of {@link SzRecordKey} keys to {@link SzRecord}
-     *             values describing the records that have changed how they
-     *             match against the entity.
+     *         values describing the records that have
+     *         changed how they match against the entity.
      */
     public Map<SzRecordKey, SzRecord> getChangedRecords()
     {
@@ -582,8 +574,8 @@ public class EntityDelta
      *
      * @param record The {@link SzRecord} describing the record that was newly
      *               created.
-     * @throws NullPointerException     If the specified {@link SzRecord} is
-     *                                  <code>null</code>.
+     * @throws NullPointerException If the specified {@link SzRecord} is
+     *                              <code>null</code>.
      * @throws IllegalArgumentException If the specified {@link SzRecord} is not
      *                                  one of the {@linkplain
      *                                  #getAddedRecords() added records} or has
@@ -591,20 +583,19 @@ public class EntityDelta
      */
     public void orphanedRecord(SzRecord record)
     {
-        logDebug("ENTITY " + this.getEntityId() + " RECORD ORPHANED: "
-                + record);
+        logDebug("ENTITY " + this.getEntityId()
+                 + " RECORD ORPHANED: " + record);
         Objects.requireNonNull(record, "The record cannot be null");
         if (!this.getRemovedRecords().containsKey(record.getRecordKey())) {
             throw new IllegalArgumentException(
                 "The specified record is not one of"
-                + " the removed records.  record=[ "
-                + record + " ], allowed=[ "
-                + this.getRemovedRecords() + " ]");
+                + " the removed records.  record=[ " + record
+                + " ], allowed=[ " + this.getRemovedRecords() + " ]");
         }
         if (this.deletedRecords.containsKey(record.getRecordKey())) {
             throw new IllegalArgumentException(
-                    "The specified record has already been marked as "
-                            + "deleted.  record=[ " + record + " ]");
+                "The specified record has already been marked as "
+                + "deleted.  record=[ " + record + " ]");
         }
 
         String source = record.getDataSource();
@@ -613,8 +604,13 @@ public class EntityDelta
         this.deletedRecords.put(record.getRecordKey(), record);
 
         reportUpdates.add(
-            builder(DATA_SOURCE_SUMMARY, ENTITY_COUNT, source, source, entityId)
-                .records(-1).build());
+            builder(DATA_SOURCE_SUMMARY,
+                    ENTITY_COUNT,
+                    source,
+                    source,
+                    entityId)
+                .records(-1)
+                .build());
     }
 
     /**
@@ -623,9 +619,8 @@ public class EntityDelta
      * now related to the entity, but previously were not related.
      *
      * @return The {@link Map} of {@link Long} entity ID keys to {@link
-     *             SzRelatedEntity} values describing the related entities that
-     *             are now related to the entity, but previously were not
-     *             related.
+     *         SzRelatedEntity} values describing the related entities that are
+     *         now related to the entity, but previously were not related.
      */
     public Map<Long, SzRelatedEntity> getAddedRelations()
     {
@@ -639,9 +634,8 @@ public class EntityDelta
      * entity or the other).
      *
      * @return The {@link Map} of {@link Long} entity ID keys to {@link
-     *             SzRelatedEntity} values describing the related entities that
-     *             are no longer related to the entity, but previously were
-     *             related.
+     *         SzRelatedEntity} values describing the related entities that are
+     *         no longer related to the entity, but previously were related.
      */
     public Map<Long, SzRelatedEntity> getChangedRelations()
     {
@@ -654,11 +648,11 @@ public class EntityDelta
      * or found to already exist.
      *
      * @param newRelationship The new {@link SzRelationship} to track.
-     * 
+     *
      * @return The {@link SzRelationship} describing how the relationship was
-     *             previously defined, or <code>null</code> if no such
-     *             relationship previously existed.
-     * 
+     *         previously defined, or <code>null</code>
+     *         if no such relationship previously existed.
+     *
      * @throws IllegalArgumentException If the {@link SzRelationship} has
      *                                  neither an entity ID or related entity
      *                                  ID that matches the entity ID for this
@@ -671,72 +665,66 @@ public class EntityDelta
         long myEntityId = this.getEntityId();
 
         // check that our entity ID is one of the specified entity ID's
-        if (newRelationship.getEntityId() != myEntityId 
-            && newRelationship.getRelatedEntityId() != myEntityId) 
+        if (newRelationship.getEntityId() != myEntityId
+            && newRelationship.getRelatedEntityId() != myEntityId)
         {
             throw new IllegalArgumentException(
-                    "Neither of the entity ID's for the specified relationship "
-                    + "match the entity ID for this instance.  entityId=[ "
-                    + newRelationship.getEntityId() + " ], relatedId=[ " 
-                    + newRelationship.getRelatedEntityId() 
-                    + " ], expectedId=[ " + myEntityId + " ]");
+                "Neither of the entity ID's for the specified relationship "
+                + "match the entity ID for this instance.  entityId=[ "
+                + newRelationship.getEntityId() + " ], relatedId=[ "
+                + newRelationship.getRelatedEntityId() + " ], expectedId=[ "
+                + myEntityId + " ]");
         }
 
         // get the related entity ID
         long myRelatedId = (myEntityId == newRelationship.getEntityId())
-                ? newRelationship.getRelatedEntityId()
-                : newRelationship.getEntityId();
-        
+            ? newRelationship.getRelatedEntityId()
+            : newRelationship.getEntityId();
+
         // now check that the related entity ID is related to the entity
-        if (!this.getAddedRelations().containsKey(myRelatedId) 
-            && !this.getChangedRelations().containsKey(myRelatedId)) {
+        if (!this.getAddedRelations().containsKey(myRelatedId)
+            && !this.getChangedRelations().containsKey(myRelatedId))
+        {
             throw new IllegalArgumentException(
-                    "Cannot store the relationship to an entity for which the "
-                    + "relationship was not added or changed.  relatedId=[ " 
-                    + myRelatedId + " ], added=[ "
-                            + this.getAddedRelations().keySet()
-                    + " ], changed=[ " + this.getChangedRelations().keySet()
-                            + " ]");
+                "Cannot store the relationship to an entity for which the "
+                + "relationship was not added or changed.  relatedId=[ "
+                + myRelatedId + " ], added=[ "
+                + this.getAddedRelations().keySet() + " ], changed=[ "
+                + this.getChangedRelations().keySet() + " ]");
         }
-        
+
         // get the old entity
         SzResolvedEntity oldEntity = this.getOldEntity();
 
         // get the old related entity
-        SzRelatedEntity oldRelated =
-                this.getOldRelatedEntities().get(myRelatedId);
+        SzRelatedEntity oldRelated
+            = this.getOldRelatedEntities().get(myRelatedId);
 
         // check how the relationship was previously defined
-        SzRelationship oldRelation = (oldRelated == null) 
-            ? null
-            : new SzRelationship(oldEntity, oldRelated);
+        SzRelationship oldRelation = (oldRelated == null)
+            ? null : new SzRelationship(oldEntity, oldRelated);
 
-        SzMatchType oldMatchType = (oldRelation == null)
-                ? null
-                : oldRelation.getMatchType();
+        SzMatchType oldMatchType
+            = (oldRelation == null) ? null : oldRelation.getMatchType();
 
         String oldMatchKey = (oldRelation == null)
-                ? null
-                : ((myEntityId == newRelationship.getEntityId()) 
-                    ? oldRelation.getMatchKey()
-                    : oldRelation.getReverseMatchKey());
+            ? null : ((myEntityId == newRelationship.getEntityId())
+                      ? oldRelation.getMatchKey()
+                      : oldRelation.getReverseMatchKey());
 
-        String oldPrinciple = (oldRelation == null)
-                ? null
-                : oldRelation.getPrinciple();
+        String oldPrinciple
+            = (oldRelation == null) ? null : oldRelation.getPrinciple();
 
         Map<String, Integer> oldSourceSummary = (oldRelation == null)
-                ? null
-                : ((myEntityId == newRelationship.getEntityId()) 
-                    ? oldRelation.getSourceSummary()
-                    : oldRelation.getRelatedSourceSummary());
+            ? null : ((myEntityId == newRelationship.getEntityId())
+                      ? oldRelation.getSourceSummary()
+                      : oldRelation.getRelatedSourceSummary());
 
         Map<String, Integer> oldRelatedSummary = (oldRelation == null)
-                ? null
-                : ((myEntityId == newRelationship.getEntityId()) 
-                    ? oldRelation.getRelatedSourceSummary()
-                    : oldRelation.getSourceSummary());
-        
+            ? null : ((myEntityId == newRelationship.getEntityId())
+                      ? oldRelation.getRelatedSourceSummary()
+                      : oldRelation.getSourceSummary());
+
         // normalize possibly-null arguments
         if (oldSourceSummary == null) {
             oldSourceSummary = Collections.emptyMap();
@@ -745,21 +733,26 @@ public class EntityDelta
             oldRelatedSummary = Collections.emptyMap();
         }
 
-        logDebug("ENTITY " + myEntityId + " OLD SOURCE SUMMARY TO ENTITY "
-                + myRelatedId + ": ",
-                 oldSourceSummary, oldRelatedSummary);
+        logDebug(
+            "ENTITY " + myEntityId
+            + " OLD SOURCE SUMMARY TO ENTITY " + myRelatedId
+            + ": ",
+            oldSourceSummary,
+            oldRelatedSummary);
 
         // determine the previous cross-source pairs
-        Map<CrossSourceKey, RelationshipCounts> oldRelCounts 
+        Map<CrossSourceKey, RelationshipCounts> oldRelCounts
             = countRelationships(oldSourceSummary, oldRelatedSummary);
 
-        logDebug("ENTITY " + myEntityId + " OLD REL COUNTS TO ENTITY "
-                + myRelatedId + ": ",
-                 oldRelCounts);
+        logDebug(
+            "ENTITY " + myEntityId
+            + " OLD REL COUNTS TO ENTITY " + myRelatedId
+            + ": ",
+            oldRelCounts);
 
         // get the related entities
-        Map<Long, SzRelatedEntity> relatedEntityMap = this
-                .getNewRelatedEntities();
+        Map<Long, SzRelatedEntity> relatedEntityMap
+            = this.getNewRelatedEntities();
         SzRelatedEntity related = relatedEntityMap.get(myRelatedId);
 
         // get the data source summary
@@ -767,31 +760,39 @@ public class EntityDelta
         Map<String, Integer> newRelatedSummary = related.getSourceSummary();
 
         // determine the new cross-source pairs
-        Map<CrossSourceKey, RelationshipCounts> newRelCounts 
+        Map<CrossSourceKey, RelationshipCounts> newRelCounts
             = countRelationships(newSourceSummary, newRelatedSummary);
 
         // get the current match type
-        SzMatchType matchType   = related.getMatchType();
-        String      principle   = related.getPrinciple();
-        String      matchKey    = related.getMatchKey();
+        SzMatchType matchType = related.getMatchType();
+        String principle = related.getPrinciple();
+        String matchKey = related.getMatchKey();
 
         // create final ID's to use in lambda expression
         final long fromId = myEntityId;
         final long toId = myRelatedId;
 
-        logDebug("ENTITY " + fromId + " CHECKING RELATION TO " + toId
-                + " WITH: matchType=[ " + matchType
-                + " ] AND oldMatchType=[ " + oldMatchType + " ]");
+        logDebug("ENTITY " + fromId
+                 + " CHECKING RELATION TO " + toId
+                 + " WITH: matchType=[ " + matchType
+                 + " ] AND oldMatchType=[ " + oldMatchType
+                 + " ]");
 
         // check if we need to decrement counts for an old match type, principle
         // and/or match key
-        Set<String> decrementStats = decrementStatVariants(
-                oldMatchType, matchType, oldPrinciple, principle, oldMatchKey,
-                        matchKey);
+        Set<String> decrementStats = decrementStatVariants(oldMatchType,
+                                                           matchType,
+                                                           oldPrinciple,
+                                                           principle,
+                                                           oldMatchKey,
+                                                           matchKey);
 
         decrementStats.forEach(statistic -> {
-            logDebug("ENTITY " + fromId + " HANDLING RELATION TO " + toId
-                    + " WITH: ", oldRelCounts);
+            logDebug(
+                "ENTITY " + fromId
+                + " HANDLING RELATION TO " + toId
+                + " WITH: ",
+                oldRelCounts);
 
             // handle decrementing the counts accordingly
             oldRelCounts.forEach((crossSourceKey, counts) -> {
@@ -800,13 +801,15 @@ public class EntityDelta
 
                 boolean sameSource = source1.equals(source2);
 
-                SzReportCode reportCode = (sameSource)
-                        ? DATA_SOURCE_SUMMARY : CROSS_SOURCE_SUMMARY;
+                SzReportCode reportCode
+                    = (sameSource) ? DATA_SOURCE_SUMMARY : CROSS_SOURCE_SUMMARY;
 
-                logDebug("A) ENTITY " + fromId + ": UNTRACKING RELATION TO "
-                        + toId + " for "
-                         + reportCode + ":[" + statistic + "]:" + source1 + ":"
-                                 + source2);
+                logDebug("A) ENTITY " + fromId
+                         + ": UNTRACKING RELATION TO " + toId
+                         + " for " + reportCode
+                         + ":[" + statistic
+                         + "]:" + source1
+                         + ":" + source2);
 
                 // decrement the relationship count for this relationship for
                 // each stat
@@ -817,15 +820,19 @@ public class EntityDelta
                             source2,
                             fromId,
                             toId)
-                    .relations(-1).build());
+                        .relations(-1)
+                        .build());
             });
         });
 
         // check if we need to increment counts for the new match type,
         // principle and/or match key
-        Set<String> incrementStats = incrementStatVariants(
-                oldMatchType, matchType, oldPrinciple, principle, oldMatchKey,
-                        matchKey);
+        Set<String> incrementStats = incrementStatVariants(oldMatchType,
+                                                           matchType,
+                                                           oldPrinciple,
+                                                           principle,
+                                                           oldMatchKey,
+                                                           matchKey);
 
         incrementStats.forEach(statistic -> {
             // handle incrementing the counts accordingly
@@ -834,13 +841,15 @@ public class EntityDelta
                 String source2 = crossSourceKey.getSource2();
                 boolean sameSource = source1.equals(source2);
 
-                SzReportCode reportCode = (sameSource)
-                        ? DATA_SOURCE_SUMMARY : CROSS_SOURCE_SUMMARY;
+                SzReportCode reportCode
+                    = (sameSource) ? DATA_SOURCE_SUMMARY : CROSS_SOURCE_SUMMARY;
 
-                logDebug("B) ENTITY " + fromId + ": TRACKING RELATION TO "
-                        + toId + " for "
-                        + reportCode + ":[" + statistic + "]:" + source1 + ":"
-                                + source2);
+                logDebug("B) ENTITY " + fromId
+                         + ": TRACKING RELATION TO " + toId
+                         + " for " + reportCode
+                         + ":[" + statistic
+                         + "]:" + source1
+                         + ":" + source2);
 
                 // increment the relationship count for this relationship for
                 // each stat
@@ -851,14 +860,18 @@ public class EntityDelta
                             source2,
                             fromId,
                             toId)
-                    .relations(1).build());
+                        .relations(1)
+                        .build());
             });
         });
 
         // find the stats for which we need to compute the deltas
-        Set<String> deltaStats = deltaStatVariants(
-                oldMatchType, matchType, oldPrinciple, principle, oldMatchKey,
-                        matchKey);
+        Set<String> deltaStats = deltaStatVariants(oldMatchType,
+                                                   matchType,
+                                                   oldPrinciple,
+                                                   principle,
+                                                   oldMatchKey,
+                                                   matchKey);
 
         // iterate over the statistics
         deltaStats.forEach(statistic -> {
@@ -875,15 +888,17 @@ public class EntityDelta
 
                 boolean sameSource = source1.equals(source2);
 
-                SzReportCode reportCode = (sameSource)
-                        ? DATA_SOURCE_SUMMARY : CROSS_SOURCE_SUMMARY;
+                SzReportCode reportCode
+                    = (sameSource) ? DATA_SOURCE_SUMMARY : CROSS_SOURCE_SUMMARY;
 
                 // check if an old relationship no longer exists
                 if (oldCounts != null && newCounts == null) {
-                    logDebug("C) ENTITY " + fromId + ": UNTRACKING RELATION TO "
-                            + toId + " for "
-                             + reportCode + ":[" + statistic + "]:" + source1
-                                     + ":" + source2);
+                    logDebug("C) ENTITY " + fromId
+                             + ": UNTRACKING RELATION TO " + toId
+                             + " for " + reportCode
+                             + ":[" + statistic
+                             + "]:" + source1
+                             + ":" + source2);
 
                     // decrement the relationship count for this relationship
                     reportUpdates.add(
@@ -893,15 +908,18 @@ public class EntityDelta
                                 source2,
                                 fromId,
                                 toId)
-                        .relations(-1).build());
+                            .relations(-1)
+                            .build());
                 }
 
                 // check if a new relationship exists that previously did not
                 if (oldCounts == null && newCounts != null) {
-                    logDebug("D) ENTITY " + fromId + ": TRACKING RELATION TO "
-                            + toId + " for "
-                            + reportCode + ":[" + statistic + "]:" + source1
-                                    + ":" + source2);
+                    logDebug("D) ENTITY " + fromId
+                             + ": TRACKING RELATION TO " + toId
+                             + " for " + reportCode
+                             + ":[" + statistic
+                             + "]:" + source1
+                             + ":" + source2);
 
                     // increment the relationship count for this relationship
                     reportUpdates.add(
@@ -911,7 +929,8 @@ public class EntityDelta
                                 source2,
                                 fromId,
                                 toId)
-                        .relations(1).build());
+                            .relations(1)
+                            .build());
                 }
             });
         });
@@ -926,9 +945,8 @@ public class EntityDelta
      * no longer related to the entity, but previously were related.
      *
      * @return The {@link Map} of {@link Long} entity ID keys to {@link
-     *             SzRelatedEntity} values describing the related entities that
-     *             are no longer related to the entity, but previously were
-     *             related.
+     *         SzRelatedEntity} values describing the related entities that are
+     *         no longer related to the entity, but previously were related.
      */
     public Map<Long, SzRelatedEntity> getRemovedRelations()
     {
@@ -942,120 +960,116 @@ public class EntityDelta
      *
      * @param oldRelationship The previously existing relationship that no
      *                        longer exists.
-     * 
+     *
      * @throws NullPointerException If the specified parameter is
      *                              <code>null</code>.
      * @throws IllegalArgumentException If neither of the entity ID's for the
      *                                  specified relationship matches the
      *                                  entity ID for this instance.
      */
-    public void trackDeletedRelationship(SzRelationship oldRelationship) 
-        throws NullPointerException, IllegalArgumentException 
+    public void trackDeletedRelationship(SzRelationship oldRelationship)
+        throws NullPointerException, IllegalArgumentException
     {
         Objects.requireNonNull(oldRelationship, "Relationship cannot be null");
-    
+
         // get the entity ID and related entity ID
         long myEntityId = this.getEntityId();
 
         // check that our entity ID is one of the specified entity ID's
-        if (oldRelationship.getEntityId() != myEntityId 
-            && oldRelationship.getRelatedEntityId() != myEntityId) 
+        if (oldRelationship.getEntityId() != myEntityId
+            && oldRelationship.getRelatedEntityId() != myEntityId)
         {
             throw new IllegalArgumentException(
-                    "Neither of the entity ID's for the specified relationship "
-                    + "match the entity ID for this instance.  entityId=[ "
-                    + oldRelationship.getEntityId() + " ], relatedId=[ " 
-                    + oldRelationship.getRelatedEntityId() 
-                    + " ], expectedId=[ " + myEntityId + " ]");
+                "Neither of the entity ID's for the specified relationship "
+                + "match the entity ID for this instance.  entityId=[ "
+                + oldRelationship.getEntityId() + " ], relatedId=[ "
+                + oldRelationship.getRelatedEntityId() + " ], expectedId=[ "
+                + myEntityId + " ]");
         }
 
         // get the related entity ID
         long myRelatedId = (myEntityId == oldRelationship.getEntityId())
-                ? oldRelationship.getRelatedEntityId()
-                : oldRelationship.getEntityId();
-        
+            ? oldRelationship.getRelatedEntityId()
+            : oldRelationship.getEntityId();
+
         // get the old entity
         SzResolvedEntity oldEntity = this.getOldEntity();
 
         // get the old related entity
-        SzRelatedEntity oldRelated =
-                this.getOldRelatedEntities().get(myRelatedId);
+        SzRelatedEntity oldRelated
+            = this.getOldRelatedEntities().get(myRelatedId);
 
         // check how the relationship was previously defined
-        SzRelationship oldRelation = (oldRelated == null) 
-            ? null
-            : new SzRelationship(oldEntity, oldRelated);
+        SzRelationship oldRelation = (oldRelated == null)
+            ? null : new SzRelationship(oldEntity, oldRelated);
 
         // these two relationships should be equal
         if (!oldRelationship.equals(oldRelation)) {
             throw new IllegalArgumentException(
                 "The specified old relationship does not match this entity "
-                + "delta.  specified=[ " + oldRelationship 
-                + " ], expected=[ " + oldRelation + " ]");
+                + "delta.  specified=[ " + oldRelationship + " ], expected=[ "
+                + oldRelation + " ]");
         }
 
-        SzMatchType oldMatchType = (oldRelation == null)
-                ? null
-                : oldRelation.getMatchType();
+        SzMatchType oldMatchType
+            = (oldRelation == null) ? null : oldRelation.getMatchType();
 
         String oldMatchKey = (oldRelation == null)
-                ? null
-                : ((myEntityId == oldRelationship.getEntityId()) 
-                    ? oldRelation.getMatchKey()
-                    : oldRelation.getReverseMatchKey());
+            ? null : ((myEntityId == oldRelationship.getEntityId())
+                      ? oldRelation.getMatchKey()
+                      : oldRelation.getReverseMatchKey());
 
-        String oldPrinciple = (oldRelation == null)
-                ? null
-                : oldRelation.getPrinciple();
+        String oldPrinciple
+            = (oldRelation == null) ? null : oldRelation.getPrinciple();
 
         Map<String, Integer> oldSourceSummary = (oldRelation == null)
-                ? null
-                : ((myEntityId == oldRelationship.getEntityId()) 
-                    ? oldRelation.getSourceSummary()
-                    : oldRelation.getRelatedSourceSummary());
+            ? null : ((myEntityId == oldRelationship.getEntityId())
+                      ? oldRelation.getSourceSummary()
+                      : oldRelation.getRelatedSourceSummary());
 
         Map<String, Integer> oldRelatedSummary = (oldRelation == null)
-                ? null
-                : ((myEntityId == oldRelationship.getEntityId()) 
-                    ? oldRelation.getRelatedSourceSummary()
-                    : oldRelation.getSourceSummary());
-        
-        Objects.requireNonNull(oldSourceSummary, 
-            "Previous source summary cannot be null if deleted.  " 
-            + "entityId=[ " + myEntityId + " ], relatedId=[ " + myRelatedId
-                    + " ]");
+            ? null : ((myEntityId == oldRelationship.getEntityId())
+                      ? oldRelation.getRelatedSourceSummary()
+                      : oldRelation.getSourceSummary());
 
-        Objects.requireNonNull(oldRelatedSummary, 
+        Objects.requireNonNull(
+            oldSourceSummary,
+            "Previous source summary cannot be null if deleted.  "
+            + "entityId=[ " + myEntityId + " ], relatedId=[ " + myRelatedId
+            + " ]");
+
+        Objects.requireNonNull(
+            oldRelatedSummary,
             "Previous related source summary cannot be null if deleted.  "
             + "entityId=[ " + myEntityId + " ], relatedId=[ " + myRelatedId
-                    + " ]");
+            + " ]");
 
-        Objects.requireNonNull(oldMatchType, 
+        Objects.requireNonNull(
+            oldMatchType,
             "Previous match type cannot be null if deleted.  entityId=[ "
-                    + myEntityId
-            + " ], relatedId=[ " + myRelatedId + " ]");
+            + myEntityId + " ], relatedId=[ " + myRelatedId + " ]");
 
-        Objects.requireNonNull(oldMatchKey,
+        Objects.requireNonNull(
+            oldMatchKey,
             "Previous match key cannot be null if deleted.  entityId=[ "
-                    + myEntityId
-            + " ], relatedId=[ " + myRelatedId + " ]");
+            + myEntityId + " ], relatedId=[ " + myRelatedId + " ]");
 
-        Objects.requireNonNull(oldPrinciple, 
+        Objects.requireNonNull(
+            oldPrinciple,
             "Previous principle cannot be null if deleted.  entityId=[ "
-                    + myEntityId
-            + " ], relatedId=[ " + myRelatedId + " ]");
+            + myEntityId + " ], relatedId=[ " + myRelatedId + " ]");
 
         // now check that the related entity ID is related to the entity
         if (!this.getRemovedRelations().containsKey(myRelatedId)) {
             throw new IllegalArgumentException(
                 "Cannot delete the relationship to an entity for which the "
-                + "relationship was not removed.  relatedId=[ " + myRelatedId 
+                + "relationship was not removed.  relatedId=[ " + myRelatedId
                 + " ], removed=[ " + this.getRemovedRelations().keySet()
-                        + " ]");
+                + " ]");
         }
 
         // determine the previous cross-source pairs
-        Map<CrossSourceKey, RelationshipCounts> oldRelCounts 
+        Map<CrossSourceKey, RelationshipCounts> oldRelCounts
             = countRelationships(oldSourceSummary, oldRelatedSummary);
 
         // get the statistic
@@ -1072,22 +1086,30 @@ public class EntityDelta
 
             boolean sameSource = source1.equals(source2);
 
-            SzReportCode reportCode =
-                    (sameSource) ? DATA_SOURCE_SUMMARY : CROSS_SOURCE_SUMMARY;
+            SzReportCode reportCode
+                = (sameSource) ? DATA_SOURCE_SUMMARY : CROSS_SOURCE_SUMMARY;
 
-            statisticVariants(statistic, oldPrinciple,
-                    oldMatchKey).forEach(stat -> {
+            statisticVariants(statistic, oldPrinciple, oldMatchKey).forEach(
+                stat -> {
 
-                logDebug("E) ENTITY " + fromId + ": UNTRACKING RELATION TO "
-                        + toId + " for "
-                         + reportCode + ":" + stat + ":" + source1 + ":"
-                                 + source2);
+                    logDebug("E) ENTITY " + fromId
+                             + ": UNTRACKING RELATION TO " + toId
+                             + " for " + reportCode
+                             + ":" + stat
+                             + ":" + source1
+                             + ":" + source2);
 
-                // decrement the relationship count for this relationship
-                reportUpdates.add(
-                    builder(reportCode, stat, source1, source2, fromId, toId)
-                        .relations(-1).build());
-            });
+                    // decrement the relationship count for this relationship
+                    reportUpdates.add(
+                        builder(reportCode,
+                                stat,
+                                source1,
+                                source2,
+                                fromId,
+                                toId)
+                            .relations(-1)
+                            .build());
+                });
         });
     }
 
@@ -1095,7 +1117,7 @@ public class EntityDelta
      * Get all required report updates that have been detected so far.
      *
      * @return The {@link List} of {@link SzReportUpdate} instances describing
-     *             the updates detected thus far.
+     *         the updates detected thus far.
      */
     public List<SzReportUpdate> getReportUpdates()
     {
@@ -1112,15 +1134,14 @@ public class EntityDelta
      * @param entity The {@link SzEntity} from which to obtain the data source
      *               summary.
      * @return The {@link Map} of {@link String} data source codes to {@link
-     *             Integer} record counts describing the data source summary for
-     *             the specified {@link SzEntity}, or an empty {@link Map} if
-     *             the specified {@link SzEntity} is <code>null</code>.
+     *         Integer} record counts describing the data source summary for the
+     *         specified {@link SzEntity}, or an empty {@link Map} if the
+     *         specified {@link SzEntity} is <code>null</code>.
      */
     private static Map<String, Integer> getSourceSummary(SzEntity entity)
     {
-        return (entity == null) ? Collections.emptyMap() : entity
-                .getSourceSummary();
-
+        return (entity == null)
+            ? Collections.emptyMap() : entity.getSourceSummary();
     }
 
     /**
@@ -1134,38 +1155,39 @@ public class EntityDelta
      *               related sources.
      *
      * @return The {@link SortedMap} of {@link SourceRelationKey} keys to {@link
-     *             SortedSet} values containing {@link String} data source codes
-     *             describing the data sources related by the respective {@link
-     *             SourceRelationKey}, or an empty {@link SortedMap} if the
-     *             specified {@link SzResolvedEntity} is <code>null</code>.
+     *         SortedSet} values containing {@link String} data source codes
+     *         describing the data sources related by the respective {@link
+     *         SourceRelationKey}, or an empty {@link SortedMap} if the
+     *         specified {@link SzResolvedEntity} is <code>null</code>.
      */
-    public static SortedMap<SourceRelationKey,
-            SortedSet<String>> getRelatedSources(SzResolvedEntity entity)
-            {
-        SortedMap<SourceRelationKey,
-                SortedSet<String>> result = new TreeMap<>();
-        if (entity == null) {
-            return result;
-        }
-        entity.getRelatedEntities().values().forEach(related -> {
-            SzMatchType matchType = related.getMatchType();
-            String matchKey = related.getMatchKey();
-            String principle = related.getPrinciple();
+    public static SortedMap<SourceRelationKey, SortedSet<String>>
+        getRelatedSources(SzResolvedEntity entity)
+    {
+        SortedMap<SourceRelationKey, SortedSet<String>> result
+            = new TreeMap<>();
+        if (entity == null) return result;
+        entity.getRelatedEntities()
+              .values()
+              .forEach(related -> {
+                  SzMatchType matchType = related.getMatchType();
+                  String matchKey = related.getMatchKey();
+                  String principle = related.getPrinciple();
 
-            // get the reverse match key, though usually the same
-            String revMatchKey = SzRelationship.getReverseMatchKey(matchKey);
+                  // get the reverse match key, though usually the same
+                  String revMatchKey
+                      = SzRelationship.getReverseMatchKey(matchKey);
 
-            SourceRelationKey.variants(matchType, matchKey, revMatchKey,
-                    principle)
-                .forEach(key -> {
-                    SortedSet<String> sources = result.get(key);
-                    if (sources == null) {
-                        sources = new TreeSet<>();
-                        result.put(key, sources);
-                    }
-                    sources.addAll(related.getSourceSummary().keySet());
-                });
-        });
+                  SourceRelationKey
+                      .variants(matchType, matchKey, revMatchKey, principle)
+                      .forEach(key -> {
+                          SortedSet<String> sources = result.get(key);
+                          if (sources == null) {
+                              sources = new TreeSet<>();
+                              result.put(key, sources);
+                          }
+                          sources.addAll(related.getSourceSummary().keySet());
+                      });
+              });
         return result;
     }
 
@@ -1176,14 +1198,13 @@ public class EntityDelta
      *
      * @param entity The {@link SzEntity} from which obtain the data sources.
      * @return The {@link Set} of {@link SzRecord} instances describing the
-     *             records for the specified {@link SzEntity}, or an empty
-     *             {@link Set} if the specified {@link SzEntity} is
-     *             <code>null</code>.
+     *         records for the specified {@link SzEntity}, or an empty {@link
+     *         Set} if the specified {@link SzEntity} is <code>null</code>.
      */
     private static Map<SzRecordKey, SzRecord> getRecords(SzEntity entity)
     {
-        return (entity == null) ? Collections
-                .emptyMap() : new LinkedHashMap<>(entity.getRecords());
+        return (entity == null)
+            ? Collections.emptyMap() : new LinkedHashMap<>(entity.getRecords());
     }
 
     /**
@@ -1204,12 +1225,8 @@ public class EntityDelta
      */
     private static long getEntityId(SzEntity oldEntity, SzEntity newEntity)
     {
-        if (oldEntity != null) {
-            return oldEntity.getEntityId();
-        }
-        if (newEntity != null) {
-            return newEntity.getEntityId();
-        }
+        if (oldEntity != null) return oldEntity.getEntityId();
+        if (newEntity != null) return newEntity.getEntityId();
         throw new IllegalArgumentException("Both arguments cannot be null.");
     }
 
@@ -1222,15 +1239,15 @@ public class EntityDelta
      * @param entity The {@link SzEntity} for which the related entities are
      *               being requested.
      * @return The {@link Map} of {@link Long} entity ID keys to {@link
-     *             SzRelatedEntity} values describing the related entities for
-     *             the specified {@link SzEntity}, or an empty {@link Map} if
-     *             the specified {@link SzEntity} is <code>null</code>.
+     *         SzRelatedEntity} values describing the related entities for the
+     *         specified {@link SzEntity}, or an empty {@link Map} if the
+     *         specified {@link SzEntity} is <code>null</code>.
      */
-    private static Map<Long,
-            SzRelatedEntity> getRelatedEntities(SzResolvedEntity entity)
-            {
-        return (entity == null) ? Collections.emptyMap() : entity
-                .getRelatedEntities();
+    private static Map<Long, SzRelatedEntity> getRelatedEntities(
+            SzResolvedEntity entity)
+    {
+        return (entity == null)
+            ? Collections.emptyMap() : entity.getRelatedEntities();
     }
 
     /**
@@ -1243,11 +1260,11 @@ public class EntityDelta
      * @param newRecords The {@link Set} of {@link SzRecord} instances
      *                   describing the records that are now part of the entity.
      * @return The {@link Set} of {@link SzRecord} instances that are new to the
-     *             entity.
+     *         entity.
      */
     private static Map<SzRecordKey, SzRecord> findAddedRecords(
         Map<SzRecordKey, SzRecord> oldRecords,
-        Map<SzRecordKey, SzRecord> newRecords) 
+        Map<SzRecordKey, SzRecord> newRecords)
     {
         Map<SzRecordKey, SzRecord> records = new LinkedHashMap<>();
         newRecords.values().forEach(record -> {
@@ -1268,12 +1285,12 @@ public class EntityDelta
      * @param newRecords The {@link Set} of {@link SzRecord} instances
      *                   describing the records that are now part of the entity.
      * @return The {@link Set} of {@link SzRecord} instances that were
-     *             previously part of the entity, but are no longer part of the
-     *             entity.
+     *         previously part of the entity, but are no longer part of the
+     *         entity.
      */
     private static Map<SzRecordKey, SzRecord> findRemovedRecords(
         Map<SzRecordKey, SzRecord> oldRecords,
-        Map<SzRecordKey, SzRecord> newRecords) 
+        Map<SzRecordKey, SzRecord> newRecords)
     {
         Map<SzRecordKey, SzRecord> records = new LinkedHashMap<>();
         oldRecords.values().forEach(record -> {
@@ -1291,34 +1308,31 @@ public class EntityDelta
      * records in the returned {@link Map} were present in the {@link Map} of
      * old records, but also exist and are different in the new records.
      *
-     * @param oldRecords    The {@link Map} of {@link SzRecordKey} keys to
-     *                      {@link SzRecord} instances describing the records
-     *                      that entity previous had.
-     * @param newRecords    The {@link Map} of {@link SzRecordKey} keys to
-     *                      {@link SzRecord} instances describing the records
-     *                      that the entity now has.
+     * @param oldRecords The {@link Map} of {@link SzRecordKey} keys to {@link
+     *                   SzRecord} instances describing the
+     *                   records that entity previous had.
+     * @param newRecords The {@link Map} of {@link SzRecordKey} keys to {@link
+     *                   SzRecord} instances describing
+     *                   the records that the entity now has.
      * @return The {@link Map} of {@link SzRecordKey} keys to {@link SzRecord}
-     *             values describing the records that have changed.
+     *         values describing the records that have changed.
      */
     private static Map<SzRecordKey, SzRecord> findChangedRecords(
         Map<SzRecordKey, SzRecord> oldRecords,
-        Map<SzRecordKey, SzRecord> newRecords) 
+        Map<SzRecordKey, SzRecord> newRecords)
     {
         Map<SzRecordKey, SzRecord> records = new LinkedHashMap<>();
 
         newRecords.forEach((recordKey, newRecord) -> {
             // check if the record was previously in the entity
             SzRecord oldRecord = oldRecords.get(recordKey);
-            if (oldRecord == null) {
-                return;
-            }
+            if (oldRecord == null) return;
 
             // check if other aspects of the related entity have changed
             if ((!Objects.equals(oldRecord.getMatchKey(),
                                  newRecord.getMatchKey()))
-                || (!Objects.equals(
-                    oldRecord.getPrinciple(),
-                    newRecord.getPrinciple())))
+                || (!Objects.equals(oldRecord.getPrinciple(),
+                                    newRecord.getPrinciple())))
             {
                 records.put(newRecord.getRecordKey(), newRecord);
             }
@@ -1339,8 +1353,7 @@ public class EntityDelta
      *                     {@link SzRelatedEntity} instances describing the
      *                     relationships that the entity now has.
      * @return The {@link Map} of {@link Long} entity ID keys to {@link
-     *             SzRelatedEntity} values describing the newly added
-     *             relationships.
+     *         SzRelatedEntity} values describing the newly added relationships.
      */
     private static Map<Long, SzRelatedEntity> findAddedRelations(
         Map<Long, SzRelatedEntity> oldRelations,
@@ -1367,7 +1380,7 @@ public class EntityDelta
      *                     {@link SzRelatedEntity} instances describing the
      *                     relationships that the entity now has.
      * @return The {@link Map} of {@link Long} entity ID keys to {@link
-     *             SzRelatedEntity} values describing the removed relationships.
+     *         SzRelatedEntity} values describing the removed relationships.
      */
     private static Map<Long, SzRelatedEntity> findRemovedRelations(
         Map<Long, SzRelatedEntity> oldRelations,
@@ -1400,21 +1413,21 @@ public class EntityDelta
      * @param newDataSources The {@link Set} of {@link String} data source codes
      *                       describing the data sources that the entity now
      *                       has.
-     * @param oldRelations   The {@link Map} of {@link Long} entity ID keys to
-     *                       {@link SzRelatedEntity} instances describing the
-     *                       relationships that entity previous had.
-     * @param newRelations   The {@link Map} of {@link Long} entity ID keys to
-     *                       {@link SzRelatedEntity} instances describing the
-     *                       relationships that the entity now has.
+     * @param oldRelations The {@link Map} of {@link Long} entity ID keys to
+     *                     {@link SzRelatedEntity} instances describing the
+     *                     relationships that entity previous had.
+     * @param newRelations The {@link Map} of {@link Long} entity ID keys to
+     *                     {@link SzRelatedEntity} instances describing the
+     *                     relationships that the entity now has.
      * @return The {@link Map} of {@link Long} entity ID keys to {@link
-     *             SzRelatedEntity} values describing the entity relationships
-     *             that have changed.
+     *         SzRelatedEntity} values describing the
+     *         entity relationships that have changed.
      */
     private static Map<Long, SzRelatedEntity> findChangedRelations(
-        Set<String>                 oldDataSources, 
-        Set<String>                 newDataSources, 
+        Set<String>                 oldDataSources,
+        Set<String>                 newDataSources,
         Map<Long, SzRelatedEntity>  oldRelations,
-        Map<Long, SzRelatedEntity>  newRelations) 
+        Map<Long, SzRelatedEntity>  newRelations)
     {
         boolean dataSourcesChanged = (!oldDataSources.equals(newDataSources));
 
@@ -1423,9 +1436,7 @@ public class EntityDelta
         newRelations.forEach((entityId, newRelated) -> {
             // check if the relationship previously existed
             SzRelatedEntity oldRelated = oldRelations.get(entityId);
-            if (oldRelated == null) {
-                return;
-            }
+            if (oldRelated == null) return;
 
             // check if the data sources changed for this entity
             if (dataSourcesChanged) {
@@ -1433,27 +1444,25 @@ public class EntityDelta
             }
 
             // check if the data sources changed for the other entity
-            Map<String, Integer> oldRelatedSourceBreakdown = oldRelated
-                    .getSourceSummary();
-            Map<String, Integer> newRelatedSourceBreakdown = newRelated
-                    .getSourceSummary();
+            Map<String, Integer> oldRelatedSourceBreakdown
+                = oldRelated.getSourceSummary();
+            Map<String, Integer> newRelatedSourceBreakdown
+                = newRelated.getSourceSummary();
 
             Set<String> oldRelatedSources = oldRelatedSourceBreakdown.keySet();
             Set<String> newRelatedSources = newRelatedSourceBreakdown.keySet();
 
             if (!oldRelatedSources.equals(newRelatedSources)) {
                 relations.put(newRelated.getEntityId(), newRelated);
-                return; // we can short-circuit here since we added it
+                return;  // we can short-circuit here since we added it
             }
 
             // check if other aspects of the related entity have changed
-            if ((oldRelated.getMatchType()
-                 != newRelated.getMatchType())
+            if ((oldRelated.getMatchType() != newRelated.getMatchType())
                 || (!oldRelated.getMatchKey()
-                    .equals(newRelated.getMatchKey()))
+                        .equals(newRelated.getMatchKey()))
                 || (!oldRelated.getPrinciple()
-                    .equals(
-                        newRelated.getPrinciple())))
+                        .equals(newRelated.getPrinciple())))
             {
                 relations.put(newRelated.getEntityId(), newRelated);
             }
@@ -1487,20 +1496,18 @@ public class EntityDelta
         Map<String, Integer> newSummary = getSourceSummary(newEntity);
 
         // get the related sources
-        SortedMap<SourceRelationKey,
-                SortedSet<String>> oldRelSources = getRelatedSources(oldEntity);
+        SortedMap<SourceRelationKey, SortedSet<String>> oldRelSources
+            = getRelatedSources(oldEntity);
 
-        SortedMap<SourceRelationKey,
-                SortedSet<String>> newRelSources = getRelatedSources(newEntity);
+        SortedMap<SourceRelationKey, SortedSet<String>> newRelSources
+            = getRelatedSources(newEntity);
 
         // get the cross relations
-        Map<CrossRelationKey,
-                Integer> oldCrossRelations = crossSourceRelations(oldSummary,
-                        oldRelSources);
+        Map<CrossRelationKey, Integer> oldCrossRelations
+            = crossSourceRelations(oldSummary, oldRelSources);
 
-        Map<CrossRelationKey,
-                Integer> newCrossRelations = crossSourceRelations(newSummary,
-                        newRelSources);
+        Map<CrossRelationKey, Integer> newCrossRelations
+            = crossSourceRelations(newSummary, newRelSources);
 
         // iterate over the old cross relations
         oldCrossRelations.forEach((crossKey, oldCount) -> {
@@ -1516,7 +1523,7 @@ public class EntityDelta
 
             // get the report code
             SzReportCode reportCode = (source1.equals(source2))
-                    ? DATA_SOURCE_SUMMARY : CROSS_SOURCE_SUMMARY;
+                ? DATA_SOURCE_SUMMARY : CROSS_SOURCE_SUMMARY;
 
             int recordDelta = 0;
             int entityDelta = 0;
@@ -1533,21 +1540,20 @@ public class EntityDelta
             SzReportStatistic statistic = STATISTIC_LOOKUP.get(matchType);
 
             reportUpdates.add(
-                    builder(reportCode,
-                            statistic.principle(principle).matchKey(matchKey),
-                            source1,
-                            source2,
-                            entityId)
-                            .records(recordDelta).entities(entityDelta)
-                                    .build());
+                builder(reportCode,
+                        statistic.principle(principle).matchKey(matchKey),
+                        source1,
+                        source2,
+                        entityId)
+                    .records(recordDelta)
+                    .entities(entityDelta)
+                    .build());
         });
 
         // now iterate over the new cross relations that are completely new
         newCrossRelations.forEach((crossKey, newCount) -> {
             // check if this cross key previously existed -- and skip it if so
-            if (oldCrossRelations.containsKey(crossKey)) {
-                return;
-            }
+            if (oldCrossRelations.containsKey(crossKey)) return;
 
             // get the data sources
             String source1 = crossKey.getSource1();
@@ -1558,17 +1564,19 @@ public class EntityDelta
 
             // get the report code
             SzReportCode reportCode = (source1.equals(source2))
-                    ? DATA_SOURCE_SUMMARY : CROSS_SOURCE_SUMMARY;
+                ? DATA_SOURCE_SUMMARY : CROSS_SOURCE_SUMMARY;
 
             SzReportStatistic statistic = STATISTIC_LOOKUP.get(matchType);
 
             reportUpdates.add(
-                    builder(reportCode,
-                            statistic.principle(principle).matchKey(matchKey),
-                            source1,
-                            source2,
-                            entityId)
-                            .records(newCount).entities(1).build());
+                builder(reportCode,
+                        statistic.principle(principle).matchKey(matchKey),
+                        source1,
+                        source2,
+                        entityId)
+                    .records(newCount)
+                    .entities(1)
+                    .build());
         });
     }
 
@@ -1576,16 +1584,16 @@ public class EntityDelta
      * Gets the {@link Map} of {@link CrossRelationKey} keys to {@link Integer}
      * values describing the record count for that key.
      *
-     * @param sourceSummary  The source summary for the entity.
+     * @param sourceSummary The source summary for the entity.
      * @param relatedSources The {@link Map} of {@link SzMatchType} keys to
      *                       {@link SortedSet} values describing the related
      *                       sources by match type.
      * @return The {@link Map} of {@link CrossRelationKey} keys to {@link
-     *             Integer} values describing the record count for that key.
+     *         Integer} values describing the record count for that key.
      */
     private static Map<CrossRelationKey, Integer> crossSourceRelations(
         Map<String, Integer>                        sourceSummary,
-        Map<SourceRelationKey, SortedSet<String>>   relatedSources) 
+        Map<SourceRelationKey, SortedSet<String>>   relatedSources)
     {
         Map<CrossRelationKey, Integer> result = new LinkedHashMap<>();
         sourceSummary.forEach((source, recordCount) -> {
@@ -1594,8 +1602,8 @@ public class EntityDelta
                     SzMatchType matchType = relationKey.getMatchType();
                     String matchKey = relationKey.getMatchKey();
                     String principle = relationKey.getPrinciple();
-                    CrossRelationKey key = new CrossRelationKey(source,
-                            relatedSource, matchType, matchKey, principle);
+                    CrossRelationKey key = new CrossRelationKey(
+                        source, relatedSource, matchType, matchKey, principle);
                     result.put(key, recordCount);
                 });
             }));
@@ -1609,10 +1617,10 @@ public class EntityDelta
      *
      * @param reportUpdates The {@link List} of {@link SzReportUpdate}
      *                      instances.
-     * @param oldEntity     The old version of the entity, which may be
-     *                      <code>null</code>.
-     * @param newEntity     The new version of the entity, which may be
-     *                      <code>null</code>.
+     * @param oldEntity The old version of the entity, which may be
+     *                  <code>null</code>.
+     * @param newEntity The new version of the entity, which may be
+     *                  <code>null</code>.
      * @param oldRecords The {@link Set} of {@link SzRecord} instances
      *                   describing the old records.
      * @param newRecords The {@link Set} of {@link SzRecord} instances
@@ -1627,9 +1635,7 @@ public class EntityDelta
     {
         int oldSize = oldRecords.size();
         int newSize = newRecords.size();
-        if (oldSize == newSize) {
-            return;
-        }
+        if (oldSize == newSize) return;
 
         long entityId = getEntityId(oldEntity, newEntity);
 
@@ -1639,7 +1645,8 @@ public class EntityDelta
             // breakdown for its previous size by decrementing entity count by 1
             reportUpdates.add(
                 builder(ENTITY_SIZE_BREAKDOWN, oldSize, entityId)
-                    .entities(-1).build());
+                    .entities(-1)
+                    .build());
         }
 
         // check if the entity still exists (may have been deleted)
@@ -1649,7 +1656,8 @@ public class EntityDelta
             // its current size by incrementing the entity count by 1
             reportUpdates.add(
                 builder(ENTITY_SIZE_BREAKDOWN, newSize, entityId)
-                    .entities(1).build());
+                    .entities(1)
+                    .build());
         }
     }
 
@@ -1659,16 +1667,16 @@ public class EntityDelta
      *
      * @param reportUpdates The {@link List} of {@link SzReportUpdate}
      *                      instances.
-     * @param oldEntity     The old version of the entity, which may be
-     *                      <code>null</code>.
-     * @param newEntity     The new version of the entity, which may be
-     *                      <code>null</code>.
-     * @param oldRelations  The {@link Map} of {@link Long} entity ID's to
-     *                      {@link SzRelatedEntity} values describing the old
-     *                      relationships.
-     * @param newRelations  The {@link Map} of {@link Long} entity ID's to
-     *                      {@link SzRelatedEntity} values describing the new
-     *                      relationships.
+     * @param oldEntity The old version of the entity, which may be
+     *                  <code>null</code>.
+     * @param newEntity The new version of the entity, which may be
+     *                  <code>null</code>.
+     * @param oldRelations The {@link Map} of {@link Long} entity ID's to {@link
+     *                     SzRelatedEntity} values
+     *                     describing the old relationships.
+     * @param newRelations The {@link Map} of {@link Long} entity ID's to {@link
+     *                     SzRelatedEntity} values
+     *                     describing the new relationships.
      */
     private static void findEntityRelationChanges(
         List<SzReportUpdate>         reportUpdates,
@@ -1687,29 +1695,32 @@ public class EntityDelta
             // handle the case of a first-seen entity
             reportUpdates.add(
                 builder(ENTITY_RELATION_BREAKDOWN, newCount, entityId)
-                    .entities(1).build());
-
+                    .entities(1)
+                    .build());
         } else if (newEntity == null && oldEntity != null) {
             // handle the case of a deleted entity
             // if the entity previously existed then remove it from its old
             // relationship breakdown count
             reportUpdates.add(
                 builder(ENTITY_RELATION_BREAKDOWN, oldCount, entityId)
-                    .entities(-1).build());
-
-        } else if (oldEntity != null && newEntity != null
-            && oldCount != newCount)
+                    .entities(-1)
+                    .build());
+        } else if (oldEntity != null
+                   && newEntity != null
+                   && oldCount != newCount)
         {
             // handle the case of a different number of relationships
             // first decrement for the old count
             reportUpdates.add(
                 builder(ENTITY_RELATION_BREAKDOWN, oldCount, entityId)
-                    .entities(-1).build());
+                    .entities(-1)
+                    .build());
 
             // then increment for the new count
             reportUpdates.add(
                 builder(ENTITY_RELATION_BREAKDOWN, newCount, entityId)
-                    .entities(1).build());
+                    .entities(1)
+                    .build());
         }
     }
 
@@ -1743,22 +1754,20 @@ public class EntityDelta
         long entityId = getEntityId(oldEntity, newEntity);
 
         // determine the old cross sources
-        Map<CrossMatchKey,
-                Integer> oldMatchCounts = countMatches(oldSourceSummary,
-                        oldEntity);
+        Map<CrossMatchKey, Integer> oldMatchCounts
+            = countMatches(oldSourceSummary, oldEntity);
 
         // determine the new cross sources
-        Map<CrossMatchKey,
-                Integer> newMatchCounts = countMatches(newSourceSummary,
-                        newEntity);
+        Map<CrossMatchKey, Integer> newMatchCounts
+            = countMatches(newSourceSummary, newEntity);
 
         // determine the added cross-source pairs
         Map<CrossMatchKey, Integer> addedPairs = new TreeMap<>(newMatchCounts);
         addedPairs.keySet().removeAll(oldMatchCounts.keySet());
 
         // determine the removed cross-source pairs
-        Map<CrossMatchKey,
-                Integer> removedPairs = new TreeMap<>(oldMatchCounts);
+        Map<CrossMatchKey, Integer> removedPairs
+            = new TreeMap<>(oldMatchCounts);
         removedPairs.keySet().removeAll(newMatchCounts.keySet());
 
         // iterate over the removed pairs
@@ -1768,9 +1777,7 @@ public class EntityDelta
             String source2 = crossMatchKey.getSource2();
 
             // skip the cases where the sources differ
-            if (!source1.equals(source2)) {
-                return;
-            }
+            if (!source1.equals(source2)) return;
 
             // get the match key and principle
             String matchKey = crossMatchKey.getMatchKey();
@@ -1780,10 +1787,15 @@ public class EntityDelta
             // match key
             if (matchKey == null && principle == null) {
                 logDebug("Decrementing ENTITY_COUNT for " + source1
-                        + " for ENTITY " + entityId);
+                         + " for ENTITY " + entityId);
                 reportUpdates.add(
-                        builder(DATA_SOURCE_SUMMARY, ENTITY_COUNT, source1,
-                                source2, entityId).entities(-1).build());
+                    builder(DATA_SOURCE_SUMMARY,
+                            ENTITY_COUNT,
+                            source1,
+                            source2,
+                            entityId)
+                        .entities(-1)
+                        .build());
             }
 
             // check if we previously had a match (record count more than 1)
@@ -1792,15 +1804,21 @@ public class EntityDelta
                 // 1
                 // create the statistic
                 String statistic = MATCHED_COUNT.matchKey(matchKey)
-                        .principle(principle).toString();
+                                                .principle(principle)
+                                                .toString();
 
-                logDebug("Untracking ENTITY " + entityId + " for " + source1
-                        + " DSS:" + statistic);
+                logDebug("Untracking ENTITY " + entityId
+                         + " for " + source1
+                         + " DSS:" + statistic);
                 reportUpdates.add(
                     builder(DATA_SOURCE_SUMMARY,
-                            statistic, source1, source2, entityId)
+                            statistic,
+                            source1,
+                            source2,
+                            entityId)
                         .entities(-1)
-                        .records(-1 * recordCount).build());
+                        .records(-1 * recordCount)
+                        .build());
             }
         });
 
@@ -1810,9 +1828,7 @@ public class EntityDelta
             String source2 = crossMatchKey.getSource2();
 
             // skip the cases where the sources differ
-            if (!source1.equals(source2)) {
-                return;
-            }
+            if (!source1.equals(source2)) return;
 
             // get the match key and principle
             String matchKey = crossMatchKey.getMatchKey();
@@ -1821,11 +1837,16 @@ public class EntityDelta
             // handle entity count when no principle or match key
             if (matchKey == null && principle == null) {
                 logDebug("Incrementing ENTITY_COUNT for " + source1
-                        + " for ENTITY " + entityId);
-                 
+                         + " for ENTITY " + entityId);
+
                 reportUpdates.add(
-                        builder(DATA_SOURCE_SUMMARY, ENTITY_COUNT, source1,
-                                source2, entityId).entities(1).build());
+                    builder(DATA_SOURCE_SUMMARY,
+                            ENTITY_COUNT,
+                            source1,
+                            source2,
+                            entityId)
+                        .entities(1)
+                        .build());
             }
 
             // check if we have a match (record count more than 1)
@@ -1834,51 +1855,69 @@ public class EntityDelta
                 // 1
                 // create the statistic
                 String statistic = MATCHED_COUNT.matchKey(matchKey)
-                        .principle(principle).toString();
+                                                .principle(principle)
+                                                .toString();
 
-                logDebug("Tracking ENTITY " + entityId + " for " + source1
-                        + " DSS:" + statistic);
+                logDebug("Tracking ENTITY " + entityId
+                         + " for " + source1
+                         + " DSS:" + statistic);
 
                 reportUpdates.add(
                     builder(DATA_SOURCE_SUMMARY,
-                            statistic, source1, source2, entityId)
+                            statistic,
+                            source1,
+                            source2,
+                            entityId)
                         .entities(1)
-                        .records(recordCount).build());
+                        .records(recordCount)
+                        .build());
             }
         });
 
         // check if we previously had a singleton entity and now we don't
-        if ((oldEntity != null && oldEntity.getRecords().size() == 1) 
-             && (newEntity == null
-                 || !newSourceSummary.equals(oldSourceSummary)))
+        if ((oldEntity != null && oldEntity.getRecords().size() == 1)
+            && (newEntity == null
+                || !newSourceSummary.equals(oldSourceSummary)))
         {
             String source = oldSourceSummary.keySet().iterator().next();
 
-            logDebug("ENTITY " + entityId + " untracking UNMATCHED_COUNT for "
-                    + source + " DSS");
+            logDebug("ENTITY " + entityId
+                     + " untracking UNMATCHED_COUNT for " + source
+                     + " DSS");
             // it was PREVIOUSLY an unmatched record, but now it is matched or
             // deleted
             reportUpdates.add(
-                builder(DATA_SOURCE_SUMMARY, UNMATCHED_COUNT, source, source,
+                builder(DATA_SOURCE_SUMMARY,
+                        UNMATCHED_COUNT,
+                        source,
+                        source,
                         entityId)
-                    .entities(-1).records(-1).build());
+                    .entities(-1)
+                    .records(-1)
+                    .build());
         }
 
         // check if we now have a singleton entity
-        if ((newEntity != null && newEntity.getRecords().size() == 1) 
-             && (oldEntity == null
-                 || !oldSourceSummary.equals(newSourceSummary)))
+        if ((newEntity != null && newEntity.getRecords().size() == 1)
+            && (oldEntity == null
+                || !oldSourceSummary.equals(newSourceSummary)))
         {
             String source = newSourceSummary.keySet().iterator().next();
 
-            logDebug("ENTITY " + entityId + " tracking UNMATCHED_COUNT for "
-                    + source + " DSS");
+            logDebug("ENTITY " + entityId
+                     + " tracking UNMATCHED_COUNT for " + source
+                     + " DSS");
             // it was previously a "matched record" or did not exist, but now it
             // is an "unmatched record"
             reportUpdates.add(
-                builder(DATA_SOURCE_SUMMARY, UNMATCHED_COUNT, source, source,
+                builder(DATA_SOURCE_SUMMARY,
+                        UNMATCHED_COUNT,
+                        source,
+                        source,
                         entityId)
-                    .entities(1).records(1).build());
+                    .entities(1)
+                    .records(1)
+                    .build());
         }
 
         // now figure out the changed ones
@@ -1888,57 +1927,65 @@ public class EntityDelta
             String source2 = crossMatchKey.getSource2();
 
             // skip the pairs where the data sources differ
-            if (!source1.equals(source2)) {
-                return;
-            }
+            if (!source1.equals(source2)) return;
 
             // determine the difference -- skip if no difference
             Integer oldCount = oldMatchCounts.get(crossMatchKey);
-            if (oldCount == null || newCount.equals(oldCount)) {
-                return;
-            }
+            if (oldCount == null || newCount.equals(oldCount)) return;
             int diff = newCount - oldCount;
 
             // format the statistic
-            String statistic =
-                    MATCHED_COUNT.matchKey(crossMatchKey.getMatchKey())
-                    .principle(crossMatchKey.getPrinciple()).toString();
+            String statistic
+                = MATCHED_COUNT.matchKey(crossMatchKey.getMatchKey())
+                               .principle(crossMatchKey.getPrinciple())
+                               .toString();
 
             if (oldCount == 1 && newCount > 1) {
-                logDebug("ENTITY " + entityId + " tracking for " + source1
-                        + " DSS:" + statistic);
+                logDebug("ENTITY " + entityId
+                         + " tracking for " + source1
+                         + " DSS:" + statistic);
                 // one or more matched records now in the entity -- need to
                 // increment
                 // the matched entity count and the record count by new count
                 reportUpdates.add(
                     builder(DATA_SOURCE_SUMMARY,
-                            statistic, source1, source2, entityId)
+                            statistic,
+                            source1,
+                            source2,
+                            entityId)
                         .entities(1)
-                        .records(newCount).build());
-
+                        .records(newCount)
+                        .build());
             } else if (oldCount > 1 && newCount == 1) {
-                logDebug("ENTITY " + entityId + " untracking for " + source1
-                        + " DSS:" + statistic);
+                logDebug("ENTITY " + entityId
+                         + " untracking for " + source1
+                         + " DSS:" + statistic);
                 // it is NOW an unmatched record
                 // one less matched record entity -- decrement the old record
                 // count
                 reportUpdates.add(
                     builder(DATA_SOURCE_SUMMARY,
-                            statistic, source1, source2, entityId)
+                            statistic,
+                            source1,
+                            source2,
+                            entityId)
                         .entities(-1)
-                        .records(-1 * oldCount).build());
-
+                        .records(-1 * oldCount)
+                        .build());
             } else {
                 logDebug("ENTITY " + entityId
-                        + " tracking record count difference for " + source1
-                                + " DSS:" + statistic);
+                         + " tracking record count difference for " + source1
+                         + " DSS:" + statistic);
                 // it was and is still counted in the MATCHED records, but size
                 // differs
                 reportUpdates.add(
                     builder(DATA_SOURCE_SUMMARY,
-                            statistic, source1,
-                            source2, entityId)
-                        .records(diff).build());
+                            statistic,
+                            source1,
+                            source2,
+                            entityId)
+                        .records(diff)
+                        .build());
             }
         });
     }
@@ -1973,22 +2020,20 @@ public class EntityDelta
         long entityId = getEntityId(oldEntity, newEntity);
 
         // determine the old cross sources
-        Map<CrossMatchKey,
-                Integer> oldMatchCounts = countMatches(oldSourceSummary,
-                        oldEntity);
+        Map<CrossMatchKey, Integer> oldMatchCounts
+            = countMatches(oldSourceSummary, oldEntity);
 
         // determine the new cross sources
-        Map<CrossMatchKey,
-                Integer> newMatchCounts = countMatches(newSourceSummary,
-                        newEntity);
+        Map<CrossMatchKey, Integer> newMatchCounts
+            = countMatches(newSourceSummary, newEntity);
 
         // determine the added cross-source pairs
         Map<CrossMatchKey, Integer> addedPairs = new TreeMap<>(newMatchCounts);
         addedPairs.keySet().removeAll(oldMatchCounts.keySet());
 
         // determine the removed cross-source pairs
-        Map<CrossMatchKey,
-                Integer> removedPairs = new TreeMap<>(oldMatchCounts);
+        Map<CrossMatchKey, Integer> removedPairs
+            = new TreeMap<>(oldMatchCounts);
         removedPairs.keySet().removeAll(newMatchCounts.keySet());
 
         removedPairs.forEach((crossMatchKey, recordCount) -> {
@@ -1997,20 +2042,23 @@ public class EntityDelta
             String source2 = crossMatchKey.getSource2();
 
             // skip the cases where the sources are the same
-            if (source1.equals(source2)) {
-                return;
-            }
+            if (source1.equals(source2)) return;
 
             // create the statistic
-            String statistic =
-                    MATCHED_COUNT.matchKey(crossMatchKey.getMatchKey())
-                    .principle(crossMatchKey.getPrinciple()).toString();
+            String statistic
+                = MATCHED_COUNT.matchKey(crossMatchKey.getMatchKey())
+                               .principle(crossMatchKey.getPrinciple())
+                               .toString();
 
             reportUpdates.add(
                 builder(CROSS_SOURCE_SUMMARY,
-                        statistic, source1, source2, entityId)
+                        statistic,
+                        source1,
+                        source2,
+                        entityId)
                     .entities(-1)
-                    .records(-1 * recordCount).build());
+                    .records(-1 * recordCount)
+                    .build());
         });
 
         // iterated over the added pairs of data sources
@@ -2019,19 +2067,22 @@ public class EntityDelta
             String source1 = crossMatchKey.getSource1();
             String source2 = crossMatchKey.getSource2();
 
-            if (source1.equals(source2)) {
-                return;
-            }
+            if (source1.equals(source2)) return;
 
-            String statistic =
-                    MATCHED_COUNT.matchKey(crossMatchKey.getMatchKey())
-                    .principle(crossMatchKey.getPrinciple()).toString();
+            String statistic
+                = MATCHED_COUNT.matchKey(crossMatchKey.getMatchKey())
+                               .principle(crossMatchKey.getPrinciple())
+                               .toString();
 
             reportUpdates.add(
                 builder(CROSS_SOURCE_SUMMARY,
-                        statistic, source1, source2, entityId)
+                        statistic,
+                        source1,
+                        source2,
+                        entityId)
                     .entities(1)
-                    .records(recordCount).build());
+                    .records(recordCount)
+                    .build());
         });
 
         // iterate over the pairs that exist in both maps
@@ -2041,28 +2092,28 @@ public class EntityDelta
             String source2 = crossMatchKey.getSource2();
 
             // if the sources are the same then skip this one
-            if (source1.equals(source2)) {
-                return;
-            }
+            if (source1.equals(source2)) return;
 
             // determine the difference -- skip if no difference
             Integer oldCount = oldMatchCounts.get(crossMatchKey);
-            if (oldCount == null || newCount.equals(oldCount)) {
-                return;
-            }
+            if (oldCount == null || newCount.equals(oldCount)) return;
             int diff = newCount - oldCount;
 
             // format the statistic
-            String statistic =
-                    MATCHED_COUNT.matchKey(crossMatchKey.getMatchKey())
-                    .principle(crossMatchKey.getPrinciple()).toString();
+            String statistic
+                = MATCHED_COUNT.matchKey(crossMatchKey.getMatchKey())
+                               .principle(crossMatchKey.getPrinciple())
+                               .toString();
 
             // log the report updates
             reportUpdates.add(
                 builder(CROSS_SOURCE_SUMMARY,
-                        statistic, source1,
-                        source2, entityId)
-                    .records(diff).build());
+                        statistic,
+                        source1,
+                        source2,
+                        entityId)
+                    .records(diff)
+                    .build());
         });
     }
 
@@ -2074,14 +2125,13 @@ public class EntityDelta
      * @param summary The {@link Map} of {@link String} data source code keys to
      *                {@link Integer} values describing the record counts per
      *                data source for the entity.
-     * 
-     * @param entity  The {@link SzEntity} for which to count the matches.
+     *
+     * @param entity The {@link SzEntity} for which to count the matches.
      *
      * @return The {@link Map} of {@link List} values containing exactly two
-     *             {@link String} data source codes (the "from" data source
-     *             code, followed by the "to" data source code) and {@link
-     *             Integer} values describing the number of records in the first
-     *             data source.
+     *         {@link String} data source codes (the "from" data source code,
+     *         followed by the "to" data source code) and {@link Integer} values
+     *         describing the number of records in the first data source.
      */
     private static Map<CrossMatchKey, Integer> countMatches(Map<String,
             Integer> summary, SzEntity entity)
@@ -2090,9 +2140,7 @@ public class EntityDelta
         Map<CrossMatchKey, Integer> matchCounts = new TreeMap<>();
 
         // check if the entity is null
-        if (entity == null) {
-            return matchCounts;
-        }
+        if (entity == null) return matchCounts;
 
         // get the match key pairs
         SortedSet<MatchPairKey> matchKeyPairs = getMatchPairs(entity);
@@ -2104,9 +2152,8 @@ public class EntityDelta
                     String matchKey = matchPairKey.getMatchKey();
                     String principle = matchPairKey.getPrinciple();
 
-                    CrossMatchKey crossMatchKey 
-                        = new CrossMatchKey(source1, source2, matchKey,
-                                principle);
+                    CrossMatchKey crossMatchKey = new CrossMatchKey(
+                        source1, source2, matchKey, principle);
 
                     matchCounts.put(crossMatchKey, recordCount1);
                 });
@@ -2121,12 +2168,12 @@ public class EntityDelta
      * Gets the distinct set of {@link MatchPairKey} instances describing the
      * match keys, principles and pairs of match keys and principles for the
      * entity described by the specified {@link SzEntity}.
-     * 
+     *
      * @param entity The {@link SzEntity} from which to extract the distinct
      *               {@link SortedSet} of {@link MatchPairKey} instances.
-     * 
+     *
      * @return The {@link SortedSet} of {@link MatchPairKey} instances for the
-     *             records in the specified {@link SzEntity}.
+     *         records in the specified {@link SzEntity}.
      */
     private static SortedSet<MatchPairKey> getMatchPairs(SzEntity entity)
     {
@@ -2134,30 +2181,30 @@ public class EntityDelta
         SortedSet<MatchPairKey> result = new TreeSet<>();
 
         // check if the entity is null
-        if (entity == null) {
-            return result;
-        }
+        if (entity == null) return result;
 
         // add the null/null pair always
         result.add(new MatchPairKey(null, null));
 
         // iterate over the records
-        entity.getRecords().values().forEach(record -> {
-            String matchKey = record.getMatchKey();
-            String principle = record.getPrinciple();
-            // add the pair for a match key and any principle
-            if (matchKey != null) {
-                result.add(new MatchPairKey(matchKey, null));
-            }
-            // add the pair for a principle and any match key
-            if (principle != null) {
-                result.add(new MatchPairKey(null, principle));
-            }
-            // add the pair for both non-null values
-            if (matchKey != null && principle != null) {
-                result.add(new MatchPairKey(matchKey, principle));
-            }
-        });
+        entity.getRecords()
+              .values()
+              .forEach(record -> {
+                  String matchKey = record.getMatchKey();
+                  String principle = record.getPrinciple();
+                  // add the pair for a match key and any principle
+                  if (matchKey != null) {
+                      result.add(new MatchPairKey(matchKey, null));
+                  }
+                  // add the pair for a principle and any match key
+                  if (principle != null) {
+                      result.add(new MatchPairKey(null, principle));
+                  }
+                  // add the pair for both non-null values
+                  if (matchKey != null && principle != null) {
+                      result.add(new MatchPairKey(matchKey, principle));
+                  }
+              });
         return result;
     }
 
@@ -2174,14 +2221,13 @@ public class EntityDelta
      *                 counts per data source.
      *
      * @return The {@link Map} of {@link List} values containing exactly two
-     *             {@link String} data source codes and {@link
-     *             RelationshipCounts} values describing the counts for the
-     *             relationships.
+     *         {@link String} data source codes and {@link RelationshipCounts}
+     *         values describing the counts for the relationships.
      */
-    private static Map<CrossSourceKey,
-            RelationshipCounts> countRelationships(Map<String,
-                    Integer> summary1, Map<String, Integer> summary2)
-            {
+    private static Map<CrossSourceKey, RelationshipCounts> countRelationships(
+            Map<String, Integer>    summary1,
+            Map<String, Integer>    summary2)
+    {
         Map<CrossSourceKey, RelationshipCounts> result = new LinkedHashMap<>();
 
         // get the forward counts
@@ -2211,8 +2257,8 @@ public class EntityDelta
      * database updated.
      *
      * @return The <b>unmodifiable</b> {@link SortedSet} of {@link ResourceKey}
-     *             instances identifying the resources that need to be locked
-     *             during database updated.
+     *         instances identifying the resources that
+     *         need to be locked during database updated.
      */
     public SortedSet<ResourceKey> getResourceKeys()
     {
@@ -2223,11 +2269,11 @@ public class EntityDelta
      * Creates the variant combinations of the specified {@link Statistic}
      * formatted by itself, with only the principle, only the match key and with
      * both the principle and match key.
-     * 
+     *
      * @param statistic The {@link SzReportStatistic} to use.
      * @param principle The principle to use for the variant combinations.
-     * @param matchKey  The match key to use for the variant combinations.
-     * 
+     * @param matchKey The match key to use for the variant combinations.
+     *
      * @return The {@link Set} of variants.
      */
     private static Set<String> statisticVariants(SzReportStatistic statistic,
@@ -2266,13 +2312,14 @@ public class EntityDelta
         }
         if (principle != null && matchKey != null) {
             result.add(
-                    statistic.principle(principle).matchKey(matchKey).format());
+                statistic.principle(principle).matchKey(matchKey).format());
 
             // handle asymmetrical match keys
             if (!Objects.equals(matchKey, reverseMatchKey)) {
                 result.add(
-                    statistic.principle(principle).matchKey(reverseMatchKey)
-                        .format());
+                    statistic.principle(principle)
+                             .matchKey(reverseMatchKey)
+                             .format());
             }
         }
         return result;
@@ -2282,7 +2329,7 @@ public class EntityDelta
      * Creates the {@link Set} of variant statistic combinations that need to be
      * decremented based on the change in relationship match type, principle,
      * and/or match key.
-     * 
+     *
      * @param oldMatchType The old match type for the relationship, or
      *                     <code>null</code> if this is a new relationship.
      * @param newMatchType The new match type for the relationship, or
@@ -2293,14 +2340,14 @@ public class EntityDelta
      * @param newPrinciple The new principle for the relationship, or
      *                     <code>null</code> if the relationship no longer
      *                     exists.
-     * @param oldMatchKey  The old match key for the relationship, or
-     *                     <code>null</code> if this is a new relationship.
-     * @param newMatchKey  The new match key for the relationship, or
-     *                     <code>null</code> if the relationship no longer
-     *                     exists.
-     * 
+     * @param oldMatchKey The old match key for the relationship, or
+     *                    <code>null</code> if this is a new relationship.
+     * @param newMatchKey The new match key for the relationship, or
+     *                    <code>null</code> if the relationship no longer
+     *                    exists.
+     *
      * @return The {@link Set} of {@link String} statistics that need to be
-     *             decremented.
+     *         decremented.
      */
     private static Set<String> decrementStatVariants(
             SzMatchType oldMatchType,
@@ -2310,16 +2357,16 @@ public class EntityDelta
             String      oldMatchKey,
             String      newMatchKey)
     {
-        checkStatVariantParameters(
-            oldMatchType, newMatchType, oldPrinciple, newPrinciple, oldMatchKey,
-                    newMatchKey);
+        checkStatVariantParameters(oldMatchType, newMatchType, oldPrinciple,
+                                   newPrinciple, oldMatchKey, newMatchKey);
 
         Set<String> result = new TreeSet<>();
 
         // check if nothing to decrement
-        if (oldMatchType == null || ((oldMatchType == newMatchType) 
-            && (Objects.equals(oldPrinciple, newPrinciple))
-            && (Objects.equals(oldMatchKey, newMatchKey)))) 
+        if (oldMatchType == null
+            || ((oldMatchType == newMatchType)
+                && (Objects.equals(oldPrinciple, newPrinciple))
+                && (Objects.equals(oldMatchKey, newMatchKey))))
         {
             return result;
         }
@@ -2339,12 +2386,14 @@ public class EntityDelta
         if (!Objects.equals(oldPrinciple, newPrinciple)) {
             result.add(statistic.principle(oldPrinciple).format());
             result.add(
-                statistic.principle(oldPrinciple).matchKey(oldMatchKey)
-                    .format());
+                statistic.principle(oldPrinciple)
+                         .matchKey(oldMatchKey)
+                         .format());
             if (!Objects.equals(oldMatchKey, oldRevMatchKey)) {
                 result.add(
-                    statistic.principle(oldPrinciple).matchKey(oldRevMatchKey)
-                        .format());
+                    statistic.principle(oldPrinciple)
+                             .matchKey(oldRevMatchKey)
+                             .format());
             }
         }
 
@@ -2352,14 +2401,16 @@ public class EntityDelta
         if (!Objects.equals(oldMatchKey, newMatchKey)) {
             result.add(statistic.matchKey(oldMatchKey).format());
             result.add(
-                statistic.matchKey(oldMatchKey).principle(oldPrinciple)
-                    .format());
+                statistic.matchKey(oldMatchKey)
+                         .principle(oldPrinciple)
+                         .format());
 
             if (!Objects.equals(oldMatchKey, oldRevMatchKey)) {
                 result.add(statistic.matchKey(oldRevMatchKey).format());
                 result.add(
-                    statistic.matchKey(oldRevMatchKey).principle(oldPrinciple)
-                        .format());
+                    statistic.matchKey(oldRevMatchKey)
+                             .principle(oldPrinciple)
+                             .format());
             }
         }
 
@@ -2371,7 +2422,7 @@ public class EntityDelta
      * Creates the {@link Set} of variant statistic combinations that need to be
      * incremented based on the change in relationship match type, principle,
      * and/or match key.
-     * 
+     *
      * @param oldMatchType The old match type for the relationship, or
      *                     <code>null</code> if this is a new relationship.
      * @param newMatchType The new match type for the relationship, or
@@ -2382,14 +2433,14 @@ public class EntityDelta
      * @param newPrinciple The new principle for the relationship, or
      *                     <code>null</code> if the relationship no longer
      *                     exists.
-     * @param oldMatchKey  The old match key for the relationship, or
-     *                     <code>null</code> if this is a new relationship.
-     * @param newMatchKey  The new match key for the relationship, or
-     *                     <code>null</code> if the relationship no longer
-     *                     exists.
-     * 
+     * @param oldMatchKey The old match key for the relationship, or
+     *                    <code>null</code> if this is a new relationship.
+     * @param newMatchKey The new match key for the relationship, or
+     *                    <code>null</code> if the relationship no longer
+     *                    exists.
+     *
      * @return The {@link Set} of {@link String} statistics that need to be
-     *             decremented.
+     *         decremented.
      */
     private static Set<String> incrementStatVariants(SzMatchType oldMatchType,
                                                      SzMatchType newMatchType,
@@ -2399,14 +2450,15 @@ public class EntityDelta
                                                      String newMatchKey)
     {
         checkStatVariantParameters(oldMatchType, newMatchType, oldPrinciple,
-                newPrinciple, oldMatchKey, newMatchKey);
+                                   newPrinciple, oldMatchKey, newMatchKey);
 
         Set<String> result = new TreeSet<>();
 
         // check if nothing to increment
-        if (newMatchType == null || ((oldMatchType == newMatchType) 
+        if (newMatchType == null
+            || ((oldMatchType == newMatchType)
                 && (Objects.equals(oldPrinciple, newPrinciple))
-                && (Objects.equals(oldMatchKey, newMatchKey)))) 
+                && (Objects.equals(oldMatchKey, newMatchKey))))
         {
             return result;
         }
@@ -2426,12 +2478,14 @@ public class EntityDelta
         if (!Objects.equals(oldPrinciple, newPrinciple)) {
             result.add(statistic.principle(newPrinciple).format());
             result.add(
-                statistic.principle(newPrinciple).matchKey(newMatchKey)
-                    .format());
+                statistic.principle(newPrinciple)
+                         .matchKey(newMatchKey)
+                         .format());
             if (!Objects.equals(newMatchKey, newRevMatchKey)) {
                 result.add(
-                    statistic.principle(newPrinciple).matchKey(newRevMatchKey)
-                        .format());
+                    statistic.principle(newPrinciple)
+                             .matchKey(newRevMatchKey)
+                             .format());
             }
         }
 
@@ -2439,14 +2493,16 @@ public class EntityDelta
         if (!Objects.equals(oldMatchKey, newMatchKey)) {
             result.add(statistic.matchKey(newMatchKey).format());
             result.add(
-                statistic.matchKey(newMatchKey).principle(newPrinciple)
-                    .format());
+                statistic.matchKey(newMatchKey)
+                         .principle(newPrinciple)
+                         .format());
 
             if (!Objects.equals(newMatchKey, newRevMatchKey)) {
                 result.add(statistic.matchKey(newRevMatchKey).format());
                 result.add(
-                    statistic.matchKey(newRevMatchKey).principle(newPrinciple)
-                        .format());
+                    statistic.matchKey(newRevMatchKey)
+                             .principle(newPrinciple)
+                             .format());
             }
         }
 
@@ -2458,7 +2514,7 @@ public class EntityDelta
      * Creates the {@link Set} of variant statistic combinations that require
      * deltas to be handled for data source combinations when the match type,
      * principle and/or match key are the same.
-     * 
+     *
      * @param oldMatchType The old match type for the relationship, or
      *                     <code>null</code> if this is a new relationship.
      * @param newMatchType The new match type for the relationship, or
@@ -2469,23 +2525,23 @@ public class EntityDelta
      * @param newPrinciple The new principle for the relationship, or
      *                     <code>null</code> if the relationship no longer
      *                     exists.
-     * @param oldMatchKey  The old match key for the relationship, or
-     *                     <code>null</code> if this is a new relationship.
-     * @param newMatchKey  The new match key for the relationship, or
-     *                     <code>null</code> if the relationship no longer
-     *                     exists.
-     * 
+     * @param oldMatchKey The old match key for the relationship, or
+     *                    <code>null</code> if this is a new relationship.
+     * @param newMatchKey The new match key for the relationship, or
+     *                    <code>null</code> if the relationship no longer
+     *                    exists.
+     *
      * @return The {@link Set} of {@link String} statistics that need to be
-     *             decremented.
+     *         decremented.
      */
-    private static Set<String> deltaStatVariants(SzMatchType    oldMatchType, 
-                                                 SzMatchType    newMatchType, 
+    private static Set<String> deltaStatVariants(SzMatchType    oldMatchType,
+                                                 SzMatchType    newMatchType,
                                                  String         oldPrinciple,
                                                  String         newPrinciple,
-                                                 String         oldMatchKey, 
-                                                 String         newMatchKey) 
+                                                 String         oldMatchKey,
+                                                 String         newMatchKey)
     {
-        checkStatVariantParameters(oldMatchType, newMatchType, oldPrinciple, 
+        checkStatVariantParameters(oldMatchType, newMatchType, oldPrinciple,
                                    newPrinciple, oldMatchKey, newMatchKey);
 
         Set<String> result = new TreeSet<>();
@@ -2523,21 +2579,23 @@ public class EntityDelta
         }
 
         // check if both the principle and match key are the same
-        if (Objects.equals(oldPrinciple, newPrinciple) 
-            && Objects.equals(oldMatchKey, newMatchKey)) 
+        if (Objects.equals(oldPrinciple, newPrinciple)
+            && Objects.equals(oldMatchKey, newMatchKey))
         {
             result.add(
-                statistic.matchKey(newMatchKey).principle(newPrinciple)
-                    .format());
+                statistic.matchKey(newMatchKey)
+                         .principle(newPrinciple)
+                         .format());
         }
 
         // check if both the principle and reverse match key are the same
-        if (Objects.equals(oldPrinciple, newPrinciple) 
-            && Objects.equals(oldRevMatchKey, newRevMatchKey)) 
+        if (Objects.equals(oldPrinciple, newPrinciple)
+            && Objects.equals(oldRevMatchKey, newRevMatchKey))
         {
             result.add(
-                statistic.matchKey(newRevMatchKey).principle(newPrinciple)
-                        .format());
+                statistic.matchKey(newRevMatchKey)
+                         .principle(newPrinciple)
+                         .format());
         }
 
         // return the result
@@ -2547,7 +2605,7 @@ public class EntityDelta
     /**
      * Checks for sanity in the match type, principle and match key parameters
      * for when computing the stat variants.
-     * 
+     *
      * @param oldMatchType The old match type for the relationship, or
      *                     <code>null</code> if this is a new relationship.
      * @param newMatchType The new match type for the relationship, or
@@ -2558,12 +2616,12 @@ public class EntityDelta
      * @param newPrinciple The new principle for the relationship, or
      *                     <code>null</code> if the relationship no longer
      *                     exists.
-     * @param oldMatchKey  The old match key for the relationship, or
-     *                     <code>null</code> if this is a new relationship.
-     * @param newMatchKey  The new match key for the relationship, or
-     *                     <code>null</code> if the relationship no longer
-     *                     exists.
-     * 
+     * @param oldMatchKey The old match key for the relationship, or
+     *                    <code>null</code> if this is a new relationship.
+     * @param newMatchKey The new match key for the relationship, or
+     *                    <code>null</code> if the relationship no longer
+     *                    exists.
+     *
      * @throws IllegalArgumentException If a null value is encountered with the
      *                                  corresponding parameters NOT also being
      *                                  null.
@@ -2573,38 +2631,42 @@ public class EntityDelta
             String oldPrinciple,
             String newPrinciple,
             String oldMatchKey,
-            String newMatchKey) throws IllegalArgumentException
+            String newMatchKey)
+        throws IllegalArgumentException
     {
         // check the parameters for the old relationship
-        if ((oldMatchType == null || oldPrinciple == null
-            || oldMatchKey == null)
-                && (oldMatchType != null
-                    || oldPrinciple != null
-                    || oldMatchKey != null)) {
+        if ((oldMatchType == null
+             || oldPrinciple == null
+             || oldMatchKey == null)
+            && (oldMatchType != null
+                || oldPrinciple != null
+                || oldMatchKey != null))
+        {
             throw new IllegalArgumentException(
-                    "If the relationship did not previously exist "
-                            + "then the old match type, "
-                    + "principle AND match key must all be null.  If it "
-                            + "did previously exist, "
-                    + "then ALL must NOT be null.  mathType=[ " + oldMatchType 
-                    + " ], principle=[ " + oldPrinciple 
-                    + " ], matchKey=[ " + oldMatchKey + " ]");
+                "If the relationship did not previously exist "
+                + "then the old match type, "
+                + "principle AND match key must all be null.  If it "
+                + "did previously exist, "
+                + "then ALL must NOT be null.  mathType=[ " + oldMatchType
+                + " ], principle=[ " + oldPrinciple + " ], matchKey=[ "
+                + oldMatchKey + " ]");
         }
 
         // check the parameters for the new relationship
-        if ((newMatchType == null || newPrinciple == null
-            || newMatchKey == null)
-                && (newMatchType != null
-                    || newPrinciple != null
-                    || newMatchKey != null)) {
+        if ((newMatchType == null
+             || newPrinciple == null
+             || newMatchKey == null)
+            && (newMatchType != null
+                || newPrinciple != null
+                || newMatchKey != null))
+        {
             throw new IllegalArgumentException(
-                    "If the relationship no longer exists then the "
-                            + "new match type, principle "
-                    + "AND match key must all be null.  If it does "
-                            + "exist, then ALL must NOT "
-                    + "be null.  mathType=[ " + oldMatchType 
-                    + " ], principle=[ " + oldPrinciple
-                    + " ], matchKey=[ " + oldMatchKey + " ]");
+                "If the relationship no longer exists then the "
+                + "new match type, principle "
+                + "AND match key must all be null.  If it does "
+                + "exist, then ALL must NOT " + "be null.  mathType=[ "
+                + oldMatchType + " ], principle=[ " + oldPrinciple
+                + " ], matchKey=[ " + oldMatchKey + " ]");
         }
     }
 }

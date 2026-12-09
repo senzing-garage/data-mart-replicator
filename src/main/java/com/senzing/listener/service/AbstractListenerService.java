@@ -7,7 +7,6 @@ import com.senzing.listener.service.model.SzInterestingEntity;
 import com.senzing.listener.service.model.SzNotice;
 import com.senzing.listener.service.model.SzSampleRecord;
 import com.senzing.listener.service.scheduling.*;
-
 import javax.json.Json;
 import javax.json.JsonArray;
 import javax.json.JsonObject;
@@ -15,7 +14,6 @@ import javax.json.JsonObjectBuilder;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.*;
-
 import static com.senzing.util.JsonUtilities.*;
 import static com.senzing.listener.service.ListenerService.State.*;
 import static com.senzing.listener.service.ServiceUtilities.*;
@@ -186,8 +184,7 @@ public abstract class AbstractListenerService implements ListenerService
             throws ServiceExecutionException
         {
             AbstractListenerService.this.handleTask(
-                action, parameters, multiplicity,
-                followUpScheduler);
+                action, parameters, multiplicity, followUpScheduler);
         }
     }
 
@@ -236,7 +233,7 @@ public abstract class AbstractListenerService implements ListenerService
 
     /**
      * Implemented to return the statistics associated with this instance.
-     * 
+     *
      * {@inheritDoc}
      */
     @Override
@@ -265,9 +262,8 @@ public abstract class AbstractListenerService implements ListenerService
      * <code>null</code>.
      *
      * @return The {@link TaskHandler} that was obtained via {@link
-     *             #initTaskHandler(JsonObject)} during initialization, or
-     *             <code>null</code> if this instance has not yet been
-     *             initialized.
+     *         #initTaskHandler(JsonObject)} during initialization, or
+     *         <code>null</code> if this instance has not yet been initialized.
      */
     protected TaskHandler getTaskHandler()
     {
@@ -305,9 +301,8 @@ public abstract class AbstractListenerService implements ListenerService
      *                      without waiting.
      *
      * @return {@link Boolean#TRUE} if ready to handle tasks, {@link
-     *                Boolean#FALSE} if not yet ready, and <code>null</code> if
-     *                due to some failure we will never be ready to handle
-     *                tasks.
+     *         Boolean#FALSE} if not yet ready, and <code>null</code> if due to
+     *         some failure we will never be ready to handle tasks.
      *
      * @throws InterruptedException If interrupted while waiting.
      */
@@ -316,27 +311,27 @@ public abstract class AbstractListenerService implements ListenerService
         throws InterruptedException
     {
         switch (this.getState()) {
-        case AVAILABLE:
-            return Boolean.TRUE;
-        case DESTROYING:
-        case DESTROYED:
-            return null;
-        default:
-            if (timeoutMillis < 0L) {
-                // Loop until we reach a terminal state (handles intermediate
-                // state notifications)
-                for (State state = this.getState();
-                     state != AVAILABLE
-                         && state != DESTROYING
-                         && state != DESTROYED;
-                     state = this.getState())
-                {
-                    this.wait();
+            case AVAILABLE:
+                return Boolean.TRUE;
+            case DESTROYING:
+            case DESTROYED:
+                return null;
+            default:
+                if (timeoutMillis < 0L) {
+                    // Loop until we reach a
+                    // terminal state (handles intermediate
+                    // state notifications)
+                    for (State state = this.getState();
+                         state != AVAILABLE
+                        && state != DESTROYING && state != DESTROYED;
+                         state = this.getState())
+                    {
+                        this.wait();
+                    }
+                } else if (timeoutMillis > 0L) {
+                    this.wait(timeoutMillis);
                 }
-            } else if (timeoutMillis > 0L) {
-                this.wait(timeoutMillis);
-            }
-            return (this.getState() == State.AVAILABLE) ? TRUE : FALSE;
+                return (this.getState() == State.AVAILABLE) ? TRUE : FALSE;
         }
     }
 
@@ -349,7 +344,7 @@ public abstract class AbstractListenerService implements ListenerService
      * Typically, follow-up tasks may not be allowed if the specified {@link
      * Task} is itself a follow-up {@link Task}.
      *
-     * @param action            The action from the {@link Task} to be handled.
+     * @param action The action from the {@link Task} to be handled.
      * @param parameters The {@link Map} of parameters to use with the action to
      *                   be taken.
      * @param multiplicity The number of times an identical task was scheduled.
@@ -371,7 +366,7 @@ public abstract class AbstractListenerService implements ListenerService
      * initializes with the defined parameter.
      *
      * @param config THe {@link JsonObject} describing the configuration.
-     * 
+     *
      * @throws ServiceSetupException If a failure occurs.
      */
     @Override
@@ -381,9 +376,8 @@ public abstract class AbstractListenerService implements ListenerService
         synchronized (this) {
             if (this.getState() != UNINITIALIZED) {
                 throw new IllegalStateException(
-                        "Cannot initialize if not in the "
-                        + UNINITIALIZED + " state: "
-                        + this.getState());
+                    "Cannot initialize if not in the " + UNINITIALIZED
+                    + " state: " + this.getState());
             }
             this.setState(INITIALIZING);
         }
@@ -405,11 +399,9 @@ public abstract class AbstractListenerService implements ListenerService
             this.doInit(config);
 
             this.setState(AVAILABLE);
-
         } catch (ServiceSetupException e) {
             this.setState(UNINITIALIZED);
             throw e;
-
         } catch (Exception e) {
             this.setState(UNINITIALIZED);
             throw new ServiceSetupException(e);
@@ -422,8 +414,8 @@ public abstract class AbstractListenerService implements ListenerService
      * should have values that can be converted to JSON via
      * {@link com.senzing.util.JsonUtilities#toJsonObjectBuilder(Map)}
      *
-     * @param action       The action for the task.
-     * @param parameters   The {@link Map} of parameters for the task.
+     * @param action The action for the task.
+     * @param parameters The {@link Map} of parameters for the task.
      * @param multiplicity The multiplicity for the task.
      *
      * @return The JSON text describing the task.
@@ -473,57 +465,44 @@ public abstract class AbstractListenerService implements ListenerService
     {
         try {
             String className = getConfigString(
-                    config,
-                    SCHEDULING_SERVICE_CLASS_KEY,
-                    this.getDefaultSchedulingServiceClassName());
+                config,
+                SCHEDULING_SERVICE_CLASS_KEY,
+                this.getDefaultSchedulingServiceClassName());
 
             // get the scheduling service Class object from the
             // class name
-            Class<?> schedServiceClass
-                = Class.forName(className);
+            Class<?> schedServiceClass = Class.forName(className);
 
-            if (!SchedulingService.class.isAssignableFrom(
-                    schedServiceClass))
-            {
-                throw new ServiceSetupException(
-                        "The configured scheduling "
-                        + "service class for the "
-                        + SCHEDULING_SERVICE_CLASS_KEY
-                        + " config parameter must "
-                        + "implement "
-                        + SchedulingService.class
-                              .getName());
+            if (!SchedulingService.class.isAssignableFrom(schedServiceClass)) {
+                throw new ServiceSetupException("The configured scheduling "
+                    + "service class for the " + SCHEDULING_SERVICE_CLASS_KEY
+                    + " config parameter must " + "implement "
+                    + SchedulingService.class.getName());
             }
 
             // create an instance of the SchedulingService class
             SchedulingService schedulingService
-                = (SchedulingService)
-                    schedServiceClass.getConstructor()
-                        .newInstance();
+                = (SchedulingService) schedServiceClass.getConstructor()
+                                                       .newInstance();
 
             // get the scheduling service configuration
-            JsonObject schedServiceConfig
-                = config.containsKey(
-                    SCHEDULING_SERVICE_CONFIG_KEY)
-                ? getJsonObject(
-                    config, SCHEDULING_SERVICE_CONFIG_KEY)
+            JsonObject schedServiceConfig = config.containsKey(
+                SCHEDULING_SERVICE_CONFIG_KEY)
+                ? getJsonObject(config, SCHEDULING_SERVICE_CONFIG_KEY)
                 : this.getDefaultSchedulingServiceConfig();
 
             // initialize the scheduling service
-            schedulingService.init(
-                schedServiceConfig, this.getTaskHandler());
+            schedulingService.init(schedServiceConfig, this.getTaskHandler());
 
             // return the scheduling service
             return schedulingService;
-
         } catch (ServiceSetupException e) {
             throw e;
-
         } catch (Exception e) {
             throw new ServiceSetupException(
-                "Failed to initialize "
-                + "SchedulingService for "
-                + "ListenerService", e);
+                "Failed to initialize " + "SchedulingService for "
+                + "ListenerService",
+                e);
         }
     }
 
@@ -537,7 +516,7 @@ public abstract class AbstractListenerService implements ListenerService
      * implementation.
      *
      * @return The default {@link SchedulingService} class name with which to
-     *             initialize.
+     *         initialize.
      *
      * @see #initSchedulingService(JsonObject)
      * @see #getDefaultSchedulingServiceConfig()
@@ -560,7 +539,7 @@ public abstract class AbstractListenerService implements ListenerService
      * something more sensible for a derived implementation.
      *
      * @return The default {@link JsonObject} configuration with which to
-     *             initialize the backing {@link SchedulingService}.
+     *         initialize the backing {@link SchedulingService}.
      *
      * @see #initSchedulingService(JsonObject)
      * @see #getDefaultSchedulingServiceClassName()
@@ -586,19 +565,16 @@ public abstract class AbstractListenerService implements ListenerService
         try {
             // check the state
             if (this.getState() != AVAILABLE) {
-                throw new IllegalStateException(
-                        "Cannot process messages when "
-                        + "not in the " + AVAILABLE
-                        + " state: " + state);
+                throw new IllegalStateException("Cannot process messages when "
+                                                + "not in the " + AVAILABLE
+                                                + " state: " + state);
             }
 
             // get the scheduler
-            Scheduler scheduler
-                = this.schedulingService.createScheduler();
+            Scheduler scheduler = this.schedulingService.createScheduler();
 
             // get the task group
-            TaskGroup taskGroup
-                = scheduler.getTaskGroup();
+            TaskGroup taskGroup = scheduler.getTaskGroup();
             if (taskGroup == null) {
                 throw new IllegalStateException(
                     "The TaskGroup should not be null");
@@ -611,72 +587,47 @@ public abstract class AbstractListenerService implements ListenerService
             scheduler.commit();
 
             // wait for the tasks to be completed
-            logDebug(
-                "AWAITING COMPLETION ON "
-                + "TASK GROUP: "
-                + taskGroup.getTaskCount());
+            logDebug("AWAITING COMPLETION ON " + "TASK GROUP: "
+                     + taskGroup.getTaskCount());
             taskGroup.awaitCompletion();
-            logDebug(
-                "COMPLETED TASK GROUP: "
-                + taskGroup.getTaskCount());
+            logDebug("COMPLETED TASK GROUP: " + taskGroup.getTaskCount());
 
             // determine the state of the group
-            TaskGroup.State groupState
-                = taskGroup.getState();
-            logDebug(
-                "COMPLETED TASK GROUP STATE: "
-                + groupState);
-            if (groupState == TaskGroup.State.SUCCESSFUL) {
-                return;
-            }
+            TaskGroup.State groupState = taskGroup.getState();
+            logDebug("COMPLETED TASK GROUP STATE: " + groupState);
+            if (groupState == TaskGroup.State.SUCCESSFUL) return;
 
             // if we get here then we had a failure
-            List<Task> failedTasks
-                = taskGroup.getFailedTasks();
+            List<Task> failedTasks = taskGroup.getFailedTasks();
             if (failedTasks.size() == 1) {
-                Exception failure
-                    = failedTasks.get(0).getFailure();
-                System.err.println(
-                    failure.getMessage());
-                System.err.println(
-                    formatStackTrace(
-                        failure.getStackTrace()));
+                Exception failure = failedTasks.get(0).getFailure();
+                System.err.println(failure.getMessage());
+                System.err.println(formatStackTrace(failure.getStackTrace()));
                 if (failure instanceof ServiceExecutionException) {
-                    throw ((ServiceExecutionException)
-                        failure);
+                    throw ((ServiceExecutionException) failure);
                 } else {
-                    throw new ServiceExecutionException(
-                        failure);
+                    throw new ServiceExecutionException(failure);
                 }
             } else {
                 StringWriter sw = new StringWriter();
                 PrintWriter pw = new PrintWriter(sw);
 
                 for (Task failedTask : failedTasks) {
-                    Exception failure
-                        = failedTask.getFailure();
-                    pw.println("--------------------"
-                        + "--------------------");
+                    Exception failure = failedTask.getFailure();
+                    pw.println("--------------------" + "--------------------");
                     pw.println(failedTask);
+                    System.err.println(failure.getMessage());
                     System.err.println(
-                        failure.getMessage());
-                    System.err.println(
-                        formatStackTrace(
-                            failure.getStackTrace()));
+                        formatStackTrace(failure.getStackTrace()));
                     pw.println();
                 }
-                throw new ServiceExecutionException(
-                    sw.toString());
+                throw new ServiceExecutionException(sw.toString());
             }
         } catch (ServiceExecutionException e) {
             throw e;
-
         } catch (RuntimeException e) {
-            System.err.println(
-                e.getMessage());
-            System.err.println(
-                formatStackTrace(
-                    e.getStackTrace()));
+            System.err.println(e.getMessage());
+            System.err.println(formatStackTrace(e.getStackTrace()));
             throw new ServiceExecutionException(e);
         }
     }
@@ -685,7 +636,7 @@ public abstract class AbstractListenerService implements ListenerService
      * Schedules the tasks for the specified message using the specified
      * {@link Scheduler}.
      *
-     * @param message   The {@link JsonObject} for the message.
+     * @param message The {@link JsonObject} for the message.
      * @param scheduler The {@link Scheduler} to use for the tasks.
      * @throws ServiceExecutionException If a failure occurs.
      */
@@ -694,82 +645,58 @@ public abstract class AbstractListenerService implements ListenerService
             Scheduler  scheduler)
         throws ServiceExecutionException
     {
-        SzInfoMessage infoMessage
-            = SzInfoMessage.fromRawJson(message);
+        SzInfoMessage infoMessage = SzInfoMessage.fromRawJson(message);
 
         // handle the record first
-        String dataSource
-            = getString(message, RAW_DATA_SOURCE_KEY);
-        String recordId
-            = getString(message, RAW_RECORD_ID_KEY);
-        if ((dataSource != null
-                && dataSource.trim().length() > 0)
-            && (recordId != null
-                && recordId.trim().length() > 0))
+        String dataSource = getString(message, RAW_DATA_SOURCE_KEY);
+        String recordId = getString(message, RAW_RECORD_ID_KEY);
+        if ((dataSource != null && dataSource.trim().length() > 0)
+            && (recordId != null && recordId.trim().length() > 0))
         {
-            this.handleRecord(
-                dataSource, recordId, infoMessage,
-                message, scheduler);
+            this.handleRecord(dataSource, recordId,
+                              infoMessage, message, scheduler);
         }
 
         // now handle the affected entities
-        JsonArray jsonArray
-            = getJsonArray(message,
-                           RAW_AFFECTED_ENTITIES_KEY);
+        JsonArray jsonArray = getJsonArray(message, RAW_AFFECTED_ENTITIES_KEY);
         if (jsonArray != null) {
             for (JsonObject affected
-                : jsonArray.getValuesAs(
-                    JsonObject.class))
+                    : jsonArray.getValuesAs(JsonObject.class))
             {
-                Long entityId
-                    = getLong(affected,
-                              RAW_ENTITY_ID_KEY);
-                this.handleAffected(
-                    entityId, infoMessage, affected,
-                    message, scheduler);
+                Long entityId = getLong(affected, RAW_ENTITY_ID_KEY);
+                this.handleAffected(entityId, infoMessage,
+                                    affected, message, scheduler);
             }
         }
 
         // now handle the interesting entities
-        JsonObject jsonObj = getJsonObject(
-            message, RAW_INTERESTING_ENTITIES_KEY);
+        JsonObject jsonObj
+            = getJsonObject(message, RAW_INTERESTING_ENTITIES_KEY);
         if (jsonObj != null) {
-            jsonArray = getJsonArray(
-                jsonObj, RAW_ENTITIES_KEY);
+            jsonArray = getJsonArray(jsonObj, RAW_ENTITIES_KEY);
             if (jsonArray != null) {
                 Iterator<SzInterestingEntity> iter
-                    = infoMessage
-                        .getInterestingEntities()
-                        .iterator();
+                    = infoMessage.getInterestingEntities().iterator();
                 for (JsonObject interesting
-                    : jsonArray.getValuesAs(
-                        JsonObject.class))
+                        : jsonArray.getValuesAs(JsonObject.class))
                 {
-                    SzInterestingEntity next
-                        = iter.next();
-                    this.handleInteresting(
-                        next, infoMessage,
-                        interesting, message,
-                        scheduler);
+                    SzInterestingEntity next = iter.next();
+                    this.handleInteresting(next, infoMessage, interesting,
+                                           message, scheduler);
                 }
             }
 
             // handle the notices
-            jsonArray
-                = getJsonArray(message, "NOTICES");
+            jsonArray = getJsonArray(message, "NOTICES");
             if (jsonArray != null) {
                 Iterator<SzNotice> noticeIter
-                    = infoMessage.getNotices()
-                        .iterator();
+                    = infoMessage.getNotices().iterator();
                 for (JsonObject notice
-                    : jsonArray.getValuesAs(
-                        JsonObject.class))
+                        : jsonArray.getValuesAs(JsonObject.class))
                 {
-                    SzNotice next
-                        = noticeIter.next();
-                    this.handleNotice(
-                        next, infoMessage, notice,
-                        message, scheduler);
+                    SzNotice next = noticeIter.next();
+                    this.handleNotice(next, infoMessage, notice,
+                                      message, scheduler);
                 }
             }
         }
@@ -783,7 +710,7 @@ public abstract class AbstractListenerService implements ListenerService
      * @param messagePart The {@link MessagePart} for which the action is being
      *                    requested.
      * @return The associated action or <code>null</code> if no action should be
-     *             mapped to the {@link MessagePart}.
+     *         mapped to the {@link MessagePart}.
      */
     protected String getActionForMessagePart(MessagePart messagePart)
     {
@@ -808,10 +735,10 @@ public abstract class AbstractListenerService implements ListenerService
      *
      * @param dataSource The {@link String} data source code from the info
      *                   message.
-     * @param recordId    The {@link String} record ID from the info message.
+     * @param recordId The {@link String} record ID from the info message.
      * @param infoMessage The {@link SzInfoMessage} describing the INFO message.
-     * @param rawMessage  The entire INFO message in its raw form.
-     * @param scheduler   The {@link Scheduler} to be used to schedule the task.
+     * @param rawMessage The entire INFO message in its raw form.
+     * @param scheduler The {@link Scheduler} to be used to schedule the task.
      */
     protected void handleRecord(
             String        dataSource,
@@ -821,14 +748,12 @@ public abstract class AbstractListenerService implements ListenerService
             Scheduler     scheduler)
     {
         String action = this.messagePartMap.get(MessagePart.RECORD);
-        if (action == null || action.trim().length() == 0) {
-            return;
-        }
+        if (action == null || action.trim().length() == 0) return;
         scheduler.createTaskBuilder(action)
-                .parameter(DATA_SOURCE_PARAMETER_KEY, dataSource)
-                .parameter(RECORD_ID_PARAMETER_KEY, recordId)
-                .resource(RECORD_RESOURCE_KEY, dataSource, recordId)
-                .schedule();
+                 .parameter(DATA_SOURCE_PARAMETER_KEY, dataSource)
+                 .parameter(RECORD_ID_PARAMETER_KEY, recordId)
+                 .resource(RECORD_RESOURCE_KEY, dataSource, recordId)
+                 .schedule();
     }
 
     /**
@@ -836,10 +761,10 @@ public abstract class AbstractListenerService implements ListenerService
      * <code>AFFECTED_ENTITIES</code> found in an INFO message. If
      * {@link #getActionForMessagePart(MessagePart)} returns <code>null</code>
      * for {@link MessagePart#AFFECTED_ENTITY} then this method does nothing
-     * (but may be overridden), otherwise if there is an associated task for 
-     * the {@link MessagePart#AFFECTED_ENTITY}, then a new {@link Task} is
-     * scheduled using the specified {@link Scheduler} with the associated
-     * action key and the following parameters and required resources:
+     * (but may be overridden), otherwise if there is an associated task for the
+     * {@link MessagePart#AFFECTED_ENTITY}, then a new {@link Task} is scheduled
+     * using the specified {@link Scheduler} with the associated action key and
+     * the following parameters and required resources:
      * <ul>
      * <li>Parameter: {@link #ENTITY_ID_PARAMETER_KEY} (long integer)</li>
      * <li>Resource: {@link #ENTITY_RESOURCE_KEY} (for the associated
@@ -848,8 +773,7 @@ public abstract class AbstractListenerService implements ListenerService
      *
      * @param entityId The {@link Long} entity ID identifying the affected
      *                 entity.
-     * @param infoMessage The {@link SzInfoMessage} describing the INFO
-     *                    message.
+     * @param infoMessage The {@link SzInfoMessage} describing the INFO message.
      * @param rawMessagePart The {@link JsonObject} describing the interesting
      *                       entity in its raw JSON form.
      * @param rawMessage The entire INFO message in its raw form.
@@ -862,28 +786,20 @@ public abstract class AbstractListenerService implements ListenerService
             JsonObject    rawMessage,
             Scheduler     scheduler)
     {
-        String action = this.messagePartMap.get(
-            MessagePart.AFFECTED_ENTITY);
-        if (action == null
-            || action.trim().length() == 0)
-        {
-            return;
-        }
+        String action = this.messagePartMap.get(MessagePart.AFFECTED_ENTITY);
+        if (action == null || action.trim().length() == 0) return;
         scheduler.createTaskBuilder(action)
-                .parameter(ENTITY_ID_PARAMETER_KEY,
-                           entityId)
-                .resource(ENTITY_RESOURCE_KEY,
-                          entityId)
-                .schedule();
+                 .parameter(ENTITY_ID_PARAMETER_KEY, entityId)
+                 .resource(ENTITY_RESOURCE_KEY, entityId)
+                 .schedule();
     }
 
     /**
      * This method is called for each element in the
      * <code>INTERESTING_ENTITIES</code> found in an INFO message. If
      * {@link #getActionForMessagePart(MessagePart)} returns <code>null</code>
-     * for {@link MessagePart#INTERESTING_ENTITY} then this method does
-     * nothing (but
-     * may be overridden), otherwise if there is an associated task for the
+     * for {@link MessagePart#INTERESTING_ENTITY} then this method does nothing
+     * (but may be overridden), otherwise if there is an associated task for the
      * {@link MessagePart#INTERESTING_ENTITY}, then a new {@link Task} is
      * scheduled using the specified {@link Scheduler} with the associated
      * action key and the following parameters and required resources:
@@ -899,8 +815,7 @@ public abstract class AbstractListenerService implements ListenerService
      *
      * @param interestingEntity The {@link SzInterestingEntity} describing the
      *                          interesting entity to handle.
-     * @param infoMessage The {@link SzInfoMessage} describing the INFO
-     *                    message.
+     * @param infoMessage The {@link SzInfoMessage} describing the INFO message.
      * @param rawMessagePart The {@link JsonObject} describing the interesting
      *                       entity in its raw JSON form.
      * @param rawMessage The entire INFO message in its raw form.
@@ -913,55 +828,42 @@ public abstract class AbstractListenerService implements ListenerService
             JsonObject          rawMessage,
             Scheduler           scheduler)
     {
-        String action = this.messagePartMap.get(
-            MessagePart.INTERESTING_ENTITY);
-        if (action == null
-            || action.trim().length() == 0)
-        {
-            return;
-        }
+        String action = this.messagePartMap.get(MessagePart.INTERESTING_ENTITY);
+        if (action == null || action.trim().length() == 0) return;
 
         // begin building the task with the basic
         // parameters
-        TaskBuilder.ListParamBuilder builder
-            = scheduler.createTaskBuilder(action)
-                .parameter(ENTITY_ID_PARAMETER_KEY,
-                    interestingEntity.getEntityId())
-                .parameter(DEGREES_PARAMETER_KEY,
-                    interestingEntity.getDegrees())
-                .listParameter(FLAGS_PARAMETER_KEY);
+        TaskBuilder.ListParamBuilder builder = scheduler
+            .createTaskBuilder(action)
+            .parameter(ENTITY_ID_PARAMETER_KEY,
+                       interestingEntity.getEntityId())
+            .parameter(DEGREES_PARAMETER_KEY, interestingEntity.getDegrees())
+            .listParameter(FLAGS_PARAMETER_KEY);
 
         // add the flags to the list parameter
-        for (String flag
-            : interestingEntity.getFlags())
-        {
+        for (String flag : interestingEntity.getFlags()) {
             builder.add(flag);
         }
 
         // end the list and start the sample records
         // parameter
-        builder = builder.endList()
-            .listParameter(
-                SAMPLE_RECORDS_PARAMETER_KEY);
+        builder = builder.endList().listParameter(SAMPLE_RECORDS_PARAMETER_KEY);
 
         // add the sample records to the list parameter
-        for (SzSampleRecord record
-            : interestingEntity.getSampleRecords())
-        {
+        for (SzSampleRecord record : interestingEntity.getSampleRecords()) {
             builder.add(record.toJsonObject());
         }
 
         // end the list, add the required resources
         // and schedule the task
         builder.endList()
-            .resource(ENTITY_RESOURCE_KEY,
-                interestingEntity.getEntityId())
-            .schedule();
+               .resource(ENTITY_RESOURCE_KEY, interestingEntity.getEntityId())
+               .schedule();
     }
 
     /**
-     * This method is called for each element in the <code>NOTICES</code>
-     * array found in an INFO message. If {@link
+     * This method is called for each element in the <code>NOTICES</code> array
+     * found in an INFO message. If {@link
      * #getActionForMessagePart(MessagePart)} returns <code>null</code> for
      * {@link MessagePart#NOTICE} then this method does nothing (but may be
      * overridden), otherwise if there is an associated task for the {@link
@@ -988,19 +890,12 @@ public abstract class AbstractListenerService implements ListenerService
             JsonObject    rawMessage,
             Scheduler     scheduler)
     {
-        String action = this.getActionForMessagePart(
-            MessagePart.NOTICE);
-        if (action == null
-            || action.trim().length() == 0)
-        {
-            return;
-        }
+        String action = this.getActionForMessagePart(MessagePart.NOTICE);
+        if (action == null || action.trim().length() == 0) return;
         scheduler.createTaskBuilder(action)
-            .parameter(CODE_PARAMETER_KEY,
-                       notice.getCode())
-            .parameter(DESCRIPTION_PARAMETER_KEY,
-                       notice.getDescription())
-            .schedule();
+                 .parameter(CODE_PARAMETER_KEY, notice.getCode())
+                 .parameter(DESCRIPTION_PARAMETER_KEY, notice.getDescription())
+                 .schedule();
     }
 
     /**
@@ -1017,9 +912,7 @@ public abstract class AbstractListenerService implements ListenerService
     {
         synchronized (this) {
             State state = this.getState();
-            if (state == DESTROYED) {
-                return;
-            }
+            if (state == DESTROYED) return;
 
             if (state == DESTROYING) {
                 while (this.getState() != DESTROYED) {
@@ -1043,9 +936,8 @@ public abstract class AbstractListenerService implements ListenerService
         try {
             // now complete the destruction / cleanup
             this.doDestroy();
-
         } finally {
-            this.setState(DESTROYED); // this should notify all as well
+            this.setState(DESTROYED);  // this should notify all as well
         }
     }
 

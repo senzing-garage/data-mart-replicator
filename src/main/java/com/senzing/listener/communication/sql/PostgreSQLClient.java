@@ -2,10 +2,8 @@ package com.senzing.listener.communication.sql;
 
 import java.util.List;
 import java.util.ArrayList;
-
 import java.sql.Connection;
 import java.sql.SQLException;
-
 import com.senzing.sql.DatabaseType;
 
 /**
@@ -18,8 +16,7 @@ public class PostgreSQLClient implements SQLClient
      */
     public PostgreSQLClient()
     {
-        // do nothing   
-        
+        // do nothing
     }
     /**
      * {@inheritDoc}
@@ -40,8 +37,8 @@ public class PostgreSQLClient implements SQLClient
      * </p>
      */
     @Override
-    public void ensureSchema(Connection conn, boolean recreate) 
-        throws SQLException 
+    public void ensureSchema(Connection conn, boolean recreate)
+        throws SQLException
     {
         String createTableSql = "CREATE TABLE IF NOT EXISTS sz_message_queue ("
             + "message_id BIGSERIAL PRIMARY KEY, "
@@ -55,11 +52,11 @@ public class PostgreSQLClient implements SQLClient
 
         String createIndexSql = "CREATE INDEX IF NOT EXISTS sz_msg_queue_lease "
             + "ON sz_message_queue (lease_id);";
-        
+
         String dropIndexSql = "DROP INDEX IF EXISTS sz_msg_queue_lease;";
 
-        String createTriggerFunctionSql =
-            "CREATE OR REPLACE FUNCTION sz_msg_queue_timestamps() "
+        String createTriggerFunctionSql
+            = "CREATE OR REPLACE FUNCTION sz_msg_queue_timestamps() "
                 + "RETURNS TRIGGER "
                 + "LANGUAGE PLPGSQL "
                 + "AS $$ "
@@ -80,22 +77,19 @@ public class PostgreSQLClient implements SQLClient
                 + "RETURN NULL; "
                 + "END; "
                 + "$$;";
-    
-        String createTriggerSql =
-            "CREATE TRIGGER sz_msg_queue_trigger "
-                + "  BEFORE INSERT OR UPDATE "
-                + "  ON sz_message_queue "
-                + "  FOR EACH ROW "
-                + "  WHEN (pg_trigger_depth() = 0) "
-                + "  EXECUTE PROCEDURE sz_msg_queue_timestamps();";
-    
-        String dropTriggerFunctionSql =
-            "DROP FUNCTION IF EXISTS sz_msg_queue_timestamps;";
 
-        String dropTriggerSql =
-            "DROP TRIGGER IF EXISTS sz_msg_queue_trigger "
-                + "ON sz_message_queue;";
+        String createTriggerSql = "CREATE TRIGGER sz_msg_queue_trigger "
+            + "  BEFORE INSERT OR UPDATE "
+            + "  ON sz_message_queue "
+            + "  FOR EACH ROW "
+            + "  WHEN (pg_trigger_depth() = 0) "
+            + "  EXECUTE PROCEDURE sz_msg_queue_timestamps();";
 
+        String dropTriggerFunctionSql
+            = "DROP FUNCTION IF EXISTS sz_msg_queue_timestamps;";
+
+        String dropTriggerSql = "DROP TRIGGER IF EXISTS sz_msg_queue_trigger "
+            + "ON sz_message_queue;";
 
         List<String> sqlList = new ArrayList<>();
 

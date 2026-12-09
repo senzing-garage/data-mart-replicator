@@ -42,8 +42,8 @@ public class SzSourceLoadedStats implements Serializable
     public SzSourceLoadedStats(String dataSourceCode)
         throws NullPointerException
     {
-        Objects.requireNonNull(
-            dataSourceCode, "Data source code cannot be null");
+        Objects.requireNonNull(dataSourceCode,
+                               "Data source code cannot be null");
         this.dataSource = dataSourceCode;
         this.recordCount = 0L;
         this.entityCount = 0L;
@@ -55,7 +55,7 @@ public class SzSourceLoadedStats implements Serializable
      * statistics are associated.
      *
      * @return The data source code identifying the data source to which the
-     *             statistics are associated.
+     *         statistics are associated.
      */
     public String getDataSource()
     {
@@ -82,7 +82,7 @@ public class SzSourceLoadedStats implements Serializable
      * data source.
      *
      * @return The total number of records that have been loaded for the
-     *             associated data source.
+     *         associated data source.
      */
     public long getRecordCount()
     {
@@ -106,7 +106,7 @@ public class SzSourceLoadedStats implements Serializable
      * associated data source.
      *
      * @return The total number of entities that have at least one record from
-     *             the associated data source.
+     *         the associated data source.
      */
     public long getEntityCount()
     {
@@ -133,7 +133,7 @@ public class SzSourceLoadedStats implements Serializable
      * <b>only</b> record in the entity.
      *
      * @return The total number of entities that have at least one record from
-     *             the associated data source.
+     *         the associated data source.
      */
     public long getUnmatchedRecordCount()
     {
@@ -165,12 +165,10 @@ public class SzSourceLoadedStats implements Serializable
     public String toString()
     {
         return "dataSource=[ " + this.getDataSource()
-                + " ], recordCount=[ "
-                + this.getRecordCount()
-                + " ], entityCount=[ "
-                + this.getEntityCount()
-                + " ], unmatchedRecordCount=[ "
-                + this.getUnmatchedRecordCount() + " ]";
+            + " ], recordCount=[ " + this.getRecordCount()
+            + " ], entityCount=[ " + this.getEntityCount()
+            + " ], unmatchedRecordCount=[ " + this.getUnmatchedRecordCount()
+            + " ]";
     }
 
     /**
@@ -183,8 +181,7 @@ public class SzSourceLoadedStats implements Serializable
     public int hashCode()
     {
         return Objects.hash(dataSource, recordCount,
-                            entityCount,
-                            unmatchedRecordCount);
+                            entityCount, unmatchedRecordCount);
     }
 
     /**
@@ -193,26 +190,18 @@ public class SzSourceLoadedStats implements Serializable
      *
      * @param obj The object to compare with.
      * @return <code>true</code> if the specified parameter is an instance of
-     *                           the same class with equivalent properties,
-     *                           otherwise <code>false</code>.
+     *         the same class with equivalent
+     *         properties, otherwise <code>false</code>.
      */
     @Override
     public boolean equals(Object obj)
     {
-        if (this == obj) {
-            return true;
-        }
-        if (!(obj instanceof SzSourceLoadedStats)) {
-            return false;
-        }
-        SzSourceLoadedStats other
-            = (SzSourceLoadedStats) obj;
-        return Objects.equals(dataSource,
-                    other.dataSource)
-                && recordCount == other.recordCount
-                && entityCount == other.entityCount
-                && unmatchedRecordCount
-                    == other.unmatchedRecordCount;
+        if (this == obj) return true;
+        if (!(obj instanceof SzSourceLoadedStats)) return false;
+        SzSourceLoadedStats other = (SzSourceLoadedStats) obj;
+        return Objects.equals(dataSource, other.dataSource)
+            && recordCount == other.recordCount
+            && entityCount == other.entityCount
+            && unmatchedRecordCount == other.unmatchedRecordCount;
     }
-
 }

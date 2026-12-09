@@ -8,7 +8,6 @@ import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import uk.org.webcompere.systemstubs.stream.SystemErr;
-
 import javax.json.Json;
 import javax.json.JsonArrayBuilder;
 import javax.json.JsonObject;
@@ -17,9 +16,7 @@ import java.util.*;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
-
 import com.senzing.listener.service.AbstractListenerService.MessagePart;
-
 import static com.senzing.listener.service.AbstractListenerService.MessagePart.*;
 import static com.senzing.listener.service.ListenerService.State.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -29,12 +26,13 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @Execution(ExecutionMode.SAME_THREAD)
-class AbstractListenerServiceTest {
-
+class AbstractListenerServiceTest
+{
     /**
      * Concrete test implementation of AbstractListenerService.
      */
-    private static class TestListenerService extends AbstractListenerService {
+    private static class TestListenerService extends AbstractListenerService
+    {
         private boolean doInitCalled = false;
         private boolean doDestroyCalled = false;
         private boolean throwOnDoInit = false;
@@ -48,17 +46,23 @@ class AbstractListenerServiceTest {
         private boolean useTestSchedulingService = true;
         private TestSchedulingService testSchedulingService = null;
 
-        TestListenerService(Map<MessagePart, String> messagePartMap) {
+        TestListenerService(Map<MessagePart, String> messagePartMap)
+        {
             super(messagePartMap);
         }
 
-        TestListenerService(Map<MessagePart, String> messagePartMap, boolean useTestSchedulingService) {
+        TestListenerService(
+                Map<MessagePart, String>    messagePartMap,
+                boolean                     useTestSchedulingService)
+        {
             super(messagePartMap);
             this.useTestSchedulingService = useTestSchedulingService;
         }
 
         @Override
-        protected SchedulingService initSchedulingService(JsonObject config) throws ServiceSetupException {
+        protected SchedulingService initSchedulingService(JsonObject config)
+            throws ServiceSetupException
+        {
             if (useTestSchedulingService) {
                 testSchedulingService = new TestSchedulingService();
                 testSchedulingService.init(config, this.getTaskHandler());
@@ -68,12 +72,12 @@ class AbstractListenerServiceTest {
         }
 
         @Override
-        protected void doInit(JsonObject config) throws ServiceSetupException {
+        protected void doInit(JsonObject config)
+            throws ServiceSetupException
+        {
             doInitCalled = true;
             if (throwOnDoInit) {
-                if (initException != null) {
-                    throw initException;
-                }
+                if (initException != null) throw initException;
                 throw new ServiceSetupException("Test init exception");
             }
         }
@@ -81,82 +85,98 @@ class AbstractListenerServiceTest {
         @Override
         protected void handleTask(String action, Map<String, Object> parameters,
                                   int multiplicity, Scheduler followUpScheduler)
-                throws ServiceExecutionException {
+            throws ServiceExecutionException
+        {
             handleTaskCalled = true;
             lastAction = action;
             lastParameters = parameters;
             lastMultiplicity = multiplicity;
             if (throwOnHandleTask) {
-                if (handleTaskException != null) {
-                    throw handleTaskException;
-                }
-                throw new ServiceExecutionException("Test handle task exception");
+                if (handleTaskException != null) throw handleTaskException;
+                throw new ServiceExecutionException(
+                    "Test handle task exception");
             }
         }
 
         @Override
-        protected void doDestroy() {
+        protected void doDestroy()
+        {
             doDestroyCalled = true;
         }
 
-        public boolean isDoInitCalled() {
+        public boolean isDoInitCalled()
+        {
             return doInitCalled;
         }
 
-        public boolean isDoDestroyCalled() {
+        public boolean isDoDestroyCalled()
+        {
             return doDestroyCalled;
         }
 
-        public void setThrowOnDoInit(boolean throwOnDoInit) {
+        public void setThrowOnDoInit(boolean throwOnDoInit)
+        {
             this.throwOnDoInit = throwOnDoInit;
         }
 
-        public void setInitException(RuntimeException e) {
+        public void setInitException(RuntimeException e)
+        {
             this.initException = e;
         }
 
-        public boolean isHandleTaskCalled() {
+        public boolean isHandleTaskCalled()
+        {
             return handleTaskCalled;
         }
 
-        public String getLastAction() {
+        public String getLastAction()
+        {
             return lastAction;
         }
 
-        public Map<String, Object> getLastParameters() {
+        public Map<String, Object> getLastParameters()
+        {
             return lastParameters;
         }
 
-        public int getLastMultiplicity() {
+        public int getLastMultiplicity()
+        {
             return lastMultiplicity;
         }
 
-        public void setThrowOnHandleTask(boolean throwOnHandleTask) {
+        public void setThrowOnHandleTask(boolean throwOnHandleTask)
+        {
             this.throwOnHandleTask = throwOnHandleTask;
         }
 
-        public void setHandleTaskException(ServiceExecutionException e) {
+        public void setHandleTaskException(ServiceExecutionException e)
+        {
             this.handleTaskException = e;
         }
 
         // Expose protected methods for testing
-        public void testSetState(ListenerService.State state) {
+        public void testSetState(ListenerService.State state)
+        {
             this.setState(state);
         }
 
-        public SchedulingService testGetSchedulingService() {
+        public SchedulingService testGetSchedulingService()
+        {
             return this.getSchedulingService();
         }
 
-        public TaskHandler testGetTaskHandler() {
+        public TaskHandler testGetTaskHandler()
+        {
             return this.getTaskHandler();
         }
 
-        public String testGetActionForMessagePart(MessagePart part) {
+        public String testGetActionForMessagePart(MessagePart part)
+        {
             return this.getActionForMessagePart(part);
         }
 
-        public TestSchedulingService getTestSchedulingService() {
+        public TestSchedulingService getTestSchedulingService()
+        {
             return testSchedulingService;
         }
     }
@@ -165,7 +185,10 @@ class AbstractListenerServiceTest {
     // Helper method to create test messages
     // ========================================================================
 
-    private JsonObject createSimpleInfoMessage(String dataSource, String recordId, Long... affectedEntityIds) {
+    private JsonObject createSimpleInfoMessage(String dataSource,
+                                               String recordId,
+                                               Long... affectedEntityIds)
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add("DATA_SOURCE", dataSource);
         builder.add("RECORD_ID", recordId);
@@ -173,7 +196,8 @@ class AbstractListenerServiceTest {
         if (affectedEntityIds != null && affectedEntityIds.length > 0) {
             JsonArrayBuilder arrayBuilder = Json.createArrayBuilder();
             for (Long entityId : affectedEntityIds) {
-                arrayBuilder.add(Json.createObjectBuilder().add("ENTITY_ID", entityId));
+                arrayBuilder.add(
+                    Json.createObjectBuilder().add("ENTITY_ID", entityId));
             }
             builder.add("AFFECTED_ENTITIES", arrayBuilder);
         }
@@ -181,7 +205,10 @@ class AbstractListenerServiceTest {
         return builder.build();
     }
 
-    private JsonObject createInfoMessageWithInterestingEntities(String dataSource, String recordId) {
+    private JsonObject createInfoMessageWithInterestingEntities(
+            String  dataSource,
+            String  recordId)
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add("DATA_SOURCE", dataSource);
         builder.add("RECORD_ID", recordId);
@@ -230,7 +257,9 @@ class AbstractListenerServiceTest {
         return builder.build();
     }
 
-    private JsonObject createInfoMessageWithNotices(String dataSource, String recordId) {
+    private JsonObject createInfoMessageWithNotices(String  dataSource,
+                                                    String  recordId)
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add("DATA_SOURCE", dataSource);
         builder.add("RECORD_ID", recordId);
@@ -267,8 +296,10 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(100)
-    void testInitialState() {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testInitialState()
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
         TestListenerService service = new TestListenerService(messagePartMap);
 
@@ -281,8 +312,11 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(200)
-    void testInitAlreadyInitialized() throws Exception {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testInitAlreadyInitialized()
+        throws Exception
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
         TestListenerService service = new TestListenerService(messagePartMap);
 
@@ -291,8 +325,8 @@ class AbstractListenerServiceTest {
         assertEquals(AVAILABLE, service.getState());
 
         // Second init should throw IllegalStateException (covers lines 332-334)
-        IllegalStateException exception = assertThrows(IllegalStateException.class,
-                () -> service.init(null));
+        IllegalStateException exception = assertThrows(
+            IllegalStateException.class, () -> service.init(null));
         assertTrue(exception.getMessage().contains("Cannot initialize"));
         assertTrue(exception.getMessage().contains(UNINITIALIZED.toString()));
 
@@ -301,16 +335,19 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(300)
-    void testInitWithServiceSetupException() throws Exception {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testInitWithServiceSetupException()
+        throws Exception
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
         TestListenerService service = new TestListenerService(messagePartMap);
         service.setThrowOnDoInit(true);
 
         // Should throw ServiceSetupException (covers lines 357-359)
         new SystemErr().execute(() -> {
-            ServiceSetupException exception = assertThrows(ServiceSetupException.class,
-                    () -> service.init(null));
+            ServiceSetupException exception = assertThrows(
+                ServiceSetupException.class, () -> service.init(null));
             assertTrue(exception.getMessage().contains("Test init exception"));
             assertEquals(UNINITIALIZED, service.getState());
         });
@@ -318,27 +355,37 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(400)
-    void testInitWithRuntimeException() throws Exception {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testInitWithRuntimeException()
+        throws Exception
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
         TestListenerService service = new TestListenerService(messagePartMap);
         service.setThrowOnDoInit(true);
-        service.setInitException(new RuntimeException("Test runtime exception"));
+        service.setInitException(
+            new RuntimeException("Test runtime exception"));
 
         // Should wrap in ServiceSetupException (covers lines 361-363)
         new SystemErr().execute(() -> {
-            ServiceSetupException exception = assertThrows(ServiceSetupException.class,
-                    () -> service.init(null));
+            ServiceSetupException exception = assertThrows(
+                ServiceSetupException.class, () -> service.init(null));
             assertNotNull(exception.getCause());
-            assertTrue(exception.getCause().getMessage().contains("Test runtime exception"));
+            assertTrue(
+                exception.getCause()
+                         .getMessage()
+                         .contains("Test runtime exception"));
             assertEquals(UNINITIALIZED, service.getState());
         });
     }
 
     @Test
     @Order(500)
-    void testInitWithNullConfig() throws ServiceSetupException {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testInitWithNullConfig()
+        throws ServiceSetupException
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
         TestListenerService service = new TestListenerService(messagePartMap);
 
@@ -355,45 +402,57 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(600)
-    void testInitSchedulingServiceWithInvalidClass() throws Exception {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testInitSchedulingServiceWithInvalidClass()
+        throws Exception
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
         // Use real scheduling service initialization for this test
-        TestListenerService service = new TestListenerService(messagePartMap, false);
+        TestListenerService service
+            = new TestListenerService(messagePartMap, false);
 
         JsonObject config = Json.createObjectBuilder()
-                .add(AbstractListenerService.SCHEDULING_SERVICE_CLASS_KEY, "java.lang.String")
-                .build();
+            .add(AbstractListenerService.SCHEDULING_SERVICE_CLASS_KEY,
+                 "java.lang.String")
+            .build();
 
-        // Should throw ServiceSetupException for non-SchedulingService class (covers lines 419-422)
+        // Should throw ServiceSetupException for
+        // non-SchedulingService class (covers lines 419-422)
         new SystemErr().execute(() -> {
-            ServiceSetupException exception = assertThrows(ServiceSetupException.class,
-                    () -> service.init(config));
-            assertTrue(exception.getMessage().contains("must") ||
-                    exception.getMessage().contains("implement") ||
-                    exception.getMessage().contains(SchedulingService.class.getName()));
+            ServiceSetupException exception = assertThrows(
+                ServiceSetupException.class, () -> service.init(config));
+            assertTrue(
+                exception.getMessage().contains("must")
+                || exception.getMessage().contains("implement")
+                || exception.getMessage()
+                            .contains(SchedulingService.class.getName()));
         });
     }
 
     @Test
     @Order(700)
-    void testInitSchedulingServiceWithNonExistentClass() throws Exception {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testInitSchedulingServiceWithNonExistentClass()
+        throws Exception
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
         // Use real scheduling service initialization for this test
-        TestListenerService service = new TestListenerService(messagePartMap, false);
+        TestListenerService service
+            = new TestListenerService(messagePartMap, false);
 
         JsonObject config = Json.createObjectBuilder()
-                .add(AbstractListenerService.SCHEDULING_SERVICE_CLASS_KEY,
-                        "com.nonexistent.NonExistentClass")
-                .build();
+            .add(AbstractListenerService.SCHEDULING_SERVICE_CLASS_KEY,
+                 "com.nonexistent.NonExistentClass")
+            .build();
 
         // Should wrap ClassNotFoundException (covers lines 442-443)
         new SystemErr().execute(() -> {
-            ServiceSetupException exception = assertThrows(ServiceSetupException.class,
-                    () -> service.init(config));
-            assertTrue(exception.getMessage().contains("Failed to initialize") ||
-                    exception.getCause() instanceof ClassNotFoundException);
+            ServiceSetupException exception = assertThrows(
+                ServiceSetupException.class, () -> service.init(config));
+            assertTrue(exception.getMessage().contains("Failed to initialize")
+                || exception.getCause() instanceof ClassNotFoundException);
         });
     }
 
@@ -403,8 +462,10 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(800)
-    void testGetDefaultSchedulingServiceConfig() {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testGetDefaultSchedulingServiceConfig()
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
         TestListenerService service = new TestListenerService(messagePartMap);
 
@@ -414,13 +475,16 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(900)
-    void testGetDefaultSchedulingServiceClassName() {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testGetDefaultSchedulingServiceClassName()
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
         TestListenerService service = new TestListenerService(messagePartMap);
 
-        assertEquals(AbstractListenerService.DEFAULT_SCHEDULING_SERVICE_CLASS_NAME,
-                service.getDefaultSchedulingServiceClassName());
+        assertEquals(
+            AbstractListenerService.DEFAULT_SCHEDULING_SERVICE_CLASS_NAME,
+            service.getDefaultSchedulingServiceClassName());
     }
 
     // ========================================================================
@@ -429,8 +493,11 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(1000)
-    void testWaitUntilReadyInAvailableState() throws Exception {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testWaitUntilReadyInAvailableState()
+        throws Exception
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
         TestListenerService service = new TestListenerService(messagePartMap);
         service.init(null);
@@ -442,8 +509,11 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(1100)
-    void testWaitUntilReadyInDestroyingState() throws Exception {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testWaitUntilReadyInDestroyingState()
+        throws Exception
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
         TestListenerService service = new TestListenerService(messagePartMap);
         service.init(null);
@@ -457,8 +527,11 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(1200)
-    void testWaitUntilReadyInDestroyedState() throws Exception {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testWaitUntilReadyInDestroyedState()
+        throws Exception
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
         TestListenerService service = new TestListenerService(messagePartMap);
         service.init(null);
@@ -470,8 +543,11 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(1300)
-    void testWaitUntilReadyWithNegativeTimeout() throws Exception {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testWaitUntilReadyWithNegativeTimeout()
+        throws Exception
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
         TestListenerService service = new TestListenerService(messagePartMap);
 
@@ -501,20 +577,27 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(1400)
-    void testWaitUntilReadyWithPositiveTimeoutExpires() throws Exception {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testWaitUntilReadyWithPositiveTimeoutExpires()
+        throws Exception
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
         TestListenerService service = new TestListenerService(messagePartMap);
 
-        // With timeout but no state change, should return FALSE (covers lines 294-297)
+        // With timeout but no state change,
+        // should return FALSE (covers lines 294-297)
         Boolean result = service.waitUntilReady(50L);
         assertEquals(Boolean.FALSE, result);
     }
 
     @Test
     @Order(1450)
-    void testWaitUntilReadyWithPositiveTimeout() throws Exception {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testWaitUntilReadyWithPositiveTimeout()
+        throws Exception
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
         TestListenerService service = new TestListenerService(messagePartMap);
 
@@ -548,8 +631,11 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(1500)
-    void testGetStatistics() throws ServiceSetupException {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testGetStatistics()
+        throws ServiceSetupException
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
         TestListenerService service = new TestListenerService(messagePartMap);
         service.init(null);
@@ -566,22 +652,29 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(1600)
-    void testGetSchedulingService() throws ServiceSetupException {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testGetSchedulingService()
+        throws ServiceSetupException
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
         TestListenerService service = new TestListenerService(messagePartMap);
         service.init(null);
 
         // Should return the backing scheduling service (covers line 824)
-        SchedulingService schedulingService = service.testGetSchedulingService();
+        SchedulingService schedulingService
+            = service.testGetSchedulingService();
         assertNotNull(schedulingService);
         service.destroy();
     }
 
     @Test
     @Order(1700)
-    void testGetTaskHandler() throws ServiceSetupException {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testGetTaskHandler()
+        throws ServiceSetupException
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
         TestListenerService service = new TestListenerService(messagePartMap);
         service.init(null);
@@ -597,8 +690,10 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(1800)
-    void testGetActionForMessagePart() {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testGetActionForMessagePart()
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "AFFECTED_ACTION");
         messagePartMap.put(RECORD, "RECORD_ACTION");
         messagePartMap.put(INTERESTING_ENTITY, "INTERESTING_ACTION");
@@ -606,10 +701,14 @@ class AbstractListenerServiceTest {
         TestListenerService service = new TestListenerService(messagePartMap);
 
         // Should return mapped action (covers line 625)
-        assertEquals("AFFECTED_ACTION", service.testGetActionForMessagePart(AFFECTED_ENTITY));
-        assertEquals("RECORD_ACTION", service.testGetActionForMessagePart(RECORD));
-        assertEquals("INTERESTING_ACTION", service.testGetActionForMessagePart(INTERESTING_ENTITY));
-        assertEquals("NOTICE_ACTION", service.testGetActionForMessagePart(NOTICE));
+        assertEquals("AFFECTED_ACTION",
+                     service.testGetActionForMessagePart(AFFECTED_ENTITY));
+        assertEquals("RECORD_ACTION",
+                     service.testGetActionForMessagePart(RECORD));
+        assertEquals("INTERESTING_ACTION",
+                     service.testGetActionForMessagePart(INTERESTING_ENTITY));
+        assertEquals("NOTICE_ACTION",
+                     service.testGetActionForMessagePart(NOTICE));
     }
 
     // ========================================================================
@@ -618,8 +717,11 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(2400)
-    void testDestroyAlreadyDestroyed() throws ServiceSetupException {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testDestroyAlreadyDestroyed()
+        throws ServiceSetupException
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
         TestListenerService service = new TestListenerService(messagePartMap);
         service.init(null);
@@ -636,8 +738,11 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(2500)
-    void testDestroyWhileDestroying() throws Exception {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testDestroyWhileDestroying()
+        throws Exception
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
         TestListenerService service = new TestListenerService(messagePartMap);
         service.init(null);
@@ -683,8 +788,11 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(2600)
-    void testProcessWhenNotAvailable() throws Exception {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testProcessWhenNotAvailable()
+        throws Exception
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
         TestListenerService service = new TestListenerService(messagePartMap);
 
@@ -693,23 +801,28 @@ class AbstractListenerServiceTest {
 
         // Should throw due to state check (covers lines 500-502)
         new SystemErr().execute(() -> {
-            ServiceExecutionException exception = assertThrows(ServiceExecutionException.class,
-                    () -> service.process(message));
-            assertTrue(exception.getCause() instanceof IllegalStateException ||
-                    exception.getMessage().contains("state"));
+            ServiceExecutionException exception = assertThrows(
+                ServiceExecutionException.class,
+                () -> service.process(message));
+            assertTrue(exception.getCause() instanceof IllegalStateException
+                       || exception.getMessage().contains("state"));
         });
     }
 
     @Test
     @Order(2650)
-    void testProcessWithSimpleMessage() throws Exception {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testProcessWithSimpleMessage()
+        throws Exception
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "REFRESH_ENTITY");
         messagePartMap.put(RECORD, "PROCESS_RECORD");
         TestListenerService service = new TestListenerService(messagePartMap);
         service.init(null);
 
-        JsonObject message = createSimpleInfoMessage("TEST_DS", "REC001", 100L, 101L);
+        JsonObject message = createSimpleInfoMessage("TEST_DS", "REC001",
+                                                     100L, 101L);
 
         // Should succeed with test scheduler
         service.process(message);
@@ -719,16 +832,20 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(2700)
-    void testProcessWithInterestingEntities() throws Exception {
+    void testProcessWithInterestingEntities()
+        throws Exception
+    {
         // Map all message parts including INTERESTING_ENTITY
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "REFRESH_ENTITY");
         messagePartMap.put(RECORD, "PROCESS_RECORD");
         messagePartMap.put(INTERESTING_ENTITY, "HANDLE_INTERESTING");
         TestListenerService service = new TestListenerService(messagePartMap);
         service.init(null);
 
-        JsonObject message = createInfoMessageWithInterestingEntities("TEST_DS", "REC001");
+        JsonObject message
+            = createInfoMessageWithInterestingEntities("TEST_DS", "REC001");
 
         // Should process interesting entities (covers lines 593-599, 717-743)
         service.process(message);
@@ -738,9 +855,12 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(2800)
-    void testProcessWithNotices() throws Exception {
+    void testProcessWithNotices()
+        throws Exception
+    {
         // Map all message parts including NOTICE
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "REFRESH_ENTITY");
         messagePartMap.put(RECORD, "PROCESS_RECORD");
         messagePartMap.put(NOTICE, "HANDLE_NOTICE");
@@ -757,8 +877,11 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(2900)
-    void testProcessWithSingleTaskFailure() throws Exception {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testProcessWithSingleTaskFailure()
+        throws Exception
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "REFRESH_ENTITY");
         TestListenerService service = new TestListenerService(messagePartMap);
         service.init(null);
@@ -770,8 +893,9 @@ class AbstractListenerServiceTest {
         JsonObject message = createSimpleInfoMessage("TEST_DS", "REC001", 100L);
 
         new SystemErr().execute(() -> {
-            ServiceExecutionException exception = assertThrows(ServiceExecutionException.class,
-                    () -> service.process(message));
+            ServiceExecutionException exception = assertThrows(
+                ServiceExecutionException.class,
+                () -> service.process(message));
             assertNotNull(exception);
         });
 
@@ -780,8 +904,11 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(3000)
-    void testProcessWithMultipleTaskFailures() throws Exception {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testProcessWithMultipleTaskFailures()
+        throws Exception
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "REFRESH_ENTITY");
         TestListenerService service = new TestListenerService(messagePartMap);
         service.init(null);
@@ -790,16 +917,19 @@ class AbstractListenerServiceTest {
         service.getTestSchedulingService().setSimulateFailures(true);
         service.getTestSchedulingService().setFailureCount(3);
 
-        JsonObject message = createSimpleInfoMessage("TEST_DS", "REC001", 100L, 101L, 102L);
+        JsonObject message = createSimpleInfoMessage("TEST_DS", "REC001",
+                                                     100L, 101L, 102L);
 
         new SystemErr().execute(() -> {
-            ServiceExecutionException exception = assertThrows(ServiceExecutionException.class,
-                    () -> service.process(message));
+            ServiceExecutionException exception = assertThrows(
+                ServiceExecutionException.class,
+                () -> service.process(message));
             assertNotNull(exception);
             // The exception message should contain info about multiple failures
             // with "---" separators between each failed task
-            assertTrue(exception.getMessage().contains("---"),
-                    "Exception message should contain task failure separators");
+            assertTrue(
+                exception.getMessage().contains("---"),
+                "Exception message should contain task failure separators");
         });
 
         service.destroy();
@@ -807,22 +937,27 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(3100)
-    void testProcessWithRuntimeException() throws Exception {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testProcessWithRuntimeException()
+        throws Exception
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "REFRESH_ENTITY");
         TestListenerService service = new TestListenerService(messagePartMap);
         service.init(null);
 
         // Configure to throw runtime exception (covers lines 558-561)
         service.getTestSchedulingService().setThrowOnCommit(true);
-        service.getTestSchedulingService().setCommitException(
-                new RuntimeException("Simulated commit runtime exception"));
+        service.getTestSchedulingService()
+               .setCommitException(
+                   new RuntimeException("Simulated commit runtime exception"));
 
         JsonObject message = createSimpleInfoMessage("TEST_DS", "REC001", 100L);
 
         new SystemErr().execute(() -> {
-            ServiceExecutionException exception = assertThrows(ServiceExecutionException.class,
-                    () -> service.process(message));
+            ServiceExecutionException exception = assertThrows(
+                ServiceExecutionException.class,
+                () -> service.process(message));
             assertNotNull(exception.getCause());
             assertTrue(exception.getCause() instanceof RuntimeException);
         });
@@ -836,16 +971,20 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(3200)
-    void testHandleRecordWithNoAction() throws ServiceSetupException, ServiceExecutionException {
+    void testHandleRecordWithNoAction()
+        throws ServiceSetupException, ServiceExecutionException
+    {
         // Create service without RECORD mapping
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
         TestListenerService service = new TestListenerService(messagePartMap);
         service.init(null);
 
         JsonObject message = createSimpleInfoMessage("TEST", "REC001", 100L);
 
-        // handleRecord should do nothing when no action is mapped (covers lines 649-651)
+        // handleRecord should do nothing when no
+        // action is mapped (covers lines 649-651)
         service.process(message);
 
         service.destroy();
@@ -853,17 +992,21 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(3300)
-    void testHandleRecordWithEmptyAction() throws ServiceSetupException, ServiceExecutionException {
+    void testHandleRecordWithEmptyAction()
+        throws ServiceSetupException, ServiceExecutionException
+    {
         // Create service with empty RECORD action
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
-        messagePartMap.put(RECORD, "   "); // empty/whitespace action
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
+        messagePartMap.put(RECORD, "   ");  // empty/whitespace action
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
         TestListenerService service = new TestListenerService(messagePartMap);
         service.init(null);
 
         JsonObject message = createSimpleInfoMessage("TEST", "REC001", 100L);
 
-        // handleRecord should return early when action is empty (covers line 650)
+        // handleRecord should return early
+        // when action is empty (covers line 650)
         service.process(message);
 
         service.destroy();
@@ -871,8 +1014,11 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(3400)
-    void testHandleRecordWithValidAction() throws ServiceSetupException, ServiceExecutionException {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testHandleRecordWithValidAction()
+        throws ServiceSetupException, ServiceExecutionException
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(RECORD, "PROCESS_RECORD");
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
         TestListenerService service = new TestListenerService(messagePartMap);
@@ -892,16 +1038,20 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(3500)
-    void testHandleAffectedWithNoAction() throws ServiceSetupException, ServiceExecutionException {
+    void testHandleAffectedWithNoAction()
+        throws ServiceSetupException, ServiceExecutionException
+    {
         // Create service without AFFECTED_ENTITY mapping
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(RECORD, "RECORD_ACTION");
         TestListenerService service = new TestListenerService(messagePartMap);
         service.init(null);
 
         JsonObject message = createSimpleInfoMessage("TEST", "REC001", 100L);
 
-        // handleAffected should do nothing when no action is mapped (covers lines 681-683)
+        // handleAffected should do nothing when no
+        // action is mapped (covers lines 681-683)
         service.process(message);
 
         service.destroy();
@@ -909,15 +1059,19 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(3600)
-    void testHandleAffectedWithEmptyAction() throws ServiceSetupException, ServiceExecutionException {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
-        messagePartMap.put(AFFECTED_ENTITY, "   "); // empty action
+    void testHandleAffectedWithEmptyAction()
+        throws ServiceSetupException, ServiceExecutionException
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
+        messagePartMap.put(AFFECTED_ENTITY, "   ");  // empty action
         TestListenerService service = new TestListenerService(messagePartMap);
         service.init(null);
 
         JsonObject message = createSimpleInfoMessage("TEST", "REC001", 100L);
 
-        // handleAffected should return early when action is empty (covers line 682)
+        // handleAffected should return early
+        // when action is empty (covers line 682)
         service.process(message);
 
         service.destroy();
@@ -925,13 +1079,17 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(3700)
-    void testHandleAffectedWithValidAction() throws ServiceSetupException, ServiceExecutionException {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testHandleAffectedWithValidAction()
+        throws ServiceSetupException, ServiceExecutionException
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "REFRESH_ENTITY");
         TestListenerService service = new TestListenerService(messagePartMap);
         service.init(null);
 
-        JsonObject message = createSimpleInfoMessage("TEST_DS", "REC001", 100L, 101L);
+        JsonObject message = createSimpleInfoMessage("TEST_DS", "REC001",
+                                                     100L, 101L);
 
         // handleAffected should schedule tasks (covers lines 685-686)
         service.process(message);
@@ -945,16 +1103,21 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(3800)
-    void testHandleInterestingWithNoAction() throws ServiceSetupException, ServiceExecutionException {
+    void testHandleInterestingWithNoAction()
+        throws ServiceSetupException, ServiceExecutionException
+    {
         // Create service without INTERESTING_ENTITY mapping
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
         TestListenerService service = new TestListenerService(messagePartMap);
         service.init(null);
 
-        JsonObject message = createInfoMessageWithInterestingEntities("TEST", "REC001");
+        JsonObject message
+            = createInfoMessageWithInterestingEntities("TEST", "REC001");
 
-        // handleInteresting should do nothing when no action is mapped (covers lines 718-720)
+        // handleInteresting should do nothing when
+        // no action is mapped (covers lines 718-720)
         service.process(message);
 
         service.destroy();
@@ -962,16 +1125,21 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(3900)
-    void testHandleInterestingWithEmptyAction() throws ServiceSetupException, ServiceExecutionException {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testHandleInterestingWithEmptyAction()
+        throws ServiceSetupException, ServiceExecutionException
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
-        messagePartMap.put(INTERESTING_ENTITY, "   "); // empty action
+        messagePartMap.put(INTERESTING_ENTITY, "   ");  // empty action
         TestListenerService service = new TestListenerService(messagePartMap);
         service.init(null);
 
-        JsonObject message = createInfoMessageWithInterestingEntities("TEST", "REC001");
+        JsonObject message
+            = createInfoMessageWithInterestingEntities("TEST", "REC001");
 
-        // handleInteresting should return early when action is empty (covers line 719)
+        // handleInteresting should return early
+        // when action is empty (covers line 719)
         service.process(message);
 
         service.destroy();
@@ -979,16 +1147,21 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(4000)
-    void testHandleInterestingWithValidAction() throws ServiceSetupException, ServiceExecutionException {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testHandleInterestingWithValidAction()
+        throws ServiceSetupException, ServiceExecutionException
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
         messagePartMap.put(INTERESTING_ENTITY, "HANDLE_INTERESTING");
         TestListenerService service = new TestListenerService(messagePartMap);
         service.init(null);
 
-        JsonObject message = createInfoMessageWithInterestingEntities("TEST_DS", "REC001");
+        JsonObject message
+            = createInfoMessageWithInterestingEntities("TEST_DS", "REC001");
 
-        // handleInteresting should schedule tasks with full parameters (covers lines 724-742)
+        // handleInteresting should schedule tasks
+        // with full parameters (covers lines 724-742)
         service.process(message);
 
         service.destroy();
@@ -1000,16 +1173,20 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(4100)
-    void testHandleNoticeWithNoAction() throws ServiceSetupException, ServiceExecutionException {
+    void testHandleNoticeWithNoAction()
+        throws ServiceSetupException, ServiceExecutionException
+    {
         // Create service without NOTICE mapping
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
         TestListenerService service = new TestListenerService(messagePartMap);
         service.init(null);
 
         JsonObject message = createInfoMessageWithNotices("TEST", "REC001");
 
-        // handleNotice should do nothing when no action is mapped (covers lines 767-769)
+        // handleNotice should do nothing when no
+        // action is mapped (covers lines 767-769)
         service.process(message);
 
         service.destroy();
@@ -1017,16 +1194,20 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(4200)
-    void testHandleNoticeWithEmptyAction() throws ServiceSetupException, ServiceExecutionException {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testHandleNoticeWithEmptyAction()
+        throws ServiceSetupException, ServiceExecutionException
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
-        messagePartMap.put(NOTICE, "   "); // empty action
+        messagePartMap.put(NOTICE, "   ");  // empty action
         TestListenerService service = new TestListenerService(messagePartMap);
         service.init(null);
 
         JsonObject message = createInfoMessageWithNotices("TEST", "REC001");
 
-        // handleNotice should return early when action is empty (covers line 768)
+        // handleNotice should return early
+        // when action is empty (covers line 768)
         service.process(message);
 
         service.destroy();
@@ -1034,8 +1215,11 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(4300)
-    void testHandleNoticeWithValidAction() throws ServiceSetupException, ServiceExecutionException {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testHandleNoticeWithValidAction()
+        throws ServiceSetupException, ServiceExecutionException
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
         messagePartMap.put(NOTICE, "HANDLE_NOTICE");
         TestListenerService service = new TestListenerService(messagePartMap);
@@ -1055,8 +1239,11 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(4400)
-    void testTaskAsJson() throws ServiceSetupException {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testTaskAsJson()
+        throws ServiceSetupException
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
         TestListenerService service = new TestListenerService(messagePartMap);
         service.init(null);
@@ -1080,8 +1267,11 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(4500)
-    void testListenerTaskHandlerWaitUntilReady() throws Exception {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testListenerTaskHandlerWaitUntilReady()
+        throws Exception
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
         TestListenerService service = new TestListenerService(messagePartMap);
         service.init(null);
@@ -1097,8 +1287,11 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(4600)
-    void testListenerTaskHandlerHandleTask() throws Exception {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testListenerTaskHandlerHandleTask()
+        throws Exception
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
         TestListenerService service = new TestListenerService(messagePartMap);
         service.init(null);
@@ -1119,8 +1312,11 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(4700)
-    void testListenerTaskHandlerHandleTaskWithException() throws Exception {
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+    void testListenerTaskHandlerHandleTaskWithException()
+        throws Exception
+    {
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(AFFECTED_ENTITY, "TEST_ACTION");
         TestListenerService service = new TestListenerService(messagePartMap);
         service.init(null);
@@ -1130,8 +1326,9 @@ class AbstractListenerServiceTest {
         Map<String, Object> params = new HashMap<>();
 
         new SystemErr().execute(() -> {
-            assertThrows(ServiceExecutionException.class,
-                    () -> handler.handleTask("TEST_ACTION", params, 1, null));
+            assertThrows(
+                ServiceExecutionException.class,
+                () -> handler.handleTask("TEST_ACTION", params, 1, null));
         });
 
         service.destroy();
@@ -1143,7 +1340,8 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(4800)
-    void testMessagePartValues() {
+    void testMessagePartValues()
+    {
         MessagePart[] values = MessagePart.values();
         assertEquals(4, values.length);
         assertNotNull(MessagePart.valueOf("RECORD"));
@@ -1158,9 +1356,12 @@ class AbstractListenerServiceTest {
 
     @Test
     @Order(4900)
-    void testProcessWithAllMessagePartsMapped() throws ServiceSetupException, ServiceExecutionException {
+    void testProcessWithAllMessagePartsMapped()
+        throws ServiceSetupException, ServiceExecutionException
+    {
         // Create service with all message parts mapped
-        Map<MessagePart, String> messagePartMap = new EnumMap<>(MessagePart.class);
+        Map<MessagePart, String> messagePartMap
+            = new EnumMap<>(MessagePart.class);
         messagePartMap.put(RECORD, "PROCESS_RECORD");
         messagePartMap.put(AFFECTED_ENTITY, "REFRESH_ENTITY");
         messagePartMap.put(INTERESTING_ENTITY, "HANDLE_INTERESTING");
@@ -1181,7 +1382,8 @@ class AbstractListenerServiceTest {
 
         // Build notices array first
         JsonArrayBuilder noticesBuilder = Json.createArrayBuilder();
-        noticesBuilder.add(Json.createObjectBuilder()
+        noticesBuilder.add(
+            Json.createObjectBuilder()
                 .add("CODE", "CODE1")
                 .add("DESCRIPTION", "Desc1"));
 
@@ -1192,8 +1394,13 @@ class AbstractListenerServiceTest {
         entity1.add("ENTITY_ID", 200L);
         entity1.add("DEGREES", 1);
         entity1.add("FLAGS", Json.createArrayBuilder().add("FLAG1"));
-        entity1.add("SAMPLE_RECORDS", Json.createArrayBuilder()
-                .add(Json.createObjectBuilder().add("DATA_SOURCE", "DS1").add("RECORD_ID", "R1")));
+        entity1.add(
+            "SAMPLE_RECORDS",
+            Json.createArrayBuilder()
+                .add(
+                    Json.createObjectBuilder()
+                        .add("DATA_SOURCE", "DS1")
+                        .add("RECORD_ID", "R1")));
         entitiesBuilder.add(entity1);
         interestingBuilder.add("ENTITIES", entitiesBuilder);
         interestingBuilder.add("NOTICES", noticesBuilder);

@@ -30,7 +30,7 @@ public final class LockToken implements Serializable
      * native API.
      */
     private static final DateTimeFormatter DATE_TIME_FORMATTER
-            = DateTimeFormatter.ofPattern(DATE_TIME_PATTERN);
+        = DateTimeFormatter.ofPattern(DATE_TIME_PATTERN);
 
     /**
      * The next lock token ID.
@@ -76,7 +76,7 @@ public final class LockToken implements Serializable
 
     /**
      * Returns the next token ID.
-     * 
+     *
      * @return The next unique token ID.
      */
     private synchronized long getNextTokenId()
@@ -101,20 +101,17 @@ public final class LockToken implements Serializable
         if (startInstant.isPresent()) {
             ZonedDateTime startTime = startInstant.get().atZone(UTC_ZONE);
 
-            this.processKey = this.processKey + "#"
-                    + DATE_TIME_FORMATTER.format(startTime);
+            this.processKey
+                = this.processKey + "#" + DATE_TIME_FORMATTER.format(startTime);
         }
         this.hostKey = LOCAL_HOST_KEY;
 
         Instant now = Instant.now();
         this.tokenId = getNextTokenId();
 
-        this.tokenKey = "[" + this.tokenId + "#"
-                + this.scope + "#"
-                + DATE_TIME_FORMATTER.format(
-                        now.atZone(UTC_ZONE))
-                + " ] @ [ " + this.processKey
-                + " ] @ [ " + this.hostKey + " ]";
+        this.tokenKey = "[" + this.tokenId + "#" + this.scope + "#"
+            + DATE_TIME_FORMATTER.format(now.atZone(UTC_ZONE)) + " ] @ [ "
+            + this.processKey + " ] @ [ " + this.hostKey + " ]";
 
         this.timestamp = now;
     }
@@ -154,28 +151,18 @@ public final class LockToken implements Serializable
             LinkedHashMap<String, Integer> macAddrMap = new LinkedHashMap<>();
             LinkedList<NetworkInterface> interfaces = new LinkedList<>();
             Enumeration<NetworkInterface> allInterfaces
-                    = NetworkInterface.getNetworkInterfaces();
+                = NetworkInterface.getNetworkInterfaces();
 
             while (allInterfaces.hasMoreElements()) {
                 NetworkInterface netInterface = allInterfaces.nextElement();
-                if (netInterface.getHardwareAddress() == null) {
-                    continue;
-                }
-                if (!netInterface.isUp()) {
-                    continue;
-                }
-                if (netInterface.isVirtual()) {
-                    continue;
-                }
-                if (netInterface.isPointToPoint()) {
-                    continue;
-                }
+                if (netInterface.getHardwareAddress() == null) continue;
+                if (!netInterface.isUp()) continue;
+                if (netInterface.isVirtual()) continue;
+                if (netInterface.isPointToPoint()) continue;
 
                 Enumeration<InetAddress> addrEnum
-                        = netInterface.getInetAddresses();
-                if (!addrEnum.hasMoreElements()) {
-                    continue;
-                }
+                    = netInterface.getInetAddresses();
+                if (!addrEnum.hasMoreElements()) continue;
 
                 String macAddr = getMacAddress(netInterface);
                 Integer count = macAddrMap.get(macAddr);
@@ -192,12 +179,10 @@ public final class LockToken implements Serializable
             for (NetworkInterface netInterface : interfaces) {
                 String macAddr = getMacAddress(netInterface);
                 Integer count = macAddrMap.get(macAddr);
-                if (count > 1) {
-                    continue;
-                }
+                if (count > 1) continue;
 
                 Enumeration<InetAddress> addresses
-                        = netInterface.getInetAddresses();
+                    = netInterface.getInetAddresses();
                 while (addresses.hasMoreElements()) {
                     InetAddress inetAddr = addresses.nextElement();
                     sb.append(prefix);
@@ -219,7 +204,7 @@ public final class LockToken implements Serializable
      * this lock token.
      *
      * @return The {@link LockScope} describing the scope of the lock identified
-     *             by this lock token.
+     *         by this lock token.
      */
     public LockScope getScope()
     {
@@ -230,7 +215,7 @@ public final class LockToken implements Serializable
      * Gets the unique (within process) sequential token ID for this instance.
      *
      * @return The unique (within process) sequential token ID for this
-     *             instance.
+     *         instance.
      */
     public long getTokenId()
     {
@@ -252,7 +237,7 @@ public final class LockToken implements Serializable
      * token instance was originally constructed.
      *
      * @return The encoded {@link String} key for the process in which the lock
-     *             token instance was originally constructed.
+     *         token instance was originally constructed.
      */
     public String getProcessKey()
     {
@@ -264,7 +249,7 @@ public final class LockToken implements Serializable
      * token instance was originally constructed.
      *
      * @return The encoded {@link String} key for the host/server on which the
-     *             lock token instance was originally constructed.
+     *         lock token instance was originally constructed.
      */
     public String getHostKey()
     {
@@ -291,36 +276,24 @@ public final class LockToken implements Serializable
      *
      * @param obj The object to compare with.
      * @return <code>true</code> if the objects are equal, otherwise
-     *                           <code>false</code>.
+     *         <code>false</code>.
      */
     @Override
     public boolean equals(Object obj)
     {
-        if (obj == null) {
-            return false;
-        }
-        if (this == obj) {
-            return true;
-        }
-        if (obj.getClass() != this.getClass()) {
-            return false;
-        }
+        if (obj == null) return false;
+        if (this == obj) return true;
+        if (obj.getClass() != this.getClass()) return false;
         LockToken that = (LockToken) obj;
-        if (!Objects.equals(this.getScope(), that.getScope())) {
-            return false;
-        }
-        if (!Objects.equals(this.getTokenId(), that.getTokenId())) {
-            return false;
-        }
+        if (!Objects.equals(this.getScope(), that.getScope())) return false;
+        if (!Objects.equals(this.getTokenId(), that.getTokenId())) return false;
         if (!Objects.equals(this.getTimestamp(), that.getTimestamp())) {
             return false;
         }
         if (!Objects.equals(this.getProcessKey(), that.getProcessKey())) {
             return false;
         }
-        if (!Objects.equals(this.getHostKey(), that.getHostKey())) {
-            return false;
-        }
+        if (!Objects.equals(this.getHostKey(), that.getHostKey())) return false;
         if (!Objects.equals(this.getTokenKey(), that.getTokenKey())) {
             return false;
         }
@@ -336,12 +309,12 @@ public final class LockToken implements Serializable
     @Override
     public int hashCode()
     {
-        return Objects.hash(
-                this.getScope(), this.getTokenId(),
-                this.getTimestamp(),
-                this.getProcessKey(),
-                this.getHostKey(),
-                this.getTokenKey());
+        return Objects.hash(this.getScope(),
+                            this.getTokenId(),
+                            this.getTimestamp(),
+                            this.getProcessKey(),
+                            this.getHostKey(),
+                            this.getTokenKey());
     }
 
     /**

@@ -4,17 +4,17 @@ import com.senzing.listener.service.exception.ServiceExecutionException;
 import com.senzing.listener.service.exception.ServiceSetupException;
 import com.senzing.listener.service.locking.LockingService;
 import com.senzing.util.Quantified;
-
 import javax.json.JsonObject;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * A test-friendly SchedulingService implementation that allows testing
- * AbstractListenerService without requiring a database. This class is in
- * the scheduling package to access package-private TaskBuilder constructor.
+ * AbstractListenerService without requiring a database. This class is in the
+ * scheduling package to access package-private TaskBuilder constructor.
  */
-public class TestSchedulingService implements SchedulingService {
+public class TestSchedulingService implements SchedulingService
+{
     private State state = State.UNINITIALIZED;
     private TaskHandler taskHandler;
     private Map<Quantified.Statistic, Number> stats = new LinkedHashMap<>();
@@ -27,94 +27,115 @@ public class TestSchedulingService implements SchedulingService {
     private AtomicLong lastTaskScheduledNanoTime = new AtomicLong(-1L);
 
     @Override
-    public State getState() {
+    public State getState()
+    {
         return state;
     }
 
     @Override
-    public void init(JsonObject config, TaskHandler taskHandler) throws ServiceSetupException {
+    public void init(JsonObject config, TaskHandler taskHandler)
+        throws ServiceSetupException
+    {
         this.taskHandler = taskHandler;
         this.state = State.READY;
     }
 
     @Override
-    public Scheduler createScheduler(boolean followUp) {
+    public Scheduler createScheduler(boolean followUp)
+    {
         return new TestScheduler(this, followUp);
     }
 
     @Override
-    public Scheduler createScheduler() {
+    public Scheduler createScheduler()
+    {
         return createScheduler(false);
     }
 
     @Override
-    public TaskHandler getTaskHandler() {
+    public TaskHandler getTaskHandler()
+    {
         return taskHandler;
     }
 
     @Override
-    public LockingService getLockingService() {
+    public LockingService getLockingService()
+    {
         return null;
     }
 
     @Override
-    public void destroy() {
+    public void destroy()
+    {
         state = State.DESTROYED;
     }
 
     @Override
-    public Map<Quantified.Statistic, Number> getStatistics() {
+    public Map<Quantified.Statistic, Number> getStatistics()
+    {
         return stats;
     }
 
-    public void setSimulateFailures(boolean simulateFailures) {
+    public void setSimulateFailures(boolean simulateFailures)
+    {
         this.simulateFailures = simulateFailures;
     }
 
-    public void setFailureCount(int failureCount) {
+    public void setFailureCount(int failureCount)
+    {
         this.failureCount = failureCount;
     }
 
-    public void setThrowOnCommit(boolean throwOnCommit) {
+    public void setThrowOnCommit(boolean throwOnCommit)
+    {
         this.throwOnCommit = throwOnCommit;
     }
 
-    public void setCommitException(RuntimeException e) {
+    public void setCommitException(RuntimeException e)
+    {
         this.commitException = e;
     }
 
-    public boolean isSimulateFailures() {
+    public boolean isSimulateFailures()
+    {
         return simulateFailures;
     }
 
-    public int getFailureCount() {
+    public int getFailureCount()
+    {
         return failureCount;
     }
 
-    public boolean isThrowOnCommit() {
+    public boolean isThrowOnCommit()
+    {
         return throwOnCommit;
     }
 
-    public RuntimeException getCommitException() {
+    public RuntimeException getCommitException()
+    {
         return commitException;
     }
 
     @Override
-    public Long getRemainingTasksCount() {
+    public Long getRemainingTasksCount()
+    {
         return this.pendingTaskCount;
     }
 
     @Override
-    public Long getRemainingFollowUpTasksCount() {
+    public Long getRemainingFollowUpTasksCount()
+    {
         return this.pendingFollowUpCount;
     }
 
     @Override
-    public long getLastTaskActivityNanoTime() {
+    public long getLastTaskActivityNanoTime()
+    {
         return this.lastTaskScheduledNanoTime.get();
     }
 
-    public void updateLastTaskScheduledNanoTime() {
+    public void updateLastTaskScheduledNanoTime()
+    {
         this.lastTaskScheduledNanoTime.set(System.nanoTime());
     }
 
@@ -122,7 +143,8 @@ public class TestSchedulingService implements SchedulingService {
      * Sets the pending task count for testing purposes.
      * @param count The count to set, or null to indicate unknown.
      */
-    public void setPendingTaskCount(Long count) {
+    public void setPendingTaskCount(Long count)
+    {
         this.pendingTaskCount = count;
     }
 
@@ -130,51 +152,63 @@ public class TestSchedulingService implements SchedulingService {
      * Sets the pending follow-up task count for testing purposes.
      * @param count The count to set, or null to indicate unknown.
      */
-    public void setPendingFollowUpCount(Long count) {
+    public void setPendingFollowUpCount(Long count)
+    {
         this.pendingFollowUpCount = count;
     }
 
     /**
      * Test scheduler that creates real TaskBuilders.
      */
-    public static class TestScheduler extends Scheduler {
+    public static class TestScheduler extends Scheduler
+    {
         private TestSchedulingService service;
         private TestTaskGroup taskGroup;
         private List<Task> pendingTasks = new LinkedList<>();
         private boolean followUp;
 
-        TestScheduler(TestSchedulingService service, boolean followUp) {
+        TestScheduler(TestSchedulingService service, boolean followUp)
+        {
             this.service = service;
             this.followUp = followUp;
             this.taskGroup = followUp ? null : new TestTaskGroup(service);
         }
 
         @Override
-        public TaskBuilder createTaskBuilder(String action) {
+        public TaskBuilder createTaskBuilder(String action)
+        {
             // This works because we're in the same package as TaskBuilder
             return new TaskBuilder(this, action);
         }
 
         @Override
-        public TaskGroup getTaskGroup() {
+        public TaskGroup getTaskGroup()
+        {
             return taskGroup;
         }
 
         @Override
-        protected void schedule(Task task) {
-            // Note: TaskBuilder already calls taskGroup.addTask(task) before calling
+        protected void schedule(Task task)
+        {
+            // Note: TaskBuilder already calls
+            // taskGroup.addTask(task) before calling
             // scheduler.schedule(task), so we don't call addTask here
             pendingTasks.add(task);
         }
 
         @Override
-        public int getPendingCount() {
+        public int getPendingCount()
+        {
             return pendingTasks.size();
         }
 
         @Override
-        public int commit() throws ServiceExecutionException {
-            if (service.isThrowOnCommit() && service.getCommitException() != null) {
+        public int commit()
+            throws ServiceExecutionException
+        {
+            if (service.isThrowOnCommit()
+                && service.getCommitException() != null)
+            {
                 throw service.getCommitException();
             }
             if (taskGroup != null) {
@@ -185,7 +219,8 @@ public class TestSchedulingService implements SchedulingService {
                     this.service.updateLastTaskScheduledNanoTime();
                     task.markScheduled();
                 }
-                // Note: awaitCompletion() is called by AbstractListenerService.process()
+                // Note: awaitCompletion() is called
+                // by AbstractListenerService.process()
                 // after commit() returns, so we don't call it here
             }
             int count = pendingTasks.size();
@@ -195,40 +230,48 @@ public class TestSchedulingService implements SchedulingService {
     }
 
     /**
-     * Test task group that can simulate failures.
-     * Delegates most operations to the parent TaskGroup to maintain proper state machine.
+     * Test task group that can simulate failures. Delegates most operations to
+     * the parent TaskGroup to maintain proper state machine.
      */
-    public static class TestTaskGroup extends TaskGroup {
+    public static class TestTaskGroup extends TaskGroup
+    {
         private List<Task> localTasks = new ArrayList<>();
         private TestSchedulingService service;
         private boolean completionProcessed = false;
 
-        TestTaskGroup(TestSchedulingService service) {
+        TestTaskGroup(TestSchedulingService service)
+        {
             this.service = service;
         }
 
         @Override
-        public void awaitCompletion() {
+        public void awaitCompletion()
+        {
             // Guard against double processing - only process tasks once
             synchronized (this) {
                 if (completionProcessed) {
-                    // Already processed, just wait for completion like the parent
+                    // Already processed, just wait
+                    // for completion like the parent
                     super.awaitCompletion();
                     return;
                 }
                 completionProcessed = true;
             }
 
-            // Simulate completion by properly transitioning tasks through their states
+            // Simulate completion by properly
+            // transitioning tasks through their states
             if (service.isSimulateFailures()) {
                 int failCount = service.getFailureCount();
                 int taskCount = localTasks.size();
                 for (int i = 0; i < taskCount; i++) {
                     Task task = localTasks.get(i);
-                    // Transition: SCHEDULED -> STARTED -> (FAILED or SUCCESSFUL)
+                    // Transition: SCHEDULED ->
+                    // STARTED -> (FAILED or SUCCESSFUL)
                     task.beginHandling();
                     if (i < failCount) {
-                        task.failed(new ServiceExecutionException("Simulated task failure " + (i + 1)));
+                        task.failed(
+                            new ServiceExecutionException(
+                                "Simulated task failure " + (i + 1)));
                     } else {
                         task.succeeded();
                     }
@@ -243,8 +286,10 @@ public class TestSchedulingService implements SchedulingService {
         }
 
         @Override
-        protected void addTask(Task task) {
-            // Call parent to properly register in taskStateMap and maintain state
+        protected void addTask(Task task)
+        {
+            // Call parent to properly register
+            // in taskStateMap and maintain state
             super.addTask(task);
             localTasks.add(task);
         }

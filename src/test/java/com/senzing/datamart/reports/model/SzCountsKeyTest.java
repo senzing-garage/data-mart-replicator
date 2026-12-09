@@ -1,13 +1,13 @@
 package com.senzing.datamart.reports.model;
 
 import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.*;
 
-class SzCountsKeyTest {
-
+class SzCountsKeyTest
+{
     @Test
-    void testConstructorWithMatchKeyAndPrinciple() {
+    void testConstructorWithMatchKeyAndPrinciple()
+    {
         SzCountsKey key = new SzCountsKey("NAME+DOB", "MFF");
 
         assertEquals("NAME+DOB", key.getMatchKey());
@@ -15,7 +15,8 @@ class SzCountsKeyTest {
     }
 
     @Test
-    void testConstructorWithNullMatchKey() {
+    void testConstructorWithNullMatchKey()
+    {
         SzCountsKey key = new SzCountsKey(null, "MFF");
 
         assertNull(key.getMatchKey());
@@ -23,7 +24,8 @@ class SzCountsKeyTest {
     }
 
     @Test
-    void testConstructorWithNullPrinciple() {
+    void testConstructorWithNullPrinciple()
+    {
         SzCountsKey key = new SzCountsKey("NAME+DOB", null);
 
         assertEquals("NAME+DOB", key.getMatchKey());
@@ -31,7 +33,8 @@ class SzCountsKeyTest {
     }
 
     @Test
-    void testConstructorWithBothNull() {
+    void testConstructorWithBothNull()
+    {
         SzCountsKey key = new SzCountsKey(null, null);
 
         assertNull(key.getMatchKey());
@@ -39,13 +42,15 @@ class SzCountsKeyTest {
     }
 
     @Test
-    void testEqualsWithSameReference() {
+    void testEqualsWithSameReference()
+    {
         SzCountsKey key = new SzCountsKey("NAME+DOB", "MFF");
         assertEquals(key, key);
     }
 
     @Test
-    void testEqualsWithEqualObjects() {
+    void testEqualsWithEqualObjects()
+    {
         SzCountsKey key1 = new SzCountsKey("NAME+DOB", "MFF");
         SzCountsKey key2 = new SzCountsKey("NAME+DOB", "MFF");
 
@@ -54,7 +59,8 @@ class SzCountsKeyTest {
     }
 
     @Test
-    void testEqualsWithDifferentMatchKey() {
+    void testEqualsWithDifferentMatchKey()
+    {
         SzCountsKey key1 = new SzCountsKey("NAME+DOB", "MFF");
         SzCountsKey key2 = new SzCountsKey("ADDRESS", "MFF");
 
@@ -62,7 +68,8 @@ class SzCountsKeyTest {
     }
 
     @Test
-    void testEqualsWithDifferentPrinciple() {
+    void testEqualsWithDifferentPrinciple()
+    {
         SzCountsKey key1 = new SzCountsKey("NAME+DOB", "MFF");
         SzCountsKey key2 = new SzCountsKey("NAME+DOB", "MFS");
 
@@ -70,7 +77,8 @@ class SzCountsKeyTest {
     }
 
     @Test
-    void testEqualsWithNullMatchKeys() {
+    void testEqualsWithNullMatchKeys()
+    {
         SzCountsKey key1 = new SzCountsKey(null, "MFF");
         SzCountsKey key2 = new SzCountsKey(null, "MFF");
 
@@ -78,7 +86,8 @@ class SzCountsKeyTest {
     }
 
     @Test
-    void testEqualsWithNullPrinciples() {
+    void testEqualsWithNullPrinciples()
+    {
         SzCountsKey key1 = new SzCountsKey("NAME+DOB", null);
         SzCountsKey key2 = new SzCountsKey("NAME+DOB", null);
 
@@ -86,19 +95,22 @@ class SzCountsKeyTest {
     }
 
     @Test
-    void testEqualsWithNull() {
+    void testEqualsWithNull()
+    {
         SzCountsKey key = new SzCountsKey("NAME+DOB", "MFF");
         assertNotEquals(null, key);
     }
 
     @Test
-    void testEqualsWithDifferentClass() {
+    void testEqualsWithDifferentClass()
+    {
         SzCountsKey key = new SzCountsKey("NAME+DOB", "MFF");
         assertNotEquals(key, "not a key");
     }
 
     @Test
-    void testHashCodeConsistency() {
+    void testHashCodeConsistency()
+    {
         SzCountsKey key1 = new SzCountsKey("NAME+DOB", "MFF");
         SzCountsKey key2 = new SzCountsKey("NAME+DOB", "MFF");
 
@@ -106,7 +118,8 @@ class SzCountsKeyTest {
     }
 
     @Test
-    void testHashCodeWithNullValues() {
+    void testHashCodeWithNullValues()
+    {
         SzCountsKey key1 = new SzCountsKey(null, null);
         SzCountsKey key2 = new SzCountsKey(null, null);
 
@@ -114,7 +127,8 @@ class SzCountsKeyTest {
     }
 
     @Test
-    void testToString() {
+    void testToString()
+    {
         SzCountsKey key = new SzCountsKey("NAME+DOB", "MFF");
         String result = key.toString();
 
@@ -124,7 +138,8 @@ class SzCountsKeyTest {
     }
 
     @Test
-    void testToStringWithNullValues() {
+    void testToStringWithNullValues()
+    {
         SzCountsKey key = new SzCountsKey(null, null);
         String result = key.toString();
 
@@ -133,7 +148,8 @@ class SzCountsKeyTest {
     }
 
     @Test
-    void testSerializable() {
+    void testSerializable()
+    {
         SzCountsKey key = new SzCountsKey("NAME+DOB", "MFF");
         assertTrue(key instanceof java.io.Serializable);
     }
@@ -143,7 +159,8 @@ class SzCountsKeyTest {
     // ========================================================================
 
     @Test
-    void testEqualsWithNullParameter() {
+    void testEqualsWithNullParameter()
+    {
         SzCountsKey key = new SzCountsKey("NAME+DOB", "MFF");
         // Direct call to equals(null) to exercise the null check branch
         assertFalse(key.equals(null), "equals(null) should return false");
@@ -154,14 +171,17 @@ class SzCountsKeyTest {
     // ========================================================================
 
     @Test
-    void testCompareToWithNullParameter() {
+    void testCompareToWithNullParameter()
+    {
         // Line 107-108: comparing to null should return positive (this > null)
         SzCountsKey key = new SzCountsKey("NAME+DOB", "MFF");
-        assertTrue(key.compareTo(null) > 0, "compareTo(null) should return positive");
+        assertTrue(key.compareTo(null) > 0,
+                   "compareTo(null) should return positive");
     }
 
     @Test
-    void testCompareToWithEqualKeys() {
+    void testCompareToWithEqualKeys()
+    {
         // Keys are equal - should return 0
         SzCountsKey key1 = new SzCountsKey("NAME+DOB", "MFF");
         SzCountsKey key2 = new SzCountsKey("NAME+DOB", "MFF");
@@ -169,32 +189,40 @@ class SzCountsKeyTest {
     }
 
     @Test
-    void testCompareToWithDifferentMatchKeys() {
+    void testCompareToWithDifferentMatchKeys()
+    {
         // Line 119: Both match keys non-null and different - compare strings
         SzCountsKey key1 = new SzCountsKey("ADDRESS", "MFF");
         SzCountsKey key2 = new SzCountsKey("NAME+DOB", "MFF");
-        assertTrue(key1.compareTo(key2) < 0, "ADDRESS should sort before NAME+DOB");
-        assertTrue(key2.compareTo(key1) > 0, "NAME+DOB should sort after ADDRESS");
+        assertTrue(key1.compareTo(key2) < 0,
+                   "ADDRESS should sort before NAME+DOB");
+        assertTrue(key2.compareTo(key1) > 0,
+                   "NAME+DOB should sort after ADDRESS");
     }
 
     @Test
-    void testCompareToWithNullMatchKeyFirst() {
+    void testCompareToWithNullMatchKeyFirst()
+    {
         // Line 113-114: this.matchKey is null, other is not - return -1
         SzCountsKey key1 = new SzCountsKey(null, "MFF");
         SzCountsKey key2 = new SzCountsKey("NAME+DOB", "MFF");
-        assertTrue(key1.compareTo(key2) < 0, "null matchKey should sort before non-null");
+        assertTrue(key1.compareTo(key2) < 0,
+                   "null matchKey should sort before non-null");
     }
 
     @Test
-    void testCompareToWithNullMatchKeySecond() {
+    void testCompareToWithNullMatchKeySecond()
+    {
         // Line 116-117: other.matchKey is null, this is not - return 1
         SzCountsKey key1 = new SzCountsKey("NAME+DOB", "MFF");
         SzCountsKey key2 = new SzCountsKey(null, "MFF");
-        assertTrue(key1.compareTo(key2) > 0, "non-null matchKey should sort after null");
+        assertTrue(key1.compareTo(key2) > 0,
+                   "non-null matchKey should sort after null");
     }
 
     @Test
-    void testCompareToWithBothNullMatchKeys() {
+    void testCompareToWithBothNullMatchKeys()
+    {
         // Both match keys null - proceed to compare principles
         SzCountsKey key1 = new SzCountsKey(null, "MFF");
         SzCountsKey key2 = new SzCountsKey(null, "MFS");
@@ -203,8 +231,10 @@ class SzCountsKeyTest {
     }
 
     @Test
-    void testCompareToWithSameMatchKeyDifferentPrinciples() {
-        // Line 132: Same match key, different principles - compare principle strings
+    void testCompareToWithSameMatchKeyDifferentPrinciples()
+    {
+        // Line 132: Same match key, different
+        // principles - compare principle strings
         SzCountsKey key1 = new SzCountsKey("NAME+DOB", "MFF");
         SzCountsKey key2 = new SzCountsKey("NAME+DOB", "MFS");
         assertTrue(key1.compareTo(key2) < 0, "MFF should sort before MFS");
@@ -212,43 +242,53 @@ class SzCountsKeyTest {
     }
 
     @Test
-    void testCompareToWithNullPrincipleFirst() {
+    void testCompareToWithNullPrincipleFirst()
+    {
         // Line 126-127: this.principle is null, other is not - return -1
         SzCountsKey key1 = new SzCountsKey("NAME+DOB", null);
         SzCountsKey key2 = new SzCountsKey("NAME+DOB", "MFF");
-        assertTrue(key1.compareTo(key2) < 0, "null principle should sort before non-null");
+        assertTrue(key1.compareTo(key2) < 0,
+                   "null principle should sort before non-null");
     }
 
     @Test
-    void testCompareToWithNullPrincipleSecond() {
+    void testCompareToWithNullPrincipleSecond()
+    {
         // Line 129-130: other.principle is null, this is not - return 1
         SzCountsKey key1 = new SzCountsKey("NAME+DOB", "MFF");
         SzCountsKey key2 = new SzCountsKey("NAME+DOB", null);
-        assertTrue(key1.compareTo(key2) > 0, "non-null principle should sort after null");
+        assertTrue(key1.compareTo(key2) > 0,
+                   "non-null principle should sort after null");
     }
 
     @Test
-    void testCompareToWithBothNullPrinciples() {
+    void testCompareToWithBothNullPrinciples()
+    {
         // Line 123-124: Both principles null (and equal) - return 0
         SzCountsKey key1 = new SzCountsKey("NAME+DOB", null);
         SzCountsKey key2 = new SzCountsKey("NAME+DOB", null);
-        assertEquals(0, key1.compareTo(key2), "Both null principles should compare to 0");
+        assertEquals(0, key1.compareTo(key2),
+                     "Both null principles should compare to 0");
     }
 
     @Test
-    void testCompareToWithAllNullValues() {
+    void testCompareToWithAllNullValues()
+    {
         // Both matchKey and principle are null in both keys
         SzCountsKey key1 = new SzCountsKey(null, null);
         SzCountsKey key2 = new SzCountsKey(null, null);
-        assertEquals(0, key1.compareTo(key2), "Completely null keys should compare to 0");
+        assertEquals(0, key1.compareTo(key2),
+                     "Completely null keys should compare to 0");
     }
 
     @Test
-    void testCompareToConsistentWithEquals() {
+    void testCompareToConsistentWithEquals()
+    {
         // Verify that compareTo returns 0 when equals returns true
         SzCountsKey key1 = new SzCountsKey("NAME+DOB", "MFF");
         SzCountsKey key2 = new SzCountsKey("NAME+DOB", "MFF");
         assertEquals(key1, key2);
-        assertEquals(0, key1.compareTo(key2), "compareTo should return 0 for equal objects");
+        assertEquals(0, key1.compareTo(key2),
+                     "compareTo should return 0 for equal objects");
     }
 }

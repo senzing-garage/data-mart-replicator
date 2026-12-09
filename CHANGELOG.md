@@ -6,6 +6,48 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 [markdownlint](https://dlaa.me/markdownlint/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-09
+
+### Changed in 2.1.0
+
+- **Requires Senzing 4.4.0 or later** (2.0.x supported 4.3.0). The
+  `sz-sdk-auto` 1.1.x line requires `sz-sdk` 4.4.0, whose native JNI
+  layer changed from 4.3.0, so the `sz-sdk` dependency range is now
+  `[4.4.0,4.99999999.99999999]`. Deployments on Senzing 4.3.x must
+  stay on 2.0.1.
+- Supports Senzing 4.5.0 and 4.6.0 installations. `senzing-commons`
+  4.0.4 no longer requires `cfgVariant.json` (compiled into the native
+  library since Senzing 4.5.0) or `defaultGNRCP.config` (no longer
+  shipped since Senzing 4.6.0) when locating the Senzing installation;
+  with earlier versions, locating a 4.5.0 or 4.6.0 installation failed.
+- Adopted the shared
+  [`java-coding-standards`](https://github.com/senzing-garage/java-coding-standards)
+  0.8.0 as the `.java-coding-standards` submodule (checkstyle
+  configuration, formatter, editor integration and FAQ server) and
+  reformatted the sources under it. No behavioral change. Removed the
+  local copies it replaces: `checkstyle.xml`,
+  `checkstyle-suppressions.xml`, `.vscode/java-formatter.xml` and the
+  scripts under `.claude/`.
+- Updated dependencies:
+  - Updated `senzing-commons` from version `4.0.1` to `4.0.4`
+  - Updated `sz-sdk-auto` from version `1.0.1` to `1.1.1`
+  - Updated `postgresql` from version `42.7.11` to `42.7.14`
+  - Updated `sqlite-jdbc` from version `3.53.1.0` to `3.53.4.0`
+  - Updated Amazon `sqs` from version `2.44.10` to `2.57.8`
+  - Updated `amqp-client` from version `5.30.0` to `5.37.0`
+  - Updated `jackson-bom` from version `2.21.4` to `2.22.4`
+  - Updated `armeria-bom` from version `1.39.0` to `1.42.0`
+  - Updated `netty-bom` from version `4.2.15.Final` to `4.2.19.Final`
+  - Updated `junit-jupiter` from version `6.1.0` to `6.1.3`
+  - Updated `slf4j-api` and `slf4j-simple` from version `2.0.18` to
+    `2.0.20`
+  - Updated the embedded PostgreSQL test binaries from version
+    `14.22.0` to `14.24.0`
+- Updated build plugins: `maven-compiler-plugin` `3.16.0`,
+  `maven-surefire-plugin` `3.6.1`, `jacoco-maven-plugin` `0.8.16`,
+  `spotbugs-maven-plugin` `4.10.5.0`, `exec-maven-plugin` `3.6.4` and
+  `central-publishing-maven-plugin` `0.12.0`.
+
 ## [2.0.1] - 2026-06-17
 
 ### Changed in 2.0.1

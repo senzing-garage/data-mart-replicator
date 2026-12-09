@@ -7,14 +7,11 @@ import com.senzing.sdk.SzEngine;
 import com.senzing.sdk.SzEnvironment;
 import com.senzing.sdk.SzException;
 import com.senzing.util.JsonUtilities;
-
 import javax.json.JsonObject;
 import java.sql.*;
 import java.util.*;
-
 import com.senzing.sdk.SzFlag;
 import com.senzing.sdk.SzNotFoundException;
-
 import static com.senzing.datamart.SzReplicationProvider.TaskAction.*;
 import static com.senzing.datamart.model.SzReportStatistic.*;
 import static com.senzing.sql.SQLUtilities.close;
@@ -34,15 +31,14 @@ public class SourceSummaryReportHandler extends UpdateReportHandler
      * The flags to use when retrieving the entity from the Senzing repository.
      */
     public static final Set<SzFlag> ENTITY_FLAGS = Collections.unmodifiableSet(
-            EnumSet.of(SZ_ENTITY_INCLUDE_RECORD_DATA,
-                       SZ_ENTITY_INCLUDE_RECORD_MATCHING_INFO));
+        EnumSet.of(SZ_ENTITY_INCLUDE_RECORD_DATA,
+                   SZ_ENTITY_INCLUDE_RECORD_MATCHING_INFO));
 
     /**
      * Constructs with the specified {@link SzReplicationProvider}. This
      * constructs the super class with
      * {@link com.senzing.datamart.SzReplicationProvider
-             .TaskAction#UPDATE_CROSS_SOURCE_SUMMARY}
-     * as the supported action.
+     * .TaskAction#UPDATE_CROSS_SOURCE_SUMMARY} as the supported action.
      *
      * @param provider The {@link SzReplicationProvider} to use.
      */
@@ -83,9 +79,9 @@ public class SourceSummaryReportHandler extends UpdateReportHandler
             String operationId = this.generateOperationId();
 
             // now lease the rows with no entity ID
-            ps = conn
-                    .prepareStatement("UPDATE sz_dm_record SET modifier_id = ? "
-                    + "WHERE data_source = ? AND entity_id = 0");
+            ps = conn.prepareStatement(
+                "UPDATE sz_dm_record SET modifier_id = ? "
+                + "WHERE data_source = ? AND entity_id = 0");
 
             ps.setString(1, operationId);
             ps.setString(2, dataSource);
@@ -94,7 +90,7 @@ public class SourceSummaryReportHandler extends UpdateReportHandler
             int leasedCount = ps.executeUpdate();
 
             logDebug("LEASED ORPHANED RECORDS FOR " + dataSource
-                    + " DATA SOURCE: " + leasedCount);
+                     + " DATA SOURCE: " + leasedCount);
 
             ps = close(ps);
 
@@ -106,10 +102,9 @@ public class SourceSummaryReportHandler extends UpdateReportHandler
             }
 
             // select back the leased rows
-            ps = conn.prepareStatement(
-                "SELECT record_id FROM sz_dm_record "
-                    + "WHERE entity_id = 0 AND data_source = ? AND "
-                            + "modifier_id = ?");
+            ps = conn.prepareStatement("SELECT record_id FROM sz_dm_record "
+                + "WHERE entity_id = 0 AND data_source = ? AND "
+                + "modifier_id = ?");
 
             ps.setString(1, dataSource);
             ps.setString(2, operationId);
@@ -121,8 +116,8 @@ public class SourceSummaryReportHandler extends UpdateReportHandler
             SzEngine engine = env.getEngine();
 
             Set<SzRecordKey> deleteSet = new LinkedHashSet<>();
-            Map<SzRecordKey,
-                    SzResolvedEntity> reconnectMap = new LinkedHashMap<>();
+            Map<SzRecordKey, SzResolvedEntity> reconnectMap
+                = new LinkedHashMap<>();
             int reconnectedCount = 0;
             while (rs.next()) {
                 String recordId = rs.getString(1);
@@ -133,36 +128,35 @@ public class SourceSummaryReportHandler extends UpdateReportHandler
                 SzResolvedEntity entity = null;
                 String jsonText = null;
                 try {
-                    jsonText = engine.getEntity(recordKey.toKey(),
-                            ENTITY_FLAGS);
-
+                    jsonText
+                        = engine.getEntity(recordKey.toKey(), ENTITY_FLAGS);
                 } catch (SzNotFoundException e) {
                     // do nothing and fall through
-                
                 } catch (SzException e) {
                     if (!NOT_FOUND_ERROR_CODES.contains(e.getErrorCode())) {
-                        logWarning(e, "FAILED TO CHECK IF RECORD STILL EXISTS: "
-                                + recordKey);
+                        logWarning(
+                            e,
+                            "FAILED TO CHECK IF RECORD STILL EXISTS: "
+                            + recordKey);
                         continue;
                     }
                 }
 
                 if (jsonText == null) {
                     logDebug("ENTITY FOR RECORD " + recordKey + ": NOT FOUND");
-
                 } else {
-                    JsonObject jsonObject =
-                            JsonUtilities.parseJsonObject(jsonText);
+                    JsonObject jsonObject
+                        = JsonUtilities.parseJsonObject(jsonText);
 
                     // dereference the resolved entity
                     if (jsonObject.containsKey("RESOLVED_ENTITY")) {
-                        jsonObject =
-                                jsonObject.getJsonObject("RESOLVED_ENTITY");
+                        jsonObject
+                            = jsonObject.getJsonObject("RESOLVED_ENTITY");
                     }
 
                     // get the entity ID
-                    Long entityId = JsonUtilities.getLong(jsonObject,
-                            "ENTITY_ID");
+                    Long entityId
+                        = JsonUtilities.getLong(jsonObject, "ENTITY_ID");
 
                     if (entityId == null) {
                         logWarning("Skipping orphan record + " + recordKey
@@ -171,16 +165,16 @@ public class SourceSummaryReportHandler extends UpdateReportHandler
                         continue;
                     }
 
-                    logDebug("ENTITY FOR RECORD " + recordKey + ": "
-                            + entityId);
-                    
+                    logDebug("ENTITY FOR RECORD " + recordKey
+                             + ": " + entityId);
+
                     // check the entity ID
                     ResultSet rs2 = null;
                     PreparedStatement ps2 = null;
                     try {
                         ps2 = conn.prepareStatement(
-                        "SELECT COUNT(*) FROM sz_dm_entity WHERE "
-                                + "entity_id = ?");
+                            "SELECT COUNT(*) FROM sz_dm_entity WHERE "
+                            + "entity_id = ?");
                         ps2.setLong(1, entityId);
                         rs2 = ps2.executeQuery();
                         rs2.next();
@@ -189,24 +183,23 @@ public class SourceSummaryReportHandler extends UpdateReportHandler
                         ps2 = close(ps2);
                         if (entityCount == 0) {
                             logDebug("Entity " + entityId
-                                    + " for orphan record "
-                                + recordKey + " has not yet been replicated.  "
-                                + "Scheduling follow-up....");
+                                     + " for orphan record " + recordKey
+                                     + " has not yet been replicated.  "
+                                     + "Scheduling follow-up....");
 
-                            followUpScheduler.createTaskBuilder(
-                                    REFRESH_ENTITY.toString())
+                            followUpScheduler
+                                .createTaskBuilder(REFRESH_ENTITY.toString())
                                 .resource(ENTITY_RESOURCE_KEY, entityId)
                                 .parameter(RefreshEntityHandler.ENTITY_ID_KEY,
-                                        entityId)
+                                           entityId)
                                 .schedule(true);
 
                             continue;
-
                         } else if (entityCount > 1) {
                             logWarning("Entity " + entityId
-                                    + " for orphan record "
-                                + recordKey + " has " + entityCount
-                                + " data-mart rows.");
+                                       + " for orphan record " + recordKey
+                                       + " has " + entityCount
+                                       + " data-mart rows.");
                             continue;
                         }
                     } finally {
@@ -214,27 +207,27 @@ public class SourceSummaryReportHandler extends UpdateReportHandler
                         ps2 = close(ps2);
                     }
 
-
                     // parse the entity
                     entity = SzResolvedEntity.parse(jsonObject);
 
                     // confirm we have the record
                     if (!entity.getRecords().containsKey(recordKey)) {
                         logWarning("Entity " + entityId
-                                + " missing target orphaned "
-                                   + "record (" + recordKey + "): " + entity);
+                                   + " missing target orphaned " + "record ("
+                                   + recordKey + "): " + entity);
                         continue;
                     }
                 }
-                
+
                 if (entity == null) {
                     logDebug("Determined that record is truly deleted: "
-                            + recordKey);
+                             + recordKey);
                     deleteSet.add(new SzRecordKey(dataSource, recordId));
-
                 } else {
-                    logDebug("Queueing record " + recordKey
-                             + " for reconnection to entity:", entity);
+                    logDebug(
+                        "Queueing record " + recordKey
+                        + " for reconnection to entity:",
+                        entity);
                     reconnectMap.put(recordKey, entity);
                 }
             }
@@ -245,30 +238,32 @@ public class SourceSummaryReportHandler extends UpdateReportHandler
             // check if we have any to reconnect
             if (reconnectMap.size() > 0) {
                 logDebug("Reconnecting " + reconnectMap.size()
-                        + " for data source: " + dataSource);
+                         + " for data source: " + dataSource);
 
                 // reconnect the records that have been mistakenly orphaned
-                ps = conn.prepareStatement(
-                    "UPDATE sz_dm_record SET "
+                ps = conn.prepareStatement("UPDATE sz_dm_record SET "
                     + "entity_id=?, match_key=?, errule_code=?, "
-                            + "adopter_id=?, prev_entity_id=NULL "
+                    + "adopter_id=?, prev_entity_id=NULL "
                     + "WHERE data_source = ? AND record_id = ? AND "
-                            + "entity_id = 0 "
+                    + "entity_id = 0 "
                     + "AND modifier_id = ?");
 
                 List<Integer> rowCounts = this.batchUpdate(
-                    ps, reconnectMap.entrySet(), (ps2, entry) -> 
-                    {
-                        SzRecordKey         recordKey   = entry.getKey();
-                        SzResolvedEntity    entity      = entry.getValue();
-                        SzRecord            record      =
-                                entity.getRecords().get(recordKey);
+                    ps,
+                    reconnectMap.entrySet(),
+                    (ps2, entry) -> {
+                        SzRecordKey recordKey = entry.getKey();
+                        SzResolvedEntity entity = entry.getValue();
+                        SzRecord record = entity.getRecords().get(recordKey);
 
-                        logDebug("ENTITY " + entity.getEntityId()
-                                + " RECONNECTING RECORD:", record, entity);
-                        
+                        logDebug(
+                            "ENTITY " + entity.getEntityId()
+                            + " RECONNECTING RECORD:",
+                            record,
+                            entity);
+
                         ps2.setLong(1, entity.getEntityId());
-                        
+
                         if (record.getMatchKey() == null) {
                             ps2.setNull(2, VARCHAR);
                         } else {
@@ -289,23 +284,24 @@ public class SourceSummaryReportHandler extends UpdateReportHandler
                     });
 
                 int index = 0;
-                for (Map.Entry<SzRecordKey,
-                        SzResolvedEntity> entry : reconnectMap.entrySet())
-                        {
+                for (Map.Entry<SzRecordKey, SzResolvedEntity> entry
+                        : reconnectMap.entrySet())
+                {
                     int rowCount = rowCounts.get(index++);
                     if (rowCount == 0) {
                         logWarning("FAILED TO RECONNECT RECORD "
-                                + entry.getKey()
-                            + " TO ENTITY " + entry.getValue());
+                                   + entry.getKey() + " TO ENTITY "
+                                   + entry.getValue());
                     } else {
                         logDebug("Reconnected record " + entry.getKey()
-                            + " to entity " + entry.getValue());
+                                 + " to entity " + entry.getValue());
                         reconnectedCount++;
                     }
                 }
-                logDebug("Reconnected " + reconnectedCount + " out of "
-                    + reconnectMap.size() + " records from " + dataSource
-                    + " data source");
+                logDebug("Reconnected " + reconnectedCount
+                         + " out of " + reconnectMap.size()
+                         + " records from " + dataSource
+                         + " data source");
             }
 
             rs = close(rs);
@@ -314,11 +310,12 @@ public class SourceSummaryReportHandler extends UpdateReportHandler
             if (deleteSet.size() > 0) {
                 // delete the leased rows
                 ps = conn.prepareStatement("DELETE FROM sz_dm_record "
-                        + "WHERE data_source = ? AND record_id = ? "
-                        + "AND entity_id = 0 AND modifier_id = ?");
+                    + "WHERE data_source = ? AND record_id = ? "
+                    + "AND entity_id = 0 AND modifier_id = ?");
 
-                List<Integer> rowCounts = this.batchUpdate(ps, deleteSet,
-                        (ps2, rec) -> {
+                List<Integer> rowCounts = this.batchUpdate(ps,
+                                                           deleteSet,
+                                                           (ps2, rec) -> {
                     ps2.setString(1, rec.getDataSource());
                     ps2.setString(2, rec.getRecordId());
                     ps2.setString(3, operationId);
@@ -337,8 +334,9 @@ public class SourceSummaryReportHandler extends UpdateReportHandler
                     deletedCount++;
                 }
 
-                logDebug("Deleted " + deletedCount + " records from " 
-                         + dataSource + " data source");
+                logDebug("Deleted " + deletedCount
+                         + " records from " + dataSource
+                         + " data source");
             }
 
             // release resources
@@ -346,7 +344,6 @@ public class SourceSummaryReportHandler extends UpdateReportHandler
 
             // return the computed sum
             return computedSum + reconnectedCount;
-
         } finally {
             rs = close(rs);
             ps = close(ps);

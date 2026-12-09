@@ -62,7 +62,7 @@ public enum SzReportCode
      * @param code The code for which the {@link SzReportCode} is being
      *             requested.
      * @return The {@link SzReportCode} for the specified code, or
-     *             <code>null</code> if the specified code was not recognized.
+     *         <code>null</code> if the specified code was not recognized.
      */
     public static SzReportCode lookup(String code)
     {
@@ -76,7 +76,8 @@ public enum SzReportCode
     private static final Map<String, SzReportCode> CODE_LOOKUP_MAP;
 
     // Initializes the code lookup map.
-    static {
+    static
+    {
         SzReportCode[] reportCodes = SzReportCode.values();
         Map<String, SzReportCode> map = new LinkedHashMap<>();
         for (SzReportCode reportCode : reportCodes) {
