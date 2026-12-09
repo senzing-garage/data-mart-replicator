@@ -24,7 +24,7 @@ Before using the Data Mart Replicator you will need to build it.
 To build the Senzing Data Mart Replicator you will need Apache Maven
 (recommend version 3.8 or later) as well as OpenJDK version 17 or later.
 
-You will also need the Senzing product version 4.3.0 or later, which
+You will also need the Senzing product version 4.4.0 or later, which
 provides the Senzing Java SDK and the native engine required at
 runtime.
 

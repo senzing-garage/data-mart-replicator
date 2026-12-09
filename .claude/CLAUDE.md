@@ -344,7 +344,8 @@ shared `testing/system-stubs-and-output-capture` FAQ.
 ## Dependencies
 
 **Core:**
-- `sz-sdk` 4.3.0+ - Senzing Core SDK (minimum 4.3.0 for match key escaping)
+- `sz-sdk` 4.4.0+ - Senzing Core SDK (4.4.0 required by `sz-sdk-auto` 1.1.x;
+  match key escaping needs 4.3.0+)
 - `sz-sdk-auto` 1.1.1 - Auto-configuration
 - `senzing-commons` 4.0.4 - Shared utilities
 
@@ -398,5 +399,5 @@ Use `LockingService` to prevent concurrent modifications:
 
 - Main branch: `main`
 - Upgraded from Senzing SDK 3.x to 4.x
-- Minimum Senzing version: 4.3.0
+- Minimum Senzing version: 4.4.0 (as of 2.1.0; 2.0.x supported 4.3.0)
 - URI classes renamed from `*Url` to `*Uri` (e.g., `PostgreSqlUrlTest.java` → `PostgreSqlUriTest.java`)

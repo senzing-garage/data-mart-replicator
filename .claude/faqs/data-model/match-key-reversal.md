@@ -65,7 +65,7 @@ This tests 56 reversals from `truth-set-disclosed-rel.jsonl` and 4 reversals fro
 
 ### Important: Minimum Senzing version 4.3.0 required
 
-The escape-aware parser depends on the engine escaping special characters in match keys (GDEV-4124). The `pom.xml` enforces `sz-sdk >= 4.3.0`. Earlier engine versions do NOT escape colons in role values, making the match key ambiguous and unparseable for roles like "Global:Parent" or "Owns 50:50".
+The escape-aware parser depends on the engine escaping special characters in match keys (GDEV-4124), which Senzing 4.3.0 introduced. The project as a whole now requires 4.4.0 (since release 2.1.0, because `sz-sdk-auto` 1.1.x does), and `pom.xml` enforces `sz-sdk >= 4.4.0`. Earlier engine versions do NOT escape colons in role values, making the match key ambiguous and unparseable for roles like "Global:Parent" or "Owns 50:50".
 
 ### The `SZ_INCLUDE_MATCH_KEY_DETAILS` flag is NOT used
 
