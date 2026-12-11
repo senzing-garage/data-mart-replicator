@@ -1,10 +1,8 @@
 package com.senzing.datamart;
 
 import java.util.Map;
-
 import com.senzing.datamart.model.SzReportKey;
 import com.senzing.sql.ConnectionProvider;
-
 import com.senzing.sdk.SzEnvironment;
 import com.senzing.sql.DatabaseType;
 import com.senzing.util.Quantified.Statistic;
@@ -25,12 +23,12 @@ public interface SzReplicationProvider
         /**
          * Schedules an entity refresh for a record.
          */
-        HANDLE_RECORD, 
+        HANDLE_RECORD,
 
         /**
          * Refresh an entity.
          */
-        REFRESH_ENTITY, 
+        REFRESH_ENTITY,
 
         /**
          * Refresh a relationship.
@@ -40,7 +38,7 @@ public interface SzReplicationProvider
         /**
          * Update the data source summary report.
          */
-        UPDATE_DATA_SOURCE_SUMMARY, 
+        UPDATE_DATA_SOURCE_SUMMARY,
 
         /**
          * Update the cross-source summary report.
@@ -55,7 +53,7 @@ public interface SzReplicationProvider
         /**
          * Update the entity relation breakdown report.
          */
-        UPDATE_ENTITY_RELATION_BREAKDOWN
+        UPDATE_ENTITY_RELATION_BREAKDOWN;
     }
 
     /**
@@ -70,20 +68,20 @@ public interface SzReplicationProvider
      *                      without waiting.
      *
      * @return {@link Boolean#TRUE} if ready to handle tasks, {@link
-     *                Boolean#FALSE} if not yet ready, and <code>null</code> if
-     *                due to some failure we will never be ready to handle
-     *                tasks.
+     *         Boolean#FALSE} if not yet ready, and <code>null</code> if due to
+     *         some failure we will never be ready to handle tasks.
      *
      * @throws InterruptedException If interrupted while waiting.
      */
-    Boolean waitUntilReady(long timeoutMillis) throws InterruptedException;
+    Boolean waitUntilReady(long timeoutMillis)
+        throws InterruptedException;
 
     /**
      * Gets the {@link SzEnvironment} for accessing the associated entity
      * repository.
      *
      * @return The {@link SzEnvironment} for accessing the associated entity
-     *             repository.
+     *         repository.
      */
     SzEnvironment getSzEnvironment();
 
@@ -92,7 +90,7 @@ public interface SzReplicationProvider
      * mart database.
      *
      * @return The {@link ConnectionProvider} to use for connecting to the data
-     *             mart database.
+     *         mart database.
      */
     ConnectionProvider getConnectionProvider();
 
@@ -101,7 +99,7 @@ public interface SzReplicationProvider
      * database.
      *
      * @return The {@link DatabaseType} to use for working with the data mart
-     *             database.
+     *         database.
      */
     DatabaseType getDatabaseType();
 
@@ -110,17 +108,17 @@ public interface SzReplicationProvider
      * time.
      *
      * @param reportAction The task action for updating the report.
-     * @param reportKey    The report key for the report statistic that should
-     *                     be updated.
+     * @param reportKey The report key for the report statistic that should be
+     *                  updated.
      */
     void scheduleReportFollowUp(String reportAction, SzReportKey reportKey);
 
     /**
      * Gets the {@link Map} of {@link Statistic} keys to {@link Number} values
      * describing the statistics for this instance.
-     * 
+     *
      * @return The {@link Map} of {@link Statistic} keys to {@link Number}
-     *             values describing the statistics for this instance.
+     *         values describing the statistics for this instance.
      */
     Map<Statistic, Number> getStatistics();
 }

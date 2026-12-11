@@ -53,11 +53,11 @@ public enum SzBoundType
     /**
      * Private constructor that constructs with the inclusivity and direction of
      * the bound type.
-     * 
+     *
      * @param inclusive <code>true</code> if the bound is inclusive, and
      *                  <code>false</code> if it is exclusive.
-     * @param lower     <code>true</code> if the bound is a lower bound, and
-     *                  <code>false</code> if it is an upper bound.
+     * @param lower <code>true</code> if the bound is a lower bound, and
+     *              <code>false</code> if it is an upper bound.
      */
     SzBoundType(boolean inclusive, boolean lower)
     {
@@ -67,9 +67,9 @@ public enum SzBoundType
 
     /**
      * Checks if this instance describes an inclusive bound.
-     * 
+     *
      * @return <code>true</code> if this instance describes an inclusive bound,
-     *                           otherwise <code>false</code>
+     *         otherwise <code>false</code>
      */
     public boolean isInclusive()
     {
@@ -78,9 +78,9 @@ public enum SzBoundType
 
     /**
      * Checks if this instance describes an exclusive bound.
-     * 
+     *
      * @return <code>true</code> if this instance describes an exclusive bound,
-     *                           otherwise <code>false</code>
+     *         otherwise <code>false</code>
      */
     public boolean isExclusive()
     {
@@ -89,9 +89,9 @@ public enum SzBoundType
 
     /**
      * Checks if this instance describes a lower bound.
-     * 
+     *
      * @return <code>true</code> if this instance describes a lower bound,
-     *                           otherwise <code>false</code>.
+     *         otherwise <code>false</code>.
      */
     public boolean isLower()
     {
@@ -100,9 +100,9 @@ public enum SzBoundType
 
     /**
      * Checks if this instance describes an upper bound.
-     * 
+     *
      * @return <code>true</code> if this instance describes an upper bound,
-     *                           otherwise <code>false</code>.
+     *         otherwise <code>false</code>.
      */
     public boolean isUpper()
     {
@@ -116,31 +116,26 @@ public enum SzBoundType
      * bound value.
      *
      * @param <T> The type of the bound value.
-     * @param value      The value to check if it satisfies the bound.
+     * @param value The value to check if it satisfies the bound.
      * @param boundValue The bound value to couple with this {@link SzBoundType}
      *                   instance to define the bound.
-     * 
+     *
      * @return <code>true</code> if the value satisfies the bound, otherwise
-     *                           <code>false</code>
-     * 
+     *         <code>false</code>
+     *
      * @throws NullPointerException If either of the specified values is
      *                              <code>null</code>.
      */
     public <T extends Comparable<T>> boolean checkSatisfies(
             T value, T boundValue)
-            throws NullPointerException
+        throws NullPointerException
     {
-        Objects.requireNonNull(
-                value, "The specified value cannot be null");
+        Objects.requireNonNull(value, "The specified value cannot be null");
         Objects.requireNonNull(boundValue,
-                "The specified bound value cannot be null");
+                               "The specified bound value cannot be null");
         int compare = value.compareTo(boundValue);
-        if (compare == 0) {
-            return this.isInclusive();
-        }
-        if (compare > 0) {
-            return this.isLower();
-        }
+        if (compare == 0) return this.isInclusive();
+        if (compare > 0) return this.isLower();
         return this.isUpper();
     }
 
@@ -150,16 +145,16 @@ public enum SzBoundType
      * bound the defined by this {@link SzBoundType} instance and the specified
      * bound value.
      *
-     * @param value      The value to check if it satisfies the bound.
+     * @param value The value to check if it satisfies the bound.
      * @param boundValue The bound value to couple with this {@link SzBoundType}
      *                   instance to define the bound.
      * @param comparator The {@link Comparator} to use for comparing the values.
-     * 
-     * @param <T>        The type of the objects being compared.
-     * 
+     *
+     * @param <T> The type of the objects being compared.
+     *
      * @return <code>true</code> if the value satisfies the bound, otherwise
-     *                           <code>false</code>
-     * 
+     *         <code>false</code>
+     *
      * @throws NullPointerException If either of the specified values is
      *                              <code>null</code> or if the specified {@link
      *                              Comparator} is <code>null</code>.
@@ -167,21 +162,16 @@ public enum SzBoundType
     public <T> boolean checkSatisfies(
             T value, T boundValue,
             Comparator<T> comparator)
-            throws NullPointerException
+        throws NullPointerException
     {
-        Objects.requireNonNull(
-                value, "The specified value cannot be null");
+        Objects.requireNonNull(value, "The specified value cannot be null");
         Objects.requireNonNull(boundValue,
-                "The specified bound value cannot be null");
+                               "The specified bound value cannot be null");
         Objects.requireNonNull(comparator,
-                "The specified comparator cannot be null");
+                               "The specified comparator cannot be null");
         int compare = comparator.compare(value, boundValue);
-        if (compare == 0) {
-            return this.isInclusive();
-        }
-        if (compare > 0) {
-            return this.isLower();
-        }
+        if (compare == 0) return this.isInclusive();
+        if (compare > 0) return this.isLower();
         return this.isUpper();
     }
 }

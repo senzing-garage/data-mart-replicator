@@ -37,8 +37,7 @@ public class SzCrossSourceRelationCounts implements Serializable
      * having at least one record from the primary data source and entities
      * having at least one record from the "versus" data source.
      */
-    private SortedMap<SzCountsKey, SzRelationCounts> counts
-        = null;
+    private SortedMap<SzCountsKey, SzRelationCounts> counts = null;
 
     /**
      * Default constructor.
@@ -51,7 +50,7 @@ public class SzCrossSourceRelationCounts implements Serializable
     /**
      * Constructs with the primary and "versus" data source codes.
      *
-     * @param dataSource   The data source code for the primary data source.
+     * @param dataSource The data source code for the primary data source.
      * @param vsDataSource The data source code for the "versus" data source.
      * @param relationType The {@link SzRelationType} of the relations being
      *                     counted.
@@ -120,7 +119,7 @@ public class SzCrossSourceRelationCounts implements Serializable
      * for the associated statistics.
      *
      * @return The {@link SzRelationType} describing the type of relationship
-     *             match for the associated statistics.
+     *         match for the associated statistics.
      */
     public SzRelationType getRelationType()
     {
@@ -147,9 +146,9 @@ public class SzCrossSourceRelationCounts implements Serializable
      * entities having at least one record from the "versus" data source.
      *
      * @return The {@link List} of {@link SzRelationCounts} instances for each
-     *             requested match key and principle combination describing the
-     *             ambiguous-match entity, record and relationship counts for
-     *             this instance.
+     *         requested match key and principle combination
+     *         describing the ambiguous-match entity, record
+     *         and relationship counts for this instance.
      */
     public List<SzRelationCounts> getCounts()
     {
@@ -176,9 +175,8 @@ public class SzCrossSourceRelationCounts implements Serializable
         this.counts.clear();
         if (relationCounts != null) {
             relationCounts.forEach(relCounts -> {
-                SzCountsKey key = new SzCountsKey(
-                    relCounts.getMatchKey(),
-                    relCounts.getPrinciple());
+                SzCountsKey key = new SzCountsKey(relCounts.getMatchKey(),
+                                                  relCounts.getPrinciple());
                 this.counts.put(key, relCounts);
             });
         }
@@ -194,12 +192,9 @@ public class SzCrossSourceRelationCounts implements Serializable
      */
     public void addCounts(SzRelationCounts relationCounts)
     {
-        if (relationCounts == null) {
-            return;
-        }
-        SzCountsKey key = new SzCountsKey(
-            relationCounts.getMatchKey(),
-            relationCounts.getPrinciple());
+        if (relationCounts == null) return;
+        SzCountsKey key = new SzCountsKey(relationCounts.getMatchKey(),
+                                          relationCounts.getPrinciple());
         this.counts.put(key, relationCounts);
     }
 
@@ -208,9 +203,9 @@ public class SzCrossSourceRelationCounts implements Serializable
      * statistics associated with the optionally specified match key and
      * principle.
      *
-     * @param matchKey  The match key for the ambiguous match {@link
-     *                  SzRelationCounts} to remove, or <code>null</code> if
-     *                  removing the statistics associated with any match key.
+     * @param matchKey The match key for the ambiguous match {@link
+     *                 SzRelationCounts} to remove, or <code>null</code> if
+     *                 removing the statistics associated with any match key.
      * @param principle The principle for the ambiguous match {@link
      *                  SzRelationCounts} to remove, or <code>null</code> if
      *                  removing the statistics associated with any principle.
@@ -218,8 +213,7 @@ public class SzCrossSourceRelationCounts implements Serializable
     public void removeCounts(String matchKey,
                              String principle)
     {
-        this.counts.remove(
-            new SzCountsKey(matchKey, principle));
+        this.counts.remove(new SzCountsKey(matchKey, principle));
     }
 
     /**
@@ -242,11 +236,10 @@ public class SzCrossSourceRelationCounts implements Serializable
     public String toString()
     {
         return "dataSource=[ " + this.getDataSource()
-            + " ], versusDataSource=[ "
-            + this.getVersusDataSource()
-            + " ], relationType=[ "
-            + this.getRelationType()
-            + " ], counts=[ " + this.getCounts() + " ]";
+            + " ], versusDataSource=[ " + this.getVersusDataSource()
+            + " ], relationType=[ " + this.getRelationType()
+            + " ], counts=[ " + this.getCounts()
+            + " ]";
     }
 
     /**
@@ -258,8 +251,7 @@ public class SzCrossSourceRelationCounts implements Serializable
     @Override
     public int hashCode()
     {
-        return Objects.hash(dataSource, versusDataSource,
-                            relationType, counts);
+        return Objects.hash(dataSource, versusDataSource, relationType, counts);
     }
 
     /**
@@ -268,27 +260,18 @@ public class SzCrossSourceRelationCounts implements Serializable
      *
      * @param obj The object to compare with.
      * @return <code>true</code> if the specified parameter is an instance of
-     *                           the same class with equivalent properties,
-     *                           otherwise <code>false</code>.
+     *         the same class with equivalent
+     *         properties, otherwise <code>false</code>.
      */
     @Override
     public boolean equals(Object obj)
     {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null
-            || this.getClass() != obj.getClass())
-        {
-            return false;
-        }
-        SzCrossSourceRelationCounts other
-            = (SzCrossSourceRelationCounts) obj;
-        return Objects.equals(dataSource,
-                    other.dataSource)
-                && Objects.equals(versusDataSource,
-                    other.versusDataSource)
-                && relationType == other.relationType
-                && Objects.equals(counts, other.counts);
+        if (this == obj) return true;
+        if (obj == null || this.getClass() != obj.getClass()) return false;
+        SzCrossSourceRelationCounts other = (SzCrossSourceRelationCounts) obj;
+        return Objects.equals(dataSource, other.dataSource)
+            && Objects.equals(versusDataSource, other.versusDataSource)
+            && relationType == other.relationType
+            && Objects.equals(counts, other.counts);
     }
 }

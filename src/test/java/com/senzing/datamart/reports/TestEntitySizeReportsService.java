@@ -8,8 +8,7 @@ import com.senzing.sql.ConnectionProvider;
  * that extends {@link AbstractTestReportsService}.
  */
 public class TestEntitySizeReportsService
-    extends AbstractTestReportsService
-    implements EntitySizeReportsService
+    extends AbstractTestReportsService implements EntitySizeReportsService
 {
     /**
      * Constructs with the specified {@link ConnectionProvider} and
@@ -17,8 +16,8 @@ public class TestEntitySizeReportsService
      *
      * @param connectionProvider The {@link ConnectionProvider} to use for
      *                           obtaining database connections.
-     * @param repository The {@link Repository} to use for obtaining
-     *                   data source information.
+     * @param repository The {@link Repository} to use for obtaining data source
+     *                   information.
      *
      * @throws NullPointerException If either parameter is {@code null}.
      */

@@ -5,22 +5,22 @@ import java.sql.SQLException;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
-
 import com.senzing.datamart.DataMartTestExtension.Repository;
 import com.senzing.sdk.SzException;
 import com.senzing.sql.ConnectionProvider;
 
 /**
- * Abstract test class that implements {@link ReportsService} for use
- * in unit tests. Obtains connections and data source information from
- * a {@link Repository} instance.
+ * Abstract test class that implements {@link ReportsService}
+ * for use in unit tests. Obtains connections and data
+ * source information from a {@link Repository} instance.
  */
-public abstract class AbstractTestReportsService implements ReportsService {
-
+public abstract class AbstractTestReportsService implements ReportsService
+{
     /**
      * The default data sources to exclude when {@code excludeDefault} is true.
      */
-    private static final Set<String> DEFAULT_DATA_SOURCES = Set.of("TEST", "SEARCH");
+    private static final Set<String> DEFAULT_DATA_SOURCES
+        = Set.of("TEST", "SEARCH");
 
     /**
      * The {@link Repository} providing access to the test data mart.
@@ -38,15 +38,16 @@ public abstract class AbstractTestReportsService implements ReportsService {
      *
      * @param connectionProvider The {@link ConnectionProvider} to use for
      *                           obtaining database connections.
-     * @param repository The {@link Repository} to use for obtaining
-     *                   data source information.
+     * @param repository The {@link Repository} to use for obtaining data source
+     *                   information.
      *
      * @throws NullPointerException If either parameter is {@code null}.
      */
     protected AbstractTestReportsService(ConnectionProvider  connectionProvider,
                                          Repository          repository)
     {
-        Objects.requireNonNull(connectionProvider, "ConnectionProvider cannot be null");
+        Objects.requireNonNull(connectionProvider,
+                               "ConnectionProvider cannot be null");
         Objects.requireNonNull(repository, "Repository cannot be null");
         this.connectionProvider = connectionProvider;
         this.repository = repository;
@@ -57,7 +58,8 @@ public abstract class AbstractTestReportsService implements ReportsService {
      *
      * @return The {@link Repository} for this instance.
      */
-    protected Repository getRepository() {
+    protected Repository getRepository()
+    {
         return this.repository;
     }
 
@@ -66,7 +68,8 @@ public abstract class AbstractTestReportsService implements ReportsService {
      *
      * @return The {@link ConnectionProvider} for this instance.
      */
-    protected ConnectionProvider getConnectionProvider() {
+    protected ConnectionProvider getConnectionProvider()
+    {
         return this.connectionProvider;
     }
 
@@ -77,16 +80,18 @@ public abstract class AbstractTestReportsService implements ReportsService {
      * {@link Repository}'s {@link ConnectionProvider}.
      */
     @Override
-    public Connection getConnection() throws SQLException {
+    public Connection getConnection()
+        throws SQLException
+    {
         return this.connectionProvider.getConnection();
     }
 
     /**
      * {@inheritDoc}
      * <p>
-     * Implemented to obtain the configured data sources from the
-     * underlying {@link Repository}, optionally excluding the
-     * default TEST and SEARCH data sources.
+     * Implemented to obtain the configured data sources
+     * from the underlying {@link Repository}, optionally
+     * excluding the default TEST and SEARCH data sources.
      */
     @Override
     public Set<String> getConfiguredDataSources(boolean excludeDefault)
@@ -94,9 +99,7 @@ public abstract class AbstractTestReportsService implements ReportsService {
     {
         Set<String> dataSources = this.repository.getConfiguredDataSources();
 
-        if (!excludeDefault) {
-            return dataSources;
-        }
+        if (!excludeDefault) return dataSources;
 
         // Filter out the default data sources (TEST and SEARCH)
         Set<String> result = new TreeSet<>();

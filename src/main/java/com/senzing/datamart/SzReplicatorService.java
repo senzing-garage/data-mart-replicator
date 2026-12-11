@@ -16,12 +16,10 @@ import com.senzing.listener.service.scheduling.TaskHandler;
 import com.senzing.sdk.SzEnvironment;
 import com.senzing.sql.ConnectionProvider;
 import com.senzing.sql.DatabaseType;
-
 import javax.json.JsonObject;
 import java.sql.*;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
-
 import static com.senzing.listener.service.AbstractListenerService.MessagePart.*;
 import static com.senzing.listener.service.ServiceUtilities.*;
 import static com.senzing.datamart.SzReplicationProvider.TaskAction.*;
@@ -32,7 +30,7 @@ import static com.senzing.util.LoggingUtilities.*;
 /**
  * Extends {@link AbstractListenerService} to implement a data mart replication.
  */
-public class SzReplicatorService extends AbstractListenerService 
+public class SzReplicatorService extends AbstractListenerService
 {
     /**
      * Constant for converting between nanoseconds and milliseconds.
@@ -86,7 +84,7 @@ public class SzReplicatorService extends AbstractListenerService
          */
         @Override
         public Boolean waitUntilReady(long timeoutMillis)
-            throws InterruptedException 
+            throws InterruptedException
         {
             return SzReplicatorService.this.waitUntilReady(timeoutMillis);
         }
@@ -123,12 +121,12 @@ public class SzReplicatorService extends AbstractListenerService
          */
         @Override
         public void scheduleReportFollowUp(String reportAction,
-                                           SzReportKey reportKey) 
+                                           SzReportKey reportKey)
         {
             SzReplicatorService.this.lastReportActivityNanoTime.set(
                 System.nanoTime());
-            SzReplicatorService.this.reportUpdater.addReportTask(
-                reportKey, reportAction);
+            SzReplicatorService.this.reportUpdater.addReportTask(reportKey,
+                                                                 reportAction);
         }
 
         /**
@@ -165,7 +163,7 @@ public class SzReplicatorService extends AbstractListenerService
      * Tracks the time of the last report activity.
      */
     private AtomicLong lastReportActivityNanoTime
-            = new AtomicLong(System.nanoTime());
+        = new AtomicLong(System.nanoTime());
 
     /**
      * The {@link SzReplicationProvider} for this instance.
@@ -210,9 +208,9 @@ public class SzReplicatorService extends AbstractListenerService
          *
          * @param replicator The {@link SzReplicatorService} that owns the
          *                   report updater.
-         * @param period     The period for scheduling periodic tasks.
+         * @param period The period for scheduling periodic tasks.
          */
-        protected ReportUpdater(SzReplicatorService replicator, long period) 
+        protected ReportUpdater(SzReplicatorService replicator, long period)
         {
             this.replicator = replicator;
             this.period = period;
@@ -244,8 +242,8 @@ public class SzReplicatorService extends AbstractListenerService
          * @param reportKey The report key for the report that needs an update.
          * @param reportAction The {@link String} report action.
          */
-        public synchronized void addReportTask(SzReportKey  reportKey, 
-                                               String       reportAction) 
+        public synchronized void addReportTask(SzReportKey  reportKey,
+                                               String       reportAction)
         {
             this.reportKeyMap.put(reportKey, reportAction);
         }
@@ -266,22 +264,20 @@ public class SzReplicatorService extends AbstractListenerService
                     this.reportKeyMap.forEach((reportKey, action) -> {
                         replicator.lastReportActivityNanoTime.set(
                             System.nanoTime());
-                        
+
                         scheduler.createTaskBuilder(action)
-                                 .resource("REPORT",
-                                           reportKey.toString())
-                                 .parameter("reportKey", 
-                                            reportKey.toString()).schedule();
+                                 .resource("REPORT", reportKey.toString())
+                                 .parameter("reportKey", reportKey.toString())
+                                 .schedule();
                     });
                     try {
                         if (scheduler != null) {
                             scheduler.commit();
                             this.reportKeyMap.clear();
                         }
-                        
                     } catch (ServiceExecutionException e) {
-                        logWarning(e, 
-                            "FAILED TO SCHEDULE PERIODIC REPORT UPDATE: ");
+                        logWarning(
+                            e, "FAILED TO SCHEDULE PERIODIC REPORT UPDATE: ");
                     }
 
                     try {
@@ -296,7 +292,7 @@ public class SzReplicatorService extends AbstractListenerService
 
     /**
      * Constructs with the specified {@link SzEnvironment}.
-     * 
+     *
      * @param env The {@link SzEnvironment} to use.
      */
     public SzReplicatorService(SzEnvironment env)
@@ -321,17 +317,21 @@ public class SzReplicatorService extends AbstractListenerService
         RelationBreakdownReportHandler relBreakdownHandler
             = new RelationBreakdownReportHandler(this.provider);
 
-        this.handlerMap = Map.of(
-            REFRESH_ENTITY, entityHandler,
-            UPDATE_DATA_SOURCE_SUMMARY, summaryHandler,
-            UPDATE_CROSS_SOURCE_SUMMARY, crossHandler,
-            UPDATE_ENTITY_SIZE_BREAKDOWN, sizeBreakdownHandler,
-            UPDATE_ENTITY_RELATION_BREAKDOWN, relBreakdownHandler);
+        this.handlerMap = Map.of(REFRESH_ENTITY,
+                                 entityHandler,
+                                 UPDATE_DATA_SOURCE_SUMMARY,
+                                 summaryHandler,
+                                 UPDATE_CROSS_SOURCE_SUMMARY,
+                                 crossHandler,
+                                 UPDATE_ENTITY_SIZE_BREAKDOWN,
+                                 sizeBreakdownHandler,
+                                 UPDATE_ENTITY_RELATION_BREAKDOWN,
+                                 relBreakdownHandler);
     }
 
     /**
      * Gets the {@link SzReplicationProvider} for this instance.
-     * 
+     *
      * @return The {@link SzReplicationProvider} for this instance.
      */
     public SzReplicationProvider getReplicationProvider()
@@ -343,12 +343,12 @@ public class SzReplicatorService extends AbstractListenerService
      * Gets the initial pending report tasks.
      *
      * @return The {@link Map} of the {@link String} report keys to {@link
-     *             String} report action values.
+     *         String} report action values.
      *
      * @throws SQLException If a failure occurs.
      */
     protected Map<SzReportKey, String> getInitialReportTasks()
-        throws SQLException 
+        throws SQLException
     {
         Map<SzReportKey, String> reportKeys = new LinkedHashMap<>();
 
@@ -376,7 +376,6 @@ public class SzReplicatorService extends AbstractListenerService
 
             // return the report keys
             return reportKeys;
-
         } finally {
             rs = close(rs);
             stmt = close(stmt);
@@ -386,7 +385,7 @@ public class SzReplicatorService extends AbstractListenerService
 
     /**
      * Gets the number of pending report updates.
-     * 
+     *
      * @return The number of pending report updates.
      */
     protected long getPendingReportUpdateCount()
@@ -402,18 +401,15 @@ public class SzReplicatorService extends AbstractListenerService
             stmt = conn.createStatement();
 
             // get the pending report keys
-            rs = stmt.executeQuery(
-                "SELECT COUNT(*) FROM sz_dm_pending_report");
+            rs = stmt.executeQuery("SELECT COUNT(*) FROM sz_dm_pending_report");
             rs.next();
 
             synchronized (this.reportUpdater) {
                 return ((long) this.reportUpdater.reportKeyMap.size())
-                        + rs.getLong(1);
+                    + rs.getLong(1);
             }
-        
-        } catch (SQLException e) { 
+        } catch (SQLException e) {
             throw new IllegalStateException(e);
-
         } finally {
             rs = close(rs);
             stmt = close(stmt);
@@ -425,30 +421,30 @@ public class SzReplicatorService extends AbstractListenerService
      * Checks if this replicator service has been idle for at least the
      * specified number of milliseconds, optionally waiting for the specified
      * maximum wait tine for it to become idle.
-     * 
+     *
      * @param idleTime The number of milliseconds that the replicator service
      *                 must be idle before this will return <code>true</code>.
-     * 
+     *
      * @param maxWaitTime The maximum wait time in milliseconds to wait for the
      *                    replicator service to become idle, or zero (0) if just
      *                    checking without waiting and a negative number to wait
      *                    indefinitely.
-     * 
+     *
      * @return <code>true</code> if idle, otherwise <code>false</code>.
      */
     public boolean waitUntilIdle(long idleTime, long maxWaitTime)
     {
         logInfo("Beginning SzReplicatorService.waitUntilIdle()");
-        long    start           = System.nanoTime();
-        long    maxWaitNanos    = maxWaitTime * ONE_MILLION;
-        boolean firstPass       = true;
+        long start = System.nanoTime();
+        long maxWaitNanos = maxWaitTime * ONE_MILLION;
+        boolean firstPass = true;
         do {
             // check if we should sleep before checking if idle
             if (!firstPass && maxWaitTime != 0L) {
                 long now = System.nanoTime();
                 long sleepTime = 1000L;
-                if (maxWaitTime > 0L 
-                    && ((maxWaitNanos - (now - start)) / ONE_MILLION 
+                if (maxWaitTime > 0L
+                    && ((maxWaitNanos - (now - start)) / ONE_MILLION
                         < sleepTime))
                 {
                     sleepTime = (maxWaitNanos - (now - start)) / ONE_MILLION;
@@ -460,37 +456,34 @@ public class SzReplicatorService extends AbstractListenerService
                 }
             }
 
-            firstPass = false; // ensure we wait on subsequent passes
+            firstPass = false;  // ensure we wait on subsequent passes
 
-            long updateCount
-                = this.getPendingReportUpdateCount();
-            
-            long taskCount
-                = this.getSchedulingService().getAllRemainingTasksCount();
-            
+            long updateCount = this.getPendingReportUpdateCount();
+
+            long taskCount = this.getSchedulingService()
+                                 .getAllRemainingTasksCount();
+
             // check if nothing pending
             if (updateCount == 0L && taskCount == 0L) {
                 // check the idle time
-                long nowNanos       = System.nanoTime();
-                long reportNanos    = this.lastReportActivityNanoTime.get();
-                long taskNanos      = this.getSchedulingService()
-                                          .getLastTaskActivityNanoTime();
+                long nowNanos = System.nanoTime();
+                long reportNanos = this.lastReportActivityNanoTime.get();
+                long taskNanos = this.getSchedulingService()
+                                     .getLastTaskActivityNanoTime();
 
                 long reportIdle = ((nowNanos - reportNanos) / ONE_MILLION);
                 long taskIdle = ((nowNanos - taskNanos) / ONE_MILLION);
 
                 // check if the scheduler and the report updates have been idle
                 // for long enough
-                if (reportIdle >= idleTime && taskIdle >= idleTime)
-                {
+                if (reportIdle >= idleTime && taskIdle >= idleTime) {
                     logInfo("SzReplicatorService found to be idle");
                     return true;
                 }
             }
-            
-        } while (maxWaitTime < 0L 
-                || (maxWaitTime > 0L 
-                    && (System.nanoTime() - start) < maxWaitNanos));
+        } while (maxWaitTime < 0L
+                 || (maxWaitTime > 0L
+                     && (System.nanoTime() - start) < maxWaitNanos));
         // CSOFF
         logInfo("SzReplicatorService NOT found to be idle: ",
                 " - - - - - - - - - - - - - - - - - - - - - - - ",
@@ -508,22 +501,21 @@ public class SzReplicatorService extends AbstractListenerService
      * Implemented to delegate to a {@link TaskHandler} implementation based on
      * the specified action.
      *
-     * @param action            The action for the task.
-     * @param parameters        The parameters for the task.
-     * @param multiplicity      The multiplier indicating how many times the
-     *                          task was scheduled before being dispatched to be
-     *                          handled.
+     * @param action The action for the task.
+     * @param parameters The parameters for the task.
+     * @param multiplicity The multiplier indicating how many times the task was
+     *                     scheduled before being dispatched to be handled.
      * @param followUpScheduler The {@link Scheduler} for scheduling follow-up
      *                          tasks, or <code>null</code> if follow-up tasks
      *                          cannot be scheduled.
      * @throws ServiceExecutionException If a failure occurs.
      */
     @Override
-    protected void handleTask(String                action, 
-                              Map<String, Object>   parameters, 
+    protected void handleTask(String                action,
+                              Map<String, Object>   parameters,
                               int                   multiplicity,
-                              Scheduler             followUpScheduler) 
-        throws ServiceExecutionException 
+                              Scheduler             followUpScheduler)
+        throws ServiceExecutionException
     {
         TaskAction taskAction = null;
         try {
@@ -532,13 +524,15 @@ public class SzReplicatorService extends AbstractListenerService
             TaskHandler handler = this.handlerMap.get(taskAction);
 
             if (handler == null) {
-                throw new ServiceExecutionException(
-                    "The specified action (" + action
-                    + ") is not recognized: " + this.handlerMap);
+                throw new ServiceExecutionException("The specified action ("
+                                                    + action
+                                                    + ") is not recognized: "
+                                                    + this.handlerMap);
             }
-            handler.handleTask(
-                action, parameters, multiplicity, followUpScheduler);
-
+            handler.handleTask(action,
+                               parameters,
+                               multiplicity,
+                               followUpScheduler);
         } catch (ServiceExecutionException e) {
             throw e;
         } catch (RuntimeException e) {
@@ -546,20 +540,19 @@ public class SzReplicatorService extends AbstractListenerService
         } catch (Exception e) {
             throw new ServiceExecutionException(e);
         }
-
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    protected synchronized void doInit(JsonObject config) 
-        throws ServiceSetupException 
+    protected synchronized void doInit(JsonObject config)
+        throws ServiceSetupException
     {
         try {
             // set up the connection provider
-            String providerName = getConfigString(
-                config, CONNECTION_PROVIDER_KEY, true);
+            String providerName
+                = getConfigString(config, CONNECTION_PROVIDER_KEY, true);
 
             this.connectionProvider
                 = ConnectionProvider.REGISTRY.lookup(providerName);
@@ -568,10 +561,8 @@ public class SzReplicatorService extends AbstractListenerService
 
             this.ensureSchema(false);
 
-            long period = getConfigLong(config, 
-                                        REPORT_UPDATE_PERIOD_KEY,
-                                        1L,
-                                        DEFAULT_REPORT_UPDATE_PERIOD);
+            long period = getConfigLong(config, REPORT_UPDATE_PERIOD_KEY,
+                                        1L, DEFAULT_REPORT_UPDATE_PERIOD);
 
             this.reportUpdater = new ReportUpdater(this, period);
 
@@ -580,7 +571,6 @@ public class SzReplicatorService extends AbstractListenerService
             });
 
             this.reportUpdater.start();
-
         } catch (Exception e) {
             throw new ServiceSetupException(e);
         }
@@ -610,7 +600,6 @@ public class SzReplicatorService extends AbstractListenerService
                     this.reportUpdater = null;
                 }
             }
-
         } catch (InterruptedException ignore) {
             // ignore
         }
@@ -669,7 +658,6 @@ public class SzReplicatorService extends AbstractListenerService
                     + conn.getMetaData().getDatabaseProductName() + " ]");
             }
             schemaBuilder.ensureSchema(conn, recreate);
-
         } finally {
             conn = close(conn);
         }
@@ -691,7 +679,7 @@ public class SzReplicatorService extends AbstractListenerService
      * simply close it.
      *
      * @return The {@link Connection} from the backing {@link
-     *             ConnectionProvider}.
+     *         ConnectionProvider}.
      * @throws SQLException If a JDBC failure occurs.
      */
     protected Connection getConnection()

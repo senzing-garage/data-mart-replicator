@@ -1,13 +1,13 @@
 package com.senzing.datamart.reports.model;
 
 import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.*;
 
-class SzEntityRelationsCountTest {
-
+class SzEntityRelationsCountTest
+{
     @Test
-    void testDefaultConstructor() {
+    void testDefaultConstructor()
+    {
         SzEntityRelationsCount count = new SzEntityRelationsCount();
 
         assertEquals(0, count.getRelationsCount());
@@ -15,7 +15,8 @@ class SzEntityRelationsCountTest {
     }
 
     @Test
-    void testSetAndGetRelationsCount() {
+    void testSetAndGetRelationsCount()
+    {
         SzEntityRelationsCount count = new SzEntityRelationsCount();
         count.setRelationsCount(5);
 
@@ -23,7 +24,8 @@ class SzEntityRelationsCountTest {
     }
 
     @Test
-    void testSetAndGetEntityCount() {
+    void testSetAndGetEntityCount()
+    {
         SzEntityRelationsCount count = new SzEntityRelationsCount();
         count.setEntityCount(100L);
 
@@ -31,7 +33,8 @@ class SzEntityRelationsCountTest {
     }
 
     @Test
-    void testEqualsWithSameReference() {
+    void testEqualsWithSameReference()
+    {
         SzEntityRelationsCount count = new SzEntityRelationsCount();
         count.setRelationsCount(5);
         count.setEntityCount(100L);
@@ -40,7 +43,8 @@ class SzEntityRelationsCountTest {
     }
 
     @Test
-    void testEqualsWithEqualObjects() {
+    void testEqualsWithEqualObjects()
+    {
         SzEntityRelationsCount count1 = new SzEntityRelationsCount();
         count1.setRelationsCount(5);
         count1.setEntityCount(100L);
@@ -54,7 +58,8 @@ class SzEntityRelationsCountTest {
     }
 
     @Test
-    void testEqualsWithDifferentRelationsCount() {
+    void testEqualsWithDifferentRelationsCount()
+    {
         SzEntityRelationsCount count1 = new SzEntityRelationsCount();
         count1.setRelationsCount(5);
 
@@ -65,7 +70,8 @@ class SzEntityRelationsCountTest {
     }
 
     @Test
-    void testEqualsWithDifferentEntityCount() {
+    void testEqualsWithDifferentEntityCount()
+    {
         SzEntityRelationsCount count1 = new SzEntityRelationsCount();
         count1.setRelationsCount(5);
         count1.setEntityCount(100L);
@@ -78,19 +84,22 @@ class SzEntityRelationsCountTest {
     }
 
     @Test
-    void testEqualsWithNull() {
+    void testEqualsWithNull()
+    {
         SzEntityRelationsCount count = new SzEntityRelationsCount();
         assertNotEquals(null, count);
     }
 
     @Test
-    void testEqualsWithDifferentClass() {
+    void testEqualsWithDifferentClass()
+    {
         SzEntityRelationsCount count = new SzEntityRelationsCount();
         assertNotEquals(count, "not a count");
     }
 
     @Test
-    void testHashCodeConsistency() {
+    void testHashCodeConsistency()
+    {
         SzEntityRelationsCount count1 = new SzEntityRelationsCount();
         count1.setRelationsCount(5);
         count1.setEntityCount(100L);
@@ -103,7 +112,8 @@ class SzEntityRelationsCountTest {
     }
 
     @Test
-    void testToString() {
+    void testToString()
+    {
         SzEntityRelationsCount count = new SzEntityRelationsCount();
         count.setRelationsCount(5);
         count.setEntityCount(100L);
@@ -116,13 +126,15 @@ class SzEntityRelationsCountTest {
     }
 
     @Test
-    void testSerializable() {
+    void testSerializable()
+    {
         SzEntityRelationsCount count = new SzEntityRelationsCount();
         assertTrue(count instanceof java.io.Serializable);
     }
 
     @Test
-    void testSetRelationsCountWithZeroIsValid() {
+    void testSetRelationsCountWithZeroIsValid()
+    {
         SzEntityRelationsCount count = new SzEntityRelationsCount();
         // Zero relations count should be valid (entities with no relations)
         assertDoesNotThrow(() -> {
@@ -132,7 +144,8 @@ class SzEntityRelationsCountTest {
     }
 
     @Test
-    void testSetRelationsCountWithNegative() {
+    void testSetRelationsCountWithNegative()
+    {
         SzEntityRelationsCount count = new SzEntityRelationsCount();
         assertThrows(IllegalArgumentException.class, () -> {
             count.setRelationsCount(-1);
@@ -140,7 +153,8 @@ class SzEntityRelationsCountTest {
     }
 
     @Test
-    void testSetRelationsCountWithLargeNegative() {
+    void testSetRelationsCountWithLargeNegative()
+    {
         SzEntityRelationsCount count = new SzEntityRelationsCount();
         assertThrows(IllegalArgumentException.class, () -> {
             count.setRelationsCount(-100);
@@ -148,9 +162,11 @@ class SzEntityRelationsCountTest {
     }
 
     @Test
-    void testSetEntityCountWithZeroIsValid() {
+    void testSetEntityCountWithZeroIsValid()
+    {
         SzEntityRelationsCount count = new SzEntityRelationsCount();
-        // Zero entity count should be valid (no entities with this relation count)
+        // Zero entity count should be valid
+        // (no entities with this relation count)
         assertDoesNotThrow(() -> {
             count.setEntityCount(0L);
         });
@@ -158,7 +174,8 @@ class SzEntityRelationsCountTest {
     }
 
     @Test
-    void testSetEntityCountWithNegative() {
+    void testSetEntityCountWithNegative()
+    {
         SzEntityRelationsCount count = new SzEntityRelationsCount();
         assertThrows(IllegalArgumentException.class, () -> {
             count.setEntityCount(-1L);
@@ -166,7 +183,8 @@ class SzEntityRelationsCountTest {
     }
 
     @Test
-    void testSetEntityCountWithLargeNegative() {
+    void testSetEntityCountWithLargeNegative()
+    {
         SzEntityRelationsCount count = new SzEntityRelationsCount();
         assertThrows(IllegalArgumentException.class, () -> {
             count.setEntityCount(-1000L);

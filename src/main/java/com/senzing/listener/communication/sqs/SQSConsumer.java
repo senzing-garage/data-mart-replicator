@@ -1,17 +1,16 @@
 package com.senzing.listener.communication.sqs;
 
 import java.util.List;
-
 import javax.json.JsonObject;
-
 import com.senzing.listener.communication.AbstractMessageConsumer;
 import com.senzing.listener.communication.exception.MessageConsumerException;
+
 // CSOFF
 import com.senzing.listener.communication.exception.MessageConsumerSetupException;
+
 // CSON
 import com.senzing.listener.service.MessageProcessor;
 import com.senzing.listener.service.exception.ServiceSetupException;
-
 import software.amazon.awssdk.core.exception.SdkException;
 import software.amazon.awssdk.services.sqs.SqsClient;
 import software.amazon.awssdk.services.sqs.model.Message;
@@ -23,8 +22,10 @@ import software.amazon.awssdk.services.sqs.model.ReceiveMessageResponse;
 import static com.senzing.util.LoggingUtilities.*;
 import static com.senzing.listener.communication.MessageConsumer.State.*;
 import static com.senzing.listener.service.ServiceUtilities.*;
+
 // CSOFF
 import static software.amazon.awssdk.services.sqs.model.QueueAttributeName.APPROXIMATE_NUMBER_OF_MESSAGES;
+
 // CSON
 
 /**
@@ -117,7 +118,7 @@ public class SQSConsumer extends AbstractMessageConsumer<Message>
 
     /**
      * Generates a SQS consumer.
-     * 
+     *
      * @return The created {@link SQSConsumer} instance.
      */
     public static SQSConsumer generateSQSConsumer()
@@ -138,7 +139,7 @@ public class SQSConsumer extends AbstractMessageConsumer<Message>
      * passed in.
      * <p>
      * The configuration is in JSON format:
-     * 
+     *
      * <pre>
      * {
      *   "sqsUrl": "&lt;URL&gt;",
@@ -163,22 +164,18 @@ public class SQSConsumer extends AbstractMessageConsumer<Message>
             this.sqsUrl = getConfigString(config, SQS_URL_KEY, true);
 
             // get the failure threshold
-            this.maximumRetries = getConfigInteger(
-                    config, MAXIMUM_RETRIES_KEY,
-                    0, DEFAULT_MAXIMUM_RETRIES);
+            this.maximumRetries = getConfigInteger(config, MAXIMUM_RETRIES_KEY,
+                                                   0, DEFAULT_MAXIMUM_RETRIES);
 
             // get the retry wait time
-            this.retryWaitTime = getConfigLong(
-                    config, RETRY_WAIT_TIME_KEY,
-                    0L, DEFAULT_RETRY_WAIT_TIME);
+            this.retryWaitTime = getConfigLong(config, RETRY_WAIT_TIME_KEY,
+                                               0L, DEFAULT_RETRY_WAIT_TIME);
 
             // get the visibility timeout
-            this.visibilityTimeout = getConfigInteger(
-                    config, VISIBILITY_TIMEOUT_KEY,
-                    1, null);
+            this.visibilityTimeout
+                = getConfigInteger(config, VISIBILITY_TIMEOUT_KEY, 1, null);
 
             this.sqsClient = createSqsClient();
-
         } catch (ServiceSetupException | RuntimeException e) {
             throw new MessageConsumerSetupException(e);
         }
@@ -202,7 +199,7 @@ public class SQSConsumer extends AbstractMessageConsumer<Message>
      * {@link #MAXIMUM_RETRIES_KEY} configuration parameter.
      *
      * @return The maximum number of times failed SQS requests will be retried
-     *             before aborting message consumption.
+     *         before aborting message consumption.
      */
     public int getMaximumRetries()
     {
@@ -216,7 +213,7 @@ public class SQSConsumer extends AbstractMessageConsumer<Message>
      * the {@link #RETRY_WAIT_TIME_KEY} configuration parameter.
      *
      * @return The number of milliseconds to wait between SQS request retries
-     *             when a failure occurs.
+     *         when a failure occurs.
      */
     public long getRetryWaitTime()
     {
@@ -230,9 +227,8 @@ public class SQSConsumer extends AbstractMessageConsumer<Message>
      * is used.
      *
      * @return The number of <b>seconds</b> messages on the SQS queue are hidden
-     *             from subsequent retrieve requests after having been
-     *             retrieved, or <code>null</code> if the queue's configured
-     *             value is used.
+     *         from subsequent retrieve requests after having been retrieved, or
+     *         <code>null</code> if the queue's configured value is used.
      */
     public Integer getVisibilityTimeout()
     {
@@ -253,11 +249,11 @@ public class SQSConsumer extends AbstractMessageConsumer<Message>
      * Handles an SQS failure and checks if consumption should be aborted.
      *
      * @param failureCount The number of consecutive failures so far.
-     * @param response     The SQS response, or <code>null</code> if not known.
-     * @param failure      The {@link Exception} that was thrown if available,
-     *                     otherwise <code>null</code>.
+     * @param response The SQS response, or <code>null</code> if not known.
+     * @param failure The {@link Exception} that was thrown if available,
+     *                otherwise <code>null</code>.
      * @return <code>true</code> if consumption should abort, otherwise
-     *                           <code>false</code>.
+     *         <code>false</code>.
      */
     protected boolean handleFailure(
             int                     failureCount,
@@ -267,26 +263,22 @@ public class SQSConsumer extends AbstractMessageConsumer<Message>
         // get the maximum number of retries
         int maxRetries = this.getMaximumRetries();
 
-        logWarning(failure,
-                "FAILURE DETECTED: " + failureCount
-                        + " of " + maxRetries
-                        + " consecutive failure(s)",
-                ((response != null)
-                        ? ("Received SQS HTTP error response"
-                                + " code: "
-                                + response.sdkHttpResponse()
-                                        .statusCode()
-                                + " / "
-                                + response.sdkHttpResponse()
-                                        .statusText())
-                        : "*** No HTTP Response ***"),
-                "SQS URL: " + this.getSqsUrl());
+        logWarning(
+            failure,
+            "FAILURE DETECTED: " + failureCount
+            + " of " + maxRetries
+            + " consecutive failure(s)",
+            ((response != null)
+             ? ("Received SQS HTTP error response" + " code: "
+                + response.sdkHttpResponse().statusCode() + " / "
+                + response.sdkHttpResponse().statusText())
+             : "*** No HTTP Response ***"),
+            "SQS URL: " + this.getSqsUrl());
 
         // check if we have exceeded the maximum failure count
         if (failureCount > maxRetries) {
             // return true to indicate that we should abort consumption
             return true;
-
         } else {
             // looks like we can retry
             try {
@@ -299,11 +291,11 @@ public class SQSConsumer extends AbstractMessageConsumer<Message>
     }
 
     /**
-     * Implemented to return the 
+     * Implemented to return the
      * <code>QueueAttributeName.APPROXIMATE_NUMBER_OF_MESSAGES</code>
-     * attribute from the {@link 
+     * attribute from the {@link
      * SqsClient#getQueueAttributes(GetQueueAttributesRequest)} method.
-     * 
+     *
      * <p>
      * {@inheritDoc}
      */
@@ -311,26 +303,22 @@ public class SQSConsumer extends AbstractMessageConsumer<Message>
     protected Long getQueueMessageCount()
     {
         try {
-            GetQueueAttributesRequest request
-                    = GetQueueAttributesRequest.builder()
-                    .queueUrl(this.getSqsUrl())
-                    .attributeNames(
-                            APPROXIMATE_NUMBER_OF_MESSAGES)
-                    .build();
+            GetQueueAttributesRequest request = GetQueueAttributesRequest
+                .builder()
+                .queueUrl(this.getSqsUrl())
+                .attributeNames(APPROXIMATE_NUMBER_OF_MESSAGES)
+                .build();
 
             GetQueueAttributesResponse response
-                    = sqsClient.getQueueAttributes(request);
+                = sqsClient.getQueueAttributes(request);
             String count = response.attributes()
-                    .get(APPROXIMATE_NUMBER_OF_MESSAGES);
+                                   .get(APPROXIMATE_NUMBER_OF_MESSAGES);
 
             // check if the value was not found
-            if (count == null || count.trim().length() == 0) {
-                return null;
-            }
+            if (count == null || count.trim().length() == 0) return null;
 
             // parse the value as a long integer
             return Long.parseLong(count);
-
         } catch (Exception e) {
             logWarning(e, "Failed to get queue message count");
             return null;
@@ -347,18 +335,16 @@ public class SQSConsumer extends AbstractMessageConsumer<Message>
     @Override
     protected synchronized void waitUntilDestroyed()
     {
-        if (Thread.currentThread() == this.consumptionThread) {
-            return;
-        }
+        if (Thread.currentThread() == this.consumptionThread) return;
         super.waitUntilDestroyed();
     }
 
     /**
      * Sets up a SQS consumer and then receives messages from SQS and feeds to
      * service.
-     * 
+     *
      * @param processor Processes messages
-     * 
+     *
      * @throws MessageConsumerException If a failure occurs.
      */
     @Override
@@ -369,36 +355,31 @@ public class SQSConsumer extends AbstractMessageConsumer<Message>
             int failureCount = 0;
             while (this.getState() == CONSUMING) {
                 try {
-                    ReceiveMessageRequest request
-                            = ReceiveMessageRequest.builder()
-                            .queueUrl(this.getSqsUrl())
-                            .waitTimeSeconds(SQS_WAIT_SECS)
-                            .visibilityTimeout(
-                                    this.getVisibilityTimeout())
-                            .build();
+                    ReceiveMessageRequest request = ReceiveMessageRequest
+                        .builder()
+                        .queueUrl(this.getSqsUrl())
+                        .waitTimeSeconds(SQS_WAIT_SECS)
+                        .visibilityTimeout(this.getVisibilityTimeout())
+                        .build();
 
                     ReceiveMessageResponse response
-                            = sqsClient.receiveMessage(request);
+                        = sqsClient.receiveMessage(request);
 
                     // failed obtaining a response
                     if (!response.sdkHttpResponse().isSuccessful()) {
                         // check if we intentionally shut down
                         // before logging/retrying
-                        if (this.getState() != CONSUMING) {
-                            return;
-                        }
-                        if (this.handleFailure(
-                                ++failureCount, response, null))
+                        if (this.getState() != CONSUMING) return;
+                        if (this.handleFailure(++failureCount,
+                                               response, null))
                         {
                             // destroy and then return to abort consumption
                             this.destroy();
                             return;
-
                         } else {
                             // let's retry
                             continue;
                         }
-
                     } else {
                         // reset the consecutive failure count
                         failureCount = 0;
@@ -414,13 +395,10 @@ public class SQSConsumer extends AbstractMessageConsumer<Message>
                         // enough room in the queue
                         this.enqueueMessages(processor, message);
                     }
-
                 } catch (SdkException e) {
                     // check if we intentionally shut down
                     // before logging/retrying
-                    if (this.getState() != CONSUMING) {
-                        return;
-                    }
+                    if (this.getState() != CONSUMING) return;
                     if (this.handleFailure(++failureCount, null, e)) {
                         // destroy and then return to abort consumption
                         this.destroy();
@@ -437,7 +415,7 @@ public class SQSConsumer extends AbstractMessageConsumer<Message>
 
     /**
      * Extracts the message body from the specified {@link Message}.
-     * 
+     *
      * @param message The {@link Message} from which to extract the message
      *                body.
      */
@@ -449,7 +427,7 @@ public class SQSConsumer extends AbstractMessageConsumer<Message>
 
     /**
      * Disposes the specified {@link Message}.
-     * 
+     *
      * @param message The {@link Message} from which to extract the message
      *                body.
      */
@@ -459,10 +437,10 @@ public class SQSConsumer extends AbstractMessageConsumer<Message>
         String receiptHandle = message.receiptHandle();
 
         DeleteMessageRequest deleteMessageRequest
-                = DeleteMessageRequest.builder()
-                .queueUrl(this.getSqsUrl())
-                .receiptHandle(receiptHandle)
-                .build();
+            = DeleteMessageRequest.builder()
+                                  .queueUrl(this.getSqsUrl())
+                                  .receiptHandle(receiptHandle)
+                                  .build();
 
         sqsClient.deleteMessage(deleteMessageRequest);
     }
@@ -479,9 +457,9 @@ public class SQSConsumer extends AbstractMessageConsumer<Message>
             synchronized (this) {
                 thread = this.consumptionThread;
             }
-            if (thread != null 
+            if (thread != null
                 && Thread.currentThread() != thread
-                && thread.isAlive()) 
+                && thread.isAlive())
             {
                 thread.join();
             }

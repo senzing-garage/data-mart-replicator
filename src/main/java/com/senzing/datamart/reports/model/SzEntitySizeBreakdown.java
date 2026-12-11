@@ -20,8 +20,7 @@ public class SzEntitySizeBreakdown implements Serializable
      * of entities in the entity repository having that number of constituent
      * records.
      */
-    private Map<Integer, SzEntitySizeCount> entitySizeCounts
-        = null;
+    private Map<Integer, SzEntitySizeCount> entitySizeCounts = null;
 
     /**
      * Default constructor.
@@ -40,18 +39,16 @@ public class SzEntitySizeBreakdown implements Serializable
      * size.
      *
      * @return The {@link List} of {@link SzEntitySizeCount} describing the
-     *             number of entities having each entity size indicated by the
-     *             number of constituent records for that entity.
+     *         number of entities having each entity size indicated by the
+     *         number of constituent records for that entity.
      */
     public List<SzEntitySizeCount> getEntitySizeCounts()
     {
         Collection<SzEntitySizeCount> sizeCounts
             = this.entitySizeCounts.values();
-        List<SzEntitySizeCount> result
-            = new ArrayList<>(sizeCounts);
+        List<SzEntitySizeCount> result = new ArrayList<>(sizeCounts);
         result.sort((c1, c2) -> {
-            return c2.getEntitySize()
-                - c1.getEntitySize();
+            return c2.getEntitySize() - c1.getEntitySize();
         });
         return result;
     }
@@ -78,12 +75,9 @@ public class SzEntitySizeBreakdown implements Serializable
         this.entitySizeCounts.clear();
         if (sizeCountList != null) {
             sizeCountList.forEach(sizeCount -> {
-                if (sizeCount != null
-                    && sizeCount.getEntityCount() > 0)
-                {
-                    this.entitySizeCounts.put(
-                        sizeCount.getEntitySize(),
-                        sizeCount);
+                if (sizeCount != null && sizeCount.getEntityCount() > 0) {
+                    this.entitySizeCounts.put(sizeCount.getEntitySize(),
+                                              sizeCount);
                 }
             });
         }
@@ -104,15 +98,11 @@ public class SzEntitySizeBreakdown implements Serializable
     public void addEntitySizeCount(
             SzEntitySizeCount sizeCount)
     {
-        if (sizeCount == null) {
-            return;
-        }
+        if (sizeCount == null) return;
         if (sizeCount.getEntityCount() > 0) {
-            this.entitySizeCounts.put(
-                sizeCount.getEntitySize(), sizeCount);
+            this.entitySizeCounts.put(sizeCount.getEntitySize(), sizeCount);
         } else {
-            this.entitySizeCounts.remove(
-                sizeCount.getEntitySize());
+            this.entitySizeCounts.remove(sizeCount.getEntitySize());
         }
     }
 
@@ -125,8 +115,7 @@ public class SzEntitySizeBreakdown implements Serializable
     @Override
     public String toString()
     {
-        return "entitySizeCounts=[ "
-            + this.getEntitySizeCounts() + " ]";
+        return "entitySizeCounts=[ " + this.getEntitySizeCounts() + " ]";
     }
 
     /**
@@ -147,21 +136,15 @@ public class SzEntitySizeBreakdown implements Serializable
      *
      * @param obj The object to compare with.
      * @return <code>true</code> if the specified parameter is an instance of
-     *                           the same class with equivalent properties,
-     *                           otherwise <code>false</code>.
+     *         the same class with equivalent
+     *         properties, otherwise <code>false</code>.
      */
     @Override
     public boolean equals(Object obj)
     {
-        if (this == obj) {
-            return true;
-        }
-        if (!(obj instanceof SzEntitySizeBreakdown)) {
-            return false;
-        }
-        SzEntitySizeBreakdown other
-            = (SzEntitySizeBreakdown) obj;
-        return Objects.equals(
-            entitySizeCounts, other.entitySizeCounts);
+        if (this == obj) return true;
+        if (!(obj instanceof SzEntitySizeBreakdown)) return false;
+        SzEntitySizeBreakdown other = (SzEntitySizeBreakdown) obj;
+        return Objects.equals(entitySizeCounts, other.entitySizeCounts);
     }
 }

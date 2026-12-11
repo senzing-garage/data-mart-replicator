@@ -7,28 +7,27 @@ import org.junit.jupiter.api.TestMethodOrder;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
-
 import static org.junit.jupiter.api.Assertions.*;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 /**
- * Comprehensive unit tests for {@link MatchPairKey}.
- * Tests immutability, constructor, getters, equals, hashCode, compareTo, and toString.
+ * Comprehensive unit tests for {@link MatchPairKey}. Tests immutability,
+ * constructor, getters, equals, hashCode, compareTo, and toString.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @Execution(ExecutionMode.SAME_THREAD)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-public class MatchPairKeyTest {
-
+public class MatchPairKeyTest
+{
     /**
      * Test constructor with both non-null parameters.
      */
     @Test
     @Order(100)
-    void testConstructorWithValidParameters() {
+    void testConstructorWithValidParameters()
+    {
         String matchKey = "NAME";
         String principle = "JOHN_DOE";
 
@@ -45,7 +44,8 @@ public class MatchPairKeyTest {
      */
     @Test
     @Order(200)
-    void testConstructorWithNullMatchKey() {
+    void testConstructorWithNullMatchKey()
+    {
         String principle = "JOHN_DOE";
 
         MatchPairKey key = new MatchPairKey(null, principle);
@@ -61,7 +61,8 @@ public class MatchPairKeyTest {
      */
     @Test
     @Order(300)
-    void testConstructorWithNullPrinciple() {
+    void testConstructorWithNullPrinciple()
+    {
         String matchKey = "NAME";
 
         MatchPairKey key = new MatchPairKey(matchKey, null);
@@ -77,7 +78,8 @@ public class MatchPairKeyTest {
      */
     @Test
     @Order(400)
-    void testConstructorWithBothNull() {
+    void testConstructorWithBothNull()
+    {
         MatchPairKey key = new MatchPairKey(null, null);
 
         assertNotNull(key, "Key should not be null");
@@ -90,7 +92,8 @@ public class MatchPairKeyTest {
      */
     @Test
     @Order(500)
-    void testGetters() {
+    void testGetters()
+    {
         MatchPairKey key1 = new MatchPairKey("ADDR", "123_MAIN_ST");
         assertEquals("ADDR", key1.getMatchKey());
         assertEquals("123_MAIN_ST", key1.getPrinciple());
@@ -105,19 +108,20 @@ public class MatchPairKeyTest {
      */
     @Test
     @Order(600)
-    void testEqualsReflexive() {
+    void testEqualsReflexive()
+    {
         MatchPairKey key = new MatchPairKey("NAME", "JOHN");
 
         assertEquals(key, key, "Instance should equal itself");
     }
 
     /**
-     * Test equals with null.
-     * Documentation says it returns false for null.
+     * Test equals with null. Documentation says it returns false for null.
      */
     @Test
     @Order(700)
-    void testEqualsWithNull() {
+    void testEqualsWithNull()
+    {
         MatchPairKey key = new MatchPairKey("NAME", "JOHN");
 
         assertNotEquals(key, null, "Should not equal null");
@@ -130,7 +134,8 @@ public class MatchPairKeyTest {
      */
     @Test
     @Order(800)
-    void testEqualsWithDifferentClass() {
+    void testEqualsWithDifferentClass()
+    {
         MatchPairKey key = new MatchPairKey("NAME", "JOHN");
 
         assertNotEquals(key, "not a MatchPairKey");
@@ -142,7 +147,8 @@ public class MatchPairKeyTest {
      */
     @Test
     @Order(900)
-    void testEqualsSymmetric() {
+    void testEqualsSymmetric()
+    {
         MatchPairKey key1 = new MatchPairKey("NAME", "JOHN");
         MatchPairKey key2 = new MatchPairKey("NAME", "JOHN");
 
@@ -155,7 +161,8 @@ public class MatchPairKeyTest {
      */
     @Test
     @Order(1000)
-    void testEqualsWithDifferentMatchKey() {
+    void testEqualsWithDifferentMatchKey()
+    {
         MatchPairKey key1 = new MatchPairKey("NAME", "JOHN");
         MatchPairKey key2 = new MatchPairKey("ADDR", "JOHN");
 
@@ -167,7 +174,8 @@ public class MatchPairKeyTest {
      */
     @Test
     @Order(1100)
-    void testEqualsWithDifferentPrinciple() {
+    void testEqualsWithDifferentPrinciple()
+    {
         MatchPairKey key1 = new MatchPairKey("NAME", "JOHN");
         MatchPairKey key2 = new MatchPairKey("NAME", "JANE");
 
@@ -179,7 +187,8 @@ public class MatchPairKeyTest {
      */
     @Test
     @Order(1200)
-    void testEqualsWithNullMatchKeys() {
+    void testEqualsWithNullMatchKeys()
+    {
         MatchPairKey key1 = new MatchPairKey(null, "JOHN");
         MatchPairKey key2 = new MatchPairKey(null, "JOHN");
 
@@ -191,7 +200,8 @@ public class MatchPairKeyTest {
      */
     @Test
     @Order(1300)
-    void testEqualsWithNullPrinciples() {
+    void testEqualsWithNullPrinciples()
+    {
         MatchPairKey key1 = new MatchPairKey("NAME", null);
         MatchPairKey key2 = new MatchPairKey("NAME", null);
 
@@ -203,7 +213,8 @@ public class MatchPairKeyTest {
      */
     @Test
     @Order(1400)
-    void testEqualsTransitive() {
+    void testEqualsTransitive()
+    {
         MatchPairKey key1 = new MatchPairKey("NAME", "JOHN");
         MatchPairKey key2 = new MatchPairKey("NAME", "JOHN");
         MatchPairKey key3 = new MatchPairKey("NAME", "JOHN");
@@ -219,13 +230,14 @@ public class MatchPairKeyTest {
      */
     @Test
     @Order(1500)
-    void testHashCodeConsistentWithEquals() {
+    void testHashCodeConsistentWithEquals()
+    {
         MatchPairKey key1 = new MatchPairKey("NAME", "JOHN");
         MatchPairKey key2 = new MatchPairKey("NAME", "JOHN");
 
         assertEquals(key1, key2, "Keys should be equal");
         assertEquals(key1.hashCode(), key2.hashCode(),
-            "Equal objects must have equal hash codes");
+                     "Equal objects must have equal hash codes");
     }
 
     /**
@@ -233,7 +245,8 @@ public class MatchPairKeyTest {
      */
     @Test
     @Order(1600)
-    void testHashCodeStable() {
+    void testHashCodeStable()
+    {
         MatchPairKey key = new MatchPairKey("NAME", "JOHN");
 
         int hashCode1 = key.hashCode();
@@ -247,12 +260,13 @@ public class MatchPairKeyTest {
      */
     @Test
     @Order(1700)
-    void testHashCodeWithNulls() {
+    void testHashCodeWithNulls()
+    {
         MatchPairKey key1 = new MatchPairKey(null, null);
         MatchPairKey key2 = new MatchPairKey(null, null);
 
         assertEquals(key1.hashCode(), key2.hashCode(),
-            "Equal instances with nulls should have same hash code");
+                     "Equal instances with nulls should have same hash code");
     }
 
     /**
@@ -261,11 +275,11 @@ public class MatchPairKeyTest {
      */
     @Test
     @Order(1800)
-    void testCompareToWithNull() {
+    void testCompareToWithNull()
+    {
         MatchPairKey key = new MatchPairKey("NAME", "JOHN");
 
-        assertEquals(1, key.compareTo(null),
-            "compareTo(null) should return 1");
+        assertEquals(1, key.compareTo(null), "compareTo(null) should return 1");
     }
 
     /**
@@ -274,11 +288,12 @@ public class MatchPairKeyTest {
      */
     @Test
     @Order(1900)
-    void testCompareToWithSameInstance() {
+    void testCompareToWithSameInstance()
+    {
         MatchPairKey key = new MatchPairKey("NAME", "JOHN");
 
         assertEquals(0, key.compareTo(key),
-            "compareTo same instance should return 0");
+                     "compareTo same instance should return 0");
     }
 
     /**
@@ -286,14 +301,14 @@ public class MatchPairKeyTest {
      */
     @Test
     @Order(2000)
-    void testCompareToWithEqualInstance() {
+    void testCompareToWithEqualInstance()
+    {
         MatchPairKey key1 = new MatchPairKey("NAME", "JOHN");
         MatchPairKey key2 = new MatchPairKey("NAME", "JOHN");
 
         assertEquals(0, key1.compareTo(key2),
-            "Equal instances should compare as 0");
-        assertEquals(0, key2.compareTo(key1),
-            "Comparison should be symmetric");
+                     "Equal instances should compare as 0");
+        assertEquals(0, key2.compareTo(key1), "Comparison should be symmetric");
     }
 
     /**
@@ -302,14 +317,13 @@ public class MatchPairKeyTest {
      */
     @Test
     @Order(2100)
-    void testCompareToSortsByPrincipleFirst() {
+    void testCompareToSortsByPrincipleFirst()
+    {
         MatchPairKey key1 = new MatchPairKey("NAME", "ALICE");
         MatchPairKey key2 = new MatchPairKey("NAME", "BOB");
 
-        assertTrue(key1.compareTo(key2) < 0,
-            "ALICE should sort before BOB");
-        assertTrue(key2.compareTo(key1) > 0,
-            "BOB should sort after ALICE");
+        assertTrue(key1.compareTo(key2) < 0, "ALICE should sort before BOB");
+        assertTrue(key2.compareTo(key1) > 0, "BOB should sort after ALICE");
     }
 
     /**
@@ -318,46 +332,49 @@ public class MatchPairKeyTest {
      */
     @Test
     @Order(2200)
-    void testCompareToSortsByMatchKeySecond() {
+    void testCompareToSortsByMatchKeySecond()
+    {
         MatchPairKey key1 = new MatchPairKey("ADDR", "JOHN");
         MatchPairKey key2 = new MatchPairKey("NAME", "JOHN");
 
         assertTrue(key1.compareTo(key2) < 0,
-            "ADDR should sort before NAME when principles are equal");
+                   "ADDR should sort before NAME when principles are equal");
         assertTrue(key2.compareTo(key1) > 0,
-            "NAME should sort after ADDR when principles are equal");
+                   "NAME should sort after ADDR when principles are equal");
     }
 
     /**
-     * Test compareTo with null principle sorts before non-null.
-     * Documentation says null values sort less-than non-null values.
+     * Test compareTo with null principle sorts before non-null. Documentation
+     * says null values sort less-than non-null values.
      */
     @Test
     @Order(2300)
-    void testCompareToNullPrincipleSortsFirst() {
+    void testCompareToNullPrincipleSortsFirst()
+    {
         MatchPairKey key1 = new MatchPairKey("NAME", null);
         MatchPairKey key2 = new MatchPairKey("NAME", "JOHN");
 
         assertTrue(key1.compareTo(key2) < 0,
-            "Null principle should sort before non-null");
+                   "Null principle should sort before non-null");
         assertTrue(key2.compareTo(key1) > 0,
-            "Non-null principle should sort after null");
+                   "Non-null principle should sort after null");
     }
 
     /**
-     * Test compareTo with null match key sorts before non-null.
-     * Documentation says null values sort less-than non-null values.
+     * Test compareTo with null match key sorts before non-null. Documentation
+     * says null values sort less-than non-null values.
      */
     @Test
     @Order(2400)
-    void testCompareToNullMatchKeySortsFirst() {
+    void testCompareToNullMatchKeySortsFirst()
+    {
         MatchPairKey key1 = new MatchPairKey(null, "JOHN");
         MatchPairKey key2 = new MatchPairKey("NAME", "JOHN");
 
         assertTrue(key1.compareTo(key2) < 0,
-            "Null match key should sort before non-null");
+                   "Null match key should sort before non-null");
         assertTrue(key2.compareTo(key1) > 0,
-            "Non-null match key should sort after null");
+                   "Non-null match key should sort after null");
     }
 
     /**
@@ -365,11 +382,13 @@ public class MatchPairKeyTest {
      */
     @Test
     @Order(2500)
-    void testCompareToConsistentWithEquals() {
+    void testCompareToConsistentWithEquals()
+    {
         MatchPairKey key1 = new MatchPairKey("NAME", "JOHN");
         MatchPairKey key2 = new MatchPairKey("NAME", "JOHN");
 
-        assertEquals(0, key1.compareTo(key2), "Equal objects should compare as 0");
+        assertEquals(0, key1.compareTo(key2),
+                     "Equal objects should compare as 0");
         assertEquals(key1, key2, "Objects that compare as 0 should be equal");
     }
 
@@ -378,7 +397,8 @@ public class MatchPairKeyTest {
      */
     @Test
     @Order(2600)
-    void testCompareToTransitive() {
+    void testCompareToTransitive()
+    {
         MatchPairKey key1 = new MatchPairKey("NAME", "ALICE");
         MatchPairKey key2 = new MatchPairKey("NAME", "BOB");
         MatchPairKey key3 = new MatchPairKey("NAME", "CHARLIE");
@@ -393,7 +413,8 @@ public class MatchPairKeyTest {
      */
     @Test
     @Order(2700)
-    void testSortingWithCompareTo() {
+    void testSortingWithCompareTo()
+    {
         List<MatchPairKey> keys = new ArrayList<>();
         keys.add(new MatchPairKey("NAME", "CHARLIE"));
         keys.add(new MatchPairKey(null, "BOB"));
@@ -409,27 +430,29 @@ public class MatchPairKeyTest {
         // 3. Remaining sorted by principle then match key
 
         assertEquals(new MatchPairKey(null, null), keys.get(0),
-            "Both nulls should sort first");
+                     "Both nulls should sort first");
         assertNull(keys.get(1).getPrinciple(),
-            "Second should have null principle");
+                   "Second should have null principle");
     }
 
     /**
-     * Test toString format.
-     * Documentation says it returns [principle:matchKey].
+     * Test toString format. Documentation says it returns [principle:matchKey].
      */
     @Test
     @Order(2800)
-    void testToStringFormat() {
+    void testToStringFormat()
+    {
         MatchPairKey key = new MatchPairKey("NAME", "JOHN");
 
         String result = key.toString();
 
         assertNotNull(result, "toString should not return null");
-        assertTrue(result.contains("JOHN"), "toString should contain principle");
-        assertTrue(result.contains("NAME"), "toString should contain match key");
+        assertTrue(result.contains("JOHN"),
+                   "toString should contain principle");
+        assertTrue(result.contains("NAME"),
+                   "toString should contain match key");
         assertEquals("[JOHN:NAME]", result,
-            "toString should return [principle:matchKey]");
+                     "toString should return [principle:matchKey]");
     }
 
     /**
@@ -437,7 +460,8 @@ public class MatchPairKeyTest {
      */
     @Test
     @Order(2900)
-    void testToStringWithNulls() {
+    void testToStringWithNulls()
+    {
         MatchPairKey key1 = new MatchPairKey(null, null);
         String result1 = key1.toString();
         assertEquals("[null:null]", result1);
@@ -456,7 +480,8 @@ public class MatchPairKeyTest {
      */
     @Test
     @Order(3000)
-    void testImmutability() {
+    void testImmutability()
+    {
         String matchKey = "NAME";
         String principle = "JOHN";
 
@@ -470,26 +495,28 @@ public class MatchPairKeyTest {
     }
 
     /**
-     * Test that modifying source strings after construction doesn't affect key.
-     * (Strings are immutable in Java, but verify the reference is stored correctly)
+     * Test that modifying source strings after construction
+     * doesn't affect key. (Strings are immutable in
+     * Java, but verify the reference is stored correctly)
      */
     @Test
     @Order(3100)
-    void testSourceStringIndependence() {
+    void testSourceStringIndependence()
+    {
         StringBuilder matchKeyBuilder = new StringBuilder("NAME");
         StringBuilder principleBuilder = new StringBuilder("JOHN");
 
-        MatchPairKey key = new MatchPairKey(
-            matchKeyBuilder.toString(),
-            principleBuilder.toString());
+        MatchPairKey key = new MatchPairKey(matchKeyBuilder.toString(),
+                                            principleBuilder.toString());
 
-        // Modify the source builders (doesn't affect the strings passed to constructor)
+        // Modify the source builders (doesn't
+        // affect the strings passed to constructor)
         matchKeyBuilder.append("_MODIFIED");
         principleBuilder.append("_MODIFIED");
 
         assertEquals("NAME", key.getMatchKey(),
-            "Match key should not be affected");
+                     "Match key should not be affected");
         assertEquals("JOHN", key.getPrinciple(),
-            "Principle should not be affected");
+                     "Principle should not be affected");
     }
 }

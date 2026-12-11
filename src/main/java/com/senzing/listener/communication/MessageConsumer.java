@@ -1,12 +1,13 @@
 package com.senzing.listener.communication;
 
 import com.senzing.listener.communication.exception.MessageConsumerException;
+
 // CSOFF
 import com.senzing.listener.communication.exception.MessageConsumerSetupException;
+
 // CSON
 import com.senzing.listener.service.MessageProcessor;
 import com.senzing.util.Quantified;
-
 import javax.json.JsonObject;
 
 /**
@@ -67,12 +68,13 @@ public interface MessageConsumer extends Quantified
     /**
      * Initializes the consumer with a {@link JsonObject} describing the
      * configuration.
-     * 
+     *
      * @param config The {@link JsonObject} describing the configuration.
-     * 
+     *
      * @throws MessageConsumerSetupException If a failure occurs.
      */
-    void init(JsonObject config) throws MessageConsumerSetupException;
+    void init(JsonObject config)
+        throws MessageConsumerSetupException;
 
     /**
      * Consumer main function. This method receives messages from the message
@@ -83,7 +85,7 @@ public interface MessageConsumer extends Quantified
      *
      * <p>
      * Example 1 (idle wait):
-     * 
+     *
      * <pre>
      * consumer.consume(listenerService);
      *
@@ -99,7 +101,7 @@ public interface MessageConsumer extends Quantified
      *
      * <p>
      * Example 2 (busy wait):
-     * 
+     *
      * <pre>
      * consumer.consume(listenerService);
      *
@@ -113,7 +115,7 @@ public interface MessageConsumer extends Quantified
      *
      * <p>
      * Example 3 (active destroy):
-     * 
+     *
      * <pre>
      * consumer.consume(listenerService);
      *
@@ -125,10 +127,11 @@ public interface MessageConsumer extends Quantified
      * </pre>
      *
      * @param processor Processes messages
-     * 
+     *
      * @throws MessageConsumerException If a failure occurs.
      */
-    void consume(MessageProcessor processor) throws MessageConsumerException;
+    void consume(MessageProcessor processor)
+        throws MessageConsumerException;
 
     /**
      * Attempts to determine the approximate sum of the number of messages
@@ -137,9 +140,9 @@ public interface MessageConsumer extends Quantified
      * can be used to determine if this instance is busy doing work. If the
      * number cannot be determined (even approximately) then the implementation
      * may return <code>null</code> to indicate it is unknown.
-     * 
+     *
      * @return The (approximate) number of messages pending on the associated
-     *             queue, or <code>null</code> if it could not be determined.
+     *         queue, or <code>null</code> if it could not be determined.
      */
     Long getMessageCount();
 
@@ -149,9 +152,9 @@ public interface MessageConsumer extends Quantified
      * System#nanoTime()} timestamp when the last message is dequeued and return
      * it so the caller can compare with the current result from {@link
      * System#nanoTime()} and determine how long this instance has been idle.
-     * 
+     *
      * @return The system nanosecond time that the last message was dequeued, or
-     *             negative one if no messages have been dequeued.
+     *         negative one if no messages have been dequeued.
      */
     long getLastMessageNanoTime();
 

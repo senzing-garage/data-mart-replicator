@@ -1,7 +1,6 @@
 package com.senzing.listener.service.model;
 
 import com.senzing.util.JsonUtilities;
-
 import javax.json.Json;
 import javax.json.JsonObject;
 import javax.json.JsonObjectBuilder;
@@ -112,11 +111,11 @@ public class SzNotice implements Serializable
     /**
      * Overridden to return <code>true</code> if and only if the specified
      * parameter is an instance of the same class with equivalent properties.
-     * 
+     *
      * @param o The object to compare with.
      * @return <code>true</code> if the specified parameter is an instance of
-     *                           the same class with equivalent properties,
-     *                           otherwise <code>false</code>.
+     *         the same class with equivalent
+     *         properties, otherwise <code>false</code>.
      */
     @Override
     public boolean equals(Object o)
@@ -124,14 +123,14 @@ public class SzNotice implements Serializable
         if (this == o) return true;
         if (o == null || this.getClass() != o.getClass()) return false;
         SzNotice szNotice = (SzNotice) o;
-        return Objects.equals(this.getCode(), szNotice.getCode()) && Objects
-                .equals(this.getDescription(), szNotice.getDescription());
+        return Objects.equals(this.getCode(), szNotice.getCode())
+            && Objects.equals(this.getDescription(), szNotice.getDescription());
     }
 
     /**
      * Overridden to return a hash code consistent with the {@link
      * #equals(Object)} implementation.
-     * 
+     *
      * @return The hash code for this instance.
      */
     @Override
@@ -156,8 +155,7 @@ public class SzNotice implements Serializable
      */
     public JsonObjectBuilder toJsonObjectBuilder(JsonObjectBuilder builder)
     {
-        if (builder == null)
-        {
+        if (builder == null) {
             builder = Json.createObjectBuilder();
         }
         JsonUtilities.add(builder, CODE_KEY, this.getCode());
@@ -184,7 +182,7 @@ public class SzNotice implements Serializable
      * the created {@link JsonObject}.
      *
      * @return The {@link JsonObject} that was created to describe the
-     *             serialized form of this instance.
+     *         serialized form of this instance.
      *
      * @see #toJsonObjectBuilder(JsonObjectBuilder)
      * @see #toJsonObjectBuilder()
@@ -228,7 +226,7 @@ public class SzNotice implements Serializable
      * @param jsonText The JSON text to parse.
      *
      * @return The created {@link SzNotice} instance, or <code>null</code> if
-     *             the specified text is <code>null</code>.
+     *         the specified text is <code>null</code>.
      *
      * @throws IllegalArgumentException If the specified text is not valid JSON
      *                                  or does not contain the required JSON
@@ -251,7 +249,7 @@ public class SzNotice implements Serializable
      * @param jsonObject The {@link JsonObject} describing the JSON to parse.
      *
      * @return The created {@link SzNotice} instance, or <code>null</code> if
-     *             the specified parameter is <code>null</code>.
+     *         the specified parameter is <code>null</code>.
      *
      * @throws IllegalArgumentException If the specified text is not valid JSON
      *                                  or does not contain the required JSON
@@ -273,7 +271,7 @@ public class SzNotice implements Serializable
      * @param jsonText The JSON text to parse.
      *
      * @return The created {@link SzNotice} instance, or <code>null</code> if
-     *             the specified text is <code>null</code>.
+     *         the specified text is <code>null</code>.
      *
      * @throws IllegalArgumentException If the specified text is not valid JSON
      *                                  or does not contain the required JSON
@@ -295,7 +293,7 @@ public class SzNotice implements Serializable
      * @param jsonObject The {@link JsonObject} describing the JSON to parse.
      *
      * @return The created {@link SzNotice} instance, or <code>null</code> if
-     *             the specified parameter is <code>null</code>.
+     *         the specified parameter is <code>null</code>.
      *
      * @throws IllegalArgumentException If the specified text is not valid JSON
      *                                  or does not contain the required JSON
@@ -319,7 +317,7 @@ public class SzNotice implements Serializable
      * @param descriptionKey The JSON property key for the description property.
      *
      * @return The created {@link SzNotice} instance, or <code>null</code> if
-     *             the specified parameter is <code>null</code>.
+     *         the specified parameter is <code>null</code>.
      *
      * @throws IllegalArgumentException If the specified text is not valid JSON
      *                                  or does not contain the required JSON
@@ -332,12 +330,10 @@ public class SzNotice implements Serializable
         throws IllegalArgumentException
     {
         if (jsonObject == null) return null;
-        if (!jsonObject.containsKey(codeKey))
-        {
+        if (!jsonObject.containsKey(codeKey)) {
             throw new IllegalArgumentException(
-                    "The specified JSON must at least contain the \"" + codeKey
-                            + "\" property: "
-                            + JsonUtilities.toJsonText(jsonObject));
+                "The specified JSON must at least contain the \"" + codeKey
+                + "\" property: " + JsonUtilities.toJsonText(jsonObject));
         }
         String code = JsonUtilities.getString(jsonObject, codeKey);
         String desc = JsonUtilities.getString(jsonObject, descriptionKey);

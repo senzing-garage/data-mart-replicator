@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
-
 import com.senzing.datamart.model.SzReportKey;
 import com.senzing.datamart.reports.model.SzReportEntity;
 import com.senzing.datamart.reports.model.SzReportRecord;
@@ -19,7 +18,6 @@ import com.senzing.datamart.reports.model.SzRelationType;
 import com.senzing.datamart.reports.model.SzRelationsPage;
 import com.senzing.sql.DatabaseType;
 import com.senzing.util.Timers;
-
 import static com.senzing.datamart.reports.model.SzBoundType.*;
 import static com.senzing.sql.SQLUtilities.*;
 
@@ -56,16 +54,14 @@ public final class ReportUtilities
      * Transitions the specified {@link Timers} into the
      * {@link #DATABASE_QUERY_TIMING} stage.
      *
-     * @param timers           The {@link Timers} instance to transition.
+     * @param timers The {@link Timers} instance to transition.
      * @param queryDescription A description of the query being executed.
      */
     public static void queryingDatabase(Timers timers,
                                         String queryDescription)
     {
-        if (timers == null) {
-            return;
-        }
-        timers.start(DATABASE_QUERY_TIMING, 
+        if (timers == null) return;
+        timers.start(DATABASE_QUERY_TIMING,
                      DATABASE_QUERY_TIMING + ":" + queryDescription);
     }
 
@@ -73,47 +69,45 @@ public final class ReportUtilities
      * Concludes the {@link #DATABASE_QUERY_TIMING} stage for the specified
      * {@link Timers}.
      *
-     * @param timers           The {@link Timers} instance to transition.
+     * @param timers The {@link Timers} instance to transition.
      * @param queryDescription A description of the query being executed.
      */
     public static void queriedDatabase(Timers timers, String queryDescription)
     {
-        if (timers == null) {
-            return;
-        }
-        timers.pause(DATABASE_QUERY_TIMING, 
+        if (timers == null) return;
+        timers.pause(DATABASE_QUERY_TIMING,
                      DATABASE_QUERY_TIMING + ":" + queryDescription);
     }
 
     /**
      * Retrieves a page of entity ID's for a specific report key with the
      * specified bound applied.
-     * 
-     * @param conn          The non-null JDBC {@link Connection} to use.
+     *
+     * @param conn The non-null JDBC {@link Connection} to use.
      * @param reportKey The non-null {@link SzReportKey} identifying the report
-     *                      with which the entity ID's are associated.
+     *                  with which the entity ID's are associated.
      * @param entityIdBound The bounded value for the returned entity ID's,
      *                      formatted as an integer or the word
      *                      <code>"max"</code>.
-     * @param boundType     The {@link SzBoundType} describing how the entity ID
-     *                      bound value is applied in retrieving the page.
+     * @param boundType The {@link SzBoundType} describing how the entity ID
+     *                  bound value is applied in retrieving the page.
      * @param pageSize The optional maximum number of entity ID's to return.
      * @param sampleSize The optional number of results to randomly sample from
-     *                      the page, which, if specified, must be strictly
-     *                      less-than the page size.
-     * @param timers        The optional {@link Timers} to use.
-     * 
+     *                   the page, which, if specified, must be strictly
+     *                   less-than the page size.
+     * @param timers The optional {@link Timers} to use.
+     *
      * @return The {@link SzEntitiesPage} describing the entities on the page.
-     * 
-     * @throws NullPointerException If a required parameter is specified as 
+     *
+     * @throws NullPointerException If a required parameter is specified as
      *                              <code>null</code>.
-     * 
+     *
      * @throws IllegalArgumentException If the specified page size or sample
      *                                  size is less than one (1), or if the
      *                                  sample size is specified and is
      *                                  greater-than or equal to the sample
      *                                  size.
-     * 
+     *
      * @throws SQLException If a JDBC failure occurs.
      */
     public static SzEntitiesPage retrieveEntitiesPage(Connection    conn,
@@ -123,11 +117,11 @@ public final class ReportUtilities
                                                       Integer       pageSize,
                                                       Integer       sampleSize,
                                                       Timers        timers)
-        throws NullPointerException, IllegalArgumentException, SQLException 
+        throws NullPointerException, IllegalArgumentException, SQLException
     {
         Objects.requireNonNull(conn, "The connection cannot be null");
         Objects.requireNonNull(reportKey, "Report key cannot be null");
-        
+
         // check the request parameters
         if (pageSize != null && pageSize < 1) {
             throw new IllegalArgumentException(
@@ -136,20 +130,20 @@ public final class ReportUtilities
         }
         if (sampleSize != null && sampleSize < 1) {
             throw new IllegalArgumentException(
-                    "If specified, the sample size must be a positive integer: "
-                    + sampleSize);
+                "If specified, the sample size must be a positive integer: "
+                + sampleSize);
         }
         if (pageSize != null && sampleSize != null && sampleSize >= pageSize) {
             throw new IllegalArgumentException(
-                    "If both the page size and sample size are specified then "
-                    + "the sample size (" + sampleSize + ") must be strictly "
-                    + "less-than the page size (" + pageSize + ")");
+                "If both the page size and sample size are specified then "
+                + "the sample size (" + sampleSize + ") must be strictly "
+                + "less-than the page size (" + pageSize + ")");
         }
 
         // default the page size if not specified
         if (pageSize == null) {
-            pageSize = (sampleSize == null) ? DEFAULT_PAGE_SIZE 
-                : SAMPLE_SIZE_MULTIPLIER * sampleSize;
+            pageSize = (sampleSize == null)
+                ? DEFAULT_PAGE_SIZE : SAMPLE_SIZE_MULTIPLIER * sampleSize;
         }
 
         // create the results list
@@ -158,7 +152,7 @@ public final class ReportUtilities
         // check if the bound type is null (this should not be the case)
         if (boundType == null) {
             boundType = ("max".equals(entityIdBound))
-                    ? EXCLUSIVE_UPPER : EXCLUSIVE_LOWER;
+                ? EXCLUSIVE_UPPER : EXCLUSIVE_LOWER;
         }
 
         String formattedReportKey = reportKey.toString();
@@ -168,11 +162,9 @@ public final class ReportUtilities
         if (entityIdBound == null) {
             boundValue = (boundType.isLower()) ? 0L : Long.MAX_VALUE;
             entityIdBound = (boundType.isLower()) ? "0" : "max";
-
         } else if ("max".equals(entityIdBound.trim().toLowerCase())) {
             boundValue = Long.MAX_VALUE;
             entityIdBound = entityIdBound.trim().toLowerCase();
-
         } else {
             try {
                 boundValue = Long.parseLong(entityIdBound.trim());
@@ -201,37 +193,37 @@ public final class ReportUtilities
         queryingDatabase(timers, "selectPagedEntities");
         try {
             StringBuilder sb = new StringBuilder();
-            sb.append("SELECT t1.entity_id, t2.entity_name," 
-                    + " t2.record_count, t2.relation_count,"
-                    + " t3.data_source, t3.record_id,"
-                    + " t3.match_key, t3.errule_code "
-                    + "FROM sz_dm_report_detail t1 "
-                    + "LEFT OUTER JOIN sz_dm_entity t2 "
-                    + "ON t1.entity_id = t2.entity_id "
-                    + "LEFT OUTER JOIN sz_dm_record t3 "
-                    + "ON t1.entity_id = t3.entity_id "
-                    + "WHERE t1.entity_id IN ( ");
+            sb.append("SELECT t1.entity_id, t2.entity_name,"
+                + " t2.record_count, t2.relation_count,"
+                + " t3.data_source, t3.record_id,"
+                + " t3.match_key, t3.errule_code "
+                + "FROM sz_dm_report_detail t1 "
+                + "LEFT OUTER JOIN sz_dm_entity t2 "
+                + "ON t1.entity_id = t2.entity_id "
+                + "LEFT OUTER JOIN sz_dm_record t3 "
+                + "ON t1.entity_id = t3.entity_id "
+                + "WHERE t1.entity_id IN ( ");
 
             sb.append("SELECT entity_id FROM sz_dm_report_detail "
-                    + "WHERE report_key = ? AND related_id = 0 AND entity_id ");
+                + "WHERE report_key = ? AND related_id = 0 AND entity_id ");
 
             // handle the operator and order-by for the bound type
             switch (boundType) {
-            case INCLUSIVE_LOWER:
-                sb.append(" >= ? ORDER BY entity_id ASC ");
-                break;
-            case EXCLUSIVE_LOWER:
-                sb.append(" > ? ORDER BY entity_id ASC ");
-                break;
-            case INCLUSIVE_UPPER:
-                sb.append(" <= ? ORDER BY entity_id DESC ");
-                break;
-            case EXCLUSIVE_UPPER:
-                sb.append(" < ? ORDER BY entity_id DESC ");
-                break;
-            default:
-                throw new IllegalStateException("Unhandled bound type: "
-                        + boundType);
+                case INCLUSIVE_LOWER:
+                    sb.append(" >= ? ORDER BY entity_id ASC ");
+                    break;
+                case EXCLUSIVE_LOWER:
+                    sb.append(" > ? ORDER BY entity_id ASC ");
+                    break;
+                case INCLUSIVE_UPPER:
+                    sb.append(" <= ? ORDER BY entity_id DESC ");
+                    break;
+                case EXCLUSIVE_UPPER:
+                    sb.append(" < ? ORDER BY entity_id DESC ");
+                    break;
+                default:
+                    throw new IllegalStateException("Unhandled bound type: "
+                                                    + boundType);
             }
 
             // handle the page size
@@ -276,11 +268,13 @@ public final class ReportUtilities
                     pageResults.add(entity);
 
                     // track the minimum and maximum entity ID
-                    if (minEntityId < 0L || entity.getEntityId() < minEntityId) 
+                    if (minEntityId < 0L
+                        || entity.getEntityId() < minEntityId)
                     {
                         minEntityId = entity.getEntityId();
                     }
-                    if (maxEntityId < 0L || entity.getEntityId() > maxEntityId) 
+                    if (maxEntityId < 0L
+                        || entity.getEntityId() > maxEntityId)
                     {
                         maxEntityId = entity.getEntityId();
                     }
@@ -289,9 +283,7 @@ public final class ReportUtilities
                     entity = null;
 
                     // break out if we hit the maximum number of results
-                    if (pageResults.size() >= pageSize) {
-                        break;
-                    }
+                    if (pageResults.size() >= pageSize) break;
                 }
 
                 // check if the entity is null
@@ -362,7 +354,6 @@ public final class ReportUtilities
                     page.addEntity(resultEntity);
                 }
             });
-
         } finally {
             queriedDatabase(timers, "selectPagedEntities");
         }
@@ -373,15 +364,14 @@ public final class ReportUtilities
         try {
             // prepare the query
             ps = conn.prepareStatement(
-                    "SELECT COUNT(*) FROM sz_dm_report_detail " 
-                    + "WHERE report_key = ? AND related_id = 0");
+                "SELECT COUNT(*) FROM sz_dm_report_detail "
+                + "WHERE report_key = ? AND related_id = 0");
             ps.setString(1, formattedReportKey);
             rs = ps.executeQuery();
             rs.next();
             totalCount = rs.getLong(1);
             rs = close(rs);
             ps = close(ps);
-
         } finally {
             queriedDatabase(timers, "selectTotalEntityPageCount");
             rs = close(rs);
@@ -395,9 +385,9 @@ public final class ReportUtilities
         try {
             if (resultCount > 0) {
                 ps = conn.prepareStatement(
-                        "SELECT COUNT(*) FROM sz_dm_report_detail "
+                    "SELECT COUNT(*) FROM sz_dm_report_detail "
                         + "WHERE report_key = ? AND entity_id < ? AND "
-                                + "related_id = 0");
+                        + "related_id = 0");
 
                 ps.setString(1, formattedReportKey);
                 ps.setLong(2, minEntityId);
@@ -420,7 +410,6 @@ public final class ReportUtilities
 
             // return the page
             return page;
-
         } finally {
             queriedDatabase(timers, "selectBeforePageEntityCount");
             rs = close(rs);
@@ -431,30 +420,30 @@ public final class ReportUtilities
     /**
      * Retrieves a page of relations for a specific report key with the
      * specified bound applied.
-     * 
-     * @param conn          The non-null JDBC {@link Connection} to use.
+     *
+     * @param conn The non-null JDBC {@link Connection} to use.
      * @param reportKey The non-null {@link SzReportKey} identifying the report
-     *                      with which the entity ID's are associated.
+     *                  with which the entity ID's are associated.
      * @param relationBound The bounded value for the returned relations.
-     * @param boundType     The {@link SzBoundType} describing how the entity ID
-     *                      bound value is applied in retrieving the page.
+     * @param boundType The {@link SzBoundType} describing how the entity ID
+     *                  bound value is applied in retrieving the page.
      * @param pageSize The optional maximum number of entity ID's to return.
      * @param sampleSize The optional number of results to randomly sample from
-     *                      the page, which, if specified, must be strictly
-     *                      less-than the page size.
-     * @param timers        The optional {@link Timers} to use.
-     * 
+     *                   the page, which, if specified, must be strictly
+     *                   less-than the page size.
+     * @param timers The optional {@link Timers} to use.
+     *
      * @return The {@link SzRelationsPage} describing the relations on the page.
-     * 
-     * @throws NullPointerException If a required parameter is specified as 
+     *
+     * @throws NullPointerException If a required parameter is specified as
      *                              <code>null</code>.
-     * 
+     *
      * @throws IllegalArgumentException If the specified page size or sample
      *                                  size is less than one (1), or if the
      *                                  sample size is specified and is
      *                                  greater-than or equal to the sample
      *                                  size.
-     * 
+     *
      * @throws SQLException If a JDBC failure occurs.
      */
     public static SzRelationsPage retrieveRelationsPage(Connection  conn,
@@ -464,34 +453,33 @@ public final class ReportUtilities
                                                         Integer     pageSize,
                                                         Integer     sampleSize,
                                                         Timers      timers)
-        throws NullPointerException, IllegalArgumentException, SQLException 
+        throws NullPointerException, IllegalArgumentException, SQLException
     {
         Objects.requireNonNull(conn, "The connection cannot be null");
         Objects.requireNonNull(reportKey, "Report key cannot be null");
-        
+
         // check the request parameters
         if (pageSize != null && pageSize < 1) {
             throw new IllegalArgumentException(
-                    "If specified, the page size must be a positive integer: "
-                    + pageSize);
+                "If specified, the page size must be a positive integer: "
+                + pageSize);
         }
         if (sampleSize != null && sampleSize < 1) {
             throw new IllegalArgumentException(
-                    "If specified, the sample size must be a positive integer: "
-                    + sampleSize);
+                "If specified, the sample size must be a positive integer: "
+                + sampleSize);
         }
         if (pageSize != null && sampleSize != null && sampleSize >= pageSize) {
             throw new IllegalArgumentException(
-                    "If both the page size and sample size are "
-                            + "specified then the "
-                    + "sample size (" + sampleSize
-                            + ") must be strictly less-than "
-                    + "the page size (" + pageSize + ")");
+                "If both the page size and sample size are "
+                + "specified then the " + "sample size (" + sampleSize
+                + ") must be strictly less-than " + "the page size ("
+                + pageSize + ")");
         }
 
         // check if the bound type is null (this should not be the case)
         if (boundType == null) {
-            boundType = ("max:max".equals(relationBound)) 
+            boundType = ("max:max".equals(relationBound))
                 ? EXCLUSIVE_UPPER : EXCLUSIVE_LOWER;
         }
 
@@ -514,10 +502,8 @@ public final class ReportUtilities
                         } else {
                             entityIdBound = Long.parseLong(relationBound);
                         }
-                    
                     } else if (index == 0) {
                         throw new IllegalArgumentException();
-
                     } else if (index > 0) {
                         String part1 = relationBound.substring(0, index).trim();
                         if ("max".equals(part1.toLowerCase())) {
@@ -526,24 +512,21 @@ public final class ReportUtilities
                         } else {
                             entityIdBound = Long.parseLong(part1);
                         }
-                        String part2 =
-                                (index == relationBound.length() - 1) ? ""
-                                : relationBound.substring(index + 1).trim();
+                        String part2 = (index == relationBound.length() - 1)
+                            ? "" : relationBound.substring(index + 1).trim();
                         if ("max".equals(part2.toLowerCase())) {
                             relatedIdBound = Long.MAX_VALUE;
                             part2 = "max";
                         } else {
-                            relatedIdBound = (part2.length() == 0) 
+                            relatedIdBound = (part2.length() == 0)
                                 ? defaultValue : Long.parseLong(part2);
                         }
                         relationBound = part1 + ":" + part2;
                     }
-
                 } catch (IllegalArgumentException e) {
                     throw new IllegalArgumentException(
-                            "The specified relation bound is not "
-                                    + "properly formatted: "
-                            + relationBound);
+                        "The specified relation bound is not "
+                        + "properly formatted: " + relationBound);
                 }
             }
         }
@@ -554,8 +537,8 @@ public final class ReportUtilities
 
         // default the page size if not specified
         if (pageSize == null) {
-            pageSize = (sampleSize == null) ? DEFAULT_PAGE_SIZE
-                : SAMPLE_SIZE_MULTIPLIER * sampleSize;
+            pageSize = (sampleSize == null)
+                ? DEFAULT_PAGE_SIZE : SAMPLE_SIZE_MULTIPLIER * sampleSize;
         }
 
         // create
@@ -585,33 +568,33 @@ public final class ReportUtilities
 
             StringBuilder sb = new StringBuilder();
             sb.append("SELECT entity_id, related_id FROM sz_dm_report_detail "
-                    + "WHERE report_key = ? AND related_id <> 0 AND ");
+                      + "WHERE report_key = ? AND related_id <> 0 AND ");
 
             // handle the operator and order-by for the bound type
             switch (boundType) {
-            case INCLUSIVE_LOWER:
-                sb.append("((entity_id = ? AND related_id >= ?)");
-                sb.append(" OR (entity_id > ?)) ");
-                sb.append("ORDER BY entity_id ASC, related_id ASC ");
-                break;
-            case EXCLUSIVE_LOWER:
-                sb.append("((entity_id = ? AND related_id > ?)");
-                sb.append(" OR (entity_id > ?)) ");
-                sb.append("ORDER BY entity_id ASC, related_id ASC ");
-                break;
-            case INCLUSIVE_UPPER:
-                sb.append("((entity_id = ? AND related_id <= ?)");
-                sb.append(" OR (entity_id < ?)) ");
-                sb.append("ORDER BY entity_id DESC, related_id DESC ");
-                break;
-            case EXCLUSIVE_UPPER:
-                sb.append("((entity_id = ? AND related_id < ?)");
-                sb.append(" OR (entity_id < ?)) ");
-                sb.append("ORDER BY entity_id DESC, related_id DESC ");
-                break;
-            default:
-                throw new IllegalStateException("Unhandled bound type: "
-                        + boundType);
+                case INCLUSIVE_LOWER:
+                    sb.append("((entity_id = ? AND related_id >= ?)");
+                    sb.append(" OR (entity_id > ?)) ");
+                    sb.append("ORDER BY entity_id ASC, related_id ASC ");
+                    break;
+                case EXCLUSIVE_LOWER:
+                    sb.append("((entity_id = ? AND related_id > ?)");
+                    sb.append(" OR (entity_id > ?)) ");
+                    sb.append("ORDER BY entity_id ASC, related_id ASC ");
+                    break;
+                case INCLUSIVE_UPPER:
+                    sb.append("((entity_id = ? AND related_id <= ?)");
+                    sb.append(" OR (entity_id < ?)) ");
+                    sb.append("ORDER BY entity_id DESC, related_id DESC ");
+                    break;
+                case EXCLUSIVE_UPPER:
+                    sb.append("((entity_id = ? AND related_id < ?)");
+                    sb.append(" OR (entity_id < ?)) ");
+                    sb.append("ORDER BY entity_id DESC, related_id DESC ");
+                    break;
+                default:
+                    throw new IllegalStateException("Unhandled bound type: "
+                                                    + boundType);
             }
 
             // handle the page size
@@ -620,68 +603,60 @@ public final class ReportUtilities
             sb.delete(0, sb.length());
 
             // now do the outer query
-            sb.append("SELECT rel_entity_id, rel_related_id," 
-                    + " match_type, rel_match_key, rel_rev_match_key, "
-                            + "rel_errule_code,"
-                    + " entity_id, entity_name, record_count, relation_count,"
-                    + " data_source, record_id, match_key, errule_code " 
-                    + "FROM (SELECT"
-                    + " t1.entity_id AS rel_entity_id," 
-                    + " t1.related_id AS rel_related_id,"
-                    + " t2.match_type AS match_type," 
-                    + " t2.match_key AS rel_match_key,"
-                    + " t2.rev_match_key AS rel_rev_match_key,"
-                    + " t2.errule_code AS rel_errule_code,"
-                    + " t3.entity_id AS entity_id, t3.entity_name AS "
-                            + "entity_name,"
-                    + " t3.record_count AS record_count,"
-                    + " t3.relation_count AS relation_count,"
-                    + " t4.data_source AS data_source, t4.record_id AS "
-                            + "record_id,"
-                    + " t4.match_key AS match_key, t4.errule_code AS "
-                            + "errule_code "
-                    + "FROM sz_dm_report_detail AS t1 "
-                    + "LEFT OUTER JOIN sz_dm_relation AS t2 "
-                    + "ON t2.entity_id = "
-                    + dbType.sqlLeast("t1.entity_id", "t1.related_id") 
-                    + " AND t2.related_id = "
-                    + dbType.sqlGreatest("t1.entity_id", "t1.related_id") 
-                    + " LEFT OUTER JOIN sz_dm_entity AS t3 "
-                    + "ON t1.entity_id = t3.entity_id " 
-                    + "LEFT OUTER JOIN sz_dm_record AS t4 "
-                    + "ON t1.entity_id = t4.entity_id " 
-                    + "WHERE (t1.entity_id, t1.related_id) IN (" + innerQuery
-                            + ") "
-                    + "UNION SELECT" 
-                    + " t5.entity_id AS rel_entity_id,"
-                    + " t5.related_id AS rel_related_id,"
-                    + " t6.match_type AS match_type,"
-                    + " t6.match_key AS rel_match_key,"
-                    + " t6.rev_match_key AS rel_rev_match_key,"
-                    + " t6.errule_code AS rel_errule_code,"
-                    + " t7.entity_id AS entity_id, t7.entity_name AS "
-                            + "entity_name,"
-                    + " t7.record_count AS record_count,"
-                    + " t7.relation_count AS relation_count,"
-                    + " t8.data_source AS data_source, t8.record_id AS "
-                            + "record_id,"
-                    + " t8.match_key AS match_key, t8.errule_code AS "
-                            + "errule_code "
-                    + "FROM sz_dm_report_detail AS t5 "
-                    + "LEFT OUTER JOIN sz_dm_relation AS t6 " 
-                    + "ON t6.entity_id = "
-                    + dbType.sqlLeast("t5.entity_id", "t5.related_id")
-                    + " AND t6.related_id = "
-                    + dbType.sqlGreatest("t5.entity_id", "t5.related_id")
-                    + " LEFT OUTER JOIN sz_dm_entity AS t7 "
-                    + "ON t5.related_id = t7.entity_id "
-                    + "LEFT OUTER JOIN sz_dm_record AS t8 "
-                    + "ON t5.related_id = t8.entity_id "
-                    + "WHERE (t5.entity_id, t5.related_id) IN (" + innerQuery
-                            + ") "
-                    + ") AS relations_page " 
-                    + "ORDER BY rel_entity_id, rel_related_id, entity_id,"
-                    + " data_source, record_id");
+            sb.append("SELECT rel_entity_id, rel_related_id,"
+                + " match_type, rel_match_key, rel_rev_match_key, "
+                + "rel_errule_code,"
+                + " entity_id, entity_name, record_count, relation_count,"
+                + " data_source, record_id, match_key, errule_code "
+                + "FROM (SELECT" + " t1.entity_id AS rel_entity_id,"
+                + " t1.related_id AS rel_related_id,"
+                + " t2.match_type AS match_type,"
+                + " t2.match_key AS rel_match_key,"
+                + " t2.rev_match_key AS rel_rev_match_key,"
+                + " t2.errule_code AS rel_errule_code,"
+                + " t3.entity_id AS entity_id, t3.entity_name AS "
+                + "entity_name," + " t3.record_count AS record_count,"
+                + " t3.relation_count AS relation_count,"
+                + " t4.data_source AS data_source, t4.record_id AS "
+                + "record_id,"
+                + " t4.match_key AS match_key, t4.errule_code AS "
+                + "errule_code " + "FROM sz_dm_report_detail AS t1 "
+                + "LEFT OUTER JOIN sz_dm_relation AS t2 "
+                + "ON t2.entity_id = "
+                + dbType.sqlLeast("t1.entity_id", "t1.related_id")
+                + " AND t2.related_id = "
+                + dbType.sqlGreatest("t1.entity_id", "t1.related_id")
+                + " LEFT OUTER JOIN sz_dm_entity AS t3 "
+                + "ON t1.entity_id = t3.entity_id "
+                + "LEFT OUTER JOIN sz_dm_record AS t4 "
+                + "ON t1.entity_id = t4.entity_id "
+                + "WHERE (t1.entity_id, t1.related_id) IN (" + innerQuery
+                + ") " + "UNION SELECT" + " t5.entity_id AS rel_entity_id,"
+                + " t5.related_id AS rel_related_id,"
+                + " t6.match_type AS match_type,"
+                + " t6.match_key AS rel_match_key,"
+                + " t6.rev_match_key AS rel_rev_match_key,"
+                + " t6.errule_code AS rel_errule_code,"
+                + " t7.entity_id AS entity_id, t7.entity_name AS "
+                + "entity_name," + " t7.record_count AS record_count,"
+                + " t7.relation_count AS relation_count,"
+                + " t8.data_source AS data_source, t8.record_id AS "
+                + "record_id,"
+                + " t8.match_key AS match_key, t8.errule_code AS "
+                + "errule_code " + "FROM sz_dm_report_detail AS t5 "
+                + "LEFT OUTER JOIN sz_dm_relation AS t6 "
+                + "ON t6.entity_id = "
+                + dbType.sqlLeast("t5.entity_id", "t5.related_id")
+                + " AND t6.related_id = "
+                + dbType.sqlGreatest("t5.entity_id", "t5.related_id")
+                + " LEFT OUTER JOIN sz_dm_entity AS t7 "
+                + "ON t5.related_id = t7.entity_id "
+                + "LEFT OUTER JOIN sz_dm_record AS t8 "
+                + "ON t5.related_id = t8.entity_id "
+                + "WHERE (t5.entity_id, t5.related_id) IN (" + innerQuery
+                + ") " + ") AS relations_page "
+                + "ORDER BY rel_entity_id, rel_related_id, entity_id,"
+                + " data_source, record_id");
 
             // prepare the statement
             ps = conn.prepareStatement(sb.toString());
@@ -720,7 +695,7 @@ public final class ReportUtilities
                 String matchKey = getString(rs, 13);
                 String principle = getString(rs, 14);
 
-                SzRelationType relationType = (relTypeText == null) 
+                SzRelationType relationType = (relTypeText == null)
                     ? null : SzRelationType.valueOf(relTypeText);
 
                 // create the record object
@@ -732,10 +707,10 @@ public final class ReportUtilities
                 }
 
                 // check if we need to finish with the relation
-                if (relation != null 
+                if (relation != null
                     && (relation.getEntity().getEntityId() != relEntityId
-                        || relation.getRelatedEntity()
-                                .getEntityId() != relRelatedId))
+                        || relation.getRelatedEntity().getEntityId()
+                           != relRelatedId))
                 {
                     // add to the page results
                     pageResults.add(relation);
@@ -744,24 +719,24 @@ public final class ReportUtilities
                     SzReportEntity related = relation.getRelatedEntity();
 
                     // track the minimums and maximums
-                    if (minEntityId < 0L || entity.getEntityId() < minEntityId) 
+                    if (minEntityId < 0L
+                        || entity.getEntityId() < minEntityId)
                     {
                         minEntityId = entity.getEntityId();
                         minRelatedId = related.getEntityId();
-
                     } else if (entity.getEntityId() == minEntityId
-                               && related.getEntityId() < minRelatedId) 
+                               && related.getEntityId() < minRelatedId)
                     {
                         minRelatedId = related.getEntityId();
                     }
 
-                    if (maxEntityId < 0L || entity.getEntityId() > maxEntityId) 
+                    if (maxEntityId < 0L
+                        || entity.getEntityId() > maxEntityId)
                     {
                         maxEntityId = entity.getEntityId();
                         maxRelatedId = related.getEntityId();
-
                     } else if (entity.getEntityId() == maxEntityId
-                               && related.getEntityId() > maxRelatedId) 
+                               && related.getEntityId() > maxRelatedId)
                     {
                         maxRelatedId = related.getEntityId();
                     }
@@ -770,9 +745,7 @@ public final class ReportUtilities
                     relation = null;
 
                     // break out if we hit the maximum number o results
-                    if (pageResults.size() >= pageSize) {
-                        break;
-                    }
+                    if (pageResults.size() >= pageSize) break;
                 }
 
                 // check if the relation is null
@@ -786,19 +759,18 @@ public final class ReportUtilities
                     relation.setRelationType(relationType);
                     relation.setPrinciple(relPrinciple);
 
-                    // choose the reverse match key if the related entity ID 
+                    // choose the reverse match key if the related entity ID
                     // is less than the entity ID
                     relation.setMatchKey(
                         (relRelatedId < relEntityId)
-                                ? relRevMatchKey : relMatchKey);
+                            ? relRevMatchKey : relMatchKey);
                 }
 
                 // get the entity to be updated
                 SzReportEntity targetEntity = null;
                 if (entityId != null) {
                     targetEntity = (entityId.longValue() == relEntityId)
-                        ? relation.getEntity()
-                        : relation.getRelatedEntity();
+                        ? relation.getEntity() : relation.getRelatedEntity();
                 }
 
                 // set the fields on the entity
@@ -825,24 +797,20 @@ public final class ReportUtilities
                 pageResults.add(relation);
 
                 // track the minimums and maximums
-                if (minEntityId < 0L || entity.getEntityId() < minEntityId) 
-                {
+                if (minEntityId < 0L || entity.getEntityId() < minEntityId) {
                     minEntityId = entity.getEntityId();
                     minRelatedId = related.getEntityId();
-
                 } else if (entity.getEntityId() == minEntityId
-                           && related.getEntityId() < minRelatedId) 
+                           && related.getEntityId() < minRelatedId)
                 {
                     minRelatedId = related.getEntityId();
                 }
 
-                if (maxEntityId < 0L || entity.getEntityId() > maxEntityId) 
-                {
+                if (maxEntityId < 0L || entity.getEntityId() > maxEntityId) {
                     maxEntityId = entity.getEntityId();
                     maxRelatedId = related.getEntityId();
-
-                } else if (entity.getEntityId() == maxEntityId 
-                           && related.getEntityId() > maxRelatedId) 
+                } else if (entity.getEntityId() == maxEntityId
+                           && related.getEntityId() > maxRelatedId)
                 {
                     maxRelatedId = related.getEntityId();
                 }
@@ -884,7 +852,6 @@ public final class ReportUtilities
                     page.addRelation(resultRelation);
                 }
             });
-
         } finally {
             queriedDatabase(timers, "selectPagedRelations");
             rs = close(rs);
@@ -897,15 +864,14 @@ public final class ReportUtilities
         try {
             // prepare the statement
             ps = conn.prepareStatement(
-                    "SELECT COUNT(*) FROM sz_dm_report_detail "
-                            + "WHERE report_key = ? AND related_id <> 0");
+                "SELECT COUNT(*) FROM sz_dm_report_detail "
+                + "WHERE report_key = ? AND related_id <> 0");
             ps.setString(1, formattedReportKey);
             rs = ps.executeQuery();
             rs.next();
             totalCount = rs.getLong(1);
             rs = close(rs);
             ps = close(ps);
-
         } finally {
             queriedDatabase(timers, "selectTotalRelationsPageCount");
             rs = close(rs);
@@ -919,10 +885,10 @@ public final class ReportUtilities
         try {
             if (resultCount > 0) {
                 ps = conn.prepareStatement(
-                        "SELECT COUNT(*) FROM sz_dm_report_detail " 
+                    "SELECT COUNT(*) FROM sz_dm_report_detail "
                         + "WHERE report_key = ? AND related_id <> 0 AND "
                         + "((entity_id = ? AND related_id < ?) OR "
-                                + "(entity_id < ?))");
+                        + "(entity_id < ?))");
 
                 ps.setString(1, formattedReportKey);
                 ps.setLong(2, minEntityId);
@@ -947,12 +913,10 @@ public final class ReportUtilities
 
             // return the page
             return page;
-
         } finally {
             queriedDatabase(timers, "selectBeforePageRelationCount");
             rs = close(rs);
             ps = close(ps);
         }
     }
-
 }

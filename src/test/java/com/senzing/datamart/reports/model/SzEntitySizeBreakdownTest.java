@@ -1,16 +1,15 @@
 package com.senzing.datamart.reports.model;
 
 import org.junit.jupiter.api.Test;
-
 import java.util.Arrays;
 import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.*;
 
-class SzEntitySizeBreakdownTest {
-
+class SzEntitySizeBreakdownTest
+{
     @Test
-    void testDefaultConstructor() {
+    void testDefaultConstructor()
+    {
         SzEntitySizeBreakdown breakdown = new SzEntitySizeBreakdown();
 
         assertNotNull(breakdown.getEntitySizeCounts());
@@ -18,7 +17,8 @@ class SzEntitySizeBreakdownTest {
     }
 
     @Test
-    void testAddEntitySizeCount() {
+    void testAddEntitySizeCount()
+    {
         SzEntitySizeBreakdown breakdown = new SzEntitySizeBreakdown();
 
         SzEntitySizeCount count = new SzEntitySizeCount();
@@ -34,7 +34,8 @@ class SzEntitySizeBreakdownTest {
     }
 
     @Test
-    void testAddEntitySizeCountWithNull() {
+    void testAddEntitySizeCountWithNull()
+    {
         SzEntitySizeBreakdown breakdown = new SzEntitySizeBreakdown();
 
         breakdown.addEntitySizeCount(null);
@@ -43,7 +44,8 @@ class SzEntitySizeBreakdownTest {
     }
 
     @Test
-    void testAddEntitySizeCountWithZeroEntityCount() {
+    void testAddEntitySizeCountWithZeroEntityCount()
+    {
         SzEntitySizeBreakdown breakdown = new SzEntitySizeBreakdown();
 
         SzEntitySizeCount count = new SzEntitySizeCount();
@@ -56,7 +58,8 @@ class SzEntitySizeBreakdownTest {
     }
 
     @Test
-    void testAddEntitySizeCountRemovesExistingWithZeroCount() {
+    void testAddEntitySizeCountRemovesExistingWithZeroCount()
+    {
         SzEntitySizeBreakdown breakdown = new SzEntitySizeBreakdown();
 
         SzEntitySizeCount count1 = new SzEntitySizeCount();
@@ -73,7 +76,8 @@ class SzEntitySizeBreakdownTest {
     }
 
     @Test
-    void testSetEntitySizeCounts() {
+    void testSetEntitySizeCounts()
+    {
         SzEntitySizeBreakdown breakdown = new SzEntitySizeBreakdown();
 
         SzEntitySizeCount count1 = new SzEntitySizeCount();
@@ -91,7 +95,8 @@ class SzEntitySizeBreakdownTest {
     }
 
     @Test
-    void testSetEntitySizeCountsWithNull() {
+    void testSetEntitySizeCountsWithNull()
+    {
         SzEntitySizeBreakdown breakdown = new SzEntitySizeBreakdown();
 
         SzEntitySizeCount count = new SzEntitySizeCount();
@@ -105,7 +110,8 @@ class SzEntitySizeBreakdownTest {
     }
 
     @Test
-    void testGetEntitySizeCountsReturnsSortedDescending() {
+    void testGetEntitySizeCountsReturnsSortedDescending()
+    {
         SzEntitySizeBreakdown breakdown = new SzEntitySizeBreakdown();
 
         SzEntitySizeCount count1 = new SzEntitySizeCount();
@@ -129,13 +135,15 @@ class SzEntitySizeBreakdownTest {
     }
 
     @Test
-    void testEqualsWithSameReference() {
+    void testEqualsWithSameReference()
+    {
         SzEntitySizeBreakdown breakdown = new SzEntitySizeBreakdown();
         assertEquals(breakdown, breakdown);
     }
 
     @Test
-    void testEqualsWithEqualObjects() {
+    void testEqualsWithEqualObjects()
+    {
         SzEntitySizeBreakdown breakdown1 = new SzEntitySizeBreakdown();
         SzEntitySizeCount count1 = new SzEntitySizeCount();
         count1.setEntitySize(5);
@@ -153,7 +161,8 @@ class SzEntitySizeBreakdownTest {
     }
 
     @Test
-    void testEqualsWithDifferentCounts() {
+    void testEqualsWithDifferentCounts()
+    {
         SzEntitySizeBreakdown breakdown1 = new SzEntitySizeBreakdown();
         SzEntitySizeCount count1 = new SzEntitySizeCount();
         count1.setEntitySize(5);
@@ -170,19 +179,22 @@ class SzEntitySizeBreakdownTest {
     }
 
     @Test
-    void testEqualsWithNull() {
+    void testEqualsWithNull()
+    {
         SzEntitySizeBreakdown breakdown = new SzEntitySizeBreakdown();
         assertNotEquals(null, breakdown);
     }
 
     @Test
-    void testEqualsWithDifferentClass() {
+    void testEqualsWithDifferentClass()
+    {
         SzEntitySizeBreakdown breakdown = new SzEntitySizeBreakdown();
         assertNotEquals(breakdown, "not a breakdown");
     }
 
     @Test
-    void testHashCodeConsistency() {
+    void testHashCodeConsistency()
+    {
         SzEntitySizeBreakdown breakdown1 = new SzEntitySizeBreakdown();
         SzEntitySizeCount count1 = new SzEntitySizeCount();
         count1.setEntitySize(5);
@@ -199,7 +211,8 @@ class SzEntitySizeBreakdownTest {
     }
 
     @Test
-    void testToString() {
+    void testToString()
+    {
         SzEntitySizeBreakdown breakdown = new SzEntitySizeBreakdown();
         SzEntitySizeCount count = new SzEntitySizeCount();
         count.setEntitySize(5);
@@ -212,7 +225,8 @@ class SzEntitySizeBreakdownTest {
     }
 
     @Test
-    void testSerializable() {
+    void testSerializable()
+    {
         SzEntitySizeBreakdown breakdown = new SzEntitySizeBreakdown();
         assertTrue(breakdown instanceof java.io.Serializable);
     }

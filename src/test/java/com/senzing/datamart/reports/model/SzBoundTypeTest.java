@@ -3,83 +3,101 @@ package com.senzing.datamart.reports.model;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
-
 import java.util.Comparator;
-
 import static org.junit.jupiter.api.Assertions.*;
 
-class SzBoundTypeTest {
-
+class SzBoundTypeTest
+{
     @Test
-    void testInclusiveLowerExists() {
+    void testInclusiveLowerExists()
+    {
         assertNotNull(SzBoundType.INCLUSIVE_LOWER);
     }
 
     @Test
-    void testExclusiveLowerExists() {
+    void testExclusiveLowerExists()
+    {
         assertNotNull(SzBoundType.EXCLUSIVE_LOWER);
     }
 
     @Test
-    void testInclusiveUpperExists() {
+    void testInclusiveUpperExists()
+    {
         assertNotNull(SzBoundType.INCLUSIVE_UPPER);
     }
 
     @Test
-    void testExclusiveUpperExists() {
+    void testExclusiveUpperExists()
+    {
         assertNotNull(SzBoundType.EXCLUSIVE_UPPER);
     }
 
     @Test
-    void testValuesContainsAllExpected() {
+    void testValuesContainsAllExpected()
+    {
         SzBoundType[] values = SzBoundType.values();
         assertEquals(4, values.length);
     }
 
     @ParameterizedTest
     @EnumSource(SzBoundType.class)
-    void testValueOf(SzBoundType boundType) {
+    void testValueOf(SzBoundType boundType)
+    {
         assertEquals(boundType, SzBoundType.valueOf(boundType.name()));
     }
 
     @Test
-    void testValueOfInclusiveLower() {
-        assertEquals(SzBoundType.INCLUSIVE_LOWER, SzBoundType.valueOf("INCLUSIVE_LOWER"));
+    void testValueOfInclusiveLower()
+    {
+        assertEquals(SzBoundType.INCLUSIVE_LOWER,
+                     SzBoundType.valueOf("INCLUSIVE_LOWER"));
     }
 
     @Test
-    void testValueOfExclusiveLower() {
-        assertEquals(SzBoundType.EXCLUSIVE_LOWER, SzBoundType.valueOf("EXCLUSIVE_LOWER"));
+    void testValueOfExclusiveLower()
+    {
+        assertEquals(SzBoundType.EXCLUSIVE_LOWER,
+                     SzBoundType.valueOf("EXCLUSIVE_LOWER"));
     }
 
     @Test
-    void testValueOfInclusiveUpper() {
-        assertEquals(SzBoundType.INCLUSIVE_UPPER, SzBoundType.valueOf("INCLUSIVE_UPPER"));
+    void testValueOfInclusiveUpper()
+    {
+        assertEquals(SzBoundType.INCLUSIVE_UPPER,
+                     SzBoundType.valueOf("INCLUSIVE_UPPER"));
     }
 
     @Test
-    void testValueOfExclusiveUpper() {
-        assertEquals(SzBoundType.EXCLUSIVE_UPPER, SzBoundType.valueOf("EXCLUSIVE_UPPER"));
+    void testValueOfExclusiveUpper()
+    {
+        assertEquals(SzBoundType.EXCLUSIVE_UPPER,
+                     SzBoundType.valueOf("EXCLUSIVE_UPPER"));
     }
 
     @Test
-    void testValueOfWithInvalidName() {
-        assertThrows(IllegalArgumentException.class, () -> SzBoundType.valueOf("INVALID"));
+    void testValueOfWithInvalidName()
+    {
+        assertThrows(IllegalArgumentException.class,
+                     () -> SzBoundType.valueOf("INVALID"));
     }
 
     @Test
-    void testValueOfWithNullName() {
-        assertThrows(NullPointerException.class, () -> SzBoundType.valueOf(null));
+    void testValueOfWithNullName()
+    {
+        assertThrows(NullPointerException.class,
+                     () -> SzBoundType.valueOf(null));
     }
 
     @ParameterizedTest
     @EnumSource(SzBoundType.class)
-    void testToStringMatchesName(SzBoundType boundType) {
+    void testToStringMatchesName(SzBoundType boundType)
+    {
         assertEquals(boundType.name(), boundType.toString());
     }
 
     @Test
-    void testOrdinalValues() {
+    void testOrdinalValues()
+    {
         assertEquals(0, SzBoundType.INCLUSIVE_LOWER.ordinal());
         assertEquals(1, SzBoundType.EXCLUSIVE_LOWER.ordinal());
         assertEquals(2, SzBoundType.INCLUSIVE_UPPER.ordinal());
@@ -88,163 +106,201 @@ class SzBoundTypeTest {
 
     // isInclusive() and isExclusive() tests
     @Test
-    void testInclusiveLowerIsInclusive() {
+    void testInclusiveLowerIsInclusive()
+    {
         assertTrue(SzBoundType.INCLUSIVE_LOWER.isInclusive());
         assertFalse(SzBoundType.INCLUSIVE_LOWER.isExclusive());
     }
 
     @Test
-    void testExclusiveLowerIsExclusive() {
+    void testExclusiveLowerIsExclusive()
+    {
         assertFalse(SzBoundType.EXCLUSIVE_LOWER.isInclusive());
         assertTrue(SzBoundType.EXCLUSIVE_LOWER.isExclusive());
     }
 
     @Test
-    void testInclusiveUpperIsInclusive() {
+    void testInclusiveUpperIsInclusive()
+    {
         assertTrue(SzBoundType.INCLUSIVE_UPPER.isInclusive());
         assertFalse(SzBoundType.INCLUSIVE_UPPER.isExclusive());
     }
 
     @Test
-    void testExclusiveUpperIsExclusive() {
+    void testExclusiveUpperIsExclusive()
+    {
         assertFalse(SzBoundType.EXCLUSIVE_UPPER.isInclusive());
         assertTrue(SzBoundType.EXCLUSIVE_UPPER.isExclusive());
     }
 
     // isLower() and isUpper() tests
     @Test
-    void testInclusiveLowerIsLower() {
+    void testInclusiveLowerIsLower()
+    {
         assertTrue(SzBoundType.INCLUSIVE_LOWER.isLower());
         assertFalse(SzBoundType.INCLUSIVE_LOWER.isUpper());
     }
 
     @Test
-    void testExclusiveLowerIsLower() {
+    void testExclusiveLowerIsLower()
+    {
         assertTrue(SzBoundType.EXCLUSIVE_LOWER.isLower());
         assertFalse(SzBoundType.EXCLUSIVE_LOWER.isUpper());
     }
 
     @Test
-    void testInclusiveUpperIsUpper() {
+    void testInclusiveUpperIsUpper()
+    {
         assertFalse(SzBoundType.INCLUSIVE_UPPER.isLower());
         assertTrue(SzBoundType.INCLUSIVE_UPPER.isUpper());
     }
 
     @Test
-    void testExclusiveUpperIsUpper() {
+    void testExclusiveUpperIsUpper()
+    {
         assertFalse(SzBoundType.EXCLUSIVE_UPPER.isLower());
         assertTrue(SzBoundType.EXCLUSIVE_UPPER.isUpper());
     }
 
     // checkSatisfies() tests with Comparable
     @Test
-    void testInclusiveLowerCheckSatisfiesWithEqualValue() {
+    void testInclusiveLowerCheckSatisfiesWithEqualValue()
+    {
         assertTrue(SzBoundType.INCLUSIVE_LOWER.checkSatisfies(5, 5));
     }
 
     @Test
-    void testInclusiveLowerCheckSatisfiesWithGreaterValue() {
+    void testInclusiveLowerCheckSatisfiesWithGreaterValue()
+    {
         assertTrue(SzBoundType.INCLUSIVE_LOWER.checkSatisfies(10, 5));
     }
 
     @Test
-    void testInclusiveLowerCheckSatisfiesWithLesserValue() {
+    void testInclusiveLowerCheckSatisfiesWithLesserValue()
+    {
         assertFalse(SzBoundType.INCLUSIVE_LOWER.checkSatisfies(3, 5));
     }
 
     @Test
-    void testExclusiveLowerCheckSatisfiesWithEqualValue() {
+    void testExclusiveLowerCheckSatisfiesWithEqualValue()
+    {
         assertFalse(SzBoundType.EXCLUSIVE_LOWER.checkSatisfies(5, 5));
     }
 
     @Test
-    void testExclusiveLowerCheckSatisfiesWithGreaterValue() {
+    void testExclusiveLowerCheckSatisfiesWithGreaterValue()
+    {
         assertTrue(SzBoundType.EXCLUSIVE_LOWER.checkSatisfies(10, 5));
     }
 
     @Test
-    void testExclusiveLowerCheckSatisfiesWithLesserValue() {
+    void testExclusiveLowerCheckSatisfiesWithLesserValue()
+    {
         assertFalse(SzBoundType.EXCLUSIVE_LOWER.checkSatisfies(3, 5));
     }
 
     @Test
-    void testInclusiveUpperCheckSatisfiesWithEqualValue() {
+    void testInclusiveUpperCheckSatisfiesWithEqualValue()
+    {
         assertTrue(SzBoundType.INCLUSIVE_UPPER.checkSatisfies(5, 5));
     }
 
     @Test
-    void testInclusiveUpperCheckSatisfiesWithGreaterValue() {
+    void testInclusiveUpperCheckSatisfiesWithGreaterValue()
+    {
         assertFalse(SzBoundType.INCLUSIVE_UPPER.checkSatisfies(10, 5));
     }
 
     @Test
-    void testInclusiveUpperCheckSatisfiesWithLesserValue() {
+    void testInclusiveUpperCheckSatisfiesWithLesserValue()
+    {
         assertTrue(SzBoundType.INCLUSIVE_UPPER.checkSatisfies(3, 5));
     }
 
     @Test
-    void testExclusiveUpperCheckSatisfiesWithEqualValue() {
+    void testExclusiveUpperCheckSatisfiesWithEqualValue()
+    {
         assertFalse(SzBoundType.EXCLUSIVE_UPPER.checkSatisfies(5, 5));
     }
 
     @Test
-    void testExclusiveUpperCheckSatisfiesWithGreaterValue() {
+    void testExclusiveUpperCheckSatisfiesWithGreaterValue()
+    {
         assertFalse(SzBoundType.EXCLUSIVE_UPPER.checkSatisfies(10, 5));
     }
 
     @Test
-    void testExclusiveUpperCheckSatisfiesWithLesserValue() {
+    void testExclusiveUpperCheckSatisfiesWithLesserValue()
+    {
         assertTrue(SzBoundType.EXCLUSIVE_UPPER.checkSatisfies(3, 5));
     }
 
     @Test
-    void testCheckSatisfiesWithNullValue() {
+    void testCheckSatisfiesWithNullValue()
+    {
         assertThrows(NullPointerException.class,
-                () -> SzBoundType.INCLUSIVE_LOWER.checkSatisfies(null, 5));
+                     () -> SzBoundType.INCLUSIVE_LOWER.checkSatisfies(null, 5));
     }
 
     @Test
-    void testCheckSatisfiesWithNullBoundValue() {
+    void testCheckSatisfiesWithNullBoundValue()
+    {
         assertThrows(NullPointerException.class,
-                () -> SzBoundType.INCLUSIVE_LOWER.checkSatisfies(5, null));
+                     () -> SzBoundType.INCLUSIVE_LOWER.checkSatisfies(5, null));
     }
 
     // checkSatisfies() tests with Comparator
     @Test
-    void testCheckSatisfiesWithComparatorAndEqualValue() {
+    void testCheckSatisfiesWithComparatorAndEqualValue()
+    {
         Comparator<Integer> comparator = Integer::compareTo;
-        assertTrue(SzBoundType.INCLUSIVE_LOWER.checkSatisfies(5, 5, comparator));
+        assertTrue(
+            SzBoundType.INCLUSIVE_LOWER.checkSatisfies(5, 5, comparator));
     }
 
     @Test
-    void testCheckSatisfiesWithComparatorAndGreaterValue() {
+    void testCheckSatisfiesWithComparatorAndGreaterValue()
+    {
         Comparator<Integer> comparator = Integer::compareTo;
-        assertTrue(SzBoundType.INCLUSIVE_LOWER.checkSatisfies(10, 5, comparator));
+        assertTrue(
+            SzBoundType.INCLUSIVE_LOWER.checkSatisfies(10, 5, comparator));
     }
 
     @Test
-    void testCheckSatisfiesWithComparatorAndLesserValue() {
+    void testCheckSatisfiesWithComparatorAndLesserValue()
+    {
         Comparator<Integer> comparator = Integer::compareTo;
-        assertFalse(SzBoundType.INCLUSIVE_LOWER.checkSatisfies(3, 5, comparator));
+        assertFalse(
+            SzBoundType.INCLUSIVE_LOWER.checkSatisfies(3, 5, comparator));
     }
 
     @Test
-    void testCheckSatisfiesWithComparatorAndNullValue() {
+    void testCheckSatisfiesWithComparatorAndNullValue()
+    {
         Comparator<Integer> comparator = Integer::compareTo;
-        assertThrows(NullPointerException.class,
-                () -> SzBoundType.INCLUSIVE_LOWER.checkSatisfies(null, 5, comparator));
+        assertThrows(
+            NullPointerException.class,
+            () -> SzBoundType.INCLUSIVE_LOWER.checkSatisfies(null,
+                                                             5,
+                                                             comparator));
     }
 
     @Test
-    void testCheckSatisfiesWithComparatorAndNullBoundValue() {
+    void testCheckSatisfiesWithComparatorAndNullBoundValue()
+    {
         Comparator<Integer> comparator = Integer::compareTo;
-        assertThrows(NullPointerException.class,
-                () -> SzBoundType.INCLUSIVE_LOWER.checkSatisfies(5, null, comparator));
+        assertThrows(
+            NullPointerException.class,
+            () -> SzBoundType.INCLUSIVE_LOWER.checkSatisfies(5,
+                                                             null,
+                                                             comparator));
     }
 
     @Test
-    void testCheckSatisfiesWithNullComparator() {
-        assertThrows(NullPointerException.class,
-                () -> SzBoundType.INCLUSIVE_LOWER.checkSatisfies(5, 5, null));
+    void testCheckSatisfiesWithNullComparator()
+    {
+        assertThrows(
+            NullPointerException.class,
+            () -> SzBoundType.INCLUSIVE_LOWER.checkSatisfies(5, 5, null));
     }
 }

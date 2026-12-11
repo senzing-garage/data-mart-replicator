@@ -4,18 +4,17 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import uk.org.webcompere.systemstubs.stream.SystemErr;
-
 import javax.json.Json;
 import javax.json.JsonObject;
 import javax.json.JsonObjectBuilder;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 @Execution(ExecutionMode.SAME_THREAD)
-class SzRelatedEntityTest {
-
+class SzRelatedEntityTest
+{
     @Test
-    void testDefaultConstructor() {
+    void testDefaultConstructor()
+    {
         SzRelatedEntity entity = new SzRelatedEntity();
 
         assertEquals(0L, entity.getEntityId());
@@ -26,7 +25,8 @@ class SzRelatedEntityTest {
     }
 
     @Test
-    void testSetAndGetMatchType() {
+    void testSetAndGetMatchType()
+    {
         SzRelatedEntity entity = new SzRelatedEntity();
         entity.setMatchType(SzMatchType.POSSIBLE_MATCH);
 
@@ -34,7 +34,8 @@ class SzRelatedEntityTest {
     }
 
     @Test
-    void testSetMatchTypeToNull() {
+    void testSetMatchTypeToNull()
+    {
         SzRelatedEntity entity = new SzRelatedEntity();
         entity.setMatchType(SzMatchType.POSSIBLE_MATCH);
         entity.setMatchType(null);
@@ -43,7 +44,8 @@ class SzRelatedEntityTest {
     }
 
     @Test
-    void testSetAndGetMatchKey() {
+    void testSetAndGetMatchKey()
+    {
         SzRelatedEntity entity = new SzRelatedEntity();
         entity.setMatchKey("NAME+DOB");
 
@@ -51,7 +53,8 @@ class SzRelatedEntityTest {
     }
 
     @Test
-    void testSetMatchKeyToNull() {
+    void testSetMatchKeyToNull()
+    {
         SzRelatedEntity entity = new SzRelatedEntity();
         entity.setMatchKey("NAME+DOB");
         entity.setMatchKey(null);
@@ -60,7 +63,8 @@ class SzRelatedEntityTest {
     }
 
     @Test
-    void testSetAndGetPrinciple() {
+    void testSetAndGetPrinciple()
+    {
         SzRelatedEntity entity = new SzRelatedEntity();
         entity.setPrinciple("MFF");
 
@@ -68,7 +72,8 @@ class SzRelatedEntityTest {
     }
 
     @Test
-    void testSetPrincipleToNull() {
+    void testSetPrincipleToNull()
+    {
         SzRelatedEntity entity = new SzRelatedEntity();
         entity.setPrinciple("MFF");
         entity.setPrinciple(null);
@@ -77,13 +82,15 @@ class SzRelatedEntityTest {
     }
 
     @Test
-    void testEqualsWithSameReference() {
+    void testEqualsWithSameReference()
+    {
         SzRelatedEntity entity = new SzRelatedEntity();
         assertEquals(entity, entity);
     }
 
     @Test
-    void testEqualsWithEqualObjects() {
+    void testEqualsWithEqualObjects()
+    {
         SzRelatedEntity entity1 = createTestRelatedEntity();
         SzRelatedEntity entity2 = createTestRelatedEntity();
 
@@ -92,7 +99,8 @@ class SzRelatedEntityTest {
     }
 
     @Test
-    void testEqualsWithDifferentMatchType() {
+    void testEqualsWithDifferentMatchType()
+    {
         SzRelatedEntity entity1 = createTestRelatedEntity();
         SzRelatedEntity entity2 = createTestRelatedEntity();
         entity2.setMatchType(SzMatchType.DISCLOSED_RELATION);
@@ -101,7 +109,8 @@ class SzRelatedEntityTest {
     }
 
     @Test
-    void testEqualsWithDifferentMatchKey() {
+    void testEqualsWithDifferentMatchKey()
+    {
         SzRelatedEntity entity1 = createTestRelatedEntity();
         SzRelatedEntity entity2 = createTestRelatedEntity();
         entity2.setMatchKey("ADDRESS");
@@ -110,7 +119,8 @@ class SzRelatedEntityTest {
     }
 
     @Test
-    void testEqualsWithDifferentPrinciple() {
+    void testEqualsWithDifferentPrinciple()
+    {
         SzRelatedEntity entity1 = createTestRelatedEntity();
         SzRelatedEntity entity2 = createTestRelatedEntity();
         entity2.setPrinciple("MFS");
@@ -119,7 +129,8 @@ class SzRelatedEntityTest {
     }
 
     @Test
-    void testEqualsWithDifferentBaseProperties() {
+    void testEqualsWithDifferentBaseProperties()
+    {
         SzRelatedEntity entity1 = createTestRelatedEntity();
         SzRelatedEntity entity2 = createTestRelatedEntity();
         entity2.setEntityId(999L);
@@ -128,13 +139,15 @@ class SzRelatedEntityTest {
     }
 
     @Test
-    void testEqualsWithNull() {
+    void testEqualsWithNull()
+    {
         SzRelatedEntity entity = new SzRelatedEntity();
         assertNotEquals(null, entity);
     }
 
     @Test
-    void testEqualsWithDifferentClass() {
+    void testEqualsWithDifferentClass()
+    {
         SzRelatedEntity entity = new SzRelatedEntity();
         entity.setEntityId(100L);
 
@@ -145,7 +158,8 @@ class SzRelatedEntityTest {
     }
 
     @Test
-    void testHashCodeConsistency() {
+    void testHashCodeConsistency()
+    {
         SzRelatedEntity entity1 = createTestRelatedEntity();
         SzRelatedEntity entity2 = createTestRelatedEntity();
 
@@ -153,7 +167,8 @@ class SzRelatedEntityTest {
     }
 
     @Test
-    void testHashCodeDifferentForDifferentMatchType() {
+    void testHashCodeDifferentForDifferentMatchType()
+    {
         SzRelatedEntity entity1 = createTestRelatedEntity();
         SzRelatedEntity entity2 = createTestRelatedEntity();
         entity2.setMatchType(SzMatchType.DISCLOSED_RELATION);
@@ -162,7 +177,8 @@ class SzRelatedEntityTest {
     }
 
     @Test
-    void testBuildJson() {
+    void testBuildJson()
+    {
         SzRelatedEntity entity = createTestRelatedEntity();
 
         JsonObjectBuilder builder = Json.createObjectBuilder();
@@ -177,7 +193,8 @@ class SzRelatedEntityTest {
     }
 
     @Test
-    void testToJsonObject() {
+    void testToJsonObject()
+    {
         SzRelatedEntity entity = createTestRelatedEntity();
         JsonObject json = entity.toJsonObject();
 
@@ -187,7 +204,8 @@ class SzRelatedEntityTest {
     }
 
     @Test
-    void testToString() {
+    void testToString()
+    {
         SzRelatedEntity entity = createTestRelatedEntity();
         String result = entity.toString();
 
@@ -196,7 +214,8 @@ class SzRelatedEntityTest {
     }
 
     @Test
-    void testToStringWithNullProperties() {
+    void testToStringWithNullProperties()
+    {
         SzRelatedEntity entity = new SzRelatedEntity();
         entity.setEntityId(100L);
         entity.setMatchType(SzMatchType.POSSIBLE_MATCH);
@@ -207,7 +226,8 @@ class SzRelatedEntityTest {
     }
 
     @Test
-    void testParseWithMatchTypeCode() {
+    void testParseWithMatchTypeCode()
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add("id", 100L);
         builder.add("name", "Test");
@@ -225,7 +245,8 @@ class SzRelatedEntityTest {
     }
 
     @Test
-    void testParseWithMatchTypeEnum() {
+    void testParseWithMatchTypeEnum()
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add("id", 100L);
         builder.add("matchType", "POSSIBLE_MATCH");
@@ -239,7 +260,8 @@ class SzRelatedEntityTest {
     }
 
     @Test
-    void testParseWithAlternateFieldNames() {
+    void testParseWithAlternateFieldNames()
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add("ENTITY_ID", 100L);
         builder.add("ENTITY_NAME", "Test");
@@ -258,7 +280,8 @@ class SzRelatedEntityTest {
     }
 
     @Test
-    void testParseWithExistingEntity() {
+    void testParseWithExistingEntity()
+    {
         SzRelatedEntity existing = new SzRelatedEntity();
         existing.setEntityId(999L);
 
@@ -276,7 +299,8 @@ class SzRelatedEntityTest {
     }
 
     @Test
-    void testParseDetectsAmbiguousMatch() {
+    void testParseDetectsAmbiguousMatch()
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add("id", 100L);
         builder.add("IS_AMBIGUOUS", 1);
@@ -290,7 +314,8 @@ class SzRelatedEntityTest {
     }
 
     @Test
-    void testParseDetectsDisclosedRelation() {
+    void testParseDetectsDisclosedRelation()
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add("id", 100L);
         builder.add("IS_DISCLOSED", 1);
@@ -304,7 +329,8 @@ class SzRelatedEntityTest {
     }
 
     @Test
-    void testRoundTripThroughJson() {
+    void testRoundTripThroughJson()
+    {
         SzRelatedEntity original = createTestRelatedEntity();
 
         JsonObject json = original.toJsonObject();
@@ -314,7 +340,9 @@ class SzRelatedEntityTest {
     }
 
     @Test
-    void testParseWithEmptyMatchKeyLogsError() throws Exception {
+    void testParseWithEmptyMatchKeyLogsError()
+        throws Exception
+    {
         SystemErr systemErr = new SystemErr();
         systemErr.execute(() -> {
             JsonObjectBuilder builder = Json.createObjectBuilder();
@@ -334,13 +362,16 @@ class SzRelatedEntityTest {
 
         // Verify the expected error was logged
         String errOutput = systemErr.getText();
-        assertTrue(errOutput.contains("Encountered empty match key"),
-                "Should log error about empty match key. Actual output: " + errOutput);
+        assertTrue(
+            errOutput.contains("Encountered empty match key"),
+            "Should log error about empty match key. Actual output: "
+            + errOutput);
         assertTrue(errOutput.contains("---------------------"),
-                "Should include separator lines in error output");
+                   "Should include separator lines in error output");
     }
 
-    private SzRelatedEntity createTestRelatedEntity() {
+    private SzRelatedEntity createTestRelatedEntity()
+    {
         SzRelatedEntity entity = new SzRelatedEntity();
         entity.setEntityId(100L);
         entity.setEntityName("Test Related");

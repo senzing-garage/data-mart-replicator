@@ -10,13 +10,11 @@ import com.senzing.sdk.SzEnvironment;
 import com.senzing.sql.ConnectionProvider;
 import com.senzing.sql.DatabaseType;
 import com.senzing.text.TextUtilities;
-
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.time.Instant;
 import java.util.*;
-
 import static com.senzing.util.LoggingUtilities.*;
 
 /**
@@ -44,17 +42,18 @@ public abstract class AbstractTaskHandler implements TaskHandler
      * record no longer exists -- treat it as such.
      */
     // CSOFF: LineLength
-    protected static final int SZ_ERR_NO_OBSERVED_ENTITY_FOR_DSRC_ENTITY_KEY = 39;
+    protected static final int SZ_ERR_NO_OBSERVED_ENTITY_FOR_DSRC_ENTITY_KEY
+        = 39;
     // CSON: LineLength
-    
+
     /**
-     * The Senzing SDK error codes to treat as an {@link 
+     * The Senzing SDK error codes to treat as an {@link
      * com.senzing.sdk.SzNotFoundException}.
      */
-    protected static final Set<Integer> NOT_FOUND_ERROR_CODES
-        = Set.of(SZ_ERR_RECORD_HAS_NO_RESOLVED_ENTITY, 
-                 SZ_ERR_NO_OBSERVED_ENTITY_FOR_DSRC_ENTITY_KEY);
-    
+    protected static final Set<Integer> NOT_FOUND_ERROR_CODES = Set.of(
+        SZ_ERR_RECORD_HAS_NO_RESOLVED_ENTITY,
+        SZ_ERR_NO_OBSERVED_ENTITY_FOR_DSRC_ENTITY_KEY);
+
     /**
      * The backing {@link SzReplicationProvider}.
      */
@@ -70,19 +69,17 @@ public abstract class AbstractTaskHandler implements TaskHandler
      * task handler and the supported
      * {@link TaskAction}.
      *
-     * @param provider        The {@link SzReplicationProvider} to use.
+     * @param provider The {@link SzReplicationProvider} to use.
      * @param supportedAction The first supported {@link TaskAction}.
      */
     protected AbstractTaskHandler(
             SzReplicationProvider provider,
             TaskAction            supportedAction)
     {
-        Objects.requireNonNull(
-                provider,
-                "The SzReplicationProvider cannot be null");
-        Objects.requireNonNull(
-                supportedAction,
-                "The supported task action cannot be null");
+        Objects.requireNonNull(provider,
+                               "The SzReplicationProvider cannot be null");
+        Objects.requireNonNull(supportedAction,
+                               "The supported task action cannot be null");
 
         this.replicationProvider = provider;
         this.supportedAction = supportedAction.toString();
@@ -101,9 +98,9 @@ public abstract class AbstractTaskHandler implements TaskHandler
     /**
      * Gets the {@link SzEnvironment} from the backing
      * {@link SzReplicationProvider}.
-     * 
+     *
      * @return The {@link SzEnvironment} from the backing {@link
-     *             SzReplicationProvider}.
+     *         SzReplicationProvider}.
      */
     protected SzEnvironment getSzEnvironment()
     {
@@ -115,7 +112,7 @@ public abstract class AbstractTaskHandler implements TaskHandler
      * {@link SzReplicationProvider}.
      *
      * @return The {@link ConnectionProvider} from the backing {@link
-     *             SzReplicationProvider}.
+     *         SzReplicationProvider}.
      */
     protected ConnectionProvider getConnectionProvider()
     {
@@ -142,7 +139,7 @@ public abstract class AbstractTaskHandler implements TaskHandler
      * {@link SzReplicationProvider}.
      *
      * @return The {@link DatabaseType} from the backing {@link
-     *             SzReplicationProvider}.
+     *         SzReplicationProvider}.
      */
     protected DatabaseType getDatabaseType()
     {
@@ -154,15 +151,15 @@ public abstract class AbstractTaskHandler implements TaskHandler
      * time.
      *
      * @param reportAction The task action for updating the report.
-     * @param reportKey    The report key for the report statistic that should
-     *                     be updated.
+     * @param reportKey The report key for the report statistic that should be
+     *                  updated.
      */
     protected void scheduleReportFollowUp(
             String      reportAction,
             SzReportKey reportKey)
     {
-        this.replicationProvider.scheduleReportFollowUp(
-                reportAction, reportKey);
+        this.replicationProvider.scheduleReportFollowUp(reportAction,
+                                                        reportKey);
     }
 
     /**
@@ -171,8 +168,8 @@ public abstract class AbstractTaskHandler implements TaskHandler
      *
      * @param reportAction The {@link SzReplicationProvider.TaskAction} for
      *                     updating the report.
-     * @param reportKey    The report key for the report statistic that should
-     *                     be updated.
+     * @param reportKey The report key for the report statistic that should be
+     *                  updated.
      */
     protected void scheduleReportFollowUp(
             TaskAction  reportAction,
@@ -190,7 +187,7 @@ public abstract class AbstractTaskHandler implements TaskHandler
      */
     @Override
     public Boolean waitUntilReady(long timeoutMillis)
-            throws InterruptedException
+        throws InterruptedException
     {
         return this.replicationProvider.waitUntilReady(timeoutMillis);
     }
@@ -208,17 +205,17 @@ public abstract class AbstractTaskHandler implements TaskHandler
                            Map<String, Object>  parameters,
                            int                  multiplicity,
                            Scheduler            followUpScheduler)
-        throws ServiceExecutionException 
+        throws ServiceExecutionException
     {
-        logDebug("HANDLING TASK: " + action + " ( x " + multiplicity + " )", 
+        logDebug("HANDLING TASK: " + action + " ( x " + multiplicity + " )",
                  "WITH PARAMETERS: " + parameters);
 
         Objects.requireNonNull(action, "The action cannot be null");
         if (!action.equals(this.getSupportedAction())) {
             throw new IllegalArgumentException(
                 "This TaskHandler implementation cannot handle the specified "
-                    + "action.  action=[ " + action + " ], supported=[ "
-                    + this.getSupportedAction() + " ]");
+                + "action.  action=[ " + action + " ], supported=[ "
+                + this.getSupportedAction() + " ]");
         }
         this.handleTask(parameters, multiplicity, followUpScheduler);
     }
@@ -226,13 +223,13 @@ public abstract class AbstractTaskHandler implements TaskHandler
     /**
      * THis method must be implemented to handle the supported task.
      *
-     * @param parameters        The {@link Map} of {@link String} keys to {@link
-     *                          Object} values for the task parameters.
-     * @param multiplicity      The multiplicity for the task.
+     * @param parameters The {@link Map} of {@link String} keys to {@link
+     *                   Object} values for the task parameters.
+     * @param multiplicity The multiplicity for the task.
      * @param followUpScheduler The follow-up scheduler for the task.
      * @throws ServiceExecutionException If a failure occurs.
      */
-    protected abstract void handleTask(Map<String, Object>  parameters, 
+    protected abstract void handleTask(Map<String, Object>  parameters,
                                        int                  multiplicity,
                                        Scheduler            followUpScheduler)
         throws ServiceExecutionException;
@@ -289,17 +286,18 @@ public abstract class AbstractTaskHandler implements TaskHandler
          * value is an upper bound for the maximum number of rows to be
          * updated/selected.
          *
-         * @param ps    The {@link PreparedStatement} to bind to.
+         * @param ps The {@link PreparedStatement} to bind to.
          * @param value The value that holds the properties to be bound.
          * @return The number of expected rows to be returned when executing a
-         *             query or the number of expected rows to be updated if
-         *             executing an update as a non-negative value denoting an
-         *             exact number and as a negative number denoting an
-         *             upper-bound for the absolute value, or <code>null</code>
-         *             if there is no expectation on the number of rows.
+         *         query or the number of expected rows to be updated if
+         *         executing an update as a non-negative value denoting an exact
+         *         number and as a negative number denoting an upper-bound for
+         *         the absolute value, or <code>null</code> if there is no
+         *         expectation on the number of rows.
          * @throws SQLException If a failure occurs.
          */
-        Integer bind(PreparedStatement ps, T value) throws SQLException;
+        Integer bind(PreparedStatement ps, T value)
+            throws SQLException;
     }
 
     /**
@@ -312,21 +310,21 @@ public abstract class AbstractTaskHandler implements TaskHandler
      * {@link #MAX_BATCH_SIZE}, execute the batch and start a
      * new batch repeatedly until all updates have been performed.
      *
-     * @param ps     The {@link PreparedStatement} to bind.
+     * @param ps The {@link PreparedStatement} to bind.
      * @param binder The {@link Binder} to use for binding to the {@link
      *               PreparedStatement}.
-     * @param data   The {@link Collection} of data values to bind.
+     * @param data The {@link Collection} of data values to bind.
      * @return The {@link List} of row counts for the updated rows,
-     *             corresponding in iteration order to the specified {@link
-     *             Collection} of data values for which the row count applies.
+     *         corresponding in iteration order to the specified {@link
+     *         Collection} of data values for which the row count applies.
      * @param <T> The type of the objects being used to bind the {@link
      *            PreparedStatement}
      * @throws SQLException If a JDBC failure occurs.
      */
-    protected <T> List<Integer> batchUpdate(PreparedStatement   ps, 
+    protected <T> List<Integer> batchUpdate(PreparedStatement   ps,
                                             Collection<T>       data,
-                                            Binder<T>           binder) 
-        throws SQLException 
+                                            Binder<T>           binder)
+        throws SQLException
     {
         int batchCount = 0;
         List<Integer> rowCounts = new ArrayList<>(data.size());
@@ -363,9 +361,7 @@ public abstract class AbstractTaskHandler implements TaskHandler
             Integer expectedRowCount = expectedCounts.get(index);
 
             // check if no expectation
-            if (expectedRowCount == null) {
-                continue;
-            }
+            if (expectedRowCount == null) continue;
 
             // check if the expectation is an exact count
             boolean exact = (expectedRowCount >= 0);
@@ -379,14 +375,17 @@ public abstract class AbstractTaskHandler implements TaskHandler
             int actualRowCount = rowCounts.get(index);
 
             // check the actual row count versus the expected row count
-            if ((exact && (actualRowCount != expectedRowCount)) 
-                || (!exact && (actualRowCount > expectedRowCount))) 
+            if ((exact && (actualRowCount != expectedRowCount))
+                || (!exact && (actualRowCount > expectedRowCount)))
             {
                 sb.append(prefix).append("{ [ expected=[ ");
-                sb.append((exact) ? String.valueOf(expectedRowCount) 
-                          : ("[0, " + expectedRowCount + "]"));
-                sb.append(" ], actual=[ " + actualRowCount 
-                          + " ], updatedValue=[ " + value + " ] }");
+                sb.append(
+                    (exact)
+                        ? String.valueOf(expectedRowCount)
+                        : ("[0, " + expectedRowCount + "]"));
+                sb.append(" ], actual=[ " + actualRowCount
+                          + " ], updatedValue=[ " + value
+                          + " ] }");
                 prefix = ", ";
                 errorCount++;
             }
@@ -395,11 +394,11 @@ public abstract class AbstractTaskHandler implements TaskHandler
         // check if any errors
         if (errorCount > 0) {
             throw new IllegalStateException(
-                    "Updated the wrong number of rows for "
-                    + errorCount + " of " + rowCounts.size()
-                    + " batched updates.  statement=[ " + ps
-                    + " ], failures=[ " + sb.toString()
-                    + " ]");
+                "Updated the wrong number of rows for " + errorCount
+                + " of " + rowCounts.size()
+                + " batched updates.  statement=[ " + ps
+                + " ], failures=[ " + sb.toString()
+                + " ]");
         }
 
         // return the row counts

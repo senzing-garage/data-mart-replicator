@@ -1,16 +1,15 @@
 package com.senzing.datamart.reports.model;
 
 import org.junit.jupiter.api.Test;
-
 import java.util.Arrays;
 import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.*;
 
-class SzEntitiesPageTest {
-
+class SzEntitiesPageTest
+{
     @Test
-    void testDefaultConstructor() {
+    void testDefaultConstructor()
+    {
         SzEntitiesPage page = new SzEntitiesPage();
 
         assertNull(page.getBound());
@@ -27,7 +26,8 @@ class SzEntitiesPageTest {
     }
 
     @Test
-    void testSetAndGetBound() {
+    void testSetAndGetBound()
+    {
         SzEntitiesPage page = new SzEntitiesPage();
         page.setBound("1000");
 
@@ -35,7 +35,8 @@ class SzEntitiesPageTest {
     }
 
     @Test
-    void testSetAndGetBoundType() {
+    void testSetAndGetBoundType()
+    {
         SzEntitiesPage page = new SzEntitiesPage();
         page.setBoundType(SzBoundType.EXCLUSIVE_LOWER);
 
@@ -43,7 +44,8 @@ class SzEntitiesPageTest {
     }
 
     @Test
-    void testSetAndGetPageSize() {
+    void testSetAndGetPageSize()
+    {
         SzEntitiesPage page = new SzEntitiesPage();
         page.setPageSize(25);
 
@@ -51,7 +53,8 @@ class SzEntitiesPageTest {
     }
 
     @Test
-    void testSetAndGetSampleSize() {
+    void testSetAndGetSampleSize()
+    {
         SzEntitiesPage page = new SzEntitiesPage();
         page.setSampleSize(10);
 
@@ -59,7 +62,8 @@ class SzEntitiesPageTest {
     }
 
     @Test
-    void testSetAndGetTotalEntityCount() {
+    void testSetAndGetTotalEntityCount()
+    {
         SzEntitiesPage page = new SzEntitiesPage();
         page.setTotalEntityCount(1000L);
 
@@ -67,7 +71,8 @@ class SzEntitiesPageTest {
     }
 
     @Test
-    void testSetAndGetBeforePageCount() {
+    void testSetAndGetBeforePageCount()
+    {
         SzEntitiesPage page = new SzEntitiesPage();
         page.setBeforePageCount(500L);
 
@@ -75,7 +80,8 @@ class SzEntitiesPageTest {
     }
 
     @Test
-    void testSetAndGetAfterPageCount() {
+    void testSetAndGetAfterPageCount()
+    {
         SzEntitiesPage page = new SzEntitiesPage();
         page.setAfterPageCount(300L);
 
@@ -83,7 +89,8 @@ class SzEntitiesPageTest {
     }
 
     @Test
-    void testSetAndGetPageMinimumValueWithSampleSize() {
+    void testSetAndGetPageMinimumValueWithSampleSize()
+    {
         SzEntitiesPage page = new SzEntitiesPage();
         page.setSampleSize(10);
         page.setPageMinimumValue(100L);
@@ -92,15 +99,18 @@ class SzEntitiesPageTest {
     }
 
     @Test
-    void testSetAndGetPageMinimumValueWithoutSampleSize() {
+    void testSetAndGetPageMinimumValueWithoutSampleSize()
+    {
         SzEntitiesPage page = new SzEntitiesPage();
         page.setPageMinimumValue(100L);
 
-        assertNull(page.getPageMinimumValue(), "Page min should be null if no sample size");
+        assertNull(page.getPageMinimumValue(),
+                   "Page min should be null if no sample size");
     }
 
     @Test
-    void testSetAndGetPageMaximumValueWithSampleSize() {
+    void testSetAndGetPageMaximumValueWithSampleSize()
+    {
         SzEntitiesPage page = new SzEntitiesPage();
         page.setSampleSize(10);
         page.setPageMaximumValue(200L);
@@ -108,17 +118,19 @@ class SzEntitiesPageTest {
         assertEquals(Long.valueOf(200L), page.getPageMaximumValue());
     }
 
-
     @Test
-    void testSetAndGetPageMaximumValueWithoutSampleSize() {
+    void testSetAndGetPageMaximumValueWithoutSampleSize()
+    {
         SzEntitiesPage page = new SzEntitiesPage();
         page.setPageMaximumValue(200L);
 
-        assertNull(page.getPageMaximumValue(), "Page max should be null if no sample size");
+        assertNull(page.getPageMaximumValue(),
+                   "Page max should be null if no sample size");
     }
 
     @Test
-    void testAddEntity() {
+    void testAddEntity()
+    {
         SzEntitiesPage page = new SzEntitiesPage();
         SzReportEntity entity = new SzReportEntity(100L, "Test");
 
@@ -130,7 +142,8 @@ class SzEntitiesPageTest {
     }
 
     @Test
-    void testAddEntityReplacesExisting() {
+    void testAddEntityReplacesExisting()
+    {
         SzEntitiesPage page = new SzEntitiesPage();
 
         SzReportEntity entity1 = new SzReportEntity(100L, "Old Name");
@@ -145,7 +158,8 @@ class SzEntitiesPageTest {
     }
 
     @Test
-    void testSetEntities() {
+    void testSetEntities()
+    {
         SzEntitiesPage page = new SzEntitiesPage();
 
         SzReportEntity entity1 = new SzReportEntity(100L, "Entity1");
@@ -157,7 +171,8 @@ class SzEntitiesPageTest {
     }
 
     @Test
-    void testSetEntitiesWithNull() {
+    void testSetEntitiesWithNull()
+    {
         SzEntitiesPage page = new SzEntitiesPage();
         page.addEntity(new SzReportEntity(100L));
 
@@ -167,7 +182,8 @@ class SzEntitiesPageTest {
     }
 
     @Test
-    void testRemoveEntity() {
+    void testRemoveEntity()
+    {
         SzEntitiesPage page = new SzEntitiesPage();
         page.addEntity(new SzReportEntity(100L, "Entity1"));
         page.addEntity(new SzReportEntity(200L, "Entity2"));
@@ -180,7 +196,8 @@ class SzEntitiesPageTest {
     }
 
     @Test
-    void testRemoveAllEntities() {
+    void testRemoveAllEntities()
+    {
         SzEntitiesPage page = new SzEntitiesPage();
         page.addEntity(new SzReportEntity(100L));
         page.addEntity(new SzReportEntity(200L));
@@ -191,7 +208,8 @@ class SzEntitiesPageTest {
     }
 
     @Test
-    void testGetMinimumValueWithEntities() {
+    void testGetMinimumValueWithEntities()
+    {
         SzEntitiesPage page = new SzEntitiesPage();
         page.addEntity(new SzReportEntity(100L));
         page.addEntity(new SzReportEntity(50L));
@@ -201,7 +219,8 @@ class SzEntitiesPageTest {
     }
 
     @Test
-    void testGetMaximumValueWithEntities() {
+    void testGetMaximumValueWithEntities()
+    {
         SzEntitiesPage page = new SzEntitiesPage();
         page.addEntity(new SzReportEntity(100L));
         page.addEntity(new SzReportEntity(50L));
@@ -211,7 +230,8 @@ class SzEntitiesPageTest {
     }
 
     @Test
-    void testGetPageMinimumValueFallsBackToMinimumValue() {
+    void testGetPageMinimumValueFallsBackToMinimumValue()
+    {
         SzEntitiesPage page = new SzEntitiesPage();
         page.addEntity(new SzReportEntity(50L));
         page.addEntity(new SzReportEntity(100L));
@@ -220,7 +240,8 @@ class SzEntitiesPageTest {
     }
 
     @Test
-    void testGetPageMaximumValueFallsBackToMaximumValue() {
+    void testGetPageMaximumValueFallsBackToMaximumValue()
+    {
         SzEntitiesPage page = new SzEntitiesPage();
         page.addEntity(new SzReportEntity(50L));
         page.addEntity(new SzReportEntity(100L));
@@ -229,7 +250,8 @@ class SzEntitiesPageTest {
     }
 
     @Test
-    void testGetEntitiesSortedAscending() {
+    void testGetEntitiesSortedAscending()
+    {
         SzEntitiesPage page = new SzEntitiesPage();
         page.addEntity(new SzReportEntity(200L));
         page.addEntity(new SzReportEntity(100L));
@@ -242,13 +264,15 @@ class SzEntitiesPageTest {
     }
 
     @Test
-    void testEqualsWithSameReference() {
+    void testEqualsWithSameReference()
+    {
         SzEntitiesPage page = new SzEntitiesPage();
         assertEquals(page, page);
     }
 
     @Test
-    void testEqualsWithEqualObjects() {
+    void testEqualsWithEqualObjects()
+    {
         SzEntitiesPage page1 = createTestPage();
         SzEntitiesPage page2 = createTestPage();
 
@@ -257,7 +281,8 @@ class SzEntitiesPageTest {
     }
 
     @Test
-    void testEqualsWithDifferentBound() {
+    void testEqualsWithDifferentBound()
+    {
         SzEntitiesPage page1 = createTestPage();
         SzEntitiesPage page2 = createTestPage();
         page2.setBound("999");
@@ -266,7 +291,8 @@ class SzEntitiesPageTest {
     }
 
     @Test
-    void testEqualsWithDifferentBoundType() {
+    void testEqualsWithDifferentBoundType()
+    {
         SzEntitiesPage page1 = createTestPage();
         SzEntitiesPage page2 = createTestPage();
         page2.setBoundType(SzBoundType.INCLUSIVE_LOWER);
@@ -275,19 +301,22 @@ class SzEntitiesPageTest {
     }
 
     @Test
-    void testEqualsWithNull() {
+    void testEqualsWithNull()
+    {
         SzEntitiesPage page = createTestPage();
         assertNotEquals(null, page);
     }
 
     @Test
-    void testEqualsWithDifferentClass() {
+    void testEqualsWithDifferentClass()
+    {
         SzEntitiesPage page = createTestPage();
         assertNotEquals(page, "not a page");
     }
 
     @Test
-    void testHashCodeConsistency() {
+    void testHashCodeConsistency()
+    {
         SzEntitiesPage page1 = createTestPage();
         SzEntitiesPage page2 = createTestPage();
 
@@ -295,7 +324,8 @@ class SzEntitiesPageTest {
     }
 
     @Test
-    void testToString() {
+    void testToString()
+    {
         SzEntitiesPage page = createTestPage();
         String result = page.toString();
 
@@ -305,19 +335,22 @@ class SzEntitiesPageTest {
     }
 
     @Test
-    void testToStringWithNullValues() {
+    void testToStringWithNullValues()
+    {
         SzEntitiesPage page = new SzEntitiesPage();
 
         assertDoesNotThrow(() -> page.toString());
     }
 
     @Test
-    void testSerializable() {
+    void testSerializable()
+    {
         SzEntitiesPage page = new SzEntitiesPage();
         assertTrue(page instanceof java.io.Serializable);
     }
 
-    private SzEntitiesPage createTestPage() {
+    private SzEntitiesPage createTestPage()
+    {
         SzEntitiesPage page = new SzEntitiesPage();
         page.setBound("1000");
         page.setBoundType(SzBoundType.EXCLUSIVE_LOWER);

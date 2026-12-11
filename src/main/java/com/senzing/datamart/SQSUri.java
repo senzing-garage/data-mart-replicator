@@ -1,7 +1,6 @@
 package com.senzing.datamart;
 
 import static java.util.Objects.requireNonNull;
-
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Objects;
@@ -48,7 +47,7 @@ public class SQSUri extends ConnectionUri
      */
     private Integer port;
 
-    /** 
+    /**
      * The AWS path for the queue.
      */
     private String path;
@@ -60,9 +59,9 @@ public class SQSUri extends ConnectionUri
 
     /**
      * Gets the ASCII query from the URI rather than the decoded one.
-     * 
+     *
      * @param uri The {@link URI} from which to obtain the query.
-     * 
+     *
      * @return The ASCII query from the URI rather than the decoded one.
      */
     private static String getASCIIQuery(URI uri)
@@ -76,31 +75,31 @@ public class SQSUri extends ConnectionUri
 
     /**
      * Constructs with the specified {@link URI}.
-     * 
+     *
      * @param uri The non-null {@link URI} with which to connect.
-     * 
+     *
      * @throws NullPointerException If the specified {@link URI} is
      *                              <code>null</code>.
-     * 
+     *
      * @throws IllegalArgumentException If the specified port is not a positive
      *                                  integer.
      */
     public SQSUri(URI uri)
     {
-        super(uri.getScheme().equalsIgnoreCase("https") 
-                ? SECURE_SCHEME_PREFIX
-                : SCHEME_PREFIX, parseQueryOptions(getASCIIQuery(uri)));
+        super(
+            uri.getScheme().equalsIgnoreCase("https")
+                ? SECURE_SCHEME_PREFIX : SCHEME_PREFIX,
+            parseQueryOptions(getASCIIQuery(uri)));
 
         requireNonNull(uri, "The URI cannot be null");
 
         // get the string specification of the URI
         String spec = uri.toString();
         if (!spec.toLowerCase().startsWith(SECURE_SCHEME_PREFIX)
-                && !spec.toLowerCase().startsWith(SCHEME_PREFIX))
+            && !spec.toLowerCase().startsWith(SCHEME_PREFIX))
         {
             throw new IllegalArgumentException(
-                    "The specified URI does not appear to be an SQS URI: "
-                            + spec);
+                "The specified URI does not appear to be an SQS URI: " + spec);
         }
 
         // set the fields
@@ -113,9 +112,9 @@ public class SQSUri extends ConnectionUri
 
     /**
      * Checks if this instance describes a secure connection to SQS.
-     * 
+     *
      * @return <code>true</code> if this instance describes a secure connection
-     *                           to SQS, otherwise <code>false</code>.
+     *         to SQS, otherwise <code>false</code>.
      */
     public boolean isSecure()
     {
@@ -124,7 +123,7 @@ public class SQSUri extends ConnectionUri
 
     /**
      * Gets the host for the SQS connection.
-     * 
+     *
      * @return The host for the SQS connection.
      */
     public String getHost()
@@ -137,26 +136,25 @@ public class SQSUri extends ConnectionUri
      * during construction then this returns {@link #DEFAULT_PORT} for insecure
      * communication and {@link #DEFAULT_SECURE_PORT} for secure communication
      * as determined by {@link #isSecure()}.
-     * 
+     *
      * @return The port for the SQS connection.
      */
     public int getPort()
     {
-        return (this.port != null ? this.port
-                : (this.secure ? DEFAULT_SECURE_PORT : DEFAULT_PORT));
+        return (this.port != null
+                ? this.port : (this.secure
+                               ? DEFAULT_SECURE_PORT : DEFAULT_PORT));
     }
 
     /**
      * Checks if this instance had an explicit port specified or if no port was
      * provided, indicating the {@linkplain #DEFAULT_PORT default port} or
      * {@linkplain #DEFAULT_SECURE_PORT default secure port} should be used.
-     * 
+     *
      * @return <code>true</code> if this instance had explicit port specified,
-     *                           or <code>false</code> if the port number is
-     *                           excluded, indicating the {@linkplain
-     *                           #DEFAULT_PORT default port} or {@linkplain
-     *                           #DEFAULT_SECURE_PORT default secure port}
-     *                           should be used.
+     *         or <code>false</code> if the port number is excluded, indicating
+     *         the {@linkplain #DEFAULT_PORT default port} or {@linkplain
+     *         #DEFAULT_SECURE_PORT default secure port} should be used.
      */
     public boolean hasPort()
     {
@@ -165,7 +163,7 @@ public class SQSUri extends ConnectionUri
 
     /**
      * Gets the path for the SQS connection.
-     * 
+     *
      * @return The path for the SQS connection.
      */
     public String getPath()
@@ -175,7 +173,7 @@ public class SQSUri extends ConnectionUri
 
     /**
      * Gets the {@link URI} for the SQS connection.
-     * 
+     *
      * @return The {@link URI} for the SQS connection.
      */
     public URI getUri()
@@ -186,7 +184,7 @@ public class SQSUri extends ConnectionUri
     /**
      * Implemented to format the URI as a {@link String} with proper URI
      * encoding.
-     * 
+     *
      * @return The formatted URI for this instance.
      */
     public String toString()
@@ -197,30 +195,32 @@ public class SQSUri extends ConnectionUri
     /**
      * Implemented to return a hash code consistent with the
      * {@link #equals(Object)} implementation.
-     * 
+     *
      * @return The hash code for this instance.
      */
     public int hashCode()
     {
-        return Objects.hash(this.isSecure(), this.getHost(),
-                (this.hasPort() ? this.getPort() : null), this.getPath(),
-                this.getUri());
+        return Objects.hash(this.isSecure(),
+                            this.getHost(),
+                            (this.hasPort() ? this.getPort() : null),
+                            this.getPath(),
+                            this.getUri());
     }
 
     /**
      * Implemented to return <code>true</code> if and only if the specified
      * parameter is a non-null reference to an object of the same class with
      * equivalent properties.
-     * 
+     *
      * <p>
      * <b>NOTE:</b> An explicitly specified default port is <b>NOT</b>
      * considered equal to excluded/unspecified (<code>null</code>) port number.
      * </p>
-     *  
+     *
      * @param obj The object to compare with.
-     * 
+     *
      * @return <code>true</code> if and only if the objects are equal, otherwise
-     *                           <code>false</code>.
+     *         <code>false</code>.
      */
     public boolean equals(Object obj)
     {
@@ -229,24 +229,24 @@ public class SQSUri extends ConnectionUri
         if (this.getClass() != obj.getClass()) return false;
         SQSUri url = (SQSUri) obj;
         return Objects.equals(this.getUri(), url.getUri())
-                && Objects.equals(this.isSecure(), url.isSecure())
-                && Objects.equals(this.getHost(), url.getHost())
-                && Objects.equals(this.hasPort(), url.hasPort())
-                && Objects.equals(this.getPort(), url.getPort())
-                && Objects.equals(this.getPath(), url.getPath());
+            && Objects.equals(this.isSecure(), url.isSecure())
+            && Objects.equals(this.getHost(), url.getHost())
+            && Objects.equals(this.hasPort(), url.hasPort())
+            && Objects.equals(this.getPort(), url.getPort())
+            && Objects.equals(this.getPath(), url.getPath());
     }
 
     /**
      * Provides a static factory method for parsing an SQS connection URI
      * formatted as a {@link String}.
-     * 
+     *
      * @param uri The URI to parse.
-     * 
+     *
      * @return The newly constructed {@link SQSUri} instance.
-     * 
+     *
      * @throws NullPointerException If the specified parameter is
      *                              <code>null</code>.
-     * 
+     *
      * @throws IllegalArgumentException If the specified URI is not properly
      *                                  formatted.
      */

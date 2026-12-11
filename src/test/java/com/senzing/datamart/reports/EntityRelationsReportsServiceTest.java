@@ -3,7 +3,6 @@ package com.senzing.datamart.reports;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
 import org.junit.jupiter.api.extension.ExtendWith;
-
 import com.senzing.datamart.DataMartTestExtension;
 import com.senzing.datamart.DataMartTestExtension.Repository;
 import com.senzing.datamart.DataMartTestExtension.RepositoryType;
@@ -19,12 +18,14 @@ import com.senzing.sql.ConnectionProvider;
  */
 @TestInstance(Lifecycle.PER_CLASS)
 @ExtendWith(DataMartTestExtension.class)
-public class EntityRelationsReportsServiceTest extends EntityRelationsReportsTest {
-
+public class EntityRelationsReportsServiceTest
+    extends EntityRelationsReportsTest
+{
     /**
      * {@inheritDoc}
      * <p>
-     * Overridden to use {@link TestEntityRelationsReportsService} to obtain the result.
+     * Overridden to use {@link TestEntityRelationsReportsService}
+     * to obtain the result.
      */
     @Override
     protected SzEntityRelationsBreakdown getEntityRelationsBreakdown(
@@ -41,7 +42,8 @@ public class EntityRelationsReportsServiceTest extends EntityRelationsReportsTes
     /**
      * {@inheritDoc}
      * <p>
-     * Overridden to use {@link TestEntityRelationsReportsService} to obtain the result.
+     * Overridden to use {@link TestEntityRelationsReportsService}
+     * to obtain the result.
      */
     @Override
     protected SzEntityRelationsCount getEntityRelationsCount(
@@ -59,7 +61,8 @@ public class EntityRelationsReportsServiceTest extends EntityRelationsReportsTes
     /**
      * {@inheritDoc}
      * <p>
-     * Overridden to use {@link TestEntityRelationsReportsService} to obtain the result.
+     * Overridden to use {@link TestEntityRelationsReportsService}
+     * to obtain the result.
      */
     @Override
     protected SzEntitiesPage getEntityIdsForRelationCount(

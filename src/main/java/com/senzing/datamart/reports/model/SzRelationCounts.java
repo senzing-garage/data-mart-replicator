@@ -2,9 +2,7 @@ package com.senzing.datamart.reports.model;
 
 import java.io.Serializable;
 import java.util.Objects;
-
 import com.fasterxml.jackson.annotation.JsonInclude;
-
 import static com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL;
 
 /**
@@ -56,10 +54,9 @@ public class SzRelationCounts implements Serializable
 
     /**
      * Constructs with the optional match key and principle.
-     * 
-     * @param matchKey  The optionally associated match key, or
-     *                  <code>null</code> if no specific match key is
-     *                  associated.
+     *
+     * @param matchKey The optionally associated match key, or <code>null</code>
+     *                 if no specific match key is associated.
      * @param principle The optionally associated principle, or
      *                  <code>null</code> if no specific principle is
      *                  associated.
@@ -79,8 +76,8 @@ public class SzRelationCounts implements Serializable
      * match key.
      *
      * @return The optional match key associated with the statistics, or
-     *             <code>null</code> or absent if the statistics are not
-     *             associated with a match key.
+     *         <code>null</code> or absent if the statistics are not associated
+     *         with a match key.
      */
     @JsonInclude(NON_NULL)
     public String getMatchKey()
@@ -92,10 +89,10 @@ public class SzRelationCounts implements Serializable
      * Gets the optional principle associated with the statistics. This may be
      * <code>null</code> or absent if the statistics are not associated with a
      * principle.
-     * 
+     *
      * @return The optional principle associated with the statistics, or
-     *             <code>null</code> or absent if the statistics are not
-     *             associated with a principle.
+     *         <code>null</code> or absent if the
+     *         statistics are not associated with a principle.
      */
     @JsonInclude(NON_NULL)
     public String getPrinciple()
@@ -109,9 +106,9 @@ public class SzRelationCounts implements Serializable
      * an entity with at least one record from the "versus" data source.
      *
      * @return The number of entities having at least one record from the
-     *             primary data source related by a relationship of the
-     *             respective relationship type to an entity with at least one
-     *             record from the "versus" data source.
+     *         primary data source related by a relationship of
+     *         the respective relationship type to an entity with
+     *         at least one record from the "versus" data source.
      */
     public long getEntityCount()
     {
@@ -141,8 +138,8 @@ public class SzRelationCounts implements Serializable
      * count of those records from the primary data source.
      *
      * @return The number of records from the primary data source in the
-     *             entities described by the {@linkplain #getEntityCount()
-     *             entityCount}.
+     *         entities described by the {@linkplain #getEntityCount()
+     *         entityCount}.
      */
     public long getRecordCount()
     {
@@ -171,9 +168,9 @@ public class SzRelationCounts implements Serializable
      * and entities having at least one record from the "versus" data source.
      *
      * @return The number of relationships of the respective relationship type
-     *             between entities having at least one record from the primary
-     *             data source and entities having at least one record from the
-     *             "versus" data source.
+     *         between entities having at least one record from
+     *         the primary data source and entities having at
+     *         least one record from the "versus" data source.
      */
     public long getRelationCount()
     {
@@ -199,31 +196,31 @@ public class SzRelationCounts implements Serializable
     /**
      * Overridden to return a diagnostic {@link String} describing this
      * instance.
-     * 
+     *
      * @return A diagnostic {@link String} describing this instance.
      */
     @Override
     public String toString()
     {
         return "matchKey=[ " + this.getMatchKey()
-                + " ], principle=[ " + this.getPrinciple()
-                + " ], entityCount=[ " + this.getEntityCount()
-                + " ], recordCount=[ " + this.getRecordCount()
-                + " ], relationCount=[ "
-                + this.getRelationCount() + " ]";
+            + " ], principle=[ " + this.getPrinciple()
+            + " ], entityCount=[ " + this.getEntityCount()
+            + " ], recordCount=[ " + this.getRecordCount()
+            + " ], relationCount=[ " + this.getRelationCount()
+            + " ]";
     }
 
     /**
      * Overridden to return a hash code consistent with the
      * {@link #equals(Object)} implementation.
-     * 
+     *
      * @return The hash code for this instance.
      */
     @Override
     public int hashCode()
     {
-        return Objects.hash(matchKey, principle,
-                entityCount, recordCount, relationCount);
+        return Objects.hash(matchKey, principle, entityCount,
+                            recordCount, relationCount);
     }
 
     /**
@@ -232,23 +229,19 @@ public class SzRelationCounts implements Serializable
      *
      * @param obj The object to compare with.
      * @return <code>true</code> if the specified parameter is an instance of
-     *                           the same class with equivalent properties,
-     *                           otherwise <code>false</code>.
+     *         the same class with equivalent
+     *         properties, otherwise <code>false</code>.
      */
     @Override
     public boolean equals(Object obj)
     {
-        if (this == obj) {
-            return true;
-        }
-        if (!(obj instanceof SzRelationCounts)) {
-            return false;
-        }
+        if (this == obj) return true;
+        if (!(obj instanceof SzRelationCounts)) return false;
         SzRelationCounts other = (SzRelationCounts) obj;
         return Objects.equals(matchKey, other.matchKey)
-                && Objects.equals(principle, other.principle)
-                && entityCount == other.entityCount
-                && recordCount == other.recordCount
-                && relationCount == other.relationCount;
+            && Objects.equals(principle, other.principle)
+            && entityCount == other.entityCount
+            && recordCount == other.recordCount
+            && relationCount == other.relationCount;
     }
 }

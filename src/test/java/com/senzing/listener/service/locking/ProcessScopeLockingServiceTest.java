@@ -1,41 +1,42 @@
 package com.senzing.listener.service.locking;
 
-import com.senzing.listener.service.exception.ServiceExecutionException;
 import com.senzing.listener.service.exception.ServiceSetupException;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import uk.org.webcompere.systemstubs.stream.SystemErr;
-
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
-
 import static com.senzing.listener.service.locking.LockingService.State.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Unit tests for {@link ProcessScopeLockingService} and {@link AbstractLockingService}.
+ * Unit tests for {@link
+ * ProcessScopeLockingService} and {@link AbstractLockingService}.
  */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @Execution(ExecutionMode.SAME_THREAD)
-class ProcessScopeLockingServiceTest {
-
+class ProcessScopeLockingServiceTest
+{
     // ========================================================================
     // State and Initialization Tests
     // ========================================================================
 
     @Test
     @Order(100)
-    void testInitialState() {
+    void testInitialState()
+    {
         ProcessScopeLockingService service = new ProcessScopeLockingService();
         assertEquals(UNINITIALIZED, service.getState());
     }
 
     @Test
     @Order(200)
-    void testInitTransitionsToInitialized() throws ServiceSetupException {
+    void testInitTransitionsToInitialized()
+        throws ServiceSetupException
+    {
         ProcessScopeLockingService service = new ProcessScopeLockingService();
         service.init(null);
         assertEquals(INITIALIZED, service.getState());
@@ -44,7 +45,9 @@ class ProcessScopeLockingServiceTest {
 
     @Test
     @Order(300)
-    void testInitWhenNotUninitializedThrows() throws ServiceSetupException {
+    void testInitWhenNotUninitializedThrows()
+        throws ServiceSetupException
+    {
         ProcessScopeLockingService service = new ProcessScopeLockingService();
         service.init(null);
 
@@ -56,7 +59,9 @@ class ProcessScopeLockingServiceTest {
 
     @Test
     @Order(400)
-    void testDestroyTransitionsToDestroyed() throws ServiceSetupException {
+    void testDestroyTransitionsToDestroyed()
+        throws ServiceSetupException
+    {
         ProcessScopeLockingService service = new ProcessScopeLockingService();
         service.init(null);
         service.destroy();
@@ -65,7 +70,9 @@ class ProcessScopeLockingServiceTest {
 
     @Test
     @Order(500)
-    void testGetScopeReturnsProcess() throws ServiceSetupException {
+    void testGetScopeReturnsProcess()
+        throws ServiceSetupException
+    {
         ProcessScopeLockingService service = new ProcessScopeLockingService();
         assertEquals(LockScope.PROCESS, service.getScope());
         service.init(null);
@@ -79,31 +86,37 @@ class ProcessScopeLockingServiceTest {
 
     @Test
     @Order(600)
-    void testAcquireLocksWithNullSetThrows() throws ServiceSetupException {
+    void testAcquireLocksWithNullSetThrows()
+        throws ServiceSetupException
+    {
         ProcessScopeLockingService service = new ProcessScopeLockingService();
         service.init(null);
 
         assertThrows(NullPointerException.class,
-                () -> service.acquireLocks(null, 0));
+                     () -> service.acquireLocks(null, 0));
 
         service.destroy();
     }
 
     @Test
     @Order(700)
-    void testAcquireLocksWithEmptySetThrows() throws ServiceSetupException {
+    void testAcquireLocksWithEmptySetThrows()
+        throws ServiceSetupException
+    {
         ProcessScopeLockingService service = new ProcessScopeLockingService();
         service.init(null);
 
         assertThrows(IllegalArgumentException.class,
-                () -> service.acquireLocks(Set.of(), 0));
+                     () -> service.acquireLocks(Set.of(), 0));
 
         service.destroy();
     }
 
     @Test
     @Order(800)
-    void testAcquireLocksWithNullElementThrows() throws ServiceSetupException {
+    void testAcquireLocksWithNullElementThrows()
+        throws ServiceSetupException
+    {
         ProcessScopeLockingService service = new ProcessScopeLockingService();
         service.init(null);
 
@@ -112,25 +125,28 @@ class ProcessScopeLockingServiceTest {
         keys.add(null);
 
         assertThrows(NullPointerException.class,
-                () -> service.acquireLocks(keys, 0));
+                     () -> service.acquireLocks(keys, 0));
 
         service.destroy();
     }
 
     @Test
     @Order(900)
-    void testAcquireLocksWhenNotInitializedThrows() {
+    void testAcquireLocksWhenNotInitializedThrows()
+    {
         ProcessScopeLockingService service = new ProcessScopeLockingService();
 
         Set<ResourceKey> keys = Set.of(new ResourceKey("ENTITY", "123"));
 
         assertThrows(IllegalStateException.class,
-                () -> service.acquireLocks(keys, 0));
+                     () -> service.acquireLocks(keys, 0));
     }
 
     @Test
     @Order(1000)
-    void testAcquireLocksWhenDestroyedThrows() throws ServiceSetupException {
+    void testAcquireLocksWhenDestroyedThrows()
+        throws ServiceSetupException
+    {
         ProcessScopeLockingService service = new ProcessScopeLockingService();
         service.init(null);
         service.destroy();
@@ -138,7 +154,7 @@ class ProcessScopeLockingServiceTest {
         Set<ResourceKey> keys = Set.of(new ResourceKey("ENTITY", "123"));
 
         assertThrows(IllegalStateException.class,
-                () -> service.acquireLocks(keys, 0));
+                     () -> service.acquireLocks(keys, 0));
     }
 
     // ========================================================================
@@ -147,36 +163,41 @@ class ProcessScopeLockingServiceTest {
 
     @Test
     @Order(1100)
-    void testReleaseLocksWithNullTokenThrows() throws ServiceSetupException {
+    void testReleaseLocksWithNullTokenThrows()
+        throws ServiceSetupException
+    {
         ProcessScopeLockingService service = new ProcessScopeLockingService();
         service.init(null);
 
         assertThrows(NullPointerException.class,
-                () -> service.releaseLocks(null));
+                     () -> service.releaseLocks(null));
 
         service.destroy();
     }
 
     @Test
     @Order(1200)
-    void testReleaseLocksWhenNotInitializedThrows() {
+    void testReleaseLocksWhenNotInitializedThrows()
+    {
         ProcessScopeLockingService service = new ProcessScopeLockingService();
         LockToken token = new LockToken(LockScope.PROCESS);
 
         assertThrows(IllegalStateException.class,
-                () -> service.releaseLocks(token));
+                     () -> service.releaseLocks(token));
     }
 
     @Test
     @Order(1300)
-    void testReleaseLocksWithUnrecognizedTokenThrows() throws ServiceSetupException {
+    void testReleaseLocksWithUnrecognizedTokenThrows()
+        throws ServiceSetupException
+    {
         ProcessScopeLockingService service = new ProcessScopeLockingService();
         service.init(null);
 
         LockToken unknownToken = new LockToken(LockScope.PROCESS);
 
         assertThrows(IllegalArgumentException.class,
-                () -> service.releaseLocks(unknownToken));
+                     () -> service.releaseLocks(unknownToken));
 
         service.destroy();
     }
@@ -187,7 +208,9 @@ class ProcessScopeLockingServiceTest {
 
     @Test
     @Order(1400)
-    void testAcquireAndReleaseSingleLock() throws Exception {
+    void testAcquireAndReleaseSingleLock()
+        throws Exception
+    {
         ProcessScopeLockingService service = new ProcessScopeLockingService();
         service.init(null);
 
@@ -205,15 +228,16 @@ class ProcessScopeLockingServiceTest {
 
     @Test
     @Order(1500)
-    void testAcquireAndReleaseMultipleLocks() throws Exception {
+    void testAcquireAndReleaseMultipleLocks()
+        throws Exception
+    {
         ProcessScopeLockingService service = new ProcessScopeLockingService();
         service.init(null);
 
         Set<ResourceKey> keys = Set.of(
-                new ResourceKey("ENTITY", "100"),
-                new ResourceKey("ENTITY", "101"),
-                new ResourceKey("RECORD", "DS1", "R001")
-        );
+            new ResourceKey("ENTITY", "100"),
+            new ResourceKey("ENTITY", "101"),
+            new ResourceKey("RECORD", "DS1", "R001"));
 
         LockToken token = service.acquireLocks(keys, 0);
         assertNotNull(token);
@@ -226,7 +250,9 @@ class ProcessScopeLockingServiceTest {
 
     @Test
     @Order(1600)
-    void testAcquireLocksReturnsNullWhenResourceLocked() throws Exception {
+    void testAcquireLocksReturnsNullWhenResourceLocked()
+        throws Exception
+    {
         ProcessScopeLockingService service = new ProcessScopeLockingService();
         service.init(null);
 
@@ -253,7 +279,9 @@ class ProcessScopeLockingServiceTest {
 
     @Test
     @Order(1700)
-    void testAcquireLocksWithWaitTimeout() throws Exception {
+    void testAcquireLocksWithWaitTimeout()
+        throws Exception
+    {
         ProcessScopeLockingService service = new ProcessScopeLockingService();
         service.init(null);
 
@@ -269,7 +297,9 @@ class ProcessScopeLockingServiceTest {
         long elapsed = System.currentTimeMillis() - start;
 
         assertNull(token2);
-        assertTrue(elapsed >= 150, "Should have waited approximately 200ms, elapsed: " + elapsed);
+        assertTrue(
+            elapsed >= 150,
+            "Should have waited approximately 200ms, elapsed: " + elapsed);
 
         service.releaseLocks(token1);
         service.destroy();
@@ -277,7 +307,9 @@ class ProcessScopeLockingServiceTest {
 
     @Test
     @Order(1800)
-    void testAcquireLocksWithNonOverlappingKeys() throws Exception {
+    void testAcquireLocksWithNonOverlappingKeys()
+        throws Exception
+    {
         ProcessScopeLockingService service = new ProcessScopeLockingService();
         service.init(null);
 
@@ -298,14 +330,14 @@ class ProcessScopeLockingServiceTest {
 
     @Test
     @Order(1900)
-    void testAcquireLocksWithPartialOverlap() throws Exception {
+    void testAcquireLocksWithPartialOverlap()
+        throws Exception
+    {
         ProcessScopeLockingService service = new ProcessScopeLockingService();
         service.init(null);
 
-        Set<ResourceKey> keys1 = Set.of(
-                new ResourceKey("ENTITY", "100"),
-                new ResourceKey("ENTITY", "101")
-        );
+        Set<ResourceKey> keys1 = Set.of(new ResourceKey("ENTITY", "100"),
+                                        new ResourceKey("ENTITY", "101"));
         Set<ResourceKey> keys2 = Set.of(
                 new ResourceKey("ENTITY", "101"), // overlaps!
                 new ResourceKey("ENTITY", "102")
@@ -335,7 +367,9 @@ class ProcessScopeLockingServiceTest {
 
     @Test
     @Order(2000)
-    void testReleaseLocksAllowedDuringDestroying() throws Exception {
+    void testReleaseLocksAllowedDuringDestroying()
+        throws Exception
+    {
         ProcessScopeLockingService service = new ProcessScopeLockingService();
         service.init(null);
 
@@ -343,7 +377,8 @@ class ProcessScopeLockingServiceTest {
         LockToken token = service.acquireLocks(keys, 0);
         assertNotNull(token);
 
-        // Start destroy in background thread (it will wait for locks to be released)
+        // Start destroy in background thread
+        // (it will wait for locks to be released)
         CountDownLatch destroyStarted = new CountDownLatch(1);
         CountDownLatch destroyComplete = new CountDownLatch(1);
         Thread destroyThread = new Thread(() -> {
@@ -355,7 +390,7 @@ class ProcessScopeLockingServiceTest {
 
         // Wait for destroy to start
         destroyStarted.await(5, TimeUnit.SECONDS);
-        Thread.sleep(100); // Give destroy thread time to set state to DESTROYING
+        Thread.sleep(100);  // Give destroy thread time to set state to DESTROYING
 
         // Release locks while in DESTROYING state should work
         int released = service.releaseLocks(token);
@@ -372,7 +407,9 @@ class ProcessScopeLockingServiceTest {
 
     @Test
     @Order(2100)
-    void testConcurrentLockAcquisitionSameResource() throws Exception {
+    void testConcurrentLockAcquisitionSameResource()
+        throws Exception
+    {
         ProcessScopeLockingService service = new ProcessScopeLockingService();
         service.init(null);
 
@@ -385,18 +422,19 @@ class ProcessScopeLockingServiceTest {
 
         List<Future<LockToken>> futures = new ArrayList<>();
         for (int i = 0; i < numThreads; i++) {
-            futures.add(executor.submit(() -> {
-                startLatch.await(); // Wait for all threads to start together
-                LockToken token = service.acquireLocks(keys, 100); // Short wait
-                if (token != null) {
-                    successCount.incrementAndGet();
-                    Thread.sleep(50); // Hold lock briefly
-                    service.releaseLocks(token);
-                } else {
-                    failCount.incrementAndGet();
-                }
-                return token;
-            }));
+            futures.add(
+                executor.submit(() -> {
+                    startLatch.await();  // Wait for all threads to start together
+                    LockToken token = service.acquireLocks(keys, 100);  // Short wait
+                    if (token != null) {
+                        successCount.incrementAndGet();
+                        Thread.sleep(50);  // Hold lock briefly
+                        service.releaseLocks(token);
+                    } else {
+                        failCount.incrementAndGet();
+                    }
+                    return token;
+                }));
         }
 
         // Start all threads simultaneously
@@ -420,7 +458,9 @@ class ProcessScopeLockingServiceTest {
 
     @Test
     @Order(2200)
-    void testConcurrentLockAcquisitionBlocksUntilReleased() throws Exception {
+    void testConcurrentLockAcquisitionBlocksUntilReleased()
+        throws Exception
+    {
         ProcessScopeLockingService service = new ProcessScopeLockingService();
         service.init(null);
 
@@ -437,7 +477,7 @@ class ProcessScopeLockingServiceTest {
         Thread thread2 = new Thread(() -> {
             thread2Started.set(true);
             try {
-                LockToken token2 = service.acquireLocks(keys, -1); // Indefinite wait
+                LockToken token2 = service.acquireLocks(keys, -1);  // Indefinite wait
                 if (token2 != null) {
                     thread2GotLock.set(true);
                     thread2LockAcquired.countDown();
@@ -452,7 +492,7 @@ class ProcessScopeLockingServiceTest {
         // Wait for thread 2 to start and begin waiting
         Thread.sleep(200);
         assertTrue(thread2Started.get());
-        assertFalse(thread2GotLock.get()); // Should still be waiting
+        assertFalse(thread2GotLock.get());  // Should still be waiting
 
         // Release lock in thread 1
         service.releaseLocks(token1);
@@ -467,7 +507,9 @@ class ProcessScopeLockingServiceTest {
 
     @Test
     @Order(2300)
-    void testDeadlockPreventionWithOverlappingResources() throws Exception {
+    void testDeadlockPreventionWithOverlappingResources()
+        throws Exception
+    {
         // Test that sorting resource keys prevents deadlocks
         ProcessScopeLockingService service = new ProcessScopeLockingService();
         service.init(null);
@@ -534,8 +576,10 @@ class ProcessScopeLockingServiceTest {
         assertTrue(completed, "Threads should complete without deadlock");
 
         // Both threads should have succeeded at least once
-        assertTrue(thread1Success.get(), "Thread 1 should have acquired locks at least once");
-        assertTrue(thread2Success.get(), "Thread 2 should have acquired locks at least once");
+        assertTrue(thread1Success.get(),
+                   "Thread 1 should have acquired locks at least once");
+        assertTrue(thread2Success.get(),
+                   "Thread 2 should have acquired locks at least once");
 
         t1.join(5000);
         t2.join(5000);
@@ -544,7 +588,9 @@ class ProcessScopeLockingServiceTest {
 
     @Test
     @Order(2400)
-    void testManyThreadsManyResources() throws Exception {
+    void testManyThreadsManyResources()
+        throws Exception
+    {
         ProcessScopeLockingService service = new ProcessScopeLockingService();
         service.init(null);
 
@@ -560,7 +606,7 @@ class ProcessScopeLockingServiceTest {
             allKeys.add(new ResourceKey("RESOURCE", String.valueOf(i)));
         }
 
-        Random random = new Random(42); // Fixed seed for reproducibility
+        Random random = new Random(42);  // Fixed seed for reproducibility
 
         for (int t = 0; t < numThreads; t++) {
             final int threadId = t;
@@ -573,7 +619,9 @@ class ProcessScopeLockingServiceTest {
                         int numResources = localRandom.nextInt(3) + 1;
                         Set<ResourceKey> keys = new HashSet<>();
                         for (int r = 0; r < numResources; r++) {
-                            keys.add(allKeys.get(localRandom.nextInt(allKeys.size())));
+                            keys.add(
+                                allKeys.get(
+                                    localRandom.nextInt(allKeys.size())));
                         }
 
                         LockToken token = service.acquireLocks(keys, 500);
@@ -599,7 +647,8 @@ class ProcessScopeLockingServiceTest {
         executor.awaitTermination(5, TimeUnit.SECONDS);
 
         // At least some locks should have been acquired
-        assertTrue(totalLockCount.get() > 0, "Some locks should have been acquired");
+        assertTrue(totalLockCount.get() > 0,
+                   "Some locks should have been acquired");
 
         service.destroy();
     }
@@ -610,7 +659,9 @@ class ProcessScopeLockingServiceTest {
 
     @Test
     @Order(2500)
-    void testAcquireLocksInterruptedReturnsNull() throws Exception {
+    void testAcquireLocksInterruptedReturnsNull()
+        throws Exception
+    {
         ProcessScopeLockingService service = new ProcessScopeLockingService();
         service.init(null);
 
@@ -631,7 +682,7 @@ class ProcessScopeLockingServiceTest {
         });
 
         waitingThread.start();
-        Thread.sleep(100); // Let thread start waiting
+        Thread.sleep(100);  // Let thread start waiting
 
         // Interrupt the waiting thread
         waitingThread.interrupt();
@@ -650,7 +701,9 @@ class ProcessScopeLockingServiceTest {
 
     @Test
     @Order(2600)
-    void testDestroyWaitsForLocksToBeReleased() throws Exception {
+    void testDestroyWaitsForLocksToBeReleased()
+        throws Exception
+    {
         ProcessScopeLockingService service = new ProcessScopeLockingService();
         service.init(null);
 
@@ -671,7 +724,7 @@ class ProcessScopeLockingServiceTest {
         Thread.sleep(200);
 
         assertTrue(destroyStarted.get());
-        assertFalse(destroyCompleted.get()); // Should still be waiting
+        assertFalse(destroyCompleted.get());  // Should still be waiting
 
         // Release the lock
         service.releaseLocks(token);
@@ -688,18 +741,17 @@ class ProcessScopeLockingServiceTest {
 
     @Test
     @Order(2700)
-    void testDumpLocksOutputsLockState() throws Exception {
+    void testDumpLocksOutputsLockState()
+        throws Exception
+    {
         ProcessScopeLockingService service = new ProcessScopeLockingService();
         service.init(null);
 
         // Acquire some locks
-        Set<ResourceKey> keys1 = Set.of(
-                new ResourceKey("ENTITY", "100"),
-                new ResourceKey("ENTITY", "101")
-        );
-        Set<ResourceKey> keys2 = Set.of(
-                new ResourceKey("RECORD", "DS1", "R001")
-        );
+        Set<ResourceKey> keys1 = Set.of(new ResourceKey("ENTITY", "100"),
+                                        new ResourceKey("ENTITY", "101"));
+        Set<ResourceKey> keys2
+            = Set.of(new ResourceKey("RECORD", "DS1", "R001"));
 
         LockToken token1 = service.acquireLocks(keys1, 0);
         LockToken token2 = service.acquireLocks(keys2, 0);
@@ -716,12 +768,29 @@ class ProcessScopeLockingServiceTest {
 
         // Verify expected content in output
         assertNotNull(output, "Output should not be null");
-        assertTrue(output.contains("***"), "Output should contain separator stars. Actual output: [" + output + "]");
-        assertTrue(output.contains("---") || output.contains("--"), "Output should contain dashes. Actual output: [" + output + "]");
-        assertTrue(output.contains("ENTITY"), "Output should contain ENTITY resource type. Actual output: [" + output + "]");
-        assertTrue(output.contains("RECORD"), "Output should contain RECORD resource type. Actual output: [" + output + "]");
-        assertTrue(output.contains("100") || output.contains("101"), "Output should contain entity IDs. Actual output: [" + output + "]");
-        assertTrue(output.contains("DS1") || output.contains("R001"), "Output should contain record info. Actual output: [" + output + "]");
+        assertTrue(
+            output.contains("***"),
+            "Output should contain separator stars. Actual output: [" + output
+            + "]");
+        assertTrue(
+            output.contains("---") || output.contains("--"),
+            "Output should contain dashes. Actual output: [" + output + "]");
+        assertTrue(
+            output.contains("ENTITY"),
+            "Output should contain ENTITY resource type. Actual output: ["
+            + output + "]");
+        assertTrue(
+            output.contains("RECORD"),
+            "Output should contain RECORD resource type. Actual output: ["
+            + output + "]");
+        assertTrue(
+            output.contains("100") || output.contains("101"),
+            "Output should contain entity IDs. Actual output: [" + output
+            + "]");
+        assertTrue(
+            output.contains("DS1") || output.contains("R001"),
+            "Output should contain record info. Actual output: [" + output
+            + "]");
 
         service.releaseLocks(token1);
         service.releaseLocks(token2);
@@ -730,7 +799,9 @@ class ProcessScopeLockingServiceTest {
 
     @Test
     @Order(2800)
-    void testDumpLocksWithNoLocks() throws Exception {
+    void testDumpLocksWithNoLocks()
+        throws Exception
+    {
         ProcessScopeLockingService service = new ProcessScopeLockingService();
         service.init(null);
 
@@ -742,7 +813,8 @@ class ProcessScopeLockingServiceTest {
         String output = systemErr.getText();
 
         assertNotNull(output);
-        assertTrue(output.contains("***"), "Output should contain separator stars");
+        assertTrue(output.contains("***"),
+                   "Output should contain separator stars");
 
         service.destroy();
     }
@@ -753,7 +825,9 @@ class ProcessScopeLockingServiceTest {
 
     @Test
     @Order(2900)
-    void testReacquireSameResourceAfterRelease() throws Exception {
+    void testReacquireSameResourceAfterRelease()
+        throws Exception
+    {
         ProcessScopeLockingService service = new ProcessScopeLockingService();
         service.init(null);
 
@@ -771,7 +845,9 @@ class ProcessScopeLockingServiceTest {
 
     @Test
     @Order(3000)
-    void testAcquireLocksSortsResourceKeys() throws Exception {
+    void testAcquireLocksSortsResourceKeys()
+        throws Exception
+    {
         ProcessScopeLockingService service = new ProcessScopeLockingService();
         service.init(null);
 
@@ -793,30 +869,34 @@ class ProcessScopeLockingServiceTest {
 
     @Test
     @Order(3100)
-    void testAcquireLocksWithDuplicateKeysInSet() throws Exception {
+    void testAcquireLocksWithDuplicateKeysInSet()
+        throws Exception
+    {
         ProcessScopeLockingService service = new ProcessScopeLockingService();
         service.init(null);
 
         // Sets don't allow duplicates, but create equivalent keys
         ResourceKey key1 = new ResourceKey("ENTITY", "100");
-        ResourceKey key2 = new ResourceKey("ENTITY", "100"); // Same as key1
+        ResourceKey key2 = new ResourceKey("ENTITY", "100");  // Same as key1
 
         Set<ResourceKey> keys = new HashSet<>();
         keys.add(key1);
-        keys.add(key2); // Won't actually add since it's a duplicate
+        keys.add(key2);  // Won't actually add since it's a duplicate
 
         LockToken token = service.acquireLocks(keys, 0);
         assertNotNull(token);
 
         int released = service.releaseLocks(token);
-        assertEquals(1, released); // Only one unique key
+        assertEquals(1, released);  // Only one unique key
 
         service.destroy();
     }
 
     @Test
     @Order(3200)
-    void testReleaseLocksCannotReleaseWithDifferentToken() throws Exception {
+    void testReleaseLocksCannotReleaseWithDifferentToken()
+        throws Exception
+    {
         ProcessScopeLockingService service = new ProcessScopeLockingService();
         service.init(null);
 
@@ -829,7 +909,7 @@ class ProcessScopeLockingServiceTest {
 
         // Trying to release with wrong token should throw
         assertThrows(IllegalArgumentException.class,
-                () -> service.releaseLocks(fakeToken));
+                     () -> service.releaseLocks(fakeToken));
 
         // Release with real token should work
         service.releaseLocks(realToken);
@@ -842,7 +922,9 @@ class ProcessScopeLockingServiceTest {
 
     @Test
     @Order(3300)
-    void testSetStateNotifiesWaitingThreads() throws Exception {
+    void testSetStateNotifiesWaitingThreads()
+        throws Exception
+    {
         ProcessScopeLockingService service = new ProcessScopeLockingService();
 
         CountDownLatch waitingLatch = new CountDownLatch(1);
@@ -864,13 +946,13 @@ class ProcessScopeLockingServiceTest {
 
         waitingThread.start();
         waitingLatch.await(5, TimeUnit.SECONDS);
-        Thread.sleep(100); // Ensure thread is waiting
+        Thread.sleep(100);  // Ensure thread is waiting
 
         // Initialize - this should notify waiting threads
         service.init(null);
 
         assertTrue(notifiedLatch.await(5, TimeUnit.SECONDS),
-                "Waiting thread should be notified of state change");
+                   "Waiting thread should be notified of state change");
 
         waitingThread.join(5000);
         service.destroy();

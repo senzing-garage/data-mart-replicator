@@ -1,13 +1,13 @@
 package com.senzing.datamart.reports.model;
 
 import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.*;
 
-class SzSourceLoadedStatsTest {
-
+class SzSourceLoadedStatsTest
+{
     @Test
-    void testConstructorWithDataSource() {
+    void testConstructorWithDataSource()
+    {
         SzSourceLoadedStats stats = new SzSourceLoadedStats("CUSTOMERS");
 
         assertEquals("CUSTOMERS", stats.getDataSource());
@@ -17,12 +17,15 @@ class SzSourceLoadedStatsTest {
     }
 
     @Test
-    void testConstructorWithNullDataSourceThrows() {
-        assertThrows(NullPointerException.class, () -> new SzSourceLoadedStats(null));
+    void testConstructorWithNullDataSourceThrows()
+    {
+        assertThrows(NullPointerException.class,
+                     () -> new SzSourceLoadedStats(null));
     }
 
     @Test
-    void testSetAndGetDataSource() {
+    void testSetAndGetDataSource()
+    {
         SzSourceLoadedStats stats = new SzSourceLoadedStats("CUSTOMERS");
         stats.setDataSource("VENDORS");
 
@@ -30,7 +33,8 @@ class SzSourceLoadedStatsTest {
     }
 
     @Test
-    void testSetAndGetRecordCount() {
+    void testSetAndGetRecordCount()
+    {
         SzSourceLoadedStats stats = new SzSourceLoadedStats("CUSTOMERS");
         stats.setRecordCount(1000L);
 
@@ -38,7 +42,8 @@ class SzSourceLoadedStatsTest {
     }
 
     @Test
-    void testSetAndGetEntityCount() {
+    void testSetAndGetEntityCount()
+    {
         SzSourceLoadedStats stats = new SzSourceLoadedStats("CUSTOMERS");
         stats.setEntityCount(500L);
 
@@ -46,7 +51,8 @@ class SzSourceLoadedStatsTest {
     }
 
     @Test
-    void testSetAndGetUnmatchedRecordCount() {
+    void testSetAndGetUnmatchedRecordCount()
+    {
         SzSourceLoadedStats stats = new SzSourceLoadedStats("CUSTOMERS");
         stats.setUnmatchedRecordCount(200L);
 
@@ -54,13 +60,15 @@ class SzSourceLoadedStatsTest {
     }
 
     @Test
-    void testEqualsWithSameReference() {
+    void testEqualsWithSameReference()
+    {
         SzSourceLoadedStats stats = new SzSourceLoadedStats("CUSTOMERS");
         assertEquals(stats, stats);
     }
 
     @Test
-    void testEqualsWithEqualObjects() {
+    void testEqualsWithEqualObjects()
+    {
         SzSourceLoadedStats stats1 = new SzSourceLoadedStats("CUSTOMERS");
         stats1.setRecordCount(1000L);
         stats1.setEntityCount(500L);
@@ -76,7 +84,8 @@ class SzSourceLoadedStatsTest {
     }
 
     @Test
-    void testEqualsWithDifferentDataSource() {
+    void testEqualsWithDifferentDataSource()
+    {
         SzSourceLoadedStats stats1 = new SzSourceLoadedStats("CUSTOMERS");
         SzSourceLoadedStats stats2 = new SzSourceLoadedStats("VENDORS");
 
@@ -84,7 +93,8 @@ class SzSourceLoadedStatsTest {
     }
 
     @Test
-    void testEqualsWithDifferentRecordCount() {
+    void testEqualsWithDifferentRecordCount()
+    {
         SzSourceLoadedStats stats1 = new SzSourceLoadedStats("CUSTOMERS");
         stats1.setRecordCount(1000L);
 
@@ -95,7 +105,8 @@ class SzSourceLoadedStatsTest {
     }
 
     @Test
-    void testEqualsWithDifferentEntityCount() {
+    void testEqualsWithDifferentEntityCount()
+    {
         SzSourceLoadedStats stats1 = new SzSourceLoadedStats("CUSTOMERS");
         stats1.setEntityCount(500L);
 
@@ -106,7 +117,8 @@ class SzSourceLoadedStatsTest {
     }
 
     @Test
-    void testEqualsWithDifferentUnmatchedRecordCount() {
+    void testEqualsWithDifferentUnmatchedRecordCount()
+    {
         SzSourceLoadedStats stats1 = new SzSourceLoadedStats("CUSTOMERS");
         stats1.setUnmatchedRecordCount(200L);
 
@@ -117,19 +129,22 @@ class SzSourceLoadedStatsTest {
     }
 
     @Test
-    void testEqualsWithNull() {
+    void testEqualsWithNull()
+    {
         SzSourceLoadedStats stats = new SzSourceLoadedStats("CUSTOMERS");
         assertNotEquals(null, stats);
     }
 
     @Test
-    void testEqualsWithDifferentClass() {
+    void testEqualsWithDifferentClass()
+    {
         SzSourceLoadedStats stats = new SzSourceLoadedStats("CUSTOMERS");
         assertNotEquals(stats, "not stats");
     }
 
     @Test
-    void testHashCodeConsistency() {
+    void testHashCodeConsistency()
+    {
         SzSourceLoadedStats stats1 = new SzSourceLoadedStats("CUSTOMERS");
         stats1.setRecordCount(1000L);
         stats1.setEntityCount(500L);
@@ -144,7 +159,8 @@ class SzSourceLoadedStatsTest {
     }
 
     @Test
-    void testToString() {
+    void testToString()
+    {
         SzSourceLoadedStats stats = new SzSourceLoadedStats("CUSTOMERS");
         stats.setRecordCount(1000L);
         stats.setEntityCount(500L);
@@ -160,7 +176,8 @@ class SzSourceLoadedStatsTest {
     }
 
     @Test
-    void testSerializable() {
+    void testSerializable()
+    {
         SzSourceLoadedStats stats = new SzSourceLoadedStats("CUSTOMERS");
         assertTrue(stats instanceof java.io.Serializable);
     }

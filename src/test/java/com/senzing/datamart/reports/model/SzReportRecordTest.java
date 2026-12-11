@@ -1,13 +1,13 @@
 package com.senzing.datamart.reports.model;
 
 import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.*;
 
-class SzReportRecordTest {
-
+class SzReportRecordTest
+{
     @Test
-    void testDefaultConstructor() {
+    void testDefaultConstructor()
+    {
         SzReportRecord record = new SzReportRecord();
 
         assertNull(record.getDataSource());
@@ -17,7 +17,8 @@ class SzReportRecordTest {
     }
 
     @Test
-    void testConstructorWithDataSourceAndRecordId() {
+    void testConstructorWithDataSourceAndRecordId()
+    {
         SzReportRecord record = new SzReportRecord("CUSTOMERS", "REC-001");
 
         assertEquals("CUSTOMERS", record.getDataSource());
@@ -27,7 +28,8 @@ class SzReportRecordTest {
     }
 
     @Test
-    void testConstructorWithNullDataSource() {
+    void testConstructorWithNullDataSource()
+    {
         SzReportRecord record = new SzReportRecord(null, "REC-001");
 
         assertNull(record.getDataSource());
@@ -35,7 +37,8 @@ class SzReportRecordTest {
     }
 
     @Test
-    void testConstructorWithNullRecordId() {
+    void testConstructorWithNullRecordId()
+    {
         SzReportRecord record = new SzReportRecord("CUSTOMERS", null);
 
         assertEquals("CUSTOMERS", record.getDataSource());
@@ -43,7 +46,8 @@ class SzReportRecordTest {
     }
 
     @Test
-    void testSetAndGetDataSource() {
+    void testSetAndGetDataSource()
+    {
         SzReportRecord record = new SzReportRecord();
         record.setDataSource("VENDORS");
 
@@ -51,7 +55,8 @@ class SzReportRecordTest {
     }
 
     @Test
-    void testSetAndGetRecordId() {
+    void testSetAndGetRecordId()
+    {
         SzReportRecord record = new SzReportRecord();
         record.setRecordId("REC-002");
 
@@ -59,7 +64,8 @@ class SzReportRecordTest {
     }
 
     @Test
-    void testSetAndGetMatchKey() {
+    void testSetAndGetMatchKey()
+    {
         SzReportRecord record = new SzReportRecord();
         record.setMatchKey("NAME+DOB");
 
@@ -67,7 +73,8 @@ class SzReportRecordTest {
     }
 
     @Test
-    void testSetAndGetPrinciple() {
+    void testSetAndGetPrinciple()
+    {
         SzReportRecord record = new SzReportRecord();
         record.setPrinciple("MFF");
 
@@ -75,13 +82,15 @@ class SzReportRecordTest {
     }
 
     @Test
-    void testEqualsWithSameReference() {
+    void testEqualsWithSameReference()
+    {
         SzReportRecord record = new SzReportRecord("CUSTOMERS", "REC-001");
         assertEquals(record, record);
     }
 
     @Test
-    void testEqualsWithEqualObjects() {
+    void testEqualsWithEqualObjects()
+    {
         SzReportRecord record1 = new SzReportRecord("CUSTOMERS", "REC-001");
         record1.setMatchKey("NAME+DOB");
         record1.setPrinciple("MFF");
@@ -95,7 +104,8 @@ class SzReportRecordTest {
     }
 
     @Test
-    void testEqualsWithDifferentDataSource() {
+    void testEqualsWithDifferentDataSource()
+    {
         SzReportRecord record1 = new SzReportRecord("CUSTOMERS", "REC-001");
         SzReportRecord record2 = new SzReportRecord("VENDORS", "REC-001");
 
@@ -103,7 +113,8 @@ class SzReportRecordTest {
     }
 
     @Test
-    void testEqualsWithDifferentRecordId() {
+    void testEqualsWithDifferentRecordId()
+    {
         SzReportRecord record1 = new SzReportRecord("CUSTOMERS", "REC-001");
         SzReportRecord record2 = new SzReportRecord("CUSTOMERS", "REC-002");
 
@@ -111,7 +122,8 @@ class SzReportRecordTest {
     }
 
     @Test
-    void testEqualsWithDifferentMatchKey() {
+    void testEqualsWithDifferentMatchKey()
+    {
         SzReportRecord record1 = new SzReportRecord("CUSTOMERS", "REC-001");
         record1.setMatchKey("NAME+DOB");
 
@@ -122,7 +134,8 @@ class SzReportRecordTest {
     }
 
     @Test
-    void testEqualsWithDifferentPrinciple() {
+    void testEqualsWithDifferentPrinciple()
+    {
         SzReportRecord record1 = new SzReportRecord("CUSTOMERS", "REC-001");
         record1.setPrinciple("MFF");
 
@@ -133,19 +146,22 @@ class SzReportRecordTest {
     }
 
     @Test
-    void testEqualsWithNull() {
+    void testEqualsWithNull()
+    {
         SzReportRecord record = new SzReportRecord("CUSTOMERS", "REC-001");
         assertNotEquals(null, record);
     }
 
     @Test
-    void testEqualsWithDifferentClass() {
+    void testEqualsWithDifferentClass()
+    {
         SzReportRecord record = new SzReportRecord("CUSTOMERS", "REC-001");
         assertNotEquals(record, "not a record");
     }
 
     @Test
-    void testHashCodeConsistency() {
+    void testHashCodeConsistency()
+    {
         SzReportRecord record1 = new SzReportRecord("CUSTOMERS", "REC-001");
         record1.setMatchKey("NAME+DOB");
         record1.setPrinciple("MFF");
@@ -158,7 +174,8 @@ class SzReportRecordTest {
     }
 
     @Test
-    void testToString() {
+    void testToString()
+    {
         SzReportRecord record = new SzReportRecord("CUSTOMERS", "REC-001");
         record.setMatchKey("NAME+DOB");
         record.setPrinciple("MFF");
@@ -173,14 +190,16 @@ class SzReportRecordTest {
     }
 
     @Test
-    void testToStringWithNullValues() {
+    void testToStringWithNullValues()
+    {
         SzReportRecord record = new SzReportRecord();
 
         assertDoesNotThrow(() -> record.toString());
     }
 
     @Test
-    void testSerializable() {
+    void testSerializable()
+    {
         SzReportRecord record = new SzReportRecord("CUSTOMERS", "REC-001");
         assertTrue(record instanceof java.io.Serializable);
     }

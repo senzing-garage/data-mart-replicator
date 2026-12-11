@@ -33,7 +33,7 @@ public class SzEntityRelationsCount implements Serializable
      * provided.
      *
      * @return The number of entity relations for which the entity count is
-     *             provided.
+     *         provided.
      */
     public int getRelationsCount()
     {
@@ -46,7 +46,7 @@ public class SzEntityRelationsCount implements Serializable
      *
      * @param relationsCount The number of entity relations for which the entity
      *                       count is provided.
-     * 
+     *
      * @throws IllegalArgumentException If the specified parameter is negative.
      */
     public void setRelationsCount(int relationsCount)
@@ -64,8 +64,8 @@ public class SzEntityRelationsCount implements Serializable
      * {@linkplain #getRelationsCount() number of entity relations}.
      *
      * @return The number of entities in the entity repository having the
-     *             associated {@linkplain #getRelationsCount() number of entity
-     *             relations}.
+     *         associated {@linkplain #getRelationsCount() number of entity
+     *         relations}.
      */
     public long getEntityCount()
     {
@@ -79,7 +79,7 @@ public class SzEntityRelationsCount implements Serializable
      * @param entityCount The number of entities in the entity repository having
      *                    the associated {@linkplain #getRelationsCount() number
      *                    of entity relations}.
-     * 
+     *
      * @throws IllegalArgumentException If the specified parameter is negative.
      */
     public void setEntityCount(long entityCount)
@@ -95,20 +95,21 @@ public class SzEntityRelationsCount implements Serializable
     /**
      * Overridden to return a diagnostic {@link String} describing this
      * instance.
-     * 
+     *
      * @return A diagnostic {@link String} describing this instance.
      */
     @Override
     public String toString()
     {
-        return "relationsCount=[ " + this.getRelationsCount() 
-                + " ], entityCount=[ " + this.getEntityCount() + " ]";
+        return "relationsCount=[ " + this.getRelationsCount()
+            + " ], entityCount=[ " + this.getEntityCount()
+            + " ]";
     }
 
     /**
      * Overridden to return a hash code consistent with the
      * {@link #equals(Object)} implementation.
-     * 
+     *
      * @return The hash code for this instance.
      */
     @Override
@@ -123,20 +124,16 @@ public class SzEntityRelationsCount implements Serializable
      *
      * @param obj The object to compare with.
      * @return <code>true</code> if the specified parameter is an instance of
-     *                           the same class with equivalent properties,
-     *                           otherwise <code>false</code>.
+     *         the same class with equivalent
+     *         properties, otherwise <code>false</code>.
      */
     @Override
     public boolean equals(Object obj)
     {
-        if (this == obj) {
-            return true;
-        }
-        if (!(obj instanceof SzEntityRelationsCount)) {
-            return false;
-        }
+        if (this == obj) return true;
+        if (!(obj instanceof SzEntityRelationsCount)) return false;
         SzEntityRelationsCount other = (SzEntityRelationsCount) obj;
         return relationsCount == other.relationsCount
-                && entityCount == other.entityCount;
+            && entityCount == other.entityCount;
     }
 }

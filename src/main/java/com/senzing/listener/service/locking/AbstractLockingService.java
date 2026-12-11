@@ -2,11 +2,8 @@ package com.senzing.listener.service.locking;
 
 import com.senzing.listener.service.exception.ServiceExecutionException;
 import com.senzing.listener.service.exception.ServiceSetupException;
-
 import javax.json.JsonObject;
-
 import java.util.*;
-
 import static com.senzing.listener.service.locking.LockingService.State.*;
 
 /**
@@ -64,16 +61,14 @@ public abstract class AbstractLockingService implements LockingService
         synchronized (this) {
             if (this.getState() != UNINITIALIZED) {
                 throw new IllegalStateException(
-                        "Cannot initialize if not in the "
-                                + UNINITIALIZED + " state: "
-                                + this.getState());
+                    "Cannot initialize if not in the " + UNINITIALIZED
+                    + " state: " + this.getState());
             }
             this.setState(INITIALIZING);
         }
 
         try {
             this.doInit(config);
-
         } catch (ServiceSetupException e) {
             throw e;
         } catch (Exception e) {
@@ -93,7 +88,7 @@ public abstract class AbstractLockingService implements LockingService
      * @throws ServiceSetupException If a failure occurs during initialization.
      */
     protected abstract void doInit(JsonObject config)
-            throws ServiceSetupException;
+        throws ServiceSetupException;
 
     /**
      * Implemented as a synchronized method to {@linkplain #setState(State) set
@@ -110,9 +105,8 @@ public abstract class AbstractLockingService implements LockingService
         try {
             // now complete the destruction / cleanup
             this.doDestroy();
-
         } finally {
-            this.setState(DESTROYED); // this should notify all as well
+            this.setState(DESTROYED);  // this should notify all as well
         }
     }
 
@@ -129,10 +123,10 @@ public abstract class AbstractLockingService implements LockingService
      * a sorted {@link List} of {@link ResourceKey} instances.
      *
      * @param resourceKeys The {@link Set} of resource keys
-     * @param wait         The number of milliseconds to wait for the locks.
+     * @param wait The number of milliseconds to wait for the locks.
      * @return The {@link LockToken} associated with the acquired locks, or
-     *             <code>null</code> if the resources could not all be locked
-     *             within the allotted time.
+     *         <code>null</code> if the resources could
+     *         not all be locked within the allotted time.
      * @throws ServiceExecutionException If a failure occurs in attempting to
      *                                   acquire the locks.
      * @throws IllegalStateException If the {@link State} of this instance is
@@ -140,27 +134,27 @@ public abstract class AbstractLockingService implements LockingService
      */
     @Override
     public LockToken acquireLocks(Set<ResourceKey> resourceKeys, long wait)
-            throws ServiceExecutionException, IllegalStateException
+        throws ServiceExecutionException, IllegalStateException
     {
         // validate the arguments
-        Objects.requireNonNull(
-                resourceKeys, "Set of resource keys cannot be null");
+        Objects.requireNonNull(resourceKeys,
+                               "Set of resource keys cannot be null");
         if (resourceKeys.isEmpty()) {
             throw new IllegalArgumentException(
-                    "The specified set of resource keys cannot be empty.");
+                "The specified set of resource keys cannot be empty.");
         }
         for (ResourceKey key : resourceKeys) {
             Objects.requireNonNull(
-                    key, "The specified set of resource "
-                            + "keys cannot contain null"
-                            + " elements: " + resourceKeys);
+                key,
+                "The specified set of resource " + "keys cannot contain null"
+                + " elements: " + resourceKeys);
         }
 
         synchronized (this) {
             if (this.getState() != INITIALIZED) {
                 throw new IllegalStateException(
-                        "The LockingService must be in the " + INITIALIZED
-                                + " state to acquire new locks.");
+                    "The LockingService must be in the " + INITIALIZED
+                    + " state to acquire new locks.");
             }
         }
 
@@ -177,16 +171,16 @@ public abstract class AbstractLockingService implements LockingService
      * after the {@link State} of this instance has been validated.
      *
      * @param resourceKeys The sorted {@link List} of unique resource keys
-     * @param wait         The number of milliseconds to wait for the locks.
+     * @param wait The number of milliseconds to wait for the locks.
      * @return The {@link LockToken} associated with the acquired locks, or
-     *             <code>null</code> if the resources could not all be locked
-     *             within the allotted time.
+     *         <code>null</code> if the resources could
+     *         not all be locked within the allotted time.
      * @throws ServiceExecutionException If a failure occurs in attempting to
      *                                   acquire the locks.
      */
     protected abstract LockToken doAcquireLocks(List<ResourceKey> resourceKeys,
             long wait)
-            throws ServiceExecutionException;
+        throws ServiceExecutionException;
 
     /**
      * Overridden to validate the {@link State} of this instance and the
@@ -197,8 +191,8 @@ public abstract class AbstractLockingService implements LockingService
      *
      * @return The number of resources whose locks were released.
      *
-     * @throws NullPointerException      If the specified {@link LockToken} is
-     *                                   <code>null</code>.
+     * @throws NullPointerException If the specified {@link LockToken} is
+     *                              <code>null</code>.
      * @throws IllegalArgumentException If the specified {@link LockToken} is
      *                                  not recognized.
      * @throws ServiceExecutionException If a failure occurs in attempting to
@@ -209,19 +203,19 @@ public abstract class AbstractLockingService implements LockingService
      */
     @Override
     public int releaseLocks(LockToken lockToken)
-            throws ServiceExecutionException,
-            NullPointerException,
-            IllegalArgumentException,
-            IllegalStateException {
+        throws ServiceExecutionException,
+               NullPointerException,
+               IllegalArgumentException,
+               IllegalStateException
+    {
         Objects.requireNonNull(lockToken, "LockToken cannot be null");
         synchronized (this) {
             State state = this.getState();
             if (state != INITIALIZED && state != DESTROYING) {
-                throw new IllegalStateException(
-                        "The LockingService must be in"
-                                + " either the " + INITIALIZED
-                                + " or " + DESTROYING
-                                + " state to release locks.");
+                throw new IllegalStateException("The LockingService must be in"
+                                                + " either the " + INITIALIZED
+                                                + " or " + DESTROYING
+                                                + " state to release locks.");
             }
         }
 
@@ -243,5 +237,5 @@ public abstract class AbstractLockingService implements LockingService
      *                                   acquire the locks.
      */
     protected abstract int doReleaseLocks(LockToken lockToken)
-            throws ServiceExecutionException, IllegalArgumentException;
+        throws ServiceExecutionException, IllegalArgumentException;
 }

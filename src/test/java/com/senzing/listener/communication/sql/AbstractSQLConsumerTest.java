@@ -7,12 +7,10 @@ import com.senzing.sql.ConnectionProvider;
 import com.senzing.sql.Connector;
 import com.senzing.sql.PoolConnectionProvider;
 import com.senzing.util.AccessToken;
-
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import uk.org.webcompere.systemstubs.stream.SystemErr;
-
 import javax.json.Json;
 import javax.json.JsonObject;
 import javax.json.JsonObjectBuilder;
@@ -27,18 +25,17 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Abstract base class for SQLConsumer tests providing shared test logic
- * for both PostgreSQL and SQLite implementations.
+ * Abstract base class for SQLConsumer tests providing shared test logic for
+ * both PostgreSQL and SQLite implementations.
  */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @Execution(ExecutionMode.SAME_THREAD)
-abstract class AbstractSQLConsumerTest {
-
+abstract class AbstractSQLConsumerTest
+{
     protected ConnectionPool connectionPool;
     protected PoolConnectionProvider connectionProvider;
     protected AccessToken providerToken;
@@ -48,7 +45,8 @@ abstract class AbstractSQLConsumerTest {
     /**
      * Creates the database-specific connector.
      */
-    protected abstract Connector createConnector() throws Exception;
+    protected abstract Connector createConnector()
+        throws Exception;
 
     /**
      * Creates the database-specific SQLClient.
@@ -58,7 +56,8 @@ abstract class AbstractSQLConsumerTest {
     /**
      * Cleans up any database-specific resources.
      */
-    protected abstract void cleanupDatabase() throws Exception;
+    protected abstract void cleanupDatabase()
+        throws Exception;
 
     /**
      * Gets the provider name for this test.
@@ -66,21 +65,28 @@ abstract class AbstractSQLConsumerTest {
     protected abstract String getProviderName();
 
     @BeforeAll
-    void setUp() throws Exception {
+    void setUp()
+        throws Exception
+    {
         Connector connector = createConnector();
         this.connectionPool = new ConnectionPool(connector, 2, 5);
-        this.connectionProvider = new PoolConnectionProvider(this.connectionPool);
+        this.connectionProvider
+            = new PoolConnectionProvider(this.connectionPool);
         this.providerName = getProviderName();
-        this.providerToken = ConnectionProvider.REGISTRY.bind(this.providerName, this.connectionProvider);
+        this.providerToken = ConnectionProvider.REGISTRY.bind(
+            this.providerName, this.connectionProvider);
         this.sqlClient = createSQLClient();
     }
 
     @AfterAll
-    void tearDown() throws Exception {
+    void tearDown()
+        throws Exception
+    {
         // Unbind the provider
         if (this.providerToken != null && this.providerName != null) {
             try {
-                ConnectionProvider.REGISTRY.unbind(this.providerName, this.providerToken);
+                ConnectionProvider.REGISTRY.unbind(this.providerName,
+                                                   this.providerToken);
             } catch (Exception ignore) {
                 // ignore
             }
@@ -104,7 +110,9 @@ abstract class AbstractSQLConsumerTest {
      */
     @Test
     @Order(100)
-    void testEnsureSchemaOnEmptyDatabase() throws SQLException {
+    void testEnsureSchemaOnEmptyDatabase()
+        throws SQLException
+    {
         try (Connection conn = connectionProvider.getConnection()) {
             conn.setAutoCommit(false);
 
@@ -118,11 +126,14 @@ abstract class AbstractSQLConsumerTest {
     }
 
     /**
-     * Test 2: Insert data, then ensureSchema with recreate=true, verify data is gone.
+     * Test 2: Insert data, then ensureSchema
+     * with recreate=true, verify data is gone.
      */
     @Test
     @Order(200)
-    void testEnsureSchemaWithRecreateTrue() throws SQLException {
+    void testEnsureSchemaWithRecreateTrue()
+        throws SQLException
+    {
         Connection conn = null;
         try {
             conn = connectionProvider.getConnection();
@@ -135,7 +146,8 @@ abstract class AbstractSQLConsumerTest {
 
             // Verify data exists
             long count = sqlClient.getMessageCount(conn);
-            assertTrue(count >= 2, "Should have at least 2 messages before recreate");
+            assertTrue(count >= 2,
+                       "Should have at least 2 messages before recreate");
 
             // Ensure schema with recreate=true
             sqlClient.ensureSchema(conn, true);
@@ -146,18 +158,22 @@ abstract class AbstractSQLConsumerTest {
 
             // Verify schema still exists
             verifySchemaExists(conn);
-
         } finally {
-            if (conn != null) conn.close();
+            if (conn != null) {
+                conn.close();
+            }
         }
     }
 
     /**
-     * Test 3: Call ensureSchema with recreate=false on existing schema - no error.
+     * Test 3: Call ensureSchema with
+     * recreate=false on existing schema - no error.
      */
     @Test
     @Order(300)
-    void testEnsureSchemaOnExistingSchemaNoRecreate() throws SQLException {
+    void testEnsureSchemaOnExistingSchemaNoRecreate()
+        throws SQLException
+    {
         try (Connection conn = connectionProvider.getConnection()) {
             conn.setAutoCommit(false);
 
@@ -190,7 +206,9 @@ abstract class AbstractSQLConsumerTest {
 
     @Test
     @Order(1000)
-    void testInsertAndGetMessageCount() throws SQLException {
+    void testInsertAndGetMessageCount()
+        throws SQLException
+    {
         Connection conn = null;
         try {
             conn = connectionProvider.getConnection();
@@ -208,15 +226,18 @@ abstract class AbstractSQLConsumerTest {
             // Verify count
             long count = sqlClient.getMessageCount(conn);
             assertEquals(3, count);
-
         } finally {
-            if (conn != null) conn.close();
+            if (conn != null) {
+                conn.close();
+            }
         }
     }
 
     @Test
     @Order(1100)
-    void testIsQueueEmpty() throws SQLException {
+    void testIsQueueEmpty()
+        throws SQLException
+    {
         Connection conn = null;
         try {
             conn = connectionProvider.getConnection();
@@ -234,15 +255,18 @@ abstract class AbstractSQLConsumerTest {
 
             // Queue should not be empty
             assertFalse(sqlClient.isQueueEmpty(conn));
-
         } finally {
-            if (conn != null) conn.close();
+            if (conn != null) {
+                conn.close();
+            }
         }
     }
 
     @Test
     @Order(1200)
-    void testLeaseAndGetLeasedMessages() throws SQLException {
+    void testLeaseAndGetLeasedMessages()
+        throws SQLException
+    {
         Connection conn = null;
         try {
             conn = connectionProvider.getConnection();
@@ -259,31 +283,37 @@ abstract class AbstractSQLConsumerTest {
 
             // Lease messages
             String leaseId = "test-lease-" + System.currentTimeMillis();
-            int leaseTime = 300; // 5 minutes
-            int leaseCount = sqlClient.leaseMessages(conn, leaseId, leaseTime, 2);
+            int leaseTime = 300;  // 5 minutes
+            int leaseCount = sqlClient.leaseMessages(conn, leaseId,
+                                                     leaseTime, 2);
             conn.commit();
 
             assertEquals(2, leaseCount, "Should lease exactly 2 messages");
 
             // Get leased messages
-            List<LeasedMessage> messages = sqlClient.getLeasedMessages(conn, leaseId);
+            List<LeasedMessage> messages
+                = sqlClient.getLeasedMessages(conn, leaseId);
             assertEquals(2, messages.size());
 
             // Verify message properties
             for (LeasedMessage msg : messages) {
                 assertNotNull(msg.getMessageText());
                 assertEquals(leaseId, msg.getLeaseId());
-                assertTrue(msg.getLeaseExpiration() > System.currentTimeMillis());
+                assertTrue(msg.getLeaseExpiration()
+                           > System.currentTimeMillis());
             }
-
         } finally {
-            if (conn != null) conn.close();
+            if (conn != null) {
+                conn.close();
+            }
         }
     }
 
     @Test
     @Order(1300)
-    void testDeleteMessage() throws SQLException {
+    void testDeleteMessage()
+        throws SQLException
+    {
         Connection conn = null;
         try {
             conn = connectionProvider.getConnection();
@@ -300,28 +330,33 @@ abstract class AbstractSQLConsumerTest {
             sqlClient.leaseMessages(conn, leaseId, 300, 1);
             conn.commit();
 
-            List<LeasedMessage> messages = sqlClient.getLeasedMessages(conn, leaseId);
+            List<LeasedMessage> messages
+                = sqlClient.getLeasedMessages(conn, leaseId);
             assertEquals(1, messages.size());
 
             LeasedMessage msg = messages.get(0);
 
             // Delete the message
-            boolean deleted = sqlClient.deleteMessage(conn, msg.getMessageId(), leaseId);
+            boolean deleted
+                = sqlClient.deleteMessage(conn, msg.getMessageId(), leaseId);
             conn.commit();
 
             assertTrue(deleted, "Message should be deleted");
 
             // Verify queue is empty
             assertTrue(sqlClient.isQueueEmpty(conn));
-
         } finally {
-            if (conn != null) conn.close();
+            if (conn != null) {
+                conn.close();
+            }
         }
     }
 
     @Test
     @Order(1400)
-    void testRenewLease() throws SQLException {
+    void testRenewLease()
+        throws SQLException
+    {
         Connection conn = null;
         try {
             conn = connectionProvider.getConnection();
@@ -335,31 +370,40 @@ abstract class AbstractSQLConsumerTest {
             conn.commit();
 
             String leaseId = "renew-test-" + System.currentTimeMillis();
-            sqlClient.leaseMessages(conn, leaseId, 10, 1); // 10 second lease
+            sqlClient.leaseMessages(conn, leaseId, 10, 1);  // 10 second lease
             conn.commit();
 
-            List<LeasedMessage> messages = sqlClient.getLeasedMessages(conn, leaseId);
+            List<LeasedMessage> messages
+                = sqlClient.getLeasedMessages(conn, leaseId);
             LeasedMessage msg = messages.get(0);
             long originalExpiration = msg.getLeaseExpiration();
 
             // Wait a moment
-            try { Thread.sleep(100); } catch (InterruptedException ignore) {}
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException ignore) {
+            }
 
             // Renew the lease
-            long newExpiration = sqlClient.renewLease(conn, msg, 300); // 5 minute lease
+            long newExpiration = sqlClient.renewLease(conn, msg, 300);  // 5 minute lease
             conn.commit();
 
-            assertTrue(newExpiration > originalExpiration, "New expiration should be later");
-            assertEquals(newExpiration, msg.getLeaseExpiration(), "Message should be updated");
-
+            assertTrue(newExpiration > originalExpiration,
+                       "New expiration should be later");
+            assertEquals(newExpiration, msg.getLeaseExpiration(),
+                         "Message should be updated");
         } finally {
-            if (conn != null) conn.close();
+            if (conn != null) {
+                conn.close();
+            }
         }
     }
 
     @Test
     @Order(1500)
-    void testReleaseExpiredLeases() throws SQLException, InterruptedException {
+    void testReleaseExpiredLeases()
+        throws SQLException, InterruptedException
+    {
         Connection conn = null;
         try {
             conn = connectionProvider.getConnection();
@@ -378,7 +422,8 @@ abstract class AbstractSQLConsumerTest {
             conn.commit();
 
             // Verify message is leased
-            List<LeasedMessage> messages = sqlClient.getLeasedMessages(conn, leaseId);
+            List<LeasedMessage> messages
+                = sqlClient.getLeasedMessages(conn, leaseId);
             assertEquals(1, messages.size());
 
             // Wait for lease to expire
@@ -393,9 +438,10 @@ abstract class AbstractSQLConsumerTest {
             // Verify message is no longer leased to original lease ID
             messages = sqlClient.getLeasedMessages(conn, leaseId);
             assertEquals(0, messages.size());
-
         } finally {
-            if (conn != null) conn.close();
+            if (conn != null) {
+                conn.close();
+            }
         }
     }
 
@@ -405,7 +451,9 @@ abstract class AbstractSQLConsumerTest {
 
     @Test
     @Order(2000)
-    void testSQLConsumerInitWithConnectionProvider() throws Exception {
+    void testSQLConsumerInitWithConnectionProvider()
+        throws Exception
+    {
         // Ensure clean schema first
         Connection conn = connectionProvider.getConnection();
         conn.setAutoCommit(false);
@@ -424,13 +472,16 @@ abstract class AbstractSQLConsumerTest {
         assertNotNull(consumer.getSQLClient());
         assertNotNull(consumer.getMessageQueue());
 
-        // Note: We don't call destroy() here because consume() was never called,
+        // Note: We don't call destroy() here
+        // because consume() was never called,
         // and destroy() requires the processing thread to be initialized
     }
 
     @Test
     @Order(2100)
-    void testSQLConsumerInitWithCleanDatabaseTrue() throws Exception {
+    void testSQLConsumerInitWithCleanDatabaseTrue()
+        throws Exception
+    {
         // First insert some data
         Connection conn = connectionProvider.getConnection();
         conn.setAutoCommit(false);
@@ -463,7 +514,9 @@ abstract class AbstractSQLConsumerTest {
 
     @Test
     @Order(2200)
-    void testSQLConsumerInitParameters() throws Exception {
+    void testSQLConsumerInitParameters()
+        throws Exception
+    {
         // Clean schema first
         Connection conn = connectionProvider.getConnection();
         conn.setAutoCommit(false);
@@ -494,7 +547,9 @@ abstract class AbstractSQLConsumerTest {
 
     @Test
     @Order(2300)
-    void testSQLConsumerWithQueueRegistry() throws Exception {
+    void testSQLConsumerWithQueueRegistry()
+        throws Exception
+    {
         String queueName = "test-queue-" + System.currentTimeMillis();
 
         // Clean schema first
@@ -515,7 +570,8 @@ abstract class AbstractSQLConsumerTest {
         // Verify queue is registered
         assertTrue(SQLConsumer.MESSAGE_QUEUE_REGISTRY.isBound(queueName));
 
-        SQLConsumer.MessageQueue queue = SQLConsumer.MESSAGE_QUEUE_REGISTRY.lookup(queueName);
+        SQLConsumer.MessageQueue queue
+            = SQLConsumer.MESSAGE_QUEUE_REGISTRY.lookup(queueName);
         assertNotNull(queue);
         assertSame(consumer, queue.getSQLConsumer());
 
@@ -524,7 +580,8 @@ abstract class AbstractSQLConsumerTest {
         Thread consumeThread = new Thread(() -> {
             startedLatch.countDown();
             try {
-                consumer.consume((msg) -> {});
+                consumer.consume((msg) -> {
+                });
             } catch (Exception ignore) {
                 // Expected during destroy
             }
@@ -533,7 +590,7 @@ abstract class AbstractSQLConsumerTest {
 
         // Wait for consumer thread to start
         startedLatch.await(5, TimeUnit.SECONDS);
-        Thread.sleep(100); // Small delay to ensure consume() has initialized
+        Thread.sleep(100);  // Small delay to ensure consume() has initialized
 
         consumer.destroy();
         consumeThread.join(5000);
@@ -548,7 +605,9 @@ abstract class AbstractSQLConsumerTest {
 
     @Test
     @Order(3000)
-    void testMessageQueueEnqueueAndCount() throws Exception {
+    void testMessageQueueEnqueueAndCount()
+        throws Exception
+    {
         // Clean schema first
         Connection conn = connectionProvider.getConnection();
         conn.setAutoCommit(false);
@@ -583,7 +642,9 @@ abstract class AbstractSQLConsumerTest {
 
     @Test
     @Order(4000)
-    void testConsumeMessages() throws Exception {
+    void testConsumeMessages()
+        throws Exception
+    {
         // Clean schema first
         Connection conn = connectionProvider.getConnection();
         conn.setAutoCommit(false);
@@ -609,7 +670,8 @@ abstract class AbstractSQLConsumerTest {
         }
 
         // Create a processor that tracks processed messages
-        List<JsonObject> processedMessages = Collections.synchronizedList(new ArrayList<>());
+        List<JsonObject> processedMessages
+            = Collections.synchronizedList(new ArrayList<>());
         CountDownLatch latch = new CountDownLatch(messageCount);
 
         MessageProcessor processor = (message) -> {
@@ -629,7 +691,8 @@ abstract class AbstractSQLConsumerTest {
 
         // Wait for messages to be processed
         boolean completed = latch.await(30, TimeUnit.SECONDS);
-        assertTrue(completed, "All messages should be processed within timeout");
+        assertTrue(completed,
+                   "All messages should be processed within timeout");
 
         // Verify all messages were processed
         assertEquals(messageCount, processedMessages.size());
@@ -638,7 +701,8 @@ abstract class AbstractSQLConsumerTest {
         Thread.sleep(500);
 
         // Verify queue is empty
-        assertTrue(queue.isEmpty(), "Queue should be empty after processing all messages");
+        assertTrue(queue.isEmpty(),
+                   "Queue should be empty after processing all messages");
 
         consumer.destroy();
         consumeThread.join(5000);
@@ -646,7 +710,9 @@ abstract class AbstractSQLConsumerTest {
 
     @Test
     @Order(4100)
-    void testLeaseExpirationAndReprocessing() throws Exception {
+    void testLeaseExpirationAndReprocessing()
+        throws Exception
+    {
         // Clean schema first
         Connection conn = connectionProvider.getConnection();
         conn.setAutoCommit(false);
@@ -657,7 +723,7 @@ abstract class AbstractSQLConsumerTest {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add(SQLConsumer.CONNECTION_PROVIDER_KEY, this.providerName);
         builder.add(SQLConsumer.CLEAN_DATABASE_KEY, false);
-        builder.add(SQLConsumer.LEASE_TIME_KEY, 2); // 2 second lease
+        builder.add(SQLConsumer.LEASE_TIME_KEY, 2);  // 2 second lease
         builder.add(SQLConsumer.MAXIMUM_LEASE_COUNT_KEY, 1);
         JsonObject config = builder.build();
 
@@ -683,8 +749,9 @@ abstract class AbstractSQLConsumerTest {
                 // First processing: sleep longer than lease time
                 // This simulates a slow processor that loses its lease
                 try {
-                    Thread.sleep(5000); // 5 seconds - longer than 2 second lease
-                } catch (InterruptedException ignore) {}
+                    Thread.sleep(5000);  // 5 seconds - longer than 2 second lease
+                } catch (InterruptedException ignore) {
+                }
             }
             // Second processing: complete quickly
         };
@@ -699,12 +766,16 @@ abstract class AbstractSQLConsumerTest {
         });
         consumeThread.start();
 
-        // Wait for at least 2 processing attempts (message should be reprocessed after lease expires)
+        // Wait for at least 2 processing attempts
+        // (message should be reprocessed after lease expires)
         secondProcessLatch.await(15, TimeUnit.SECONDS);
 
-        // The message should have been processed at least twice due to lease expiration
-        assertTrue(processCount.get() >= 2,
-                "Message should be reprocessed after lease expires. Actual count: " + processCount.get());
+        // The message should have been processed
+        // at least twice due to lease expiration
+        assertTrue(
+            processCount.get() >= 2,
+            "Message should be reprocessed after lease expires. Actual count: "
+            + processCount.get());
 
         consumer.destroy();
         consumeThread.join(5000);
@@ -716,24 +787,31 @@ abstract class AbstractSQLConsumerTest {
 
     @Test
     @Order(5000)
-    void testInitWithInvalidConnectionProvider() {
+    void testInitWithInvalidConnectionProvider()
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
-        builder.add(SQLConsumer.CONNECTION_PROVIDER_KEY, "non-existent-provider-" + System.currentTimeMillis());
+        builder.add(SQLConsumer.CONNECTION_PROVIDER_KEY,
+                    "non-existent-provider-" + System.currentTimeMillis());
         builder.add(SQLConsumer.CLEAN_DATABASE_KEY, false);
         JsonObject config = builder.build();
 
         SQLConsumer consumer = new SQLConsumer();
 
-        // Should throw MessageConsumerSetupException due to NameNotFoundException
-        Exception exception = assertThrows(Exception.class, () -> consumer.init(config));
-        assertTrue(exception.getMessage().contains("ConnectionProvider") ||
-                   exception.getCause() != null,
-                   "Should fail due to invalid connection provider");
+        // Should throw
+        // MessageConsumerSetupException due to NameNotFoundException
+        Exception exception
+            = assertThrows(Exception.class, () -> consumer.init(config));
+        assertTrue(
+            exception.getMessage().contains("ConnectionProvider")
+            || exception.getCause() != null,
+            "Should fail due to invalid connection provider");
     }
 
     @Test
     @Order(5100)
-    void testHandleFailureWithRetries() throws Exception {
+    void testHandleFailureWithRetries()
+        throws Exception
+    {
         // Clean schema first
         Connection conn = connectionProvider.getConnection();
         conn.setAutoCommit(false);
@@ -745,7 +823,7 @@ abstract class AbstractSQLConsumerTest {
         builder.add(SQLConsumer.CONNECTION_PROVIDER_KEY, this.providerName);
         builder.add(SQLConsumer.CLEAN_DATABASE_KEY, false);
         builder.add(SQLConsumer.MAXIMUM_RETRIES_KEY, 3);
-        builder.add(SQLConsumer.RETRY_WAIT_TIME_KEY, 100); // 100ms retry wait
+        builder.add(SQLConsumer.RETRY_WAIT_TIME_KEY, 100);  // 100ms retry wait
         JsonObject config = builder.build();
 
         SQLConsumer consumer = new SQLConsumer();
@@ -755,17 +833,23 @@ abstract class AbstractSQLConsumerTest {
         new SystemErr().execute(() -> {
             // Test handleFailure with failure count below max retries
             long startTime = System.currentTimeMillis();
-            boolean shouldAbort = consumer.handleFailure(1, new SQLException("Test failure"));
+            boolean shouldAbort
+                = consumer.handleFailure(1, new SQLException("Test failure"));
             long elapsed = System.currentTimeMillis() - startTime;
 
-            assertFalse(shouldAbort, "Should not abort when failure count is below max retries");
-            assertTrue(elapsed >= 90, "Should have waited approximately retry wait time");
+            assertFalse(
+                shouldAbort,
+                "Should not abort when failure count is below max retries");
+            assertTrue(elapsed >= 90,
+                       "Should have waited approximately retry wait time");
         });
     }
 
     @Test
     @Order(5200)
-    void testHandleFailureExceedsMaxRetries() throws Exception {
+    void testHandleFailureExceedsMaxRetries()
+        throws Exception
+    {
         // Clean schema first
         Connection conn = connectionProvider.getConnection();
         conn.setAutoCommit(false);
@@ -786,15 +870,19 @@ abstract class AbstractSQLConsumerTest {
         // Suppress console output from failure logging
         new SystemErr().execute(() -> {
             // Test handleFailure with failure count exceeding max retries
-            boolean shouldAbort = consumer.handleFailure(3, new SQLException("Test failure"));
+            boolean shouldAbort
+                = consumer.handleFailure(3, new SQLException("Test failure"));
 
-            assertTrue(shouldAbort, "Should abort when failure count exceeds max retries");
+            assertTrue(shouldAbort,
+                       "Should abort when failure count exceeds max retries");
         });
     }
 
     @Test
     @Order(5300)
-    void testGenerateLeaseId() throws Exception {
+    void testGenerateLeaseId()
+        throws Exception
+    {
         // Clean schema first
         Connection conn = connectionProvider.getConnection();
         conn.setAutoCommit(false);
@@ -809,7 +897,8 @@ abstract class AbstractSQLConsumerTest {
         SQLConsumer consumer = new SQLConsumer();
         consumer.init(config);
 
-        // Generate multiple lease IDs and verify they are unique and well-formed
+        // Generate multiple lease IDs and
+        // verify they are unique and well-formed
         String leaseId1 = consumer.generateLeaseId();
         String leaseId2 = consumer.generateLeaseId();
         String leaseId3 = consumer.generateLeaseId();
@@ -826,14 +915,17 @@ abstract class AbstractSQLConsumerTest {
         assertNotEquals(leaseId1, leaseId3);
 
         // Verify format contains expected parts (pid|timestamp|random)
-        assertTrue(leaseId1.contains("|"), "Lease ID should contain pipe separators");
+        assertTrue(leaseId1.contains("|"),
+                   "Lease ID should contain pipe separators");
         String[] parts = leaseId1.split("\\|");
         assertEquals(3, parts.length, "Lease ID should have 3 parts");
     }
 
     @Test
     @Order(5400)
-    void testConsumeWithDatabaseFailureTriggeringAbort() throws Exception {
+    void testConsumeWithDatabaseFailureTriggeringAbort()
+        throws Exception
+    {
         // Clean schema first
         Connection conn = connectionProvider.getConnection();
         conn.setAutoCommit(false);
@@ -844,18 +936,20 @@ abstract class AbstractSQLConsumerTest {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add(SQLConsumer.CONNECTION_PROVIDER_KEY, this.providerName);
         builder.add(SQLConsumer.CLEAN_DATABASE_KEY, false);
-        builder.add(SQLConsumer.MAXIMUM_RETRIES_KEY, 0); // No retries - abort on first failure
+        builder.add(SQLConsumer.MAXIMUM_RETRIES_KEY, 0);  // No retries - abort on first failure
         builder.add(SQLConsumer.RETRY_WAIT_TIME_KEY, 10);
         JsonObject config = builder.build();
 
-        FailureInjectingSQLConsumer consumer = new FailureInjectingSQLConsumer();
+        FailureInjectingSQLConsumer consumer
+            = new FailureInjectingSQLConsumer();
         consumer.init(config);
 
         // Enqueue a message
         SQLConsumer.MessageQueue queue = consumer.getMessageQueue();
         queue.enqueueMessage("{\"test\": \"failure\"}");
 
-        // Set up failure injection - fail on first getConnection call during consumption
+        // Set up failure injection - fail on
+        // first getConnection call during consumption
         consumer.setFailOnGetConnection(true);
 
         AtomicInteger processedCount = new AtomicInteger(0);
@@ -879,10 +973,15 @@ abstract class AbstractSQLConsumerTest {
             boolean finished = destroyedLatch.await(10, TimeUnit.SECONDS);
             assertTrue(finished, "Consumer should abort within timeout");
 
-            // Message should not have been processed due to failure before processing
-            assertEquals(0, processedCount.get(), "No messages should be processed when getConnection fails");
+            // Message should not have been
+            // processed due to failure before processing
+            assertEquals(
+                0,
+                processedCount.get(),
+                "No messages should be processed when getConnection fails");
 
-            // Always destroy and join to ensure thread completes within execute() block
+            // Always destroy and join to ensure
+            // thread completes within execute() block
             consumer.destroy();
             consumeThread.join(5000);
         });
@@ -890,7 +989,9 @@ abstract class AbstractSQLConsumerTest {
 
     @Test
     @Order(5500)
-    void testConsumeWithTransientFailureAndRetry() throws Exception {
+    void testConsumeWithTransientFailureAndRetry()
+        throws Exception
+    {
         // Clean schema first
         Connection conn = connectionProvider.getConnection();
         conn.setAutoCommit(false);
@@ -902,11 +1003,12 @@ abstract class AbstractSQLConsumerTest {
         builder.add(SQLConsumer.CONNECTION_PROVIDER_KEY, this.providerName);
         builder.add(SQLConsumer.CLEAN_DATABASE_KEY, false);
         builder.add(SQLConsumer.MAXIMUM_RETRIES_KEY, 3);
-        builder.add(SQLConsumer.RETRY_WAIT_TIME_KEY, 50); // 50ms retry
+        builder.add(SQLConsumer.RETRY_WAIT_TIME_KEY, 50);  // 50ms retry
         builder.add(SQLConsumer.LEASE_TIME_KEY, 60);
         JsonObject config = builder.build();
 
-        FailureInjectingSQLConsumer consumer = new FailureInjectingSQLConsumer();
+        FailureInjectingSQLConsumer consumer
+            = new FailureInjectingSQLConsumer();
         consumer.init(config);
 
         // Enqueue messages
@@ -936,12 +1038,16 @@ abstract class AbstractSQLConsumerTest {
 
             // Wait for message to be processed after retries
             boolean processed = processedLatch.await(15, TimeUnit.SECONDS);
-            assertTrue(processed, "Message should eventually be processed after transient failures");
+            assertTrue(
+                processed,
+                "Message should eventually be processed after transient "
+                + "failures");
             assertEquals(1, processedCount.get());
 
-            // Verify handleFailure was called (failure count should have been tracked)
+            // Verify handleFailure was called
+            // (failure count should have been tracked)
             assertTrue(consumer.getHandleFailureCallCount() >= 2,
-                    "handleFailure should have been called at least twice");
+                       "handleFailure should have been called at least twice");
 
             consumer.destroy();
             consumeThread.join(5000);
@@ -950,7 +1056,9 @@ abstract class AbstractSQLConsumerTest {
 
     @Test
     @Order(5600)
-    void testDefaultConfigurationValues() throws Exception {
+    void testDefaultConfigurationValues()
+        throws Exception
+    {
         // Clean schema first
         Connection conn = connectionProvider.getConnection();
         conn.setAutoCommit(false);
@@ -967,21 +1075,28 @@ abstract class AbstractSQLConsumerTest {
 
         // Verify default values are applied
         assertEquals(SQLConsumer.DEFAULT_LEASE_TIME, consumer.getLeaseTime());
-        assertEquals(SQLConsumer.DEFAULT_MAXIMUM_LEASE_COUNT, consumer.getMaximumLeaseCount());
-        assertEquals(SQLConsumer.DEFAULT_MAXIMUM_SLEEP_TIME, consumer.getMaximumSleepTime());
-        assertEquals(SQLConsumer.DEFAULT_MAXIMUM_RETRIES, consumer.getMaximumRetries());
-        assertEquals(SQLConsumer.DEFAULT_RETRY_WAIT_TIME, consumer.getRetryWaitTime());
+        assertEquals(SQLConsumer.DEFAULT_MAXIMUM_LEASE_COUNT,
+                     consumer.getMaximumLeaseCount());
+        assertEquals(SQLConsumer.DEFAULT_MAXIMUM_SLEEP_TIME,
+                     consumer.getMaximumSleepTime());
+        assertEquals(SQLConsumer.DEFAULT_MAXIMUM_RETRIES,
+                     consumer.getMaximumRetries());
+        assertEquals(SQLConsumer.DEFAULT_RETRY_WAIT_TIME,
+                     consumer.getRetryWaitTime());
     }
 
     /**
-     * Test that concurrent destroy() calls properly handle the DESTROYING state.
-     * Thread 1 calls destroy() and blocks waiting for message processing to complete.
-     * Thread 2 calls destroy() while Thread 1 is blocked, triggering waitUntilDestroyed().
+     * Test that concurrent destroy() calls properly handle the
+     * DESTROYING state. Thread 1 calls destroy() and blocks waiting
+     * for message processing to complete. Thread 2 calls destroy()
+     * while Thread 1 is blocked, triggering waitUntilDestroyed().
      * This covers lines 731-732 in AbstractMessageConsumer.destroy().
      */
     @Test
     @Order(5700)
-    void testConcurrentDestroyCallsWithWaitUntilDestroyed() throws Exception {
+    void testConcurrentDestroyCallsWithWaitUntilDestroyed()
+        throws Exception
+    {
         // Clean schema first
         Connection conn = connectionProvider.getConnection();
         conn.setAutoCommit(false);
@@ -1009,14 +1124,18 @@ abstract class AbstractSQLConsumerTest {
         CountDownLatch destroy2CompleteLatch = new CountDownLatch(1);
         CountDownLatch destroy2StartedLatch = new CountDownLatch(1);
 
-        // Create a processor that signals when processing starts and sleeps long enough
-        // to ensure both destroy threads can start while processing is in progress
+        // Create a processor that signals when
+        // processing starts and sleeps long enough
+        // to ensure both destroy threads can
+        // start while processing is in progress
         MessageProcessor slowProcessor = (message) -> {
             processingStartedLatch.countDown();
             try {
                 // Sleep long enough for both destroy threads to start
-                // Thread 1 will enter DESTROYING state and wait on isProcessing()
-                // Thread 2 will see DESTROYING state and enter waitUntilDestroyed()
+                // Thread 1 will enter DESTROYING
+                // state and wait on isProcessing()
+                // Thread 2 will see DESTROYING
+                // state and enter waitUntilDestroyed()
                 Thread.sleep(3000);
             } catch (InterruptedException ignore) {
                 // Expected when destroy completes
@@ -1040,12 +1159,14 @@ abstract class AbstractSQLConsumerTest {
         // Give a brief moment for the processor to be fully engaged
         Thread.sleep(200);
 
-        // Thread 1: Call destroy() - this will set state to DESTROYING and block
+        // Thread 1: Call destroy() - this
+        // will set state to DESTROYING and block
         // waiting for isProcessing() to become false
         Thread destroyThread1 = new Thread(() -> {
             consumer.destroy();
             destroy1CompleteLatch.countDown();
-        }, "DestroyThread1");
+        },
+                                           "DestroyThread1");
 
         // Thread 2: Call destroy() after Thread 1 has started - this should see
         // state == DESTROYING and call waitUntilDestroyed()
@@ -1053,27 +1174,34 @@ abstract class AbstractSQLConsumerTest {
             destroy2StartedLatch.countDown();
             consumer.destroy();
             destroy2CompleteLatch.countDown();
-        }, "DestroyThread2");
+        },
+                                           "DestroyThread2");
 
         // Start Thread 1
         destroyThread1.start();
 
-        // Wait a moment for Thread 1 to acquire the lock and set state to DESTROYING
+        // Wait a moment for Thread 1 to acquire
+        // the lock and set state to DESTROYING
         Thread.sleep(300);
 
         // Start Thread 2 - it should hit the waitUntilDestroyed() path
         destroyThread2.start();
 
         // Verify Thread 2 has started (it will block on waitUntilDestroyed)
-        boolean thread2Started = destroy2StartedLatch.await(5, TimeUnit.SECONDS);
+        boolean thread2Started
+            = destroy2StartedLatch.await(5, TimeUnit.SECONDS);
         assertTrue(thread2Started, "Thread 2 should start");
 
         // Wait for both destroy threads to complete
-        boolean destroy1Complete = destroy1CompleteLatch.await(15, TimeUnit.SECONDS);
-        boolean destroy2Complete = destroy2CompleteLatch.await(15, TimeUnit.SECONDS);
+        boolean destroy1Complete
+            = destroy1CompleteLatch.await(15, TimeUnit.SECONDS);
+        boolean destroy2Complete
+            = destroy2CompleteLatch.await(15, TimeUnit.SECONDS);
 
-        assertTrue(destroy1Complete, "Destroy thread 1 should complete within timeout");
-        assertTrue(destroy2Complete, "Destroy thread 2 should complete within timeout");
+        assertTrue(destroy1Complete,
+                   "Destroy thread 1 should complete within timeout");
+        assertTrue(destroy2Complete,
+                   "Destroy thread 2 should complete within timeout");
 
         // Verify consumer is destroyed
         assertEquals(SQLConsumer.State.DESTROYED, consumer.getState());
@@ -1091,11 +1219,16 @@ abstract class AbstractSQLConsumerTest {
     /**
      * Verifies the schema exists by checking for the sz_message_queue table.
      */
-    protected void verifySchemaExists(Connection conn) throws SQLException {
+    protected void verifySchemaExists(Connection conn)
+        throws SQLException
+    {
         // Try to query the table
         try (Statement stmt = conn.createStatement();
-             ResultSet rs = stmt.executeQuery("SELECT COUNT(*) FROM sz_message_queue")) {
-            assertTrue(rs.next(), "Should be able to query sz_message_queue table");
+             ResultSet rs
+                 = stmt.executeQuery("SELECT COUNT(*) FROM sz_message_queue"))
+        {
+            assertTrue(rs.next(),
+                       "Should be able to query sz_message_queue table");
         }
     }
 
@@ -1105,7 +1238,9 @@ abstract class AbstractSQLConsumerTest {
 
     @Test
     @Order(6000)
-    void testGetMessageCountWithEmptyQueue() throws Exception {
+    void testGetMessageCountWithEmptyQueue()
+        throws Exception
+    {
         // Clean schema first
         Connection conn = connectionProvider.getConnection();
         conn.setAutoCommit(false);
@@ -1122,12 +1257,15 @@ abstract class AbstractSQLConsumerTest {
 
         // Queue is empty, no messages pending
         Long messageCount = consumer.getMessageCount();
-        assertEquals(Long.valueOf(0L), messageCount, "Message count should be 0 for empty queue");
+        assertEquals(Long.valueOf(0L), messageCount,
+                     "Message count should be 0 for empty queue");
     }
 
     @Test
     @Order(6100)
-    void testGetMessageCountWithQueuedMessages() throws Exception {
+    void testGetMessageCountWithQueuedMessages()
+        throws Exception
+    {
         // Clean schema first
         Connection conn = connectionProvider.getConnection();
         conn.setAutoCommit(false);
@@ -1151,12 +1289,15 @@ abstract class AbstractSQLConsumerTest {
 
         // getMessageCount() should return the queue count since not consuming
         Long messageCount = consumer.getMessageCount();
-        assertEquals(Long.valueOf(3L), messageCount, "Message count should be 3");
+        assertEquals(Long.valueOf(3L), messageCount,
+                     "Message count should be 3");
     }
 
     @Test
     @Order(6200)
-    void testGetMessageCountDuringConsumption() throws Exception {
+    void testGetMessageCountDuringConsumption()
+        throws Exception
+    {
         // Clean schema first
         Connection conn = connectionProvider.getConnection();
         conn.setAutoCommit(false);
@@ -1206,22 +1347,24 @@ abstract class AbstractSQLConsumerTest {
 
         // Wait for first message to start processing
         assertTrue(processingLatch.await(30, TimeUnit.SECONDS),
-            "Processing should start within timeout");
+                   "Processing should start within timeout");
 
-        // The count during processing should be >= 0 (some may still be queued/pending)
+        // The count during processing should be
+        // >= 0 (some may still be queued/pending)
         assertNotNull(countDuringProcessing.get(),
-            "Should be able to get message count during processing");
+                      "Should be able to get message count during processing");
 
         // Wait for all messages
         assertTrue(completionLatch.await(30, TimeUnit.SECONDS),
-            "All messages should be processed within timeout");
+                   "All messages should be processed within timeout");
 
         // Small delay for cleanup
         Thread.sleep(500);
 
         // After processing, count should be 0
         Long finalCount = consumer.getMessageCount();
-        assertEquals(Long.valueOf(0L), finalCount, "Message count should be 0 after processing");
+        assertEquals(Long.valueOf(0L), finalCount,
+                     "Message count should be 0 after processing");
 
         consumer.destroy();
         consumeThread.join(5000);
@@ -1229,7 +1372,9 @@ abstract class AbstractSQLConsumerTest {
 
     @Test
     @Order(6300)
-    void testGetLastMessageNanoTimeBeforeConsumption() throws Exception {
+    void testGetLastMessageNanoTimeBeforeConsumption()
+        throws Exception
+    {
         // Clean schema first
         Connection conn = connectionProvider.getConnection();
         conn.setAutoCommit(false);
@@ -1246,13 +1391,18 @@ abstract class AbstractSQLConsumerTest {
 
         // Before any messages are dequeued, should return -1
         long lastMessageTime = consumer.getLastMessageNanoTime();
-        assertEquals(-1L, lastMessageTime,
-            "Last message nano time should be -1 before any messages are dequeued");
+        assertEquals(
+            -1L,
+            lastMessageTime,
+            "Last message nano time should be -1 before any messages "
+            + "are dequeued");
     }
 
     @Test
     @Order(6400)
-    void testGetLastMessageNanoTimeAfterConsumption() throws Exception {
+    void testGetLastMessageNanoTimeAfterConsumption()
+        throws Exception
+    {
         // Clean schema first
         Connection conn = connectionProvider.getConnection();
         conn.setAutoCommit(false);
@@ -1290,15 +1440,18 @@ abstract class AbstractSQLConsumerTest {
         consumeThread.start();
 
         // Wait for message to be processed
-        assertTrue(latch.await(30, TimeUnit.SECONDS), "Message should be processed");
+        assertTrue(latch.await(30, TimeUnit.SECONDS),
+                   "Message should be processed");
 
         long afterConsumption = System.nanoTime();
 
         // Last message nano time should be between before and after
         long lastMessageTime = consumer.getLastMessageNanoTime();
-        assertTrue(lastMessageTime >= beforeConsumption,
+        assertTrue(
+            lastMessageTime >= beforeConsumption,
             "Last message time should be >= time before consumption started");
-        assertTrue(lastMessageTime <= afterConsumption,
+        assertTrue(
+            lastMessageTime <= afterConsumption,
             "Last message time should be <= time after consumption completed");
 
         consumer.destroy();
@@ -1307,7 +1460,9 @@ abstract class AbstractSQLConsumerTest {
 
     @Test
     @Order(6500)
-    void testGetLastMessageNanoTimeUpdatesOnSubsequentMessages() throws Exception {
+    void testGetLastMessageNanoTimeUpdatesOnSubsequentMessages()
+        throws Exception
+    {
         // Clean schema first
         Connection conn = connectionProvider.getConnection();
         conn.setAutoCommit(false);
@@ -1332,7 +1487,10 @@ abstract class AbstractSQLConsumerTest {
         MessageProcessor processor = (message) -> {
             if (firstLatch.getCount() > 0) {
                 // Small delay to ensure we can capture different timestamps
-                try { Thread.sleep(50); } catch (InterruptedException ignore) {}
+                try {
+                    Thread.sleep(50);
+                } catch (InterruptedException ignore) {
+                }
                 firstMessageTime.set(consumer.getLastMessageNanoTime());
                 firstLatch.countDown();
             }
@@ -1352,7 +1510,8 @@ abstract class AbstractSQLConsumerTest {
         consumeThread.start();
 
         // Wait for first message
-        assertTrue(firstLatch.await(30, TimeUnit.SECONDS), "First message should be processed");
+        assertTrue(firstLatch.await(30, TimeUnit.SECONDS),
+                   "First message should be processed");
 
         // Small delay before enqueuing second message
         Thread.sleep(100);
@@ -1361,12 +1520,15 @@ abstract class AbstractSQLConsumerTest {
         queue.enqueueMessage("{\"id\": 2}");
 
         // Wait for second message
-        assertTrue(secondLatch.await(30, TimeUnit.SECONDS), "Second message should be processed");
+        assertTrue(secondLatch.await(30, TimeUnit.SECONDS),
+                   "Second message should be processed");
         Thread.sleep(100);
 
-        // Last message time should have been updated (should be later than first)
+        // Last message time should have been
+        // updated (should be later than first)
         long finalMessageTime = consumer.getLastMessageNanoTime();
-        assertTrue(finalMessageTime >= firstMessageTime.get(),
+        assertTrue(
+            finalMessageTime >= firstMessageTime.get(),
             "Last message time should be updated for subsequent messages");
 
         consumer.destroy();
@@ -1375,7 +1537,9 @@ abstract class AbstractSQLConsumerTest {
 
     @Test
     @Order(6600)
-    void testGetQueueMessageCountDirectly() throws Exception {
+    void testGetQueueMessageCountDirectly()
+        throws Exception
+    {
         // Clean schema first
         Connection conn = connectionProvider.getConnection();
         conn.setAutoCommit(false);
@@ -1393,7 +1557,8 @@ abstract class AbstractSQLConsumerTest {
         SQLConsumer.MessageQueue queue = consumer.getMessageQueue();
 
         // Initially should be 0
-        assertEquals(0L, queue.getMessageCount(), "Initial queue count should be 0");
+        assertEquals(0L, queue.getMessageCount(),
+                     "Initial queue count should be 0");
 
         // Add messages and verify count increases
         queue.enqueueMessage("{\"test\": 1}");
@@ -1409,36 +1574,46 @@ abstract class AbstractSQLConsumerTest {
     /**
      * Simple MessageProcessor for testing.
      */
-    protected static class TestMessageProcessor implements MessageProcessor {
-        private final List<JsonObject> messages = Collections.synchronizedList(new ArrayList<>());
+    protected static class TestMessageProcessor implements MessageProcessor
+    {
+        private final List<JsonObject> messages
+            = Collections.synchronizedList(new ArrayList<>());
         private final CountDownLatch latch;
         private final long processingDelay;
 
-        public TestMessageProcessor(int expectedCount) {
+        public TestMessageProcessor(int expectedCount)
+        {
             this(expectedCount, 0);
         }
 
-        public TestMessageProcessor(int expectedCount, long processingDelayMs) {
+        public TestMessageProcessor(int expectedCount, long processingDelayMs)
+        {
             this.latch = new CountDownLatch(expectedCount);
             this.processingDelay = processingDelayMs;
         }
 
         @Override
-        public void process(JsonObject message) throws ServiceExecutionException {
+        public void process(JsonObject message)
+            throws ServiceExecutionException
+        {
             if (processingDelay > 0) {
                 try {
                     Thread.sleep(processingDelay);
-                } catch (InterruptedException ignore) {}
+                } catch (InterruptedException ignore) {
+                }
             }
             messages.add(message);
             latch.countDown();
         }
 
-        public List<JsonObject> getMessages() {
+        public List<JsonObject> getMessages()
+        {
             return messages;
         }
 
-        public boolean await(long timeout, TimeUnit unit) throws InterruptedException {
+        public boolean await(long timeout, TimeUnit unit)
+            throws InterruptedException
+        {
             return latch.await(timeout, unit);
         }
     }
@@ -1448,39 +1623,49 @@ abstract class AbstractSQLConsumerTest {
     // ========================================================================
 
     /**
-     * A SQLConsumer subclass that can inject failures for testing error handling paths.
+     * A SQLConsumer subclass that can inject
+     * failures for testing error handling paths.
      */
-    protected static class FailureInjectingSQLConsumer extends SQLConsumer {
+    protected static class FailureInjectingSQLConsumer extends SQLConsumer
+    {
         private volatile boolean failOnGetConnection = false;
         private volatile int failuresRemaining = 0;
-        private final AtomicInteger handleFailureCallCount = new AtomicInteger(0);
+        private final AtomicInteger handleFailureCallCount
+            = new AtomicInteger(0);
 
-        public void setFailOnGetConnection(boolean fail) {
+        public void setFailOnGetConnection(boolean fail)
+        {
             this.failOnGetConnection = fail;
         }
 
-        public void setFailureCount(int count) {
+        public void setFailureCount(int count)
+        {
             this.failuresRemaining = count;
         }
 
-        public int getHandleFailureCallCount() {
+        public int getHandleFailureCallCount()
+        {
             return handleFailureCallCount.get();
         }
 
         @Override
-        protected Connection getConnection() throws SQLException {
+        protected Connection getConnection()
+            throws SQLException
+        {
             if (failOnGetConnection) {
                 throw new SQLException("Injected failure for testing");
             }
             if (failuresRemaining > 0) {
                 failuresRemaining--;
-                throw new SQLException("Transient failure for testing (" + failuresRemaining + " remaining)");
+                throw new SQLException("Transient failure for testing ("
+                                       + failuresRemaining + " remaining)");
             }
             return super.getConnection();
         }
 
         @Override
-        protected boolean handleFailure(int failureCount, Exception failure) {
+        protected boolean handleFailure(int failureCount, Exception failure)
+        {
             handleFailureCallCount.incrementAndGet();
             return super.handleFailure(failureCount, failure);
         }

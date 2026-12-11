@@ -21,8 +21,7 @@ public class SzEntityRelationsBreakdown implements Serializable
      * number of entities in the entity repository having that number entity
      * relations.
      */
-    private Map<Integer, SzEntityRelationsCount>
-        relationsCounts = null;
+    private Map<Integer, SzEntityRelationsCount> relationsCounts = null;
 
     /**
      * Default constructor.
@@ -41,19 +40,16 @@ public class SzEntityRelationsBreakdown implements Serializable
      * number of entity relations.
      *
      * @return The {@link List} of {@link SzEntityRelationsCount} describing the
-     *             number of entities having each distinct number of entity
-     *             relations.
+     *         number of entities having each distinct number of entity
+     *         relations.
      */
-    public List<SzEntityRelationsCount>
-        getEntityRelationsCounts()
+    public List<SzEntityRelationsCount> getEntityRelationsCounts()
     {
         Collection<SzEntityRelationsCount> relationsCounts
             = this.relationsCounts.values();
-        List<SzEntityRelationsCount> result
-            = new ArrayList<>(relationsCounts);
+        List<SzEntityRelationsCount> result = new ArrayList<>(relationsCounts);
         result.sort((c1, c2) -> {
-            return c2.getRelationsCount()
-                - c1.getRelationsCount();
+            return c2.getRelationsCount() - c1.getRelationsCount();
         });
         return result;
     }
@@ -83,9 +79,8 @@ public class SzEntityRelationsBreakdown implements Serializable
                 if (relationsCount != null
                     && relationsCount.getEntityCount() > 0)
                 {
-                    this.relationsCounts.put(
-                        relationsCount.getRelationsCount(),
-                        relationsCount);
+                    this.relationsCounts.put(relationsCount.getRelationsCount(),
+                                             relationsCount);
                 }
             });
         }
@@ -108,16 +103,12 @@ public class SzEntityRelationsBreakdown implements Serializable
     public void addEntityRelationsCount(
             SzEntityRelationsCount relationsCount)
     {
-        if (relationsCount == null) {
-            return;
-        }
+        if (relationsCount == null) return;
         if (relationsCount.getEntityCount() > 0) {
-            this.relationsCounts.put(
-                relationsCount.getRelationsCount(),
-                relationsCount);
+            this.relationsCounts.put(relationsCount.getRelationsCount(),
+                                     relationsCount);
         } else {
-            this.relationsCounts.remove(
-                relationsCount.getRelationsCount());
+            this.relationsCounts.remove(relationsCount.getRelationsCount());
         }
     }
 
@@ -130,8 +121,7 @@ public class SzEntityRelationsBreakdown implements Serializable
     @Override
     public String toString()
     {
-        return "relationCounts=[ "
-            + this.getEntityRelationsCounts() + " ]";
+        return "relationCounts=[ " + this.getEntityRelationsCounts() + " ]";
     }
 
     /**
@@ -152,21 +142,15 @@ public class SzEntityRelationsBreakdown implements Serializable
      *
      * @param obj The object to compare with.
      * @return <code>true</code> if the specified parameter is an instance of
-     *                           the same class with equivalent properties,
-     *                           otherwise <code>false</code>.
+     *         the same class with equivalent
+     *         properties, otherwise <code>false</code>.
      */
     @Override
     public boolean equals(Object obj)
     {
-        if (this == obj) {
-            return true;
-        }
-        if (!(obj instanceof SzEntityRelationsBreakdown)) {
-            return false;
-        }
-        SzEntityRelationsBreakdown other
-            = (SzEntityRelationsBreakdown) obj;
-        return Objects.equals(
-            relationsCounts, other.relationsCounts);
+        if (this == obj) return true;
+        if (!(obj instanceof SzEntityRelationsBreakdown)) return false;
+        SzEntityRelationsBreakdown other = (SzEntityRelationsBreakdown) obj;
+        return Objects.equals(relationsCounts, other.relationsCounts);
     }
 }

@@ -3,11 +3,9 @@ package com.senzing.datamart;
 import java.io.File;
 import java.io.IOException;
 import java.util.*;
-
 import com.senzing.cmdline.CommandLineOption;
 import com.senzing.cmdline.ParameterProcessor;
 import com.senzing.util.JsonUtilities;
-
 import static com.senzing.datamart.SzReplicatorConstants.*;
 import static com.senzing.io.IOUtilities.readTextFileAsString;
 import static com.senzing.util.LoggingUtilities.formatStackTrace;
@@ -17,8 +15,8 @@ import static com.senzing.util.LoggingUtilities.multilineFormat;
  * The startup options for the data mart replicator.
  */
 @SuppressWarnings("rawtypes")
-public enum SzReplicatorOption 
-        implements CommandLineOption<SzReplicatorOption, SzReplicatorOption>
+public enum SzReplicatorOption
+    implements CommandLineOption<SzReplicatorOption, SzReplicatorOption>
 {
     /**
      * <p>
@@ -71,9 +69,11 @@ public enum SzReplicatorOption
      * <code>SENZING_TOOLS_CORE_INSTANCE_NAME="{module-name}"</code></li>
      * </ul>
      */
-    CORE_INSTANCE_NAME("--core-instance-name", 
+    CORE_INSTANCE_NAME("--core-instance-name",
                        ENV_PREFIX + "CORE_INSTANCE_NAME",
-                       null, 1, DEFAULT_INSTANCE_NAME),
+                       null,
+                       1,
+                       DEFAULT_INSTANCE_NAME),
 
     /**
      * <p>
@@ -85,7 +85,7 @@ public enum SzReplicatorOption
      * queue options to be specified:
      * <ul>
      * <li>{@link #SQS_INFO_URI} (for Amazon SQS)</li>
-     * <li>{@link #RABBITMQ_URI} and {@link #RABBITMQ_INFO_QUEUE} 
+     * <li>{@link #RABBITMQ_URI} and {@link #RABBITMQ_INFO_QUEUE}
      *     (for RabbitMQ)</li>
      * <li>{@link #DATABASE_INFO_QUEUE} (for database queue)</li>
      * </ul>
@@ -100,8 +100,7 @@ public enum SzReplicatorOption
      * </ul>
      */
     CORE_SETTINGS("--core-settings", ENV_PREFIX + "CORE_SETTINGS",
-                  List.of("SENZING_ENGINE_CONFIGURATION_JSON"), true,
-                  1),
+                  List.of("SENZING_ENGINE_CONFIGURATION_JSON"), true, 1),
 
     /**
      * <p>
@@ -140,9 +139,8 @@ public enum SzReplicatorOption
      * </code></li>
      * </ul>
      */
-    CORE_LOG_LEVEL("--core-log-level", 
-                   ENV_PREFIX + "CORE_LOG_LEVEL",
-                   null, 0, "muted"),
+    CORE_LOG_LEVEL("--core-log-level",
+                   ENV_PREFIX + "CORE_LOG_LEVEL", null, 0, "muted"),
 
     /**
      * <p>
@@ -158,10 +156,8 @@ public enum SzReplicatorOption
      * <code>SENZING_TOOLS_CORE_CONCURRENCY="{thread-count}"</code></li>
      * </ul>
      */
-    CORE_CONCURRENCY("--core-concurrency",
-                     ENV_PREFIX + "CORE_CONCURRENCY",
-                     null, 1,
-                     DEFAULT_CORE_CONCURRENCY_PARAM),
+    CORE_CONCURRENCY("--core-concurrency", ENV_PREFIX + "CORE_CONCURRENCY",
+                     null, 1, DEFAULT_CORE_CONCURRENCY_PARAM),
 
     /**
      * <p>
@@ -176,7 +172,7 @@ public enum SzReplicatorOption
      * occur when a requested configuration element is not found in the current
      * active config.</li>
      * <li>Specifying a negative integer is allowed but is used to enable a
-     * check and conditional refresh only when manually requested 
+     * check and conditional refresh only when manually requested
      * (programmatically).</li>
      * </ul>
      * <b>NOTE:</b> This is option ignored if auto-refresh is disabled because
@@ -191,9 +187,10 @@ public enum SzReplicatorOption
      * <code>SENZING_TOOLS_REFRESH_CONFIG_SECONDS="{integer}"</code></li>
      * </ul>
      */
-    REFRESH_CONFIG_SECONDS("--refresh-config-seconds", 
+    REFRESH_CONFIG_SECONDS("--refresh-config-seconds",
                            ENV_PREFIX + "REFRESH_CONFIG_SECONDS",
-                           null, 1,
+                           null,
+                           1,
                            DEFAULT_REFRESH_CONFIG_SECONDS_PARAM),
 
     /**
@@ -206,15 +203,15 @@ public enum SzReplicatorOption
      * <li><code>leisurely</code> -- This setting allows for longer gaps
      * between updating the data mart, favoring less frequent batch processing
      * in order to conserve system resources.</li>
-     * 
+     *
      * <li><code>standard</code> -- This is the default and is balance between
      * conserving system resources and keeping the data mart updated in a
      * reasonably timely manner.</li>
-     * 
+     *
      * <li><code>aggressive</code> -- This setting uses more system resources
      * to aggressively consume and process incoming messages to keep the data
      * mart closely in sync with the least time delay.</li>
-     * 
+     *
      * </ul>
      * This option can be specified in the following ways:
      * <ul>
@@ -224,10 +221,8 @@ public enum SzReplicatorOption
      * <code>SENZING_TOOLS_REFRESH_CONFIG_SECONDS="{integer}"</code></li>
      * </ul>
      */
-    PROCESSING_RATE("--processing-rate", 
-                    ENV_PREFIX + "PROCESSING_RATE",
-                    null, 1,
-                    ProcessingRate.STANDARD.toString().toLowerCase()),
+    PROCESSING_RATE("--processing-rate", ENV_PREFIX + "PROCESSING_RATE", null,
+                    1, ProcessingRate.STANDARD.toString().toLowerCase()),
 
     /**
      * <p>
@@ -263,8 +258,7 @@ public enum SzReplicatorOption
      *       (fallback)</code></li>
      * </ul>
      */
-    RABBITMQ_URI("--rabbit-info-uri", 
-                 ENV_PREFIX + "RABBITMQ_URI",
+    RABBITMQ_URI("--rabbit-info-uri", ENV_PREFIX + "RABBITMQ_URI",
                  List.of(ENV_PREFIX + "RABBITMQ_URI"), 1),
 
     /**
@@ -282,9 +276,8 @@ public enum SzReplicatorOption
      * <code>SENZING_TOOLS_RABBITMQ_INFO_QUEUE="{queue-name}"</code></li>
      * </ul>
      */
-    RABBITMQ_INFO_QUEUE("--rabbit-info-queue", 
-                        ENV_PREFIX + "RABBITMQ_INFO_QUEUE",
-                        null, 1),
+    RABBITMQ_INFO_QUEUE("--rabbit-info-queue",
+                        ENV_PREFIX + "RABBITMQ_INFO_QUEUE", null, 1),
 
     /**
      * <p>
@@ -313,8 +306,7 @@ public enum SzReplicatorOption
      * </ul>
      */
     DATABASE_INFO_QUEUE("--database-info-queue",
-                        ENV_PREFIX + "DATABASE_INFO_QUEUE",
-                        null, 0, "false"),
+                        ENV_PREFIX + "DATABASE_INFO_QUEUE", null, 0, "false"),
 
     /**
      * This option is used to specify the database connection for the data mart.
@@ -346,10 +338,8 @@ public enum SzReplicatorOption
      * is so it attempts to obtain the database URI from the {@linkplain
      * #CORE_SETTINGS Senzing Core SDK settings}.
      */
-    DATABASE_URI("--database-uri", 
-                 ENV_PREFIX + "DATA_MART_DATABASE_URI",
+    DATABASE_URI("--database-uri", ENV_PREFIX + "DATA_MART_DATABASE_URI",
                  null, 1, DEFAULT_CORE_SETTINGS_DATABASE_URI);
-
 
     /**
      * The <b>unmodifiable</b> {@link Set} of supported URI types for the
@@ -357,28 +347,26 @@ public enum SzReplicatorOption
      * <ul>
      *   <li>{@link PostgreSqlUri}</li>
      *   <li>{@link SQLiteUri}</li>
-     *   <li>{@link SzCoreSettingsUri} 
+     *   <li>{@link SzCoreSettingsUri}
      *       <i>(assuming it resolves to a PostgreSqlUri or SQLiteUri)</i>
      *   </li>
      * </ul>
      */
-    public static final Set<Class<? extends ConnectionUri>>
-            SUPPORTED_DATABASE_URI_TYPES = Set.of(PostgreSqlUri.class, 
-                                                  SQLiteUri.class,
-                                                  SzCoreSettingsUri.class);
+    public static final Set<Class<? extends ConnectionUri>> SUPPORTED_DATABASE_URI_TYPES
+        = Set.of(PostgreSqlUri.class, SQLiteUri.class, SzCoreSettingsUri.class);
 
     /**
      * Constructs with the specified parameters.
      *
-     * @param cmdLineFlag    The command-line flag.
-     * @param envVariable    The primary environment variable.
-     * @param envFallbacks   The {@link List} of fallback environment variables.
+     * @param cmdLineFlag The command-line flag.
+     * @param envVariable The primary environment variable.
+     * @param envFallbacks The {@link List} of fallback environment variables.
      * @param parameterCount The number of parameters for the option.
      */
-    SzReplicatorOption(String       cmdLineFlag, 
+    SzReplicatorOption(String       cmdLineFlag,
                        String       envVariable,
-                       List<String> envFallbacks, 
-                       int          parameterCount) 
+                       List<String> envFallbacks,
+                       int          parameterCount)
     {
         this(cmdLineFlag, envVariable, envFallbacks, false, parameterCount);
     }
@@ -386,11 +374,10 @@ public enum SzReplicatorOption
     /**
      * Constructs with the specified parameters.
      *
-     * @param cmdLineFlag       The command-line flag.
-     * @param envVariable       The primary environment variable.
-     * @param envFallbacks      The {@link List} of fallback environment 
-     *                          variables.
-     * @param parameterCount    The number of parameters for the option.
+     * @param cmdLineFlag The command-line flag.
+     * @param envVariable The primary environment variable.
+     * @param envFallbacks The {@link List} of fallback environment variables.
+     * @param parameterCount The number of parameters for the option.
      * @param defaultParameters The default parameter values for the option if
      *                          not specified.
      */
@@ -398,40 +385,39 @@ public enum SzReplicatorOption
                        String       envVariable,
                        List<String> envFallbacks,
                        int          parameterCount,
-                       String...    defaultParameters) 
+                       String...    defaultParameters)
     {
-        this(cmdLineFlag, envVariable, envFallbacks, false,
-             parameterCount, defaultParameters);
+        this(cmdLineFlag, envVariable, envFallbacks,
+             false, parameterCount, defaultParameters);
     }
 
     /**
      * Constructs with the specified parameters.
      *
-     * @param primary           <code>true</code> if this is a primary option,
-     *                          otherwise <code>false</code>.
-     * @param cmdLineFlag       The command-line flag.
-     * @param envVariable       The primary environment variable.
-     * @param envFallbacks      The {@link List} of fallback environment
-     *                          variables.
-     * @param parameterCount    The number of parameters for the option.
+     * @param primary <code>true</code> if this is a primary option, otherwise
+     *                <code>false</code>.
+     * @param cmdLineFlag The command-line flag.
+     * @param envVariable The primary environment variable.
+     * @param envFallbacks The {@link List} of fallback environment variables.
+     * @param parameterCount The number of parameters for the option.
      * @param defaultParameters The default parameter value for the option if
      *                          not specified.
      */
     SzReplicatorOption(String       cmdLineFlag,
-                       String       envVariable, 
+                       String       envVariable,
                        List<String> envFallbacks,
                        boolean      primary,
-                       int          parameterCount, 
-                       String...    defaultParameters) 
+                       int          parameterCount,
+                       String...    defaultParameters)
     {
         this.primary = primary;
         this.cmdLineFlag = cmdLineFlag;
         this.envVariable = envVariable;
         this.minParamCount = (parameterCount < 0) ? 0 : parameterCount;
         this.maxParamCount = parameterCount;
-        this.envFallbacks = (envFallbacks == null) 
-            ? null : List.copyOf(envFallbacks);
-        this.defaultParameters = (defaultParameters == null) 
+        this.envFallbacks
+            = (envFallbacks == null) ? null : List.copyOf(envFallbacks);
+        this.defaultParameters = (defaultParameters == null)
             ? Collections.emptyList() : List.of(defaultParameters);
     }
 
@@ -556,21 +542,15 @@ public enum SzReplicatorOption
         }
     }
 
-    static 
+    static
     {
         // force load the URI classes
         Class<?>[] classes = {
-                ConnectionUri.class,
-                SQLiteUri.class,
-                PostgreSqlUri.class,
-                RabbitMqUri.class,
-                SQSUri.class,
-                SzCoreSettingsUri.class
+            ConnectionUri.class, SQLiteUri.class, PostgreSqlUri.class,
+            RabbitMqUri.class, SQSUri.class, SzCoreSettingsUri.class
         };
-        for (Class c : classes) 
-        {
-            try
-            {
+        for (Class c : classes) {
+            try {
                 // attempt to preload the class
                 Class.forName(c.getName());
             } catch (ClassNotFoundException ignore) {
@@ -579,27 +559,24 @@ public enum SzReplicatorOption
         }
 
         Map<SzReplicatorOption, Set<Set<CommandLineOption>>> dependencyMap
-                = new LinkedHashMap<>();
+            = new LinkedHashMap<>();
         Map<SzReplicatorOption, Set<CommandLineOption>> conflictMap
-                = new LinkedHashMap<>();
+            = new LinkedHashMap<>();
         Map<String, SzReplicatorOption> lookupMap = new LinkedHashMap<>();
 
-        try 
-        {
+        try {
             // iterate over the options
             for (SzReplicatorOption option : SzReplicatorOption.values()) {
                 conflictMap.put(option, new LinkedHashSet<>());
                 dependencyMap.put(option, new LinkedHashSet<>());
-                lookupMap.put(option.getCommandLineFlag().toLowerCase(), 
+                lookupMap.put(option.getCommandLineFlag().toLowerCase(),
                               option);
             }
 
             SzReplicatorOption[] exclusiveOptions = { HELP, VERSION };
             for (SzReplicatorOption option : SzReplicatorOption.values()) {
                 for (SzReplicatorOption exclOption : exclusiveOptions) {
-                    if (option == exclOption) {
-                        continue;
-                    }
+                    if (option == exclOption) continue;
                     Set<CommandLineOption> set = conflictMap.get(exclOption);
                     set.add(option);
                     set = conflictMap.get(option);
@@ -608,11 +585,11 @@ public enum SzReplicatorOption
             }
 
             // handle the messaging options
-            Set<SzReplicatorOption> rabbitInfoOptions 
-                    = Set.of(RABBITMQ_URI, RABBITMQ_INFO_QUEUE);
+            Set<SzReplicatorOption> rabbitInfoOptions
+                = Set.of(RABBITMQ_URI, RABBITMQ_INFO_QUEUE);
 
-            Set<CommandLineOption> requiredRabbit 
-                    = Set.of(RABBITMQ_URI, RABBITMQ_INFO_QUEUE);
+            Set<CommandLineOption> requiredRabbit
+                = Set.of(RABBITMQ_URI, RABBITMQ_INFO_QUEUE);
 
             Set<CommandLineOption> sqsInfoOptions = Set.of(SQS_INFO_URI);
 
@@ -637,11 +614,9 @@ public enum SzReplicatorOption
 
             // make the optional rabbit options dependent on the required ones
             for (SzReplicatorOption option : rabbitInfoOptions) {
-                if (requiredRabbit.contains(option)) {
-                    continue;
-                }
-                Set<Set<CommandLineOption>> dependencySets 
-                        = dependencyMap.get(option);
+                if (requiredRabbit.contains(option)) continue;
+                Set<Set<CommandLineOption>> dependencySets
+                    = dependencyMap.get(option);
                 dependencySets.add(requiredRabbit);
             }
 
@@ -662,20 +637,18 @@ public enum SzReplicatorOption
             baseDependSets.add(Collections.unmodifiableSet(dependSet));
 
             SzReplicatorOption[] initOptions = { CORE_SETTINGS };
-            // make the primary options dependent on one set of 
+            // make the primary options dependent on one set of
             // info queue options
             for (SzReplicatorOption option : initOptions) {
                 Set<Set<CommandLineOption>> dependencySets
-                        = dependencyMap.get(option);
+                    = dependencyMap.get(option);
 
                 dependencySets.addAll(baseDependSets);
             }
-
         } catch (Exception e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw new ExceptionInInitializerError(e);
-
         } finally {
             DEPENDENCIES = Collections.unmodifiableMap(dependencyMap);
             CONFLICTING_OPTIONS = Collections.unmodifiableMap(conflictMap);
@@ -694,9 +667,9 @@ public enum SzReplicatorOption
          * @param option The {@link SzReplicatorOption} to process.
          * @param params The {@link List} of parameters for the option.
          * @return The processed value.
-         * @throws IllegalArgumentException If the specified {@link 
-         *                                  CommandLineOption} is not an 
-         *                                  instance of {@link 
+         * @throws IllegalArgumentException If the specified {@link
+         *                                  CommandLineOption} is not an
+         *                                  instance of {@link
          *                                  SzReplicatorOption} or is otherwise
          *                                  unrecognized.
          */
@@ -704,9 +677,8 @@ public enum SzReplicatorOption
         {
             if (!(option instanceof SzReplicatorOption)) {
                 throw new IllegalArgumentException(
-                        "Unhandled command line option: " 
-                            + option.getCommandLineFlag() 
-                            + " / " + option);
+                    "Unhandled command line option: "
+                    + option.getCommandLineFlag() + " / " + option);
             }
 
             // down-cast
@@ -718,122 +690,118 @@ public enum SzReplicatorOption
 
                 case IGNORE_ENVIRONMENT:
                 case DATABASE_INFO_QUEUE:
-                    if (params.size() == 0) {
-                        return Boolean.TRUE;
-                    }
+                    if (params.size() == 0) return Boolean.TRUE;
                     String boolText = params.get(0);
                     if ("false".equalsIgnoreCase(boolText)) {
                         return Boolean.FALSE;
                     }
-                    if ("true".equalsIgnoreCase(boolText)) {
-                        return Boolean.TRUE;
-                    }
+                    if ("true".equalsIgnoreCase(boolText)) return Boolean.TRUE;
                     throw new IllegalArgumentException(
-                            "The specified parameter for "
-                                + option.getCommandLineFlag()
-                                + " must be true or false: " 
-                                + params.get(0));
+                        "The specified parameter for "
+                        + option.getCommandLineFlag()
+                        + " must be true or false: " + params.get(0));
 
                 case CORE_INSTANCE_NAME:
                     return params.get(0).trim();
 
-                case CORE_SETTINGS: {
-                    String paramVal = params.get(0).trim();
-                    if (paramVal.length() == 0) {
-                        throw new IllegalArgumentException(
-                            "Missing parameter for core settings.");
-                    }
-                    if (paramVal.startsWith("{")) {
-                        try {
-                            return JsonUtilities.parseJsonObject(paramVal);
-
-                        } catch (Exception e) {
+                case CORE_SETTINGS:
+                    {
+                        String paramVal = params.get(0).trim();
+                        if (paramVal.length() == 0) {
                             throw new IllegalArgumentException(
+                                "Missing parameter for core settings.");
+                        }
+                        if (paramVal.startsWith("{")) {
+                            try {
+                                return JsonUtilities.parseJsonObject(paramVal);
+                            } catch (Exception e) {
+                                throw new IllegalArgumentException(
                                     multilineFormat(
                                         "Core settings is not valid JSON: ",
                                         paramVal));
-                        }
-                    } else {
-                        File initFile = new File(paramVal);
-                        if (!initFile.exists()) {
-                            throw new IllegalArgumentException(
-                                    "Specified JSON init file does not exist: " 
-                                        + initFile);
-                        }
-                        String jsonText;
-                        try {
-                            jsonText = readTextFileAsString(initFile, "UTF-8");
-
-                        } catch (IOException e) {
-                            throw new RuntimeException(multilineFormat(
+                            }
+                        } else {
+                            File initFile = new File(paramVal);
+                            if (!initFile.exists()) {
+                                throw new IllegalArgumentException(
+                                    "Specified JSON init file does not exist: "
+                                    + initFile);
+                            }
+                            String jsonText;
+                            try {
+                                jsonText
+                                    = readTextFileAsString(initFile, "UTF-8");
+                            } catch (IOException e) {
+                                String msg = multilineFormat(
                                     "Failed to read JSON initialization file: "
-                                        + initFile, "",
-                                    "Cause: " + e.getMessage()));
-                        }
-                        try {
-                            return JsonUtilities.parseJsonObject(jsonText);
-
-                        } catch (Exception e) {
-                            throw new IllegalArgumentException(
+                                    + initFile,
+                                    "",
+                                    "Cause: " + e.getMessage());
+                                throw new RuntimeException(msg);
+                            }
+                            try {
+                                return JsonUtilities.parseJsonObject(jsonText);
+                            } catch (Exception e) {
+                                throw new IllegalArgumentException(
                                     "The initialization file does not contain "
                                     + "valid JSON: " + initFile);
+                            }
                         }
                     }
-                }
                 case CORE_CONFIG_ID:
                     try {
                         return Long.parseLong(params.get(0));
                     } catch (Exception e) {
                         throw new IllegalArgumentException(
-                                "The configuration ID for " 
-                                    + option.getCommandLineFlag()
-                                    + " must be an integer: " 
-                                    + params.get(0));
+                            "The configuration ID for "
+                            + option.getCommandLineFlag()
+                            + " must be an integer: " + params.get(0));
                     }
 
-                case CORE_LOG_LEVEL: {
-                    String paramVal = params.get(0).trim().toLowerCase();
+                case CORE_LOG_LEVEL:
+                    {
+                        String paramVal = params.get(0).trim().toLowerCase();
 
-                    switch (paramVal) {
-                    case "verbose":
-                    case "1":
-                        return 1;
-                    case "muted":
-                    case "0":
-                        return 0;
-                    default:
-                        throw new IllegalArgumentException(
-                                "The specified core log level is not "
-                                + "recognized; " + paramVal);
+                        switch (paramVal) {
+                            case "verbose":
+                            case "1":
+                                return 1;
+                            case "muted":
+                            case "0":
+                                return 0;
+                            default:
+                                throw new IllegalArgumentException(
+                                    "The specified core log level is not "
+                                    + "recognized; " + paramVal);
+                        }
                     }
-                }
 
-                case CORE_CONCURRENCY: {
-                    int threadCount;
-                    try {
-                        threadCount = Integer.parseInt(params.get(0));
-                    } catch (IllegalArgumentException e) {
-                        throw new IllegalArgumentException(
-                            "Thread count must be an integer: " 
-                            + params.get(0));
+                case CORE_CONCURRENCY:
+                    {
+                        int threadCount;
+                        try {
+                            threadCount = Integer.parseInt(params.get(0));
+                        } catch (IllegalArgumentException e) {
+                            throw new IllegalArgumentException(
+                                "Thread count must be an integer: "
+                                + params.get(0));
+                        }
+                        if (threadCount <= 0) {
+                            throw new IllegalArgumentException(
+                                "Negative thread counts are not allowed: "
+                                + threadCount);
+                        }
+                        return threadCount;
                     }
-                    if (threadCount <= 0) {
-                        throw new IllegalArgumentException(
-                            "Negative thread counts are not allowed: "
-                            + threadCount);
-                    }
-                    return threadCount;
-                }
 
                 case REFRESH_CONFIG_SECONDS:
                     try {
                         return Long.parseLong(params.get(0));
                     } catch (Exception e) {
                         throw new IllegalArgumentException(
-                            "The specified refresh period for " 
-                                + option.getCommandLineFlag()
-                                + " must be an integer: " 
-                                + params.get(0));
+                            "The specified refresh period for "
+                            + option.getCommandLineFlag()
+                            + " must be an integer: " + params.get(0));
                     }
 
                 case PROCESSING_RATE:
@@ -853,18 +821,17 @@ public enum SzReplicatorOption
 
                 default:
                     throw new IllegalArgumentException(
-                            "Unhandled command line option: " 
-                            + option.getCommandLineFlag() + " / " + option);
-
+                        "Unhandled command line option: "
+                        + option.getCommandLineFlag() + " / " + option);
             }
         }
     }
 
     /**
      * Parses the specified parameter value as a database {@link ConnectionUri}.
-     * 
+     *
      * @param paramValue The parameter value to parse.
-     * 
+     *
      * @return The {@link ConnectionUri} that was parsed.
      */
     public static ProcessingRate parseProcessingRate(String paramValue)
@@ -872,7 +839,6 @@ public enum SzReplicatorOption
         Objects.requireNonNull(paramValue, "Parameter value cannot be null");
         try {
             return ProcessingRate.valueOf(paramValue.trim().toUpperCase());
-
         } catch (Exception e) {
             StringBuilder sb = new StringBuilder();
             String prefix = "";
@@ -881,16 +847,16 @@ public enum SzReplicatorOption
                 prefix = ", ";
             }
             throw new IllegalArgumentException(
-                    "Unrecognized processing rate value (" + paramValue
-                    + ").  Should be one of: " + sb.toString());
+                "Unrecognized processing rate value (" + paramValue
+                + ").  Should be one of: " + sb.toString());
         }
     }
 
     /**
      * Parses the specified parameter value as a database {@link ConnectionUri}.
-     * 
+     *
      * @param paramValue The parameter value to parse.
-     * 
+     *
      * @return The {@link ConnectionUri} that was parsed.
      */
     public static ConnectionUri parseDatabaseUri(String paramValue)
@@ -910,7 +876,6 @@ public enum SzReplicatorOption
      * instance will only handle instances of {@link CommandLineOption}
      * instances of type {@link SzReplicatorOption}.
      */
-    public static final ParameterProcessor PARAMETER_PROCESSOR 
+    public static final ParameterProcessor PARAMETER_PROCESSOR
         = new ParamProcessor();
-
 }

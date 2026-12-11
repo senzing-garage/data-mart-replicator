@@ -4,24 +4,21 @@ import java.util.List;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.Instant;
-
 import javax.json.JsonObject;
 import javax.naming.NameNotFoundException;
-
 import com.senzing.sql.ConnectionProvider;
 import com.senzing.sql.DatabaseType;
-
 import com.senzing.text.TextUtilities;
 import com.senzing.listener.communication.AbstractMessageConsumer;
 import com.senzing.listener.communication.exception.MessageConsumerException;
+
 // CSOFF
 import com.senzing.listener.communication.exception.MessageConsumerSetupException;
+
 // CSON
 import com.senzing.listener.service.MessageProcessor;
 import com.senzing.util.AccessToken;
-
 import com.senzing.naming.Registry;
-
 import static java.lang.Boolean.*;
 import static com.senzing.sql.SQLUtilities.*;
 import static com.senzing.util.LoggingUtilities.*;
@@ -42,38 +39,41 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
     {
         /**
          * Checks if the message queue is empty.
-         * 
+         *
          * @return <code>true</code> if the queue is empty, otherwise
-         *                           <code>false</code>.
-         * 
+         *         <code>false</code>.
+         *
          * @throws SQLException If a database failure occurs.
          */
-        boolean isEmpty() throws SQLException;
+        boolean isEmpty()
+            throws SQLException;
 
         /**
          * Gets the number of messages currently in the message queue. The
          * returned value will include leased messages.
-         * 
+         *
          * @return The number of messages in the message queue (including leased
-         *             messages).
-         * 
+         *         messages).
+         *
          * @throws SQLException If a database failure occurs.
          */
-        long getMessageCount() throws SQLException;
+        long getMessageCount()
+            throws SQLException;
 
         /**
          * Enqueues a message on this {@link MessageQueue} so the associated
          * {@link SQLConsumer} can consume it.
-         * 
+         *
          * @param message The message to enqueue.
-         * 
+         *
          * @throws SQLException If a SQL failure occurs.
          */
-        void enqueueMessage(String message) throws SQLException;
+        void enqueueMessage(String message)
+            throws SQLException;
 
         /**
          * Gets the associated {@link SQLConsumer}.
-         * 
+         *
          * @return The associated {@link SQLConsumer}.
          */
         SQLConsumer getSQLConsumer();
@@ -82,7 +82,7 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
     /**
      * Provides a {@link MessageQueue} implementation that is backed by the
      * {@link SQLClient} for the associated {@link SQLConsumer}.
-     * 
+     *
      */
     protected class SimpleMessageQueue implements MessageQueue
     {
@@ -93,7 +93,7 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
 
         /**
          * Constructs with the {@link SQLClient} to use.
-         * 
+         *
          * @param client The {@link SQLClient} to use.
          */
         protected SimpleMessageQueue(SQLClient client)
@@ -117,7 +117,6 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
                 conn = SQLConsumer.this.getConnection();
 
                 return this.client.isQueueEmpty(conn);
-
             } finally {
                 conn = close(conn);
             }
@@ -138,7 +137,6 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
                 conn = SQLConsumer.this.getConnection();
 
                 return this.client.getMessageCount(conn);
-
             } finally {
                 conn = close(conn);
             }
@@ -162,7 +160,6 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
                 this.client.insertMessage(conn, message);
 
                 conn.commit();
-
             } finally {
                 conn = close(conn);
             }
@@ -183,8 +180,8 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
      * {@link MessageQueue} the {@link #QUEUE_REGISTRY_NAME_KEY} initialization
      * parameter must be provided for the {@link SQLConsumer}.
      */
-    public static final Registry<MessageQueue>
-            MESSAGE_QUEUE_REGISTRY = new Registry<>(false);
+    public static final Registry<MessageQueue> MESSAGE_QUEUE_REGISTRY
+        = new Registry<>(false);
 
     /**
      * The initialization parameter key used to obtain the name for binding the
@@ -257,15 +254,15 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
 
     /**
      * The default number of times to retry failed reading from the database
-     * queue before aborting consumption. The default value is {@value}. A 
-     * different value can be set via the {#link #MAXIMUM_RETRIES_KEY} 
+     * queue before aborting consumption. The default value is {@value}. A
+     * different value can be set via the {#link #MAXIMUM_RETRIES_KEY}
      * initialization parameter.
      */
     public static final int DEFAULT_MAXIMUM_RETRIES = 0;
 
     /**
      * The default number of milliseconds to wait before retrying reading from
-     * the database queue if the previous attempt failed. The default value is 
+     * the database queue if the previous attempt failed. The default value is
      * {@value}. A different value can be set via the {@link
      * #RETRY_WAIT_TIME_KEY} initialization parameter.
      */
@@ -312,7 +309,7 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
      * The {@link MessageQueue} for this instance.
      */
     private MessageQueue messageQueue;
-    
+
     /**
      * The name for binding the {@link #messageQueue} in the
      * {@link #MESSAGE_QUEUE_REGISTRY}.
@@ -386,7 +383,7 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
      * passed in.
      * <p>
      * The configuration is in JSON format:
-     * 
+     *
      * <pre>
      * {
      *   "connectionProvider": "&lt;provider-registry-name&gt;",
@@ -411,52 +408,44 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
     {
         try {
             // check if we are cleaning the database
-            Boolean clean = getConfigBoolean(
-                    config, CLEAN_DATABASE_KEY, FALSE);
+            Boolean clean = getConfigBoolean(config, CLEAN_DATABASE_KEY, FALSE);
 
             // get the connection provider name
-            String providerKey = getConfigString(
-                    config, CONNECTION_PROVIDER_KEY, true);
+            String providerKey = getConfigString(config,
+                                                 CONNECTION_PROVIDER_KEY, true);
 
             try {
                 this.connectionProvider
-                        = ConnectionProvider.REGISTRY
-                        .lookup(providerKey);
+                    = ConnectionProvider.REGISTRY.lookup(providerKey);
             } catch (NameNotFoundException e) {
                 throw new MessageConsumerSetupException(
-                        "No ConnectionProvider was"
-                                + " registered to the name"
-                                + " specified by the \""
-                                + CONNECTION_PROVIDER_KEY
-                                + "\" initialization"
-                                + " parameter: "
-                                + providerKey);
+                    "No ConnectionProvider was" + " registered to the name"
+                    + " specified by the \"" + CONNECTION_PROVIDER_KEY
+                    + "\" initialization" + " parameter: " + providerKey);
             }
 
             // get the failure threshold
-            this.maximumRetries = getConfigInteger(
-                    config, MAXIMUM_RETRIES_KEY,
-                    0, DEFAULT_MAXIMUM_RETRIES);
+            this.maximumRetries = getConfigInteger(config, MAXIMUM_RETRIES_KEY,
+                                                   0, DEFAULT_MAXIMUM_RETRIES);
 
             // get the retry wait time
-            this.retryWaitTime = getConfigLong(
-                    config, RETRY_WAIT_TIME_KEY,
-                    0L, DEFAULT_RETRY_WAIT_TIME);
+            this.retryWaitTime = getConfigLong(config, RETRY_WAIT_TIME_KEY,
+                                               0L, DEFAULT_RETRY_WAIT_TIME);
 
             // get the lease time
-            this.leaseTime = getConfigInteger(
-                    config, LEASE_TIME_KEY,
-                    1, DEFAULT_LEASE_TIME);
+            this.leaseTime = getConfigInteger(config, LEASE_TIME_KEY,
+                                              1, DEFAULT_LEASE_TIME);
 
             // get the maximum lease count
             this.maximumLeaseCount = getConfigInteger(
-                    config, MAXIMUM_LEASE_COUNT_KEY,
-                    1, DEFAULT_MAXIMUM_LEASE_COUNT);
+                config,
+                MAXIMUM_LEASE_COUNT_KEY,
+                1,
+                DEFAULT_MAXIMUM_LEASE_COUNT);
 
             // get the maximum sleep time
             this.maximumSleepTime = getConfigInteger(
-                    config, MAXIMUM_SLEEP_TIME_KEY,
-                    1, DEFAULT_MAXIMUM_SLEEP_TIME);
+                config, MAXIMUM_SLEEP_TIME_KEY, 1, DEFAULT_MAXIMUM_SLEEP_TIME);
 
             // initialize the SQLClient
             this.sqlClient = this.initSQLClient();
@@ -468,19 +457,15 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
             this.ensureSchema(clean);
 
             // optionally register the MessageQueue interface
-            this.queueRegistryName = getConfigString(
-                    config, QUEUE_REGISTRY_NAME_KEY, false);
+            this.queueRegistryName
+                = getConfigString(config, QUEUE_REGISTRY_NAME_KEY, false);
 
             if (this.queueRegistryName != null) {
-                this.registryToken
-                        = MESSAGE_QUEUE_REGISTRY.bind(
-                                this.queueRegistryName,
-                                this.messageQueue);
+                this.registryToken = MESSAGE_QUEUE_REGISTRY.bind(
+                    this.queueRegistryName, this.messageQueue);
             }
-
         } catch (MessageConsumerSetupException e) {
             throw e;
-        
         } catch (Exception e) {
             throw new MessageConsumerSetupException(e);
         }
@@ -506,9 +491,9 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
      * Determines the {@link SQLClient} to use from the metadata obtained from
      * the JDBC {@link Connection} via {@link #getConnection()} and returns the
      * {@link SQLClient} instance.
-     * 
+     *
      * @return The {@link SQLClient} to use.
-     * 
+     *
      * @throws MessageConsumerSetupException If a failure occurs.
      */
     protected SQLClient initSQLClient()
@@ -524,24 +509,19 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
 
             // create the SQLClient instance
             switch (databaseType) {
-            case POSTGRESQL:
-                return new PostgreSQLClient();
-            case SQLITE:
-                return new SQLiteClient();
-            default:
-                throw new MessageConsumerSetupException(
+                case POSTGRESQL:
+                    return new PostgreSQLClient();
+                case SQLITE:
+                    return new SQLiteClient();
+                default:
+                    throw new MessageConsumerSetupException(
                         "The configured ConnectionProvider"
-                                + " is associated with"
-                                + " unsupported database"
-                                + " type.  databaseType=[ "
-                                + databaseType + " ]");
+                        + " is associated with" + " unsupported database"
+                        + " type.  databaseType=[ " + databaseType + " ]");
             }
-
         } catch (SQLException e) {
             throw new MessageConsumerSetupException(
-                    "Encountered a SQL failure during"
-                            + " initialization.", e);
-
+                "Encountered a SQL failure during" + " initialization.", e);
         } finally {
             conn = close(conn);
         }
@@ -551,9 +531,9 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
      * Gets the {@link SQLClient} used by this instance for interacting with the
      * backing database. This returns <code>null</code> if the {@link SQLClient}
      * has not yet been initialized.
-     * 
+     *
      * @return The {@link SQLClient} used by this instance for interacting with
-     *             the backing database.
+     *         the backing database.
      */
     protected SQLClient getSQLClient()
     {
@@ -564,9 +544,9 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
      * Creates and initializes the {@link MessageQueue} instance to use with
      * this
      * {@link SQLConsumer}.
-     * 
+     *
      * @return The {@link MessageQueue} instance that was created to be used
-     *             with this {@link SQLConsumer}.
+     *         with this {@link SQLConsumer}.
      */
     protected MessageQueue initMessageQueue()
     {
@@ -576,9 +556,9 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
     /**
      * Gets the {@link MessageQueue} interface for interacting with the backing
      * message queue for this {@link SQLConsumer}.
-     * 
+     *
      * @return The {@link MessageQueue} interface for interacting with the
-     *             backing message queue for this {@link SQLConsumer}.
+     *         backing message queue for this {@link SQLConsumer}.
      */
     public MessageQueue getMessageQueue()
     {
@@ -588,7 +568,7 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
     /**
      * Implemented to return the result from {@link
      * MessageQueue#getMessageCount()} after calling {@link #getMessageQueue()}.
-     * 
+     *
      * <p>
      * {@inheritDoc}
      */
@@ -597,7 +577,6 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
     {
         try {
             return this.getMessageQueue().getMessageCount();
-
         } catch (Exception e) {
             logWarning(e, "Failed to get queue message count");
             return null;
@@ -626,7 +605,6 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
 
             // ensure the schema exists
             sqlClient.ensureSchema(conn, recreate);
-
         } finally {
             conn = close(conn);
         }
@@ -640,7 +618,7 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
      * {@link #MAXIMUM_RETRIES_KEY} configuration parameter.
      *
      * @return The maximum number of times failed attempts to connect to the
-     *             database will be retried before aborting message consumption.
+     *         database will be retried before aborting message consumption.
      */
     public int getMaximumRetries()
     {
@@ -654,7 +632,7 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
      * parameter.
      *
      * @return The number of milliseconds to wait between database query retries
-     *             when a failure occurs.
+     *         when a failure occurs.
      */
     public long getRetryWaitTime()
     {
@@ -667,8 +645,8 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
      * messages until the lease has expired.
      *
      * @return The number of <b>seconds</b> messages will be leased from the
-     *             database queue, preventing other processors from consuming
-     *             those same messages until the lease has expired.
+     *         database queue, preventing other processors from consuming those
+     *         same messages until the lease has expired.
      */
     public int getLeaseTime()
     {
@@ -678,9 +656,9 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
     /**
      * Gets the maximum number of messages to lease from the database queue at
      * one time.
-     * 
+     *
      * @return The maximum number of messages to lease from the database queue
-     *             at one time.
+     *         at one time.
      */
     public int getMaximumLeaseCount()
     {
@@ -692,9 +670,9 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
      * encountered. The actual amount of time used for sleep will progressively
      * increase as the message queue continues to be empty until it equals the
      * configured maximum number of seconds.
-     * 
+     *
      * @return The maximum number of <b>seconds</b> to sleep when an empty queue
-     *             is encountered.
+     *         is encountered.
      */
     public int getMaximumSleepTime()
     {
@@ -719,26 +697,26 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
      * Handles an SQL failure and checks if consumption should be aborted.
      *
      * @param failureCount The number of consecutive failures so far.
-     * @param failure      The {@link Exception} that was thrown if available,
-     *                     otherwise <code>null</code>.
+     * @param failure The {@link Exception} that was thrown if available,
+     *                otherwise <code>null</code>.
      * @return <code>true</code> if consumption should abort, otherwise
-     *                           <code>false</code>.
+     *         <code>false</code>.
      */
     protected boolean handleFailure(int failureCount, Exception failure)
     {
         // get the maximum number of retries
         int maxRetries = this.getMaximumRetries();
 
-        logWarning(failure,
-                "FAILURE DETECTED: " + failureCount
-                        + " of " + maxRetries
-                        + " consecutive failure(s)");
+        logWarning(
+            failure,
+            "FAILURE DETECTED: " + failureCount
+            + " of " + maxRetries
+            + " consecutive failure(s)");
 
         // check if we have exceeded the maximum failure count
         if (failureCount > maxRetries) {
             // return true to indicate that we should abort consumption
             return true;
-
         } else {
             // looks like we can retry
             try {
@@ -753,9 +731,9 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
     /**
      * Implemented to launch a background thread that will read messages from
      * the database queue and process them.
-     * 
+     *
      * @param processor Processes messages
-     * 
+     *
      * @throws MessageConsumerException If a failure occurs.
      */
     @Override
@@ -792,8 +770,7 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
                         // first release any expired leases so we can lease
                         // those messages
                         int count
-                                = sqlClient.releaseExpiredLeases(
-                                        conn, leaseTime);
+                            = sqlClient.releaseExpiredLeases(conn, leaseTime);
 
                         // commit the transaction
                         conn.commit();
@@ -804,8 +781,7 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
 
                         // lease messages
                         count = sqlClient.leaseMessages(
-                                conn, leaseId,
-                                leaseTime, maxLeaseCount);
+                            conn, leaseId, leaseTime, maxLeaseCount);
 
                         // commit and close the connection so the leases are
                         // marked
@@ -823,8 +799,7 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
                             }
                             sleepTime = sleepTime * 2L;
                             long maxSleepTime = ONE_SECOND
-                                    * ((long) this
-                                            .getMaximumSleepTime());
+                                * ((long) this.getMaximumSleepTime());
 
                             if (sleepTime > maxSleepTime) {
                                 sleepTime = maxSleepTime;
@@ -846,7 +821,6 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
 
                         // close the connection
                         conn = close(conn);
-
                     } catch (SQLException e) {
                         if (this.handleFailure(++failureCount, e)) {
                             // check if already joining the consumption thread
@@ -863,7 +837,6 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
                             // destroy and return to abort
                             this.destroy();
                             return;
-
                         } else {
                             // let's retry
                             continue;
@@ -905,22 +878,19 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
 
     /**
      * Overridden to avoid deadlocks when called from the consumption thread.
-     * 
+     *
      * {@inheritDoc}
      */
     protected synchronized void waitUntilDestroyed()
     {
         // check if already destroyed
-        if (this.getState() == State.DESTROYED) {
-            return;
-        }
+        if (this.getState() == State.DESTROYED) return;
 
         // check if NOT destroying
         if (this.getState() != State.DESTROYING) {
-            throw new IllegalStateException(
-                    "Cannot call waitUntilDestroyed()"
-                            + " if NOT currently destroying: "
-                            + this.getState());
+            throw new IllegalStateException("Cannot call waitUntilDestroyed()"
+                                            + " if NOT currently destroying: "
+                                            + this.getState());
         }
 
         // wait until notified
@@ -934,7 +904,6 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
             try {
                 // wait for destruction
                 this.wait(this.getTimeout());
-
             } catch (InterruptedException e) {
                 throw new RuntimeException(e);
             }
@@ -948,8 +917,8 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
      * </p>
      */
     @Override
-    protected synchronized InfoMessage<LeasedMessage>
-        dequeueMessage(MessageProcessor processor)
+    protected synchronized InfoMessage<LeasedMessage> dequeueMessage(
+            MessageProcessor processor)
     {
         // get the message
         InfoMessage<LeasedMessage> message = super.dequeueMessage(processor);
@@ -974,13 +943,11 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
 
                 // commit the connection
                 conn.commit();
-
             } catch (SQLException e) {
-                logWarning(e,
-                        "Ignoring exception while"
-                                + " renewing message lease:",
-                        message);
-
+                logWarning(
+                    e,
+                    "Ignoring exception while" + " renewing message lease:",
+                    message);
             } finally {
                 conn = close(conn);
             }
@@ -1022,13 +989,10 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
 
             // commit the transaction
             conn.commit();
-
         } catch (Exception e) {
             logWarning(e,
-                    "Ignoring exception while"
-                            + " acknowledging message:",
-                    message);
-
+                       "Ignoring exception while" + " acknowledging message:",
+                       message);
         } finally {
             conn = close(conn);
         }
@@ -1060,7 +1024,6 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
                             this.consumptionThread = null;
                         }
                     }
-
                 } finally {
                     synchronized (this) {
                         this.joiningThread = null;
@@ -1070,22 +1033,22 @@ public class SQLConsumer extends AbstractMessageConsumer<LeasedMessage>
             }
 
             // unregister the the message queue if registered
-            if (this.registryToken != null && this.queueRegistryName != null
-                    && MESSAGE_QUEUE_REGISTRY.isBound(this.queueRegistryName)) {
+            if (this.registryToken != null
+                && this.queueRegistryName != null
+                && MESSAGE_QUEUE_REGISTRY.isBound(this.queueRegistryName))
+            {
                 try {
-                    MESSAGE_QUEUE_REGISTRY.unbind(
-                            this.queueRegistryName,
-                            this.registryToken);
+                    MESSAGE_QUEUE_REGISTRY.unbind(this.queueRegistryName,
+                                                  this.registryToken);
                     this.registryToken = null;
                     this.queueRegistryName = null;
                 } catch (Exception e) {
-                    logWarning(e,
-                            "Ignoring exception while"
-                                    + " unbinding"
-                                    + " MessageQueue.");
+                    logWarning(
+                        e,
+                        "Ignoring exception while" + " unbinding"
+                        + " MessageQueue.");
                 }
             }
-
         } catch (InterruptedException ignore) {
             // ignore
         }

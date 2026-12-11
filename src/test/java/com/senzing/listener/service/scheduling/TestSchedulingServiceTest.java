@@ -6,10 +6,11 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * Tests for {@link TestSchedulingService} test utility class.
  */
-class TestSchedulingServiceTest {
-
+class TestSchedulingServiceTest
+{
     @Test
-    void testGetPendingTasksCountReturnsSetValue() {
+    void testGetPendingTasksCountReturnsSetValue()
+    {
         TestSchedulingService service = new TestSchedulingService();
 
         // Initially null
@@ -25,7 +26,8 @@ class TestSchedulingServiceTest {
     }
 
     @Test
-    void testGetPendingFollowUpTasksCountReturnsSetValue() {
+    void testGetPendingFollowUpTasksCountReturnsSetValue()
+    {
         TestSchedulingService service = new TestSchedulingService();
 
         // Initially null
@@ -33,7 +35,8 @@ class TestSchedulingServiceTest {
 
         // Set a value
         service.setPendingFollowUpCount(100L);
-        assertEquals(100L, service.getRemainingFollowUpTasksCount().longValue());
+        assertEquals(100L,
+                     service.getRemainingFollowUpTasksCount().longValue());
 
         // Set to null
         service.setPendingFollowUpCount(null);
@@ -41,14 +44,16 @@ class TestSchedulingServiceTest {
     }
 
     @Test
-    void testGetLastTaskScheduledNanoTimeInitiallyNegativeOne() {
+    void testGetLastTaskScheduledNanoTimeInitiallyNegativeOne()
+    {
         TestSchedulingService service = new TestSchedulingService();
 
         assertEquals(-1L, service.getLastTaskActivityNanoTime());
     }
 
     @Test
-    void testUpdateLastTaskScheduledNanoTime() {
+    void testUpdateLastTaskScheduledNanoTime()
+    {
         TestSchedulingService service = new TestSchedulingService();
 
         assertEquals(-1L, service.getLastTaskActivityNanoTime());
@@ -63,7 +68,8 @@ class TestSchedulingServiceTest {
     }
 
     @Test
-    void testGetAllPendingTasksCountWithBothNull() {
+    void testGetAllPendingTasksCountWithBothNull()
+    {
         TestSchedulingService service = new TestSchedulingService();
 
         // Both null should return null
@@ -71,7 +77,8 @@ class TestSchedulingServiceTest {
     }
 
     @Test
-    void testGetAllPendingTasksCountWithOnlyTasksSet() {
+    void testGetAllPendingTasksCountWithOnlyTasksSet()
+    {
         TestSchedulingService service = new TestSchedulingService();
 
         service.setPendingTaskCount(50L);
@@ -82,7 +89,8 @@ class TestSchedulingServiceTest {
     }
 
     @Test
-    void testGetAllPendingTasksCountWithOnlyFollowUpSet() {
+    void testGetAllPendingTasksCountWithOnlyFollowUpSet()
+    {
         TestSchedulingService service = new TestSchedulingService();
 
         service.setPendingFollowUpCount(30L);
@@ -93,7 +101,8 @@ class TestSchedulingServiceTest {
     }
 
     @Test
-    void testGetAllPendingTasksCountWithBothSet() {
+    void testGetAllPendingTasksCountWithBothSet()
+    {
         TestSchedulingService service = new TestSchedulingService();
 
         service.setPendingTaskCount(20L);

@@ -2,11 +2,11 @@ package com.senzing.listener.communication;
 
 // CSOFF
 import com.senzing.listener.communication.exception.MessageConsumerSetupException;
+
 // CSON
 import com.senzing.listener.communication.rabbitmq.RabbitMQConsumer;
 import com.senzing.listener.communication.sqs.SQSConsumer;
 import com.senzing.listener.communication.sql.SQLConsumer;
-
 import javax.json.JsonObject;
 
 /**
@@ -16,34 +16,34 @@ public final class MessageConsumerFactory
 {
     /**
      * Generates a message consumer based on consumer type.
-     * 
+     *
      * @param consumerType The consumer type.
      *
-     * @param config       The {@link JsonObject} describing the configuration
-     *                     for the {@link MessageConsumer}.
+     * @param config The {@link JsonObject} describing the configuration for the
+     *               {@link MessageConsumer}.
      *
      * @return The {@link MessageConsumer} that was created.
-     * 
+     *
      * @throws MessageConsumerSetupException If a failure occurs.
      */
     public static MessageConsumer generateMessageConsumer(
             ConsumerType  consumerType,
             JsonObject    config)
-        throws MessageConsumerSetupException 
+        throws MessageConsumerSetupException
     {
         MessageConsumer consumer = null;
 
         switch (consumerType) {
-        case DATABASE:
-            consumer = new SQLConsumer();
-            break;
-        case RABBIT_MQ:
-            consumer = new RabbitMQConsumer();
-            break;
-        case SQS:
-            consumer = new SQSConsumer();
-            break;
-        default:
+            case DATABASE:
+                consumer = new SQLConsumer();
+                break;
+            case RABBIT_MQ:
+                consumer = new RabbitMQConsumer();
+                break;
+            case SQS:
+                consumer = new SQSConsumer();
+                break;
+            default:
             // fall through
         }
         if (consumer == null) {

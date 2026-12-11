@@ -158,8 +158,8 @@ public enum SzReportStatistic
          * @param encodedStatistic The encoded statistic.
          *
          * @return The parsed statistic as a {@link Formatter}, or
-         *             <code>null</code> if the specified parameter is
-         *             <code>null</code> or empty string.
+         *         <code>null</code> if the specified parameter is
+         *         <code>null</code> or empty string.
          *
          * @throws IllegalArgumentException If the specified encoded statistic
          *                                  is not a properly formatted
@@ -167,13 +167,9 @@ public enum SzReportStatistic
          */
         public static Formatter parse(String encodedStatistic)
         {
-            if (encodedStatistic == null) {
-                return null;
-            }
+            if (encodedStatistic == null) return null;
             String text = encodedStatistic.trim();
-            if (encodedStatistic.length() == 0) {
-                return null;
-            }
+            if (encodedStatistic.length() == 0) return null;
 
             // get the statistic
             SzReportStatistic statistic = null;
@@ -181,17 +177,14 @@ public enum SzReportStatistic
             if (index < 0) {
                 statistic = SzReportStatistic.valueOf(text);
                 text = "";
-
             } else if (index == 0) {
                 throw new IllegalArgumentException(
                     "Improperly formatted report statistic: "
                     + encodedStatistic);
             } else {
-                String firstToken
-                    = text.substring(0, index);
+                String firstToken = text.substring(0, index);
                 firstToken = firstToken.trim();
-                statistic
-                    = SzReportStatistic.valueOf(firstToken);
+                statistic = SzReportStatistic.valueOf(firstToken);
                 text = (index == text.length() - 1)
                     ? "" : text.substring(index + 1);
                 text = text.trim();
@@ -205,17 +198,14 @@ public enum SzReportStatistic
             if (index < 0) {
                 principle = text;
                 matchKey = null;
-
             }
             if (index >= 0) {
-                principle = (index == 0)
-                    ? null
-                    : text.substring(0, index).trim();
+                principle
+                    = (index == 0) ? null : text.substring(0, index).trim();
                 text = (index == text.length() - 1)
                     ? "" : text.substring(index + 1);
                 text = text.trim();
-                matchKey = (text.length() == 0)
-                    ? null : text;
+                matchKey = (text.length() == 0) ? null : text;
             }
 
             // create the formatter
@@ -238,20 +228,13 @@ public enum SzReportStatistic
          */
         public String format()
         {
-            if (this.principle == null
-                && this.matchKey == null)
-            {
+            if (this.principle == null && this.matchKey == null) {
                 return this.statistic.toString();
             }
-            String prin = this.principle == null
-                ? "" : this.principle.trim();
-            if (this.matchKey == null) {
-                return this.statistic + ":" + prin;
-            }
-            String mkey = this.matchKey == null
-                ? "" : this.matchKey.trim();
-            return this.statistic
-                + ":" + prin + ":" + mkey;
+            String prin = this.principle == null ? "" : this.principle.trim();
+            if (this.matchKey == null) return this.statistic + ":" + prin;
+            String mkey = this.matchKey == null ? "" : this.matchKey.trim();
+            return this.statistic + ":" + prin + ":" + mkey;
         }
 
         /**

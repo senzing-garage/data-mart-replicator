@@ -30,16 +30,16 @@ public final class SourceRelationKey implements Comparable<SourceRelationKey>
      * Constructs with the specified data source codes and {@link SzMatchType}.
      *
      * @param matchType The {@link SzMatchType} describing the match type.
-     * @param matchKey  The match key for the relationships.
+     * @param matchKey The match key for the relationships.
      * @param principle The principle for the relationships.
-     * 
+     *
      * @throws NullPointerException If the specified {@link SzMatchType} is
      *                              <code>null</code>
      */
     public SourceRelationKey(SzMatchType matchType,
                              String      matchKey,
                              String      principle)
-            throws NullPointerException
+        throws NullPointerException
     {
         Objects.requireNonNull(matchType, "The match type cannot be null");
 
@@ -53,15 +53,15 @@ public final class SourceRelationKey implements Comparable<SourceRelationKey>
      * {@link SzMatchType} including one with no match key or principle, one
      * with only the match key and no principle, one with only the principle and
      * not the match key and one with both.
-     * 
-     * @param matchType   The {@link SzMatchType} describing the match type.
-     * @param matchKey    The match key for the relationships.
+     *
+     * @param matchType The {@link SzMatchType} describing the match type.
+     * @param matchKey The match key for the relationships.
      * @param revMatchKey The reverse match key for the relationships.
-     * @param principle   The principle for the relationships.
-     * 
+     * @param principle The principle for the relationships.
+     *
      * @return The {@link Set} of {@link SourceRelationKey} instances describing
-     *             the variant keys with the specified parameters.
-     * 
+     *         the variant keys with the specified parameters.
+     *
      * @throws NullPointerException If the specified {@link SzMatchType} is
      *                              <code>null</code>
      */
@@ -69,7 +69,7 @@ public final class SourceRelationKey implements Comparable<SourceRelationKey>
                                                   String        matchKey,
                                                   String        revMatchKey,
                                                   String        principle)
-            throws NullPointerException 
+        throws NullPointerException
     {
         Set<SourceRelationKey> set = new TreeSet<>();
         set.add(new SourceRelationKey(matchType, null, null));
@@ -95,7 +95,7 @@ public final class SourceRelationKey implements Comparable<SourceRelationKey>
 
     /**
      * Gets the match key associated with the relationships.
-     * 
+     *
      * @return The match key associated with the relationships.
      */
     public String getMatchKey()
@@ -105,7 +105,7 @@ public final class SourceRelationKey implements Comparable<SourceRelationKey>
 
     /**
      * Gets the principle associated with the relationships.
-     * 
+     *
      * @return The principle associated with the relationships.
      */
     public String getPrinciple()
@@ -122,66 +122,49 @@ public final class SourceRelationKey implements Comparable<SourceRelationKey>
     public int hashCode()
     {
         return Objects.hash(this.getMatchType(),
-                this.getMatchKey(), this.getPrinciple());
+                            this.getMatchKey(),
+                            this.getPrinciple());
     }
 
     /**
      * Compares this instance versus another instance of this class.
-     * 
+     *
      * @param key The {@link SourceRelationKey} to compare with.
      * @return A negative number, zero (0) or a positive number depending on
-     *           whether this instance is less-than, equal-to or greater-than
-     *           the specified instance, respectively.
+     *         whether this instance is less-than, equal-to or
+     *         greater-than the specified instance, respectively.
      */
     public int compareTo(SourceRelationKey key)
     {
-        if (key == null) {
-            return 1;
-        }
-        if (key == this) {
-            return 0;
-        }
+        if (key == null) return 1;
+        if (key == this) return 0;
 
         // compare the match types
         SzMatchType mt1 = this.getMatchType();
         SzMatchType mt2 = key.getMatchType();
         if (!Objects.equals(mt1, mt2)) {
             int diff = mt1.compareTo(mt2);
-            if (diff != 0) {
-                return diff;
-            }
+            if (diff != 0) return diff;
         }
 
         // compare the match keys
         String mk1 = this.getMatchKey();
         String mk2 = key.getMatchKey();
         if (!Objects.equals(mk1, mk2)) {
-            if (mk1 == null) {
-                return -1;
-            }
-            if (mk2 == null) {
-                return 1;
-            }
+            if (mk1 == null) return -1;
+            if (mk2 == null) return 1;
             int diff = mk1.compareTo(mk2);
-            if (diff != 0) {
-                return diff;
-            }
+            if (diff != 0) return diff;
         }
 
         // compare the principles
         String p1 = this.getPrinciple();
         String p2 = key.getPrinciple();
         if (!Objects.equals(p1, p2)) {
-            if (p1 == null) {
-                return -1;
-            }
-            if (p2 == null) {
-                return 1;
-            }
+            if (p1 == null) return -1;
+            if (p2 == null) return 1;
             int diff = p1.compareTo(p2);
-            if (diff != 0) {
-                return diff;
-            }
+            if (diff != 0) return diff;
         }
 
         // if we get here then return zero (0)
@@ -199,21 +182,13 @@ public final class SourceRelationKey implements Comparable<SourceRelationKey>
     @Override
     public boolean equals(Object obj)
     {
-        if (obj == null) {
-            return false;
-        }
-        if (this == obj) {
-            return true;
-        }
-        if (this.getClass() != obj.getClass()) {
-            return false;
-        }
+        if (obj == null) return false;
+        if (this == obj) return true;
+        if (this.getClass() != obj.getClass()) return false;
         SourceRelationKey key = (SourceRelationKey) obj;
         return (this.getMatchType() == key.getMatchType())
-                && Objects.equals(this.getMatchKey(),
-                        key.getMatchKey())
-                && Objects.equals(this.getPrinciple(),
-                        key.getPrinciple());
+            && Objects.equals(this.getMatchKey(), key.getMatchKey())
+            && Objects.equals(this.getPrinciple(), key.getPrinciple());
     }
 
     /**
@@ -225,7 +200,7 @@ public final class SourceRelationKey implements Comparable<SourceRelationKey>
     @Override
     public String toString()
     {
-        return this.getMatchType() + ":" + this.getPrinciple()
-                + ":" + this.getMatchKey();
+        return this.getMatchType() + ":" + this.getPrinciple() + ":"
+            + this.getMatchKey();
     }
 }

@@ -6,13 +6,11 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-
 import javax.json.Json;
 import javax.json.JsonArrayBuilder;
 import javax.json.JsonObject;
 import javax.json.JsonObjectBuilder;
 import java.util.*;
-
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
@@ -20,69 +18,103 @@ import static org.junit.jupiter.params.provider.Arguments.arguments;
  * Unit tests for {@link SzInfoMessage}.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-public class SzInfoMessageTest {
-
+public class SzInfoMessageTest
+{
     /**
      * Creates a sample SzInterestingEntity for testing.
      */
-    private SzInterestingEntity createInterestingEntity(Long entityId) {
-        return new SzInterestingEntity(entityId, 1, Arrays.asList("FLAG"),
-                Arrays.asList(new SzSampleRecord("DS", "R" + entityId, Arrays.asList("F"))));
+    private SzInterestingEntity createInterestingEntity(Long entityId)
+    {
+        return new SzInterestingEntity(
+            entityId,
+            1,
+            Arrays.asList("FLAG"),
+            Arrays.asList(
+                new SzSampleRecord("DS", "R" + entityId, Arrays.asList("F"))));
     }
 
     /**
      * Creates a sample SzNotice for testing.
      */
-    private SzNotice createNotice(String code) {
+    private SzNotice createNotice(String code)
+    {
         return new SzNotice(code, code + " description");
     }
 
     /**
      * Provides test parameters for property combinations.
      */
-    public List<Arguments> getPropertyParameters() {
+    public List<Arguments> getPropertyParameters()
+    {
         List<Arguments> result = new LinkedList<>();
 
         // dataSource, recordId, affectedEntities, interestingEntities, notices
-        result.add(arguments("CUSTOMERS", "REC001",
+        result.add(
+            arguments(
+                "CUSTOMERS",
+                "REC001",
                 Arrays.asList(100L, 200L),
-                Arrays.asList(new SzInterestingEntity(100L, 1, Arrays.asList("FLAG"),
-                        Arrays.asList(new SzSampleRecord("DS", "R1", Arrays.asList("F"))))),
+                Arrays.asList(
+                    new SzInterestingEntity(
+                        100L,
+                        1,
+                        Arrays.asList("FLAG"),
+                        Arrays.asList(
+                            new SzSampleRecord("DS",
+                                               "R1",
+                                               Arrays.asList("F"))))),
                 Arrays.asList(new SzNotice("CODE1", "Description1"))));
 
-        result.add(arguments("EMPLOYEES", "EMP001",
-                Collections.singletonList(300L),
-                Collections.emptyList(),
-                Collections.emptyList()));
+        result.add(
+            arguments("EMPLOYEES",
+                      "EMP001",
+                      Collections.singletonList(300L),
+                      Collections.emptyList(),
+                      Collections.emptyList()));
 
         result.add(arguments(null, null, null, null, null));
 
-        result.add(arguments("DS", "ID",
-                Collections.emptyList(),
-                null,
-                Arrays.asList(new SzNotice("NOTICE", "Desc"))));
+        result.add(
+            arguments("DS",
+                      "ID",
+                      Collections.emptyList(),
+                      null,
+                      Arrays.asList(new SzNotice("NOTICE", "Desc"))));
 
-        result.add(arguments("", "", Collections.emptyList(),
-                Collections.emptyList(), Collections.emptyList()));
+        result.add(
+            arguments("",
+                      "",
+                      Collections.emptyList(),
+                      Collections.emptyList(),
+                      Collections.emptyList()));
 
         // With nulls in collections
-        result.add(arguments("DS", "ID",
+        result.add(
+            arguments(
+                "DS",
+                "ID",
                 Arrays.asList(100L, null, 200L),
-                Arrays.asList(new SzInterestingEntity(100L, 1, null, null), null),
+                Arrays.asList(new SzInterestingEntity(100L, 1, null, null),
+                              null),
                 Arrays.asList(new SzNotice("CODE", "Desc"), null)));
 
         return result;
     }
 
     @Test
-    public void defaultConstructTest() {
+    public void defaultConstructTest()
+    {
         SzInfoMessage msg = new SzInfoMessage();
         assertNull(msg.getDataSource(), "Data source should be null");
         assertNull(msg.getRecordId(), "Record ID should be null");
-        assertNotNull(msg.getAffectedEntities(), "Affected entities should not be null");
-        assertTrue(msg.getAffectedEntities().isEmpty(), "Affected entities should be empty");
-        assertNotNull(msg.getInterestingEntities(), "Interesting entities should not be null");
-        assertTrue(msg.getInterestingEntities().isEmpty(), "Interesting entities should be empty");
+        assertNotNull(msg.getAffectedEntities(),
+                      "Affected entities should not be null");
+        assertTrue(msg.getAffectedEntities().isEmpty(),
+                   "Affected entities should be empty");
+        assertNotNull(msg.getInterestingEntities(),
+                      "Interesting entities should not be null");
+        assertTrue(msg.getInterestingEntities().isEmpty(),
+                   "Interesting entities should be empty");
         assertNotNull(msg.getNotices(), "Notices should not be null");
         assertTrue(msg.getNotices().isEmpty(), "Notices should be empty");
     }
@@ -92,14 +124,20 @@ public class SzInfoMessageTest {
     public void constructTest(String dataSource, String recordId,
                               List<Long> affectedEntities,
                               List<SzInterestingEntity> interestingEntities,
-                              List<SzNotice> notices) {
-        SzInfoMessage msg = new SzInfoMessage(dataSource, recordId,
-                affectedEntities, interestingEntities, notices);
+                              List<SzNotice> notices)
+    {
+        SzInfoMessage msg = new SzInfoMessage(dataSource,
+                                              recordId,
+                                              affectedEntities,
+                                              interestingEntities,
+                                              notices);
 
         assertEquals(dataSource, msg.getDataSource(), "Data source mismatch");
         assertEquals(recordId, msg.getRecordId(), "Record ID mismatch");
-        assertNotNull(msg.getAffectedEntities(), "Affected entities should not be null");
-        assertNotNull(msg.getInterestingEntities(), "Interesting entities should not be null");
+        assertNotNull(msg.getAffectedEntities(),
+                      "Affected entities should not be null");
+        assertNotNull(msg.getInterestingEntities(),
+                      "Interesting entities should not be null");
         assertNotNull(msg.getNotices(), "Notices should not be null");
 
         // Verify nulls removed from collections
@@ -107,7 +145,8 @@ public class SzInfoMessageTest {
             assertNotNull(entityId, "Null entity IDs should be removed");
         }
         for (SzInterestingEntity entity : msg.getInterestingEntities()) {
-            assertNotNull(entity, "Null interesting entities should be removed");
+            assertNotNull(entity,
+                          "Null interesting entities should be removed");
         }
         for (SzNotice notice : msg.getNotices()) {
             assertNotNull(notice, "Null notices should be removed");
@@ -116,10 +155,13 @@ public class SzInfoMessageTest {
 
     @ParameterizedTest
     @MethodSource("getPropertyParameters")
-    public void propertySetterTest(String dataSource, String recordId,
-                                   List<Long> affectedEntities,
-                                   List<SzInterestingEntity> interestingEntities,
-                                   List<SzNotice> notices) {
+    public void propertySetterTest(
+            String                      dataSource,
+            String                      recordId,
+            List<Long>                  affectedEntities,
+            List<SzInterestingEntity>   interestingEntities,
+            List<SzNotice>              notices)
+    {
         SzInfoMessage msg = new SzInfoMessage();
 
         msg.setDataSource(dataSource);
@@ -130,13 +172,16 @@ public class SzInfoMessageTest {
 
         assertEquals(dataSource, msg.getDataSource(), "Data source mismatch");
         assertEquals(recordId, msg.getRecordId(), "Record ID mismatch");
-        assertNotNull(msg.getAffectedEntities(), "Affected entities should not be null");
-        assertNotNull(msg.getInterestingEntities(), "Interesting entities should not be null");
+        assertNotNull(msg.getAffectedEntities(),
+                      "Affected entities should not be null");
+        assertNotNull(msg.getInterestingEntities(),
+                      "Interesting entities should not be null");
         assertNotNull(msg.getNotices(), "Notices should not be null");
     }
 
     @Test
-    public void addAffectedEntityTest() {
+    public void addAffectedEntityTest()
+    {
         SzInfoMessage msg = new SzInfoMessage();
         msg.addAffectedEntity(100L);
         msg.addAffectedEntity(200L);
@@ -148,14 +193,17 @@ public class SzInfoMessageTest {
     }
 
     @Test
-    public void addAffectedEntityNullTest() {
+    public void addAffectedEntityNullTest()
+    {
         SzInfoMessage msg = new SzInfoMessage();
-        assertThrows(NullPointerException.class, () -> msg.addAffectedEntity(null),
-                "Adding null entity ID should throw NullPointerException");
+        assertThrows(NullPointerException.class,
+                     () -> msg.addAffectedEntity(null),
+                     "Adding null entity ID should throw NullPointerException");
     }
 
     @Test
-    public void addInterestingEntityTest() {
+    public void addInterestingEntityTest()
+    {
         SzInfoMessage msg = new SzInfoMessage();
         SzInterestingEntity entity1 = createInterestingEntity(100L);
         SzInterestingEntity entity2 = createInterestingEntity(200L);
@@ -168,14 +216,18 @@ public class SzInfoMessageTest {
     }
 
     @Test
-    public void addInterestingEntityNullTest() {
+    public void addInterestingEntityNullTest()
+    {
         SzInfoMessage msg = new SzInfoMessage();
-        assertThrows(NullPointerException.class, () -> msg.addInterestingEntity(null),
-                "Adding null interesting entity should throw NullPointerException");
+        assertThrows(
+            NullPointerException.class,
+            () -> msg.addInterestingEntity(null),
+            "Adding null interesting entity should throw NullPointerException");
     }
 
     @Test
-    public void addNoticeTest() {
+    public void addNoticeTest()
+    {
         SzInfoMessage msg = new SzInfoMessage();
         SzNotice notice1 = createNotice("CODE1");
         SzNotice notice2 = createNotice("CODE2");
@@ -188,45 +240,55 @@ public class SzInfoMessageTest {
     }
 
     @Test
-    public void addNoticeNullTest() {
+    public void addNoticeNullTest()
+    {
         SzInfoMessage msg = new SzInfoMessage();
         assertThrows(NullPointerException.class, () -> msg.addNotice(null),
-                "Adding null notice should throw NullPointerException");
+                     "Adding null notice should throw NullPointerException");
     }
 
     @Test
-    public void affectedEntitiesUnmodifiableTest() {
-        SzInfoMessage msg = new SzInfoMessage("DS", "ID",
-                Arrays.asList(100L), null, null);
+    public void affectedEntitiesUnmodifiableTest()
+    {
+        SzInfoMessage msg
+            = new SzInfoMessage("DS", "ID", Arrays.asList(100L), null, null);
         Set<Long> entities = msg.getAffectedEntities();
-        assertThrows(UnsupportedOperationException.class, () -> entities.add(200L),
-                "Affected entities set should be unmodifiable");
+        assertThrows(UnsupportedOperationException.class,
+                     () -> entities.add(200L),
+                     "Affected entities set should be unmodifiable");
     }
 
     @Test
-    public void interestingEntitiesUnmodifiableTest() {
-        SzInfoMessage msg = new SzInfoMessage("DS", "ID", null,
-                Arrays.asList(createInterestingEntity(100L)), null);
+    public void interestingEntitiesUnmodifiableTest()
+    {
+        SzInfoMessage msg = new SzInfoMessage(
+            "DS",
+            "ID",
+            null,
+            Arrays.asList(createInterestingEntity(100L)),
+            null);
         List<SzInterestingEntity> entities = msg.getInterestingEntities();
         assertThrows(UnsupportedOperationException.class,
-                () -> entities.add(createInterestingEntity(200L)),
-                "Interesting entities list should be unmodifiable");
+                     () -> entities.add(createInterestingEntity(200L)),
+                     "Interesting entities list should be unmodifiable");
     }
 
     @Test
-    public void noticesUnmodifiableTest() {
-        SzInfoMessage msg = new SzInfoMessage("DS", "ID", null, null,
-                Arrays.asList(createNotice("CODE")));
+    public void noticesUnmodifiableTest()
+    {
+        SzInfoMessage msg = new SzInfoMessage(
+            "DS", "ID", null, null, Arrays.asList(createNotice("CODE")));
         List<SzNotice> notices = msg.getNotices();
         assertThrows(UnsupportedOperationException.class,
-                () -> notices.add(createNotice("CODE2")),
-                "Notices list should be unmodifiable");
+                     () -> notices.add(createNotice("CODE2")),
+                     "Notices list should be unmodifiable");
     }
 
     @Test
-    public void setAffectedEntitiesNullClearsTest() {
-        SzInfoMessage msg = new SzInfoMessage("DS", "ID",
-                Arrays.asList(100L, 200L), null, null);
+    public void setAffectedEntitiesNullClearsTest()
+    {
+        SzInfoMessage msg = new SzInfoMessage(
+            "DS", "ID", Arrays.asList(100L, 200L), null, null);
         assertEquals(2, msg.getAffectedEntities().size());
 
         msg.setAffectedEntities(null);
@@ -234,9 +296,14 @@ public class SzInfoMessageTest {
     }
 
     @Test
-    public void setInterestingEntitiesNullClearsTest() {
-        SzInfoMessage msg = new SzInfoMessage("DS", "ID", null,
-                Arrays.asList(createInterestingEntity(100L)), null);
+    public void setInterestingEntitiesNullClearsTest()
+    {
+        SzInfoMessage msg = new SzInfoMessage(
+            "DS",
+            "ID",
+            null,
+            Arrays.asList(createInterestingEntity(100L)),
+            null);
         assertEquals(1, msg.getInterestingEntities().size());
 
         msg.setInterestingEntities(null);
@@ -244,9 +311,10 @@ public class SzInfoMessageTest {
     }
 
     @Test
-    public void setNoticesNullClearsTest() {
-        SzInfoMessage msg = new SzInfoMessage("DS", "ID", null, null,
-                Arrays.asList(createNotice("CODE")));
+    public void setNoticesNullClearsTest()
+    {
+        SzInfoMessage msg = new SzInfoMessage(
+            "DS", "ID", null, null, Arrays.asList(createNotice("CODE")));
         assertEquals(1, msg.getNotices().size());
 
         msg.setNotices(null);
@@ -258,65 +326,87 @@ public class SzInfoMessageTest {
     public void equalsTest(String dataSource, String recordId,
                            List<Long> affectedEntities,
                            List<SzInterestingEntity> interestingEntities,
-                           List<SzNotice> notices) {
-        SzInfoMessage msg1 = new SzInfoMessage(dataSource, recordId,
-                affectedEntities, interestingEntities, notices);
-        SzInfoMessage msg2 = new SzInfoMessage(dataSource, recordId,
-                affectedEntities, interestingEntities, notices);
+                           List<SzNotice> notices)
+    {
+        SzInfoMessage msg1 = new SzInfoMessage(dataSource,
+                                               recordId,
+                                               affectedEntities,
+                                               interestingEntities,
+                                               notices);
+        SzInfoMessage msg2 = new SzInfoMessage(dataSource,
+                                               recordId,
+                                               affectedEntities,
+                                               interestingEntities,
+                                               notices);
 
         assertEquals(msg1, msg2, "Equivalent messages should be equal");
         assertEquals(msg1, msg1, "Message should equal itself");
     }
 
     @Test
-    public void notEqualsNullTest() {
+    public void notEqualsNullTest()
+    {
         SzInfoMessage msg = new SzInfoMessage("DS", "ID", null, null, null);
         assertNotEquals(msg, null, "Message should not equal null");
     }
 
     @Test
-    public void notEqualsDifferentClassTest() {
+    public void notEqualsDifferentClassTest()
+    {
         SzInfoMessage msg = new SzInfoMessage("DS", "ID", null, null, null);
-        assertNotEquals(msg, "not a message", "Message should not equal different class");
+        assertNotEquals(msg, "not a message",
+                        "Message should not equal different class");
     }
 
     @Test
-    public void notEqualsDifferentDataSourceTest() {
+    public void notEqualsDifferentDataSourceTest()
+    {
         SzInfoMessage msg1 = new SzInfoMessage("DS1", "ID", null, null, null);
         SzInfoMessage msg2 = new SzInfoMessage("DS2", "ID", null, null, null);
         assertNotEquals(msg1, msg2);
     }
 
     @Test
-    public void notEqualsDifferentRecordIdTest() {
+    public void notEqualsDifferentRecordIdTest()
+    {
         SzInfoMessage msg1 = new SzInfoMessage("DS", "ID1", null, null, null);
         SzInfoMessage msg2 = new SzInfoMessage("DS", "ID2", null, null, null);
         assertNotEquals(msg1, msg2);
     }
 
     @Test
-    public void notEqualsDifferentAffectedEntitiesTest() {
-        SzInfoMessage msg1 = new SzInfoMessage("DS", "ID",
-                Arrays.asList(100L), null, null);
-        SzInfoMessage msg2 = new SzInfoMessage("DS", "ID",
-                Arrays.asList(200L), null, null);
+    public void notEqualsDifferentAffectedEntitiesTest()
+    {
+        SzInfoMessage msg1
+            = new SzInfoMessage("DS", "ID", Arrays.asList(100L), null, null);
+        SzInfoMessage msg2
+            = new SzInfoMessage("DS", "ID", Arrays.asList(200L), null, null);
         assertNotEquals(msg1, msg2);
     }
 
     @ParameterizedTest
     @MethodSource("getPropertyParameters")
-    public void hashCodeConsistencyTest(String dataSource, String recordId,
-                                        List<Long> affectedEntities,
-                                        List<SzInterestingEntity> interestingEntities,
-                                        List<SzNotice> notices) {
-        SzInfoMessage msg1 = new SzInfoMessage(dataSource, recordId,
-                affectedEntities, interestingEntities, notices);
-        SzInfoMessage msg2 = new SzInfoMessage(dataSource, recordId,
-                affectedEntities, interestingEntities, notices);
+    public void hashCodeConsistencyTest(
+            String                      dataSource,
+            String                      recordId,
+            List<Long>                  affectedEntities,
+            List<SzInterestingEntity>   interestingEntities,
+            List<SzNotice>              notices)
+    {
+        SzInfoMessage msg1 = new SzInfoMessage(dataSource,
+                                               recordId,
+                                               affectedEntities,
+                                               interestingEntities,
+                                               notices);
+        SzInfoMessage msg2 = new SzInfoMessage(dataSource,
+                                               recordId,
+                                               affectedEntities,
+                                               interestingEntities,
+                                               notices);
 
         if (msg1.equals(msg2)) {
             assertEquals(msg1.hashCode(), msg2.hashCode(),
-                    "Equal objects must have equal hash codes");
+                         "Equal objects must have equal hash codes");
         }
     }
 
@@ -325,20 +415,27 @@ public class SzInfoMessageTest {
     public void toStringTest(String dataSource, String recordId,
                              List<Long> affectedEntities,
                              List<SzInterestingEntity> interestingEntities,
-                             List<SzNotice> notices) {
-        SzInfoMessage msg = new SzInfoMessage(dataSource, recordId,
-                affectedEntities, interestingEntities, notices);
+                             List<SzNotice> notices)
+    {
+        SzInfoMessage msg = new SzInfoMessage(dataSource,
+                                              recordId,
+                                              affectedEntities,
+                                              interestingEntities,
+                                              notices);
         assertDoesNotThrow(() -> msg.toString(),
-                "toString should not throw exception");
+                           "toString should not throw exception");
         assertNotNull(msg.toString(), "toString should not return null");
     }
 
     @Test
-    public void toJsonTextTest() {
-        SzInfoMessage msg = new SzInfoMessage("CUSTOMERS", "REC001",
-                Arrays.asList(100L, 200L),
-                Arrays.asList(createInterestingEntity(100L)),
-                Arrays.asList(createNotice("CODE")));
+    public void toJsonTextTest()
+    {
+        SzInfoMessage msg = new SzInfoMessage(
+            "CUSTOMERS",
+            "REC001",
+            Arrays.asList(100L, 200L),
+            Arrays.asList(createInterestingEntity(100L)),
+            Arrays.asList(createNotice("CODE")));
 
         String jsonText = msg.toJsonText();
         assertNotNull(jsonText, "JSON text should not be null");
@@ -348,7 +445,8 @@ public class SzInfoMessageTest {
     }
 
     @Test
-    public void toJsonTextPrettyPrintTest() {
+    public void toJsonTextPrettyPrintTest()
+    {
         SzInfoMessage msg = new SzInfoMessage("DS", "ID", null, null, null);
 
         String jsonText = msg.toJsonText(true);
@@ -356,33 +454,39 @@ public class SzInfoMessageTest {
     }
 
     @Test
-    public void toJsonTextWithNoNoticesTest() {
-        SzInfoMessage msg = new SzInfoMessage("DS", "ID",
-                Arrays.asList(100L),
-                Arrays.asList(createInterestingEntity(100L)),
-                Collections.emptyList());
+    public void toJsonTextWithNoNoticesTest()
+    {
+        SzInfoMessage msg = new SzInfoMessage(
+            "DS",
+            "ID",
+            Arrays.asList(100L),
+            Arrays.asList(createInterestingEntity(100L)),
+            Collections.emptyList());
 
         String jsonText = msg.toJsonText();
         assertNotNull(jsonText);
 
         // Verify notices are not included when empty
         JsonObject jsonObject = JsonUtilities.parseJsonObject(jsonText);
-        JsonObject interestingEntities = jsonObject.getJsonObject(SzInfoMessage.INTERESTING_ENTITIES_KEY);
+        JsonObject interestingEntities
+            = jsonObject.getJsonObject(SzInfoMessage.INTERESTING_ENTITIES_KEY);
         assertFalse(interestingEntities.containsKey(SzInfoMessage.NOTICES_KEY),
-                "Notices should not be included when empty");
+                    "Notices should not be included when empty");
     }
 
     @Test
-    public void toJsonObjectTest() {
-        SzInfoMessage msg = new SzInfoMessage("DS", "ID",
-                Arrays.asList(100L), null, null);
+    public void toJsonObjectTest()
+    {
+        SzInfoMessage msg
+            = new SzInfoMessage("DS", "ID", Arrays.asList(100L), null, null);
 
         JsonObject jsonObject = msg.toJsonObject();
         assertNotNull(jsonObject, "JSON object should not be null");
     }
 
     @Test
-    public void toJsonObjectBuilderWithNullTest() {
+    public void toJsonObjectBuilderWithNullTest()
+    {
         SzInfoMessage msg = new SzInfoMessage("DS", "ID", null, null, null);
 
         JsonObjectBuilder builder = msg.toJsonObjectBuilder(null);
@@ -391,7 +495,8 @@ public class SzInfoMessageTest {
     }
 
     @Test
-    public void toJsonObjectBuilderWithExistingTest() {
+    public void toJsonObjectBuilderWithExistingTest()
+    {
         SzInfoMessage msg = new SzInfoMessage("DS", "ID", null, null, null);
 
         JsonObjectBuilder existingBuilder = Json.createObjectBuilder();
@@ -400,53 +505,61 @@ public class SzInfoMessageTest {
         JsonObjectBuilder builder = msg.toJsonObjectBuilder(existingBuilder);
         JsonObject result = builder.build();
 
-        assertTrue(result.containsKey("existingKey"), "Should retain existing key");
+        assertTrue(result.containsKey("existingKey"),
+                   "Should retain existing key");
     }
 
     @Test
-    public void fromJsonNullTextTest() {
+    public void fromJsonNullTextTest()
+    {
         SzInfoMessage msg = SzInfoMessage.fromJson((String) null);
         assertNull(msg, "fromJson with null text should return null");
     }
 
     @Test
-    public void fromJsonNullObjectTest() {
+    public void fromJsonNullObjectTest()
+    {
         SzInfoMessage msg = SzInfoMessage.fromJson((JsonObject) null);
         assertNull(msg, "fromJson with null object should return null");
     }
 
     @Test
-    public void fromRawJsonNullTextTest() {
+    public void fromRawJsonNullTextTest()
+    {
         SzInfoMessage msg = SzInfoMessage.fromRawJson((String) null);
         assertNull(msg, "fromRawJson with null text should return null");
     }
 
     @Test
-    public void fromRawJsonNullObjectTest() {
+    public void fromRawJsonNullObjectTest()
+    {
         SzInfoMessage msg = SzInfoMessage.fromRawJson((JsonObject) null);
         assertNull(msg, "fromRawJson with null object should return null");
     }
 
     @Test
-    public void fromJsonMissingPropertiesTest() {
+    public void fromJsonMissingPropertiesTest()
+    {
         JsonObject jsonObject = Json.createObjectBuilder()
-                .add("someOtherKey", "value")
-                .build();
+                                    .add("someOtherKey", "value")
+                                    .build();
 
         assertThrows(IllegalArgumentException.class,
-                () -> SzInfoMessage.fromJson(jsonObject),
-                "Should throw when required properties missing");
+                     () -> SzInfoMessage.fromJson(jsonObject),
+                     "Should throw when required properties missing");
     }
 
     /**
-     * Note: Round-trip tests for SzInfoMessage are not included because the class
-     * has an intentional asymmetry - toJsonText() serializes affectedEntities as
-     * plain Long values, while fromJson() expects them as JsonObjects with ENTITY_ID
+     * Note: Round-trip tests for SzInfoMessage are not included
+     * because the class has an intentional asymmetry - toJsonText()
+     * serializes affectedEntities as plain Long values, while
+     * fromJson() expects them as JsonObjects with ENTITY_ID
      * keys (designed to parse raw Senzing INFO messages).
      */
 
     @Test
-    public void fromJsonWithValidStructureTest() {
+    public void fromJsonWithValidStructureTest()
+    {
         // Build JSON in the format that fromJson expects
         JsonObjectBuilder job = Json.createObjectBuilder();
         JsonUtilities.add(job, SzInfoMessage.DATA_SOURCE_KEY, "CUSTOMERS");
@@ -465,7 +578,8 @@ public class SzInfoMessageTest {
         // Build interesting entities object
         JsonObjectBuilder interestingObj = Json.createObjectBuilder();
         JsonArrayBuilder entitiesBuilder = Json.createArrayBuilder();
-        entitiesBuilder.add(createInterestingEntity(100L).toJsonObjectBuilder());
+        entitiesBuilder.add(
+            createInterestingEntity(100L).toJsonObjectBuilder());
         interestingObj.add(SzInfoMessage.ENTITIES_KEY, entitiesBuilder);
 
         // Add notices
@@ -486,7 +600,8 @@ public class SzInfoMessageTest {
     }
 
     @Test
-    public void fromJsonObjectWithValidStructureTest() {
+    public void fromJsonObjectWithValidStructureTest()
+    {
         // Build JSON in the format that fromJson expects
         JsonObjectBuilder job = Json.createObjectBuilder();
         JsonUtilities.add(job, SzInfoMessage.DATA_SOURCE_KEY, "EMPLOYEES");
@@ -501,7 +616,8 @@ public class SzInfoMessageTest {
 
         // Build interesting entities object with empty entities array
         JsonObjectBuilder interestingObj = Json.createObjectBuilder();
-        interestingObj.add(SzInfoMessage.ENTITIES_KEY, Json.createArrayBuilder());
+        interestingObj.add(SzInfoMessage.ENTITIES_KEY,
+                           Json.createArrayBuilder());
         job.add(SzInfoMessage.INTERESTING_ENTITIES_KEY, interestingObj);
 
         SzInfoMessage parsed = SzInfoMessage.fromJson(job.build());
@@ -513,7 +629,8 @@ public class SzInfoMessageTest {
     }
 
     @Test
-    public void fromJsonWithEmptyAffectedEntitiesTest() {
+    public void fromJsonWithEmptyAffectedEntitiesTest()
+    {
         // Build JSON with empty affected entities
         JsonObjectBuilder job = Json.createObjectBuilder();
         JsonUtilities.add(job, SzInfoMessage.DATA_SOURCE_KEY, "DS");
@@ -522,7 +639,8 @@ public class SzInfoMessageTest {
 
         // Build interesting entities object
         JsonObjectBuilder interestingObj = Json.createObjectBuilder();
-        interestingObj.add(SzInfoMessage.ENTITIES_KEY, Json.createArrayBuilder());
+        interestingObj.add(SzInfoMessage.ENTITIES_KEY,
+                           Json.createArrayBuilder());
         job.add(SzInfoMessage.INTERESTING_ENTITIES_KEY, interestingObj);
 
         SzInfoMessage parsed = SzInfoMessage.fromJson(job.build());
@@ -551,8 +669,10 @@ public class SzInfoMessageTest {
      * </pre>
      */
     @Test
-    public void fromRawJsonBasicInfoMessageTest() {
-        // Build a raw Senzing INFO message JSON (as returned by addRecordWithInfo)
+    public void fromRawJsonBasicInfoMessageTest()
+    {
+        // Build a raw Senzing INFO message
+        // JSON (as returned by addRecordWithInfo)
         String rawJson = """
             {
                 "DATA_SOURCE": "CUSTOMERS",
@@ -580,7 +700,8 @@ public class SzInfoMessageTest {
      * Tests parsing a raw Senzing INFO message with multiple affected entities.
      */
     @Test
-    public void fromRawJsonMultipleAffectedEntitiesTest() {
+    public void fromRawJsonMultipleAffectedEntitiesTest()
+    {
         String rawJson = """
             {
                 "DATA_SOURCE": "EMPLOYEES",
@@ -611,7 +732,8 @@ public class SzInfoMessageTest {
      * entities containing flags, degrees, and sample records.
      */
     @Test
-    public void fromRawJsonWithInterestingEntitiesTest() {
+    public void fromRawJsonWithInterestingEntitiesTest()
+    {
         String rawJson = """
             {
                 "DATA_SOURCE": "CUSTOMERS",
@@ -665,22 +787,26 @@ public class SzInfoMessageTest {
         assertEquals(Integer.valueOf(0), entity1.getDegrees());
         assertTrue(entity1.getFlags().contains("RESOLVED"));
         assertEquals(1, entity1.getSampleRecords().size());
-        assertEquals("CUSTOMERS", entity1.getSampleRecords().get(0).getDataSource());
-        assertEquals("CUST-001", entity1.getSampleRecords().get(0).getRecordId());
+        assertEquals("CUSTOMERS",
+                     entity1.getSampleRecords().get(0).getDataSource());
+        assertEquals("CUST-001",
+                     entity1.getSampleRecords().get(0).getRecordId());
 
         SzInterestingEntity entity2 = parsed.getInterestingEntities().get(1);
         assertEquals(Long.valueOf(2L), entity2.getEntityId());
         assertEquals(Integer.valueOf(1), entity2.getDegrees());
         assertTrue(entity2.getFlags().contains("RELATED"));
         assertEquals(1, entity2.getSampleRecords().size());
-        assertEquals("EMPLOYEES", entity2.getSampleRecords().get(0).getDataSource());
+        assertEquals("EMPLOYEES",
+                     entity2.getSampleRecords().get(0).getDataSource());
     }
 
     /**
      * Tests parsing a raw Senzing INFO message with notices.
      */
     @Test
-    public void fromRawJsonWithNoticesTest() {
+    public void fromRawJsonWithNoticesTest()
+    {
         String rawJson = """
             {
                 "DATA_SOURCE": "WATCHLIST",
@@ -706,7 +832,7 @@ public class SzInfoMessageTest {
                     "NOTICES": [
                         {
                             "CODE": "ENTITY_SIZE_WARNING",
-                            "DESCRIPTION": "Entity 500 has grown to a large size"
+                            "DESCRIPTION": "Entity 500 has grown too large"
                         },
                         {
                             "CODE": "DATA_QUALITY_ISSUE",
@@ -725,14 +851,16 @@ public class SzInfoMessageTest {
 
         // Verify interesting entities
         assertEquals(1, parsed.getInterestingEntities().size());
-        assertEquals(Long.valueOf(500L), parsed.getInterestingEntities().get(0).getEntityId());
+        assertEquals(Long.valueOf(500L),
+                     parsed.getInterestingEntities().get(0).getEntityId());
 
         // Verify notices
         assertEquals(2, parsed.getNotices().size());
 
         SzNotice notice1 = parsed.getNotices().get(0);
         assertEquals("ENTITY_SIZE_WARNING", notice1.getCode());
-        assertEquals("Entity 500 has grown to a large size", notice1.getDescription());
+        assertEquals("Entity 500 has grown too large",
+                     notice1.getDescription());
 
         SzNotice notice2 = parsed.getNotices().get(1);
         assertEquals("DATA_QUALITY_ISSUE", notice2.getCode());
@@ -744,7 +872,8 @@ public class SzInfoMessageTest {
      * (edge case when a record is deleted).
      */
     @Test
-    public void fromRawJsonEmptyAffectedEntitiesTest() {
+    public void fromRawJsonEmptyAffectedEntitiesTest()
+    {
         String rawJson = """
             {
                 "DATA_SOURCE": "CUSTOMERS",
@@ -765,10 +894,12 @@ public class SzInfoMessageTest {
     }
 
     /**
-     * Tests parsing a raw Senzing INFO message using fromRawJson with JsonObject.
+     * Tests parsing a raw Senzing INFO
+     * message using fromRawJson with JsonObject.
      */
     @Test
-    public void fromRawJsonObjectTest() {
+    public void fromRawJsonObjectTest()
+    {
         JsonObjectBuilder job = Json.createObjectBuilder();
         job.add("DATA_SOURCE", "VENDORS");
         job.add("RECORD_ID", "V-100");
@@ -814,15 +945,17 @@ public class SzInfoMessageTest {
         assertEquals(Integer.valueOf(0), entity.getDegrees());
         assertTrue(entity.getFlags().contains("RESOLVED"));
         assertEquals(1, entity.getSampleRecords().size());
-        assertEquals("VENDORS", entity.getSampleRecords().get(0).getDataSource());
+        assertEquals("VENDORS",
+                     entity.getSampleRecords().get(0).getDataSource());
     }
 
     /**
-     * Tests parsing a raw Senzing INFO message with INTERESTING_ENTITIES key absent.
-     * This can occur when there are no interesting entities to report.
+     * Tests parsing a raw Senzing INFO message with INTERESTING_ENTITIES key
+     * absent. This can occur when there are no interesting entities to report.
      */
     @Test
-    public void fromRawJsonWithInterestingEntitiesAbsentTest() {
+    public void fromRawJsonWithInterestingEntitiesAbsentTest()
+    {
         String rawJson = """
             {
                 "DATA_SOURCE": "CUSTOMERS",
@@ -842,17 +975,19 @@ public class SzInfoMessageTest {
         assertTrue(parsed.getAffectedEntities().contains(100L));
         assertTrue(parsed.getAffectedEntities().contains(200L));
         assertTrue(parsed.getInterestingEntities().isEmpty(),
-                "Interesting entities should be empty when key is absent");
-        assertTrue(parsed.getNotices().isEmpty(),
-                "Notices should be empty when INTERESTING_ENTITIES is absent");
+                   "Interesting entities should be empty when key is absent");
+        assertTrue(
+            parsed.getNotices().isEmpty(),
+            "Notices should be empty when INTERESTING_ENTITIES is absent");
     }
 
     /**
-     * Tests parsing a raw Senzing INFO message with INTERESTING_ENTITIES key absent
-     * and a single affected entity.
+     * Tests parsing a raw Senzing INFO message with INTERESTING_ENTITIES key
+     * absent and a single affected entity.
      */
     @Test
-    public void fromRawJsonSingleAffectedEntityNoInterestingEntitiesTest() {
+    public void fromRawJsonSingleAffectedEntityNoInterestingEntitiesTest()
+    {
         String rawJson = """
             {
                 "DATA_SOURCE": "EMPLOYEES",
@@ -873,11 +1008,12 @@ public class SzInfoMessageTest {
     }
 
     /**
-     * Tests parsing a raw Senzing INFO message with INTERESTING_ENTITIES key absent
-     * and empty affected entities array.
+     * Tests parsing a raw Senzing INFO message with INTERESTING_ENTITIES key
+     * absent and empty affected entities array.
      */
     @Test
-    public void fromRawJsonEmptyAffectedEntitiesNoInterestingEntitiesTest() {
+    public void fromRawJsonEmptyAffectedEntitiesNoInterestingEntitiesTest()
+    {
         String rawJson = """
             {
                 "DATA_SOURCE": "WATCHLIST",
@@ -895,11 +1031,12 @@ public class SzInfoMessageTest {
     }
 
     /**
-     * Tests parsing a raw Senzing INFO message with AFFECTED_ENTITIES key absent.
-     * The absent key should be treated as an empty array.
+     * Tests parsing a raw Senzing INFO message with AFFECTED_ENTITIES key
+     * absent. The absent key should be treated as an empty array.
      */
     @Test
-    public void fromRawJsonWithAffectedEntitiesAbsentTest() {
+    public void fromRawJsonWithAffectedEntitiesAbsentTest()
+    {
         String rawJson = """
             {
                 "DATA_SOURCE": "CUSTOMERS",
@@ -915,7 +1052,7 @@ public class SzInfoMessageTest {
         assertEquals("CUSTOMERS", parsed.getDataSource());
         assertEquals("CUST-001", parsed.getRecordId());
         assertTrue(parsed.getAffectedEntities().isEmpty(),
-                "Affected entities should be empty when key is absent");
+                   "Affected entities should be empty when key is absent");
         assertTrue(parsed.getInterestingEntities().isEmpty());
     }
 
@@ -924,7 +1061,8 @@ public class SzInfoMessageTest {
      * INTERESTING_ENTITIES keys absent. Both should be treated as empty.
      */
     @Test
-    public void fromRawJsonWithBothAffectedAndInterestingAbsentTest() {
+    public void fromRawJsonWithBothAffectedAndInterestingAbsentTest()
+    {
         String rawJson = """
             {
                 "DATA_SOURCE": "EMPLOYEES",
@@ -937,25 +1075,28 @@ public class SzInfoMessageTest {
         assertEquals("EMPLOYEES", parsed.getDataSource());
         assertEquals("EMP-001", parsed.getRecordId());
         assertTrue(parsed.getAffectedEntities().isEmpty(),
-                "Affected entities should be empty when key is absent");
+                   "Affected entities should be empty when key is absent");
         assertTrue(parsed.getInterestingEntities().isEmpty(),
-                "Interesting entities should be empty when key is absent");
-        assertTrue(parsed.getNotices().isEmpty(),
-                "Notices should be empty when INTERESTING_ENTITIES is absent");
+                   "Interesting entities should be empty when key is absent");
+        assertTrue(
+            parsed.getNotices().isEmpty(),
+            "Notices should be empty when INTERESTING_ENTITIES is absent");
     }
 
     /**
      * Tests parsing camelCase JSON with absent affectedEntities key.
      */
     @Test
-    public void fromJsonWithAffectedEntitiesAbsentTest() {
+    public void fromJsonWithAffectedEntitiesAbsentTest()
+    {
         JsonObjectBuilder job = Json.createObjectBuilder();
         JsonUtilities.add(job, SzInfoMessage.DATA_SOURCE_KEY, "CUSTOMERS");
         JsonUtilities.add(job, SzInfoMessage.RECORD_ID_KEY, "CUST-001");
 
         // Build interesting entities object with empty entities array
         JsonObjectBuilder interestingObj = Json.createObjectBuilder();
-        interestingObj.add(SzInfoMessage.ENTITIES_KEY, Json.createArrayBuilder());
+        interestingObj.add(SzInfoMessage.ENTITIES_KEY,
+                           Json.createArrayBuilder());
         job.add(SzInfoMessage.INTERESTING_ENTITIES_KEY, interestingObj);
 
         SzInfoMessage parsed = SzInfoMessage.fromJson(job.build());
@@ -963,14 +1104,16 @@ public class SzInfoMessageTest {
         assertEquals("CUSTOMERS", parsed.getDataSource());
         assertEquals("CUST-001", parsed.getRecordId());
         assertTrue(parsed.getAffectedEntities().isEmpty(),
-                "Affected entities should be empty when key is absent");
+                   "Affected entities should be empty when key is absent");
     }
 
     /**
-     * Tests parsing camelCase JSON with both affectedEntities and interestingEntities absent.
+     * Tests parsing camelCase JSON with both
+     * affectedEntities and interestingEntities absent.
      */
     @Test
-    public void fromJsonWithBothAffectedAndInterestingAbsentTest() {
+    public void fromJsonWithBothAffectedAndInterestingAbsentTest()
+    {
         JsonObjectBuilder job = Json.createObjectBuilder();
         JsonUtilities.add(job, SzInfoMessage.DATA_SOURCE_KEY, "VENDORS");
         JsonUtilities.add(job, SzInfoMessage.RECORD_ID_KEY, "V-001");
@@ -989,7 +1132,8 @@ public class SzInfoMessageTest {
      * INTERESTING_ENTITIES present but with empty arrays/content.
      */
     @Test
-    public void fromRawJsonWithBothKeysEmptyTest() {
+    public void fromRawJsonWithBothKeysEmptyTest()
+    {
         String rawJson = """
             {
                 "DATA_SOURCE": "VENDORS",
@@ -1012,11 +1156,12 @@ public class SzInfoMessageTest {
     }
 
     /**
-     * Tests parsing a raw Senzing INFO message with INTERESTING_ENTITIES present
-     * but ENTITIES array absent (only NOTICES present).
+     * Tests parsing a raw Senzing INFO message with INTERESTING_ENTITIES
+     * present but ENTITIES array absent (only NOTICES present).
      */
     @Test
-    public void fromRawJsonWithOnlyNoticesInInterestingEntitiesTest() {
+    public void fromRawJsonWithOnlyNoticesInInterestingEntitiesTest()
+    {
         String rawJson = """
             {
                 "DATA_SOURCE": "CUSTOMERS",
@@ -1040,8 +1185,9 @@ public class SzInfoMessageTest {
         assertEquals("CUSTOMERS", parsed.getDataSource());
         assertEquals("CUST-002", parsed.getRecordId());
         assertEquals(1, parsed.getAffectedEntities().size());
-        assertTrue(parsed.getInterestingEntities().isEmpty(),
-                "Interesting entities should be empty when ENTITIES key is absent");
+        assertTrue(
+            parsed.getInterestingEntities().isEmpty(),
+            "Interesting entities should be empty when ENTITIES key is absent");
         assertEquals(1, parsed.getNotices().size());
         assertEquals("DATA_WARNING", parsed.getNotices().get(0).getCode());
     }

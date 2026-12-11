@@ -5,11 +5,13 @@ import com.senzing.datamart.reports.model.SzBoundType;
 import com.senzing.datamart.reports.model.SzRelationsPage;
 
 /**
- * A simple container class for holding parameters used to test entity page retrieval.
- * This class is used as a data vehicle and does not implement {@link #equals(Object)}
- * or {@link #hashCode()} since instances are not compared for equality.
+ * A simple container class for holding parameters used to
+ * test entity page retrieval. This class is used as a data
+ * vehicle and does not implement {@link #equals(Object)} or
+ * {@link #hashCode()} since instances are not compared for equality.
  */
-public class SzRelationsPageParameters {
+public class SzRelationsPageParameters
+{
     /**
      * The repository type to use for the test.
      */
@@ -31,7 +33,8 @@ public class SzRelationsPageParameters {
     private Integer pageSize;
 
     /**
-     * The sample size for random sampling of results, or {@code null} for no sampling.
+     * The sample size for random sampling of
+     * results, or {@code null} for no sampling.
      */
     private Integer sampleSize;
 
@@ -43,7 +46,8 @@ public class SzRelationsPageParameters {
     /**
      * Default constructor.
      */
-    public SzRelationsPageParameters() {
+    public SzRelationsPageParameters()
+    {
         this.repoType = null;
         this.relationBound = null;
         this.boundType = null;
@@ -57,7 +61,8 @@ public class SzRelationsPageParameters {
      *
      * @return The repository type to use for the test.
      */
-    public RepositoryType getRepositoryType() {
+    public RepositoryType getRepositoryType()
+    {
         return this.repoType;
     }
 
@@ -66,7 +71,8 @@ public class SzRelationsPageParameters {
      *
      * @param repoType The repository type to use for the test.
      */
-    public void setRepositoryType(RepositoryType repoType) {
+    public void setRepositoryType(RepositoryType repoType)
+    {
         this.repoType = repoType;
     }
 
@@ -75,7 +81,8 @@ public class SzRelationsPageParameters {
      *
      * @return The entity ID bound value for pagination.
      */
-    public String getRelationBound() {
+    public String getRelationBound()
+    {
         return this.relationBound;
     }
 
@@ -84,7 +91,8 @@ public class SzRelationsPageParameters {
      *
      * @param entityIdBound The entity ID bound value for pagination.
      */
-    public void setRelationBound(String relationBound) {
+    public void setRelationBound(String relationBound)
+    {
         this.relationBound = relationBound;
     }
 
@@ -93,53 +101,63 @@ public class SzRelationsPageParameters {
      *
      * @return The bound type indicating how the bound value should be applied.
      */
-    public SzBoundType getBoundType() {
+    public SzBoundType getBoundType()
+    {
         return this.boundType;
     }
 
     /**
      * Sets the bound type indicating how the bound value should be applied.
      *
-     * @param boundType The bound type indicating how the bound value should be applied.
+     * @param boundType The bound type indicating how the bound value should be
+     *                  applied.
      */
-    public void setBoundType(SzBoundType boundType) {
+    public void setBoundType(SzBoundType boundType)
+    {
         this.boundType = boundType;
     }
 
     /**
      * Gets the page size indicating the maximum number of entities to retrieve.
      *
-     * @return The page size indicating the maximum number of entities to retrieve.
+     * @return The page size indicating the maximum number of entities to
+     *         retrieve.
      */
-    public Integer getPageSize() {
+    public Integer getPageSize()
+    {
         return this.pageSize;
     }
 
     /**
      * Sets the page size indicating the maximum number of entities to retrieve.
      *
-     * @param pageSize The page size indicating the maximum number of entities to retrieve.
+     * @param pageSize The page size indicating the maximum number of entities
+     *                 to retrieve.
      */
-    public void setPageSize(Integer pageSize) {
+    public void setPageSize(Integer pageSize)
+    {
         this.pageSize = pageSize;
     }
 
     /**
      * Gets the sample size for random sampling of results.
      *
-     * @return The sample size for random sampling of results, or {@code null} for no sampling.
+     * @return The sample size for random sampling of results, or {@code null}
+     *         for no sampling.
      */
-    public Integer getSampleSize() {
+    public Integer getSampleSize()
+    {
         return this.sampleSize;
     }
 
     /**
      * Sets the sample size for random sampling of results.
      *
-     * @param sampleSize The sample size for random sampling of results, or {@code null}
-     *                   for no sampling.
+     * @param sampleSize The sample size for random sampling of results, or
+     *                   {@code null} for no sampling.
      */
-    public void setSampleSize(Integer sampleSize) {
+    public void setSampleSize(Integer sampleSize)
+    {
         this.sampleSize = sampleSize;
     }
 
@@ -148,7 +166,8 @@ public class SzRelationsPageParameters {
      *
      * @return The expected page result for validation purposes.
      */
-    public SzRelationsPage getExpectedPage() {
+    public SzRelationsPage getExpectedPage()
+    {
         return this.expectedPage;
     }
 
@@ -157,24 +176,23 @@ public class SzRelationsPageParameters {
      *
      * @param expectedPage The expected page result for validation purposes.
      */
-    public void setExpectedPage(SzRelationsPage expectedPage) {
+    public void setExpectedPage(SzRelationsPage expectedPage)
+    {
         this.expectedPage = expectedPage;
     }
 
     /**
-     * Returns a diagnostic {@link String} describing this instance.
-     * The expected page is not included in the output.
+     * Returns a diagnostic {@link String} describing this instance. The
+     * expected page is not included in the output.
      *
      * @return A diagnostic {@link String} describing this instance.
      */
     @Override
-    public String toString() {
-        return "SzRelationsPageParameters { "
-            + "repoType=[ " + this.repoType
-            + " ], entityIdBound=[ " + this.relationBound
-            + " ], boundType=[ " + this.boundType
-            + " ], pageSize=[ " + this.pageSize
-            + " ], sampleSize=[ " + this.sampleSize
-            + " ] }";
+    public String toString()
+    {
+        return "SzRelationsPageParameters { " + "repoType=[ " + this.repoType
+            + " ], entityIdBound=[ " + this.relationBound + " ], boundType=[ "
+            + this.boundType + " ], pageSize=[ " + this.pageSize
+            + " ], sampleSize=[ " + this.sampleSize + " ] }";
     }
 }

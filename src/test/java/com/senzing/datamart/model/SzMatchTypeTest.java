@@ -6,71 +6,80 @@ import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import uk.org.webcompere.systemstubs.stream.SystemErr;
-
 import javax.json.Json;
 import javax.json.JsonObject;
 import javax.json.JsonObjectBuilder;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 @Execution(ExecutionMode.SAME_THREAD)
-class SzMatchTypeTest {
-
+class SzMatchTypeTest
+{
     @Test
-    void testAmbiguousMatchCode() {
+    void testAmbiguousMatchCode()
+    {
         assertEquals("AM", SzMatchType.AMBIGUOUS_MATCH.getCode());
     }
 
     @Test
-    void testPossibleMatchCode() {
+    void testPossibleMatchCode()
+    {
         assertEquals("PM", SzMatchType.POSSIBLE_MATCH.getCode());
     }
 
     @Test
-    void testDisclosedRelationCode() {
+    void testDisclosedRelationCode()
+    {
         assertEquals("DR", SzMatchType.DISCLOSED_RELATION.getCode());
     }
 
     @Test
-    void testPossibleRelationCode() {
+    void testPossibleRelationCode()
+    {
         assertEquals("PR", SzMatchType.POSSIBLE_RELATION.getCode());
     }
 
     @Test
-    void testValuesContainsAllExpected() {
+    void testValuesContainsAllExpected()
+    {
         SzMatchType[] values = SzMatchType.values();
         assertEquals(4, values.length);
     }
 
     @ParameterizedTest
     @EnumSource(SzMatchType.class)
-    void testAllValuesHaveCodes(SzMatchType matchType) {
+    void testAllValuesHaveCodes(SzMatchType matchType)
+    {
         assertNotNull(matchType.getCode());
         assertEquals(2, matchType.getCode().length());
     }
 
     @Test
-    void testLookupAmbiguousMatch() {
+    void testLookupAmbiguousMatch()
+    {
         assertEquals(SzMatchType.AMBIGUOUS_MATCH, SzMatchType.lookup("AM"));
     }
 
     @Test
-    void testLookupPossibleMatch() {
+    void testLookupPossibleMatch()
+    {
         assertEquals(SzMatchType.POSSIBLE_MATCH, SzMatchType.lookup("PM"));
     }
 
     @Test
-    void testLookupDisclosedRelation() {
+    void testLookupDisclosedRelation()
+    {
         assertEquals(SzMatchType.DISCLOSED_RELATION, SzMatchType.lookup("DR"));
     }
 
     @Test
-    void testLookupPossibleRelation() {
+    void testLookupPossibleRelation()
+    {
         assertEquals(SzMatchType.POSSIBLE_RELATION, SzMatchType.lookup("PR"));
     }
 
     @Test
-    void testLookupCaseInsensitive() {
+    void testLookupCaseInsensitive()
+    {
         assertEquals(SzMatchType.AMBIGUOUS_MATCH, SzMatchType.lookup("am"));
         assertEquals(SzMatchType.POSSIBLE_MATCH, SzMatchType.lookup("pm"));
         assertEquals(SzMatchType.DISCLOSED_RELATION, SzMatchType.lookup("dr"));
@@ -78,19 +87,22 @@ class SzMatchTypeTest {
     }
 
     @Test
-    void testLookupMixedCase() {
+    void testLookupMixedCase()
+    {
         assertEquals(SzMatchType.AMBIGUOUS_MATCH, SzMatchType.lookup("Am"));
         assertEquals(SzMatchType.POSSIBLE_MATCH, SzMatchType.lookup("Pm"));
     }
 
     @Test
-    void testLookupWithUnknownCode() {
+    void testLookupWithUnknownCode()
+    {
         assertNull(SzMatchType.lookup("XX"));
     }
 
     @ParameterizedTest
     @EnumSource(SzMatchType.class)
-    void testLookupRoundTrip(SzMatchType matchType) {
+    void testLookupRoundTrip(SzMatchType matchType)
+    {
         String code = matchType.getCode();
         SzMatchType lookedUp = SzMatchType.lookup(code);
         assertEquals(matchType, lookedUp);
@@ -98,29 +110,33 @@ class SzMatchTypeTest {
 
     @ParameterizedTest
     @EnumSource(SzMatchType.class)
-    void testValueOf(SzMatchType matchType) {
+    void testValueOf(SzMatchType matchType)
+    {
         assertEquals(matchType, SzMatchType.valueOf(matchType.name()));
     }
 
     @Test
-    void testValueOfWithInvalidName() {
-        assertThrows(IllegalArgumentException.class, () ->
-            SzMatchType.valueOf("INVALID"));
+    void testValueOfWithInvalidName()
+    {
+        assertThrows(IllegalArgumentException.class,
+                     () -> SzMatchType.valueOf("INVALID"));
     }
 
     @Test
-    void testCodesAreUnique() {
+    void testCodesAreUnique()
+    {
         SzMatchType[] values = SzMatchType.values();
         java.util.Set<String> codes = new java.util.HashSet<>();
         for (SzMatchType type : values) {
             assertTrue(codes.add(type.getCode()),
-                "Duplicate code found: " + type.getCode());
+                       "Duplicate code found: " + type.getCode());
         }
     }
 
     // detect() tests
     @Test
-    void testDetectAmbiguousMatch() {
+    void testDetectAmbiguousMatch()
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add("IS_AMBIGUOUS", 1);
         builder.add("MATCH_LEVEL_CODE", "POSSIBLY_SAME");
@@ -130,7 +146,8 @@ class SzMatchTypeTest {
     }
 
     @Test
-    void testDetectAmbiguousMatchWithZero() {
+    void testDetectAmbiguousMatchWithZero()
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add("IS_AMBIGUOUS", 0);
         builder.add("MATCH_LEVEL_CODE", "POSSIBLY_SAME");
@@ -141,7 +158,8 @@ class SzMatchTypeTest {
     }
 
     @Test
-    void testDetectDisclosedRelation() {
+    void testDetectDisclosedRelation()
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add("IS_DISCLOSED", 1);
         JsonObject json = builder.build();
@@ -150,7 +168,8 @@ class SzMatchTypeTest {
     }
 
     @Test
-    void testDetectDisclosedRelationWithZero() {
+    void testDetectDisclosedRelationWithZero()
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add("IS_DISCLOSED", 0);
         JsonObject json = builder.build();
@@ -160,7 +179,8 @@ class SzMatchTypeTest {
     }
 
     @Test
-    void testDetectPossibleMatch() {
+    void testDetectPossibleMatch()
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add("MATCH_LEVEL_CODE", "POSSIBLY_SAME");
         JsonObject json = builder.build();
@@ -169,7 +189,8 @@ class SzMatchTypeTest {
     }
 
     @Test
-    void testDetectPossibleRelationFromPossiblyRelated() {
+    void testDetectPossibleRelationFromPossiblyRelated()
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add("MATCH_LEVEL_CODE", "POSSIBLY_RELATED");
         JsonObject json = builder.build();
@@ -178,7 +199,8 @@ class SzMatchTypeTest {
     }
 
     @Test
-    void testDetectPossibleRelationFromNameOnly() {
+    void testDetectPossibleRelationFromNameOnly()
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add("MATCH_LEVEL_CODE", "NAME_ONLY");
         JsonObject json = builder.build();
@@ -187,7 +209,8 @@ class SzMatchTypeTest {
     }
 
     @Test
-    void testDetectDefaultsToPossibleRelation() {
+    void testDetectDefaultsToPossibleRelation()
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         JsonObject json = builder.build();
 
@@ -195,7 +218,9 @@ class SzMatchTypeTest {
     }
 
     @Test
-    void testDetectWithUnknownMatchLevelCode() throws Exception {
+    void testDetectWithUnknownMatchLevelCode()
+        throws Exception
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add("MATCH_LEVEL_CODE", "UNKNOWN_CODE");
         JsonObject json = builder.build();
@@ -204,17 +229,21 @@ class SzMatchTypeTest {
         SystemErr systemErr = new SystemErr();
         systemErr.execute(() -> {
             // Should default to POSSIBLE_RELATION for unknown codes
-            assertEquals(SzMatchType.POSSIBLE_RELATION, SzMatchType.detect(json));
+            assertEquals(SzMatchType.POSSIBLE_RELATION,
+                         SzMatchType.detect(json));
         });
 
         // Verify the expected warning was logged
         String errOutput = systemErr.getText();
-        assertTrue(errOutput.contains("Unrecognized MATCH_LEVEL_CODE value: UNKNOWN_CODE"),
-                "Should log warning about unrecognized MATCH_LEVEL_CODE");
+        assertTrue(
+            errOutput.contains(
+                "Unrecognized MATCH_LEVEL_CODE value: UNKNOWN_CODE"),
+            "Should log warning about unrecognized MATCH_LEVEL_CODE");
     }
 
     @Test
-    void testDetectAmbiguousTakesPrecedence() {
+    void testDetectAmbiguousTakesPrecedence()
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add("IS_AMBIGUOUS", 1);
         builder.add("IS_DISCLOSED", 1);
@@ -226,7 +255,8 @@ class SzMatchTypeTest {
     }
 
     @Test
-    void testDetectDisclosedAfterAmbiguous() {
+    void testDetectDisclosedAfterAmbiguous()
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add("IS_AMBIGUOUS", 0);
         builder.add("IS_DISCLOSED", 1);
@@ -238,7 +268,8 @@ class SzMatchTypeTest {
     }
 
     @Test
-    void testDetectWithNullMatchLevelCode() {
+    void testDetectWithNullMatchLevelCode()
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add("IS_AMBIGUOUS", 0);
         builder.add("IS_DISCLOSED", 0);

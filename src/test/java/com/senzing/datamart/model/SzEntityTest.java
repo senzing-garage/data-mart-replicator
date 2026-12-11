@@ -1,18 +1,17 @@
 package com.senzing.datamart.model;
 
 import org.junit.jupiter.api.Test;
-
 import javax.json.Json;
 import javax.json.JsonObject;
 import javax.json.JsonObjectBuilder;
 import java.util.*;
-
 import static org.junit.jupiter.api.Assertions.*;
 
-class SzEntityTest {
-
+class SzEntityTest
+{
     @Test
-    void testDefaultConstructor() {
+    void testDefaultConstructor()
+    {
         SzEntity entity = new SzEntity();
 
         assertEquals(0L, entity.getEntityId());
@@ -24,7 +23,8 @@ class SzEntityTest {
     }
 
     @Test
-    void testSetAndGetEntityId() {
+    void testSetAndGetEntityId()
+    {
         SzEntity entity = new SzEntity();
         entity.setEntityId(12345L);
 
@@ -32,7 +32,8 @@ class SzEntityTest {
     }
 
     @Test
-    void testSetAndGetEntityName() {
+    void testSetAndGetEntityName()
+    {
         SzEntity entity = new SzEntity();
         entity.setEntityName("John Doe");
 
@@ -40,7 +41,8 @@ class SzEntityTest {
     }
 
     @Test
-    void testSetEntityNameToNull() {
+    void testSetEntityNameToNull()
+    {
         SzEntity entity = new SzEntity();
         entity.setEntityName("John Doe");
         entity.setEntityName(null);
@@ -49,7 +51,8 @@ class SzEntityTest {
     }
 
     @Test
-    void testAddRecord() {
+    void testAddRecord()
+    {
         SzEntity entity = new SzEntity();
         SzRecord record = new SzRecord("CUSTOMERS", "REC-001", null, null);
 
@@ -62,10 +65,12 @@ class SzEntityTest {
     }
 
     @Test
-    void testAddDuplicateRecordIsIgnored() {
+    void testAddDuplicateRecordIsIgnored()
+    {
         SzEntity entity = new SzEntity();
         SzRecord record1 = new SzRecord("CUSTOMERS", "REC-001", null, null);
-        SzRecord record2 = new SzRecord("CUSTOMERS", "REC-001", "DIFFERENT", "RULE");
+        SzRecord record2 = new SzRecord("CUSTOMERS", "REC-001",
+                                        "DIFFERENT", "RULE");
 
         entity.addRecord(record1);
         entity.addRecord(record2);
@@ -74,7 +79,8 @@ class SzEntityTest {
     }
 
     @Test
-    void testSourceSummaryUpdatedOnAddRecord() {
+    void testSourceSummaryUpdatedOnAddRecord()
+    {
         SzEntity entity = new SzEntity();
         entity.addRecord(new SzRecord("CUSTOMERS", "REC-001", null, null));
         entity.addRecord(new SzRecord("CUSTOMERS", "REC-002", null, null));
@@ -86,14 +92,14 @@ class SzEntityTest {
     }
 
     @Test
-    void testSetRecords() {
+    void testSetRecords()
+    {
         SzEntity entity = new SzEntity();
         entity.addRecord(new SzRecord("OLD", "OLD-001", null, null));
 
         List<SzRecord> newRecords = Arrays.asList(
             new SzRecord("CUSTOMERS", "REC-001", null, null),
-            new SzRecord("VENDORS", "REC-002", null, null)
-        );
+            new SzRecord("VENDORS", "REC-002", null, null));
 
         entity.setRecords(newRecords);
 
@@ -104,7 +110,8 @@ class SzEntityTest {
     }
 
     @Test
-    void testClearRecords() {
+    void testClearRecords()
+    {
         SzEntity entity = new SzEntity();
         entity.addRecord(new SzRecord("CUSTOMERS", "REC-001", null, null));
 
@@ -115,33 +122,39 @@ class SzEntityTest {
     }
 
     @Test
-    void testGetSourceSummaryIsUnmodifiable() {
+    void testGetSourceSummaryIsUnmodifiable()
+    {
         SzEntity entity = new SzEntity();
         entity.addRecord(new SzRecord("CUSTOMERS", "REC-001", null, null));
 
         Map<String, Integer> summary = entity.getSourceSummary();
-        assertThrows(UnsupportedOperationException.class, () -> summary.put("NEW", 1));
+        assertThrows(UnsupportedOperationException.class,
+                     () -> summary.put("NEW", 1));
     }
 
     @Test
-    void testGetRecordsIsUnmodifiable() {
+    void testGetRecordsIsUnmodifiable()
+    {
         SzEntity entity = new SzEntity();
         SzRecord record = new SzRecord("CUSTOMERS", "REC-001", null, null);
         entity.addRecord(record);
 
         Map<SzRecordKey, SzRecord> records = entity.getRecords();
-        assertThrows(UnsupportedOperationException.class, () ->
-            records.put(new SzRecordKey("NEW", "NEW-001"), record));
+        assertThrows(
+            UnsupportedOperationException.class,
+            () -> records.put(new SzRecordKey("NEW", "NEW-001"), record));
     }
 
     @Test
-    void testEqualsWithSameReference() {
+    void testEqualsWithSameReference()
+    {
         SzEntity entity = new SzEntity();
         assertEquals(entity, entity);
     }
 
     @Test
-    void testEqualsWithEqualObjects() {
+    void testEqualsWithEqualObjects()
+    {
         SzEntity entity1 = new SzEntity();
         entity1.setEntityId(100L);
         entity1.setEntityName("Test");
@@ -157,7 +170,8 @@ class SzEntityTest {
     }
 
     @Test
-    void testEqualsWithDifferentEntityId() {
+    void testEqualsWithDifferentEntityId()
+    {
         SzEntity entity1 = new SzEntity();
         entity1.setEntityId(100L);
 
@@ -168,7 +182,8 @@ class SzEntityTest {
     }
 
     @Test
-    void testEqualsWithDifferentEntityName() {
+    void testEqualsWithDifferentEntityName()
+    {
         SzEntity entity1 = new SzEntity();
         entity1.setEntityId(100L);
         entity1.setEntityName("Name1");
@@ -181,7 +196,8 @@ class SzEntityTest {
     }
 
     @Test
-    void testEqualsWithDifferentRecords() {
+    void testEqualsWithDifferentRecords()
+    {
         SzEntity entity1 = new SzEntity();
         entity1.setEntityId(100L);
         entity1.addRecord(new SzRecord("CUSTOMERS", "REC-001", null, null));
@@ -194,19 +210,22 @@ class SzEntityTest {
     }
 
     @Test
-    void testEqualsWithNull() {
+    void testEqualsWithNull()
+    {
         SzEntity entity = new SzEntity();
         assertNotEquals(null, entity);
     }
 
     @Test
-    void testEqualsWithDifferentClass() {
+    void testEqualsWithDifferentClass()
+    {
         SzEntity entity = new SzEntity();
         assertNotEquals(entity, "not an entity");
     }
 
     @Test
-    void testEqualsWithSubclass() {
+    void testEqualsWithSubclass()
+    {
         SzEntity entity = new SzEntity();
         entity.setEntityId(100L);
 
@@ -218,7 +237,8 @@ class SzEntityTest {
     }
 
     @Test
-    void testHashCodeConsistency() {
+    void testHashCodeConsistency()
+    {
         SzEntity entity1 = new SzEntity();
         entity1.setEntityId(100L);
         entity1.setEntityName("Test");
@@ -231,7 +251,8 @@ class SzEntityTest {
     }
 
     @Test
-    void testBuildJson() {
+    void testBuildJson()
+    {
         SzEntity entity = new SzEntity();
         entity.setEntityId(100L);
         entity.setEntityName("John Doe");
@@ -247,7 +268,8 @@ class SzEntityTest {
     }
 
     @Test
-    void testBuildJsonWithNullEntityName() {
+    void testBuildJsonWithNullEntityName()
+    {
         SzEntity entity = new SzEntity();
         entity.setEntityId(100L);
 
@@ -259,7 +281,8 @@ class SzEntityTest {
     }
 
     @Test
-    void testBuildJsonWithNoRecords() {
+    void testBuildJsonWithNoRecords()
+    {
         SzEntity entity = new SzEntity();
         entity.setEntityId(100L);
 
@@ -271,7 +294,8 @@ class SzEntityTest {
     }
 
     @Test
-    void testToJsonObject() {
+    void testToJsonObject()
+    {
         SzEntity entity = new SzEntity();
         entity.setEntityId(100L);
         entity.setEntityName("Test");
@@ -283,7 +307,8 @@ class SzEntityTest {
     }
 
     @Test
-    void testToJsonText() {
+    void testToJsonText()
+    {
         SzEntity entity = new SzEntity();
         entity.setEntityId(100L);
 
@@ -294,7 +319,8 @@ class SzEntityTest {
     }
 
     @Test
-    void testToJsonTextPrettyPrint() {
+    void testToJsonTextPrettyPrint()
+    {
         SzEntity entity = new SzEntity();
         entity.setEntityId(100L);
 
@@ -306,7 +332,8 @@ class SzEntityTest {
     }
 
     @Test
-    void testToString() {
+    void testToString()
+    {
         SzEntity entity = new SzEntity();
         entity.setEntityId(100L);
 
@@ -316,7 +343,8 @@ class SzEntityTest {
     }
 
     @Test
-    void testToStringWithNullEntityName() {
+    void testToStringWithNullEntityName()
+    {
         SzEntity entity = new SzEntity();
         entity.setEntityId(100L);
         entity.setEntityName(null);
@@ -325,7 +353,8 @@ class SzEntityTest {
     }
 
     @Test
-    void testParseWithJsonObject() {
+    void testParseWithJsonObject()
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add("id", 100L);
         builder.add("name", "John Doe");
@@ -338,7 +367,8 @@ class SzEntityTest {
     }
 
     @Test
-    void testParseWithAlternateFieldNames() {
+    void testParseWithAlternateFieldNames()
+    {
         JsonObjectBuilder builder = Json.createObjectBuilder();
         builder.add("ENTITY_ID", 100L);
         builder.add("ENTITY_NAME", "John Doe");
@@ -351,11 +381,13 @@ class SzEntityTest {
     }
 
     @Test
-    void testRoundTripThroughJson() {
+    void testRoundTripThroughJson()
+    {
         SzEntity original = new SzEntity();
         original.setEntityId(100L);
         original.setEntityName("Test Entity");
-        original.addRecord(new SzRecord("CUSTOMERS", "REC-001", "MKEY", "RULE"));
+        original.addRecord(
+            new SzRecord("CUSTOMERS", "REC-001", "MKEY", "RULE"));
 
         JsonObject json = original.toJsonObject();
         SzEntity parsed = SzEntity.parse(json);

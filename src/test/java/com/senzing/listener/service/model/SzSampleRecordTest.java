@@ -6,13 +6,11 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-
 import javax.json.Json;
 import javax.json.JsonArrayBuilder;
 import javax.json.JsonObject;
 import javax.json.JsonObjectBuilder;
 import java.util.*;
-
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
@@ -20,26 +18,34 @@ import static org.junit.jupiter.params.provider.Arguments.arguments;
  * Unit tests for {@link SzSampleRecord}.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-public class SzSampleRecordTest {
-
+public class SzSampleRecordTest
+{
     /**
      * Provides test parameters for property combinations.
      */
-    public List<Arguments> getPropertyParameters() {
+    public List<Arguments> getPropertyParameters()
+    {
         List<Arguments> result = new LinkedList<>();
-        result.add(arguments("CUSTOMERS", "REC001", Arrays.asList("FLAG1", "FLAG2")));
-        result.add(arguments("EMPLOYEES", "REC002", Collections.singletonList("SINGLE_FLAG")));
-        result.add(arguments("DATA_SOURCE", "RECORD_ID", Collections.emptyList()));
+        result.add(
+            arguments("CUSTOMERS", "REC001", Arrays.asList("FLAG1", "FLAG2")));
+        result.add(
+            arguments("EMPLOYEES",
+                      "REC002",
+                      Collections.singletonList("SINGLE_FLAG")));
+        result.add(
+            arguments("DATA_SOURCE", "RECORD_ID", Collections.emptyList()));
         result.add(arguments(null, null, null));
         result.add(arguments(null, "REC003", Arrays.asList("FLAG_A")));
         result.add(arguments("SOURCE", null, null));
         result.add(arguments("", "", Collections.emptyList()));
-        result.add(arguments("DS", "ID", Arrays.asList("FLAG1", null, "FLAG2"))); // null in collection
+        result.add(
+            arguments("DS", "ID", Arrays.asList("FLAG1", null, "FLAG2")));  // null in collection
         return result;
     }
 
     @Test
-    public void defaultConstructTest() {
+    public void defaultConstructTest()
+    {
         SzSampleRecord record = new SzSampleRecord();
         assertNull(record.getDataSource(), "Data source should be null");
         assertNull(record.getRecordId(), "Record ID should be null");
@@ -49,9 +55,13 @@ public class SzSampleRecordTest {
 
     @ParameterizedTest
     @MethodSource("getPropertyParameters")
-    public void constructTest(String dataSource, String recordId, List<String> flags) {
+    public void constructTest(String          dataSource,
+                              String          recordId,
+                              List<String>    flags)
+    {
         SzSampleRecord record = new SzSampleRecord(dataSource, recordId, flags);
-        assertEquals(dataSource, record.getDataSource(), "Data source mismatch");
+        assertEquals(dataSource, record.getDataSource(),
+                     "Data source mismatch");
         assertEquals(recordId, record.getRecordId(), "Record ID mismatch");
         assertNotNull(record.getFlags(), "Flags should not be null");
 
@@ -69,20 +79,25 @@ public class SzSampleRecordTest {
 
     @ParameterizedTest
     @MethodSource("getPropertyParameters")
-    public void propertySetterTest(String dataSource, String recordId, List<String> flags) {
+    public void propertySetterTest(String          dataSource,
+                                   String          recordId,
+                                   List<String>    flags)
+    {
         SzSampleRecord record = new SzSampleRecord();
 
         record.setDataSource(dataSource);
         record.setRecordId(recordId);
         record.setFlags(flags);
 
-        assertEquals(dataSource, record.getDataSource(), "Data source mismatch");
+        assertEquals(dataSource, record.getDataSource(),
+                     "Data source mismatch");
         assertEquals(recordId, record.getRecordId(), "Record ID mismatch");
         assertNotNull(record.getFlags(), "Flags should not be null");
     }
 
     @Test
-    public void addFlagTest() {
+    public void addFlagTest()
+    {
         SzSampleRecord record = new SzSampleRecord();
         record.addFlag("FLAG1");
         record.addFlag("FLAG2");
@@ -94,96 +109,141 @@ public class SzSampleRecordTest {
     }
 
     @Test
-    public void addFlagNullTest() {
+    public void addFlagNullTest()
+    {
         SzSampleRecord record = new SzSampleRecord();
         assertThrows(NullPointerException.class, () -> record.addFlag(null),
-                "Adding null flag should throw NullPointerException");
+                     "Adding null flag should throw NullPointerException");
     }
 
     @Test
-    public void flagsUnmodifiableTest() {
-        SzSampleRecord record = new SzSampleRecord("DS", "ID", Arrays.asList("FLAG1"));
+    public void flagsUnmodifiableTest()
+    {
+        SzSampleRecord record = new SzSampleRecord("DS", "ID",
+                                                   Arrays.asList("FLAG1"));
         Set<String> flags = record.getFlags();
-        assertThrows(UnsupportedOperationException.class, () -> flags.add("NEW_FLAG"),
-                "Flags set should be unmodifiable");
+        assertThrows(UnsupportedOperationException.class,
+                     () -> flags.add("NEW_FLAG"),
+                     "Flags set should be unmodifiable");
     }
 
     @Test
-    public void setFlagsNullClearsTest() {
-        SzSampleRecord record = new SzSampleRecord("DS", "ID", Arrays.asList("FLAG1", "FLAG2"));
-        assertEquals(2, record.getFlags().size(), "Should have 2 flags initially");
+    public void setFlagsNullClearsTest()
+    {
+        SzSampleRecord record
+            = new SzSampleRecord("DS", "ID", Arrays.asList("FLAG1", "FLAG2"));
+        assertEquals(2, record.getFlags().size(),
+                     "Should have 2 flags initially");
 
         record.setFlags(null);
-        assertTrue(record.getFlags().isEmpty(), "Flags should be empty after setting null");
+        assertTrue(record.getFlags().isEmpty(),
+                   "Flags should be empty after setting null");
     }
 
     @ParameterizedTest
     @MethodSource("getPropertyParameters")
-    public void equalsTest(String dataSource, String recordId, List<String> flags) {
-        SzSampleRecord record1 = new SzSampleRecord(dataSource, recordId, flags);
-        SzSampleRecord record2 = new SzSampleRecord(dataSource, recordId, flags);
+    public void equalsTest(String          dataSource,
+                           String          recordId,
+                           List<String>    flags)
+    {
+        SzSampleRecord record1
+            = new SzSampleRecord(dataSource, recordId, flags);
+        SzSampleRecord record2
+            = new SzSampleRecord(dataSource, recordId, flags);
 
         assertEquals(record1, record2, "Equivalent records should be equal");
         assertEquals(record1, record1, "Record should equal itself");
     }
 
     @Test
-    public void notEqualsNullTest() {
-        SzSampleRecord record = new SzSampleRecord("DS", "ID", Arrays.asList("FLAG"));
+    public void notEqualsNullTest()
+    {
+        SzSampleRecord record = new SzSampleRecord("DS", "ID",
+                                                   Arrays.asList("FLAG"));
         assertNotEquals(record, null, "Record should not equal null");
     }
 
     @Test
-    public void notEqualsDifferentClassTest() {
-        SzSampleRecord record = new SzSampleRecord("DS", "ID", Arrays.asList("FLAG"));
-        assertNotEquals(record, "not a record", "Record should not equal different class");
+    public void notEqualsDifferentClassTest()
+    {
+        SzSampleRecord record = new SzSampleRecord("DS", "ID",
+                                                   Arrays.asList("FLAG"));
+        assertNotEquals(record, "not a record",
+                        "Record should not equal different class");
     }
 
     @Test
-    public void notEqualsDifferentDataSourceTest() {
-        SzSampleRecord record1 = new SzSampleRecord("DS1", "ID", Arrays.asList("FLAG"));
-        SzSampleRecord record2 = new SzSampleRecord("DS2", "ID", Arrays.asList("FLAG"));
-        assertNotEquals(record1, record2, "Records with different data sources should not be equal");
+    public void notEqualsDifferentDataSourceTest()
+    {
+        SzSampleRecord record1 = new SzSampleRecord("DS1", "ID",
+                                                    Arrays.asList("FLAG"));
+        SzSampleRecord record2 = new SzSampleRecord("DS2", "ID",
+                                                    Arrays.asList("FLAG"));
+        assertNotEquals(
+            record1,
+            record2,
+            "Records with different data sources should not be equal");
     }
 
     @Test
-    public void notEqualsDifferentRecordIdTest() {
-        SzSampleRecord record1 = new SzSampleRecord("DS", "ID1", Arrays.asList("FLAG"));
-        SzSampleRecord record2 = new SzSampleRecord("DS", "ID2", Arrays.asList("FLAG"));
-        assertNotEquals(record1, record2, "Records with different record IDs should not be equal");
+    public void notEqualsDifferentRecordIdTest()
+    {
+        SzSampleRecord record1 = new SzSampleRecord("DS", "ID1",
+                                                    Arrays.asList("FLAG"));
+        SzSampleRecord record2 = new SzSampleRecord("DS", "ID2",
+                                                    Arrays.asList("FLAG"));
+        assertNotEquals(
+            record1,
+            record2,
+            "Records with different record IDs should not be equal");
     }
 
     @Test
-    public void notEqualsDifferentFlagsTest() {
-        SzSampleRecord record1 = new SzSampleRecord("DS", "ID", Arrays.asList("FLAG1"));
-        SzSampleRecord record2 = new SzSampleRecord("DS", "ID", Arrays.asList("FLAG2"));
-        assertNotEquals(record1, record2, "Records with different flags should not be equal");
+    public void notEqualsDifferentFlagsTest()
+    {
+        SzSampleRecord record1 = new SzSampleRecord("DS", "ID",
+                                                    Arrays.asList("FLAG1"));
+        SzSampleRecord record2 = new SzSampleRecord("DS", "ID",
+                                                    Arrays.asList("FLAG2"));
+        assertNotEquals(record1, record2,
+                        "Records with different flags should not be equal");
     }
 
     @ParameterizedTest
     @MethodSource("getPropertyParameters")
-    public void hashCodeConsistencyTest(String dataSource, String recordId, List<String> flags) {
-        SzSampleRecord record1 = new SzSampleRecord(dataSource, recordId, flags);
-        SzSampleRecord record2 = new SzSampleRecord(dataSource, recordId, flags);
+    public void hashCodeConsistencyTest(String          dataSource,
+                                        String          recordId,
+                                        List<String>    flags)
+    {
+        SzSampleRecord record1
+            = new SzSampleRecord(dataSource, recordId, flags);
+        SzSampleRecord record2
+            = new SzSampleRecord(dataSource, recordId, flags);
 
         if (record1.equals(record2)) {
             assertEquals(record1.hashCode(), record2.hashCode(),
-                    "Equal objects must have equal hash codes");
+                         "Equal objects must have equal hash codes");
         }
     }
 
     @ParameterizedTest
     @MethodSource("getPropertyParameters")
-    public void toStringTest(String dataSource, String recordId, List<String> flags) {
+    public void toStringTest(String          dataSource,
+                             String          recordId,
+                             List<String>    flags)
+    {
         SzSampleRecord record = new SzSampleRecord(dataSource, recordId, flags);
         assertDoesNotThrow(() -> record.toString(),
-                "toString should not throw exception");
+                           "toString should not throw exception");
         assertNotNull(record.toString(), "toString should not return null");
     }
 
     @ParameterizedTest
     @MethodSource("getPropertyParameters")
-    public void toJsonTextTest(String dataSource, String recordId, List<String> flags) {
+    public void toJsonTextTest(String          dataSource,
+                               String          recordId,
+                               List<String>    flags)
+    {
         SzSampleRecord record = new SzSampleRecord(dataSource, recordId, flags);
 
         String jsonText = record.toJsonText();
@@ -196,7 +256,10 @@ public class SzSampleRecordTest {
 
     @ParameterizedTest
     @MethodSource("getPropertyParameters")
-    public void toJsonTextPrettyPrintTest(String dataSource, String recordId, List<String> flags) {
+    public void toJsonTextPrettyPrintTest(String          dataSource,
+                                          String          recordId,
+                                          List<String>    flags)
+    {
         SzSampleRecord record = new SzSampleRecord(dataSource, recordId, flags);
 
         String jsonText = record.toJsonText(true);
@@ -205,7 +268,10 @@ public class SzSampleRecordTest {
 
     @ParameterizedTest
     @MethodSource("getPropertyParameters")
-    public void toJsonObjectTest(String dataSource, String recordId, List<String> flags) {
+    public void toJsonObjectTest(String          dataSource,
+                                 String          recordId,
+                                 List<String>    flags)
+    {
         SzSampleRecord record = new SzSampleRecord(dataSource, recordId, flags);
 
         JsonObject jsonObject = record.toJsonObject();
@@ -214,7 +280,10 @@ public class SzSampleRecordTest {
 
     @ParameterizedTest
     @MethodSource("getPropertyParameters")
-    public void toJsonObjectBuilderWithNullTest(String dataSource, String recordId, List<String> flags) {
+    public void toJsonObjectBuilderWithNullTest(String          dataSource,
+                                                String          recordId,
+                                                List<String>    flags)
+    {
         SzSampleRecord record = new SzSampleRecord(dataSource, recordId, flags);
 
         JsonObjectBuilder builder = record.toJsonObjectBuilder(null);
@@ -224,7 +293,10 @@ public class SzSampleRecordTest {
 
     @ParameterizedTest
     @MethodSource("getPropertyParameters")
-    public void toJsonObjectBuilderWithExistingTest(String dataSource, String recordId, List<String> flags) {
+    public void toJsonObjectBuilderWithExistingTest(String          dataSource,
+                                                    String          recordId,
+                                                    List<String>    flags)
+    {
         SzSampleRecord record = new SzSampleRecord(dataSource, recordId, flags);
 
         JsonObjectBuilder existingBuilder = Json.createObjectBuilder();
@@ -233,69 +305,80 @@ public class SzSampleRecordTest {
         JsonObjectBuilder builder = record.toJsonObjectBuilder(existingBuilder);
         JsonObject result = builder.build();
 
-        assertTrue(result.containsKey("existingKey"), "Should retain existing key");
+        assertTrue(result.containsKey("existingKey"),
+                   "Should retain existing key");
         assertEquals("existingValue", result.getString("existingKey"));
     }
 
     @Test
-    public void fromJsonNullTextTest() {
+    public void fromJsonNullTextTest()
+    {
         SzSampleRecord record = SzSampleRecord.fromJson((String) null);
         assertNull(record, "fromJson with null text should return null");
     }
 
     @Test
-    public void fromJsonNullObjectTest() {
+    public void fromJsonNullObjectTest()
+    {
         SzSampleRecord record = SzSampleRecord.fromJson((JsonObject) null);
         assertNull(record, "fromJson with null object should return null");
     }
 
     @Test
-    public void fromRawJsonNullTextTest() {
+    public void fromRawJsonNullTextTest()
+    {
         SzSampleRecord record = SzSampleRecord.fromRawJson((String) null);
         assertNull(record, "fromRawJson with null text should return null");
     }
 
     @Test
-    public void fromRawJsonNullObjectTest() {
+    public void fromRawJsonNullObjectTest()
+    {
         SzSampleRecord record = SzSampleRecord.fromRawJson((JsonObject) null);
         assertNull(record, "fromRawJson with null object should return null");
     }
 
     @Test
-    public void fromJsonMissingPropertiesTest() {
+    public void fromJsonMissingPropertiesTest()
+    {
         JsonObject jsonObject = Json.createObjectBuilder()
-                .add("someOtherKey", "value")
-                .build();
+                                    .add("someOtherKey", "value")
+                                    .build();
 
         assertThrows(IllegalArgumentException.class,
-                () -> SzSampleRecord.fromJson(jsonObject),
-                "Should throw when required properties missing");
+                     () -> SzSampleRecord.fromJson(jsonObject),
+                     "Should throw when required properties missing");
     }
 
     @Test
-    public void fromJsonRoundTripTest() {
-        SzSampleRecord original = new SzSampleRecord("CUSTOMERS", "REC001",
-                Arrays.asList("FLAG1", "FLAG2"));
+    public void fromJsonRoundTripTest()
+    {
+        SzSampleRecord original = new SzSampleRecord(
+            "CUSTOMERS", "REC001", Arrays.asList("FLAG1", "FLAG2"));
 
         String jsonText = original.toJsonText();
         SzSampleRecord parsed = SzSampleRecord.fromJson(jsonText);
 
-        assertEquals(original, parsed, "Round-trip should produce equal object");
+        assertEquals(original, parsed,
+                     "Round-trip should produce equal object");
     }
 
     @Test
-    public void fromJsonObjectRoundTripTest() {
-        SzSampleRecord original = new SzSampleRecord("CUSTOMERS", "REC001",
-                Arrays.asList("FLAG1", "FLAG2"));
+    public void fromJsonObjectRoundTripTest()
+    {
+        SzSampleRecord original = new SzSampleRecord(
+            "CUSTOMERS", "REC001", Arrays.asList("FLAG1", "FLAG2"));
 
         JsonObject jsonObject = original.toJsonObject();
         SzSampleRecord parsed = SzSampleRecord.fromJson(jsonObject);
 
-        assertEquals(original, parsed, "Round-trip should produce equal object");
+        assertEquals(original, parsed,
+                     "Round-trip should produce equal object");
     }
 
     @Test
-    public void fromRawJsonTextTest() {
+    public void fromRawJsonTextTest()
+    {
         JsonObjectBuilder job = Json.createObjectBuilder();
         JsonUtilities.add(job, SzSampleRecord.RAW_DATA_SOURCE_KEY, "CUSTOMERS");
         JsonUtilities.add(job, SzSampleRecord.RAW_RECORD_ID_KEY, "REC001");
@@ -314,7 +397,8 @@ public class SzSampleRecordTest {
     }
 
     @Test
-    public void fromRawJsonObjectTest() {
+    public void fromRawJsonObjectTest()
+    {
         JsonObjectBuilder job = Json.createObjectBuilder();
         JsonUtilities.add(job, SzSampleRecord.RAW_DATA_SOURCE_KEY, "EMPLOYEES");
         JsonUtilities.add(job, SzSampleRecord.RAW_RECORD_ID_KEY, "EMP001");
@@ -331,11 +415,12 @@ public class SzSampleRecordTest {
     }
 
     /**
-     * Tests parsing raw JSON with absent FLAGS key.
-     * The absent key should be treated as an empty set.
+     * Tests parsing raw JSON with absent FLAGS key. The absent key should be
+     * treated as an empty set.
      */
     @Test
-    public void fromRawJsonWithFlagsAbsentTest() {
+    public void fromRawJsonWithFlagsAbsentTest()
+    {
         String rawJson = """
             {
                 "DATA_SOURCE": "CUSTOMERS",
@@ -348,14 +433,15 @@ public class SzSampleRecordTest {
         assertEquals("CUSTOMERS", record.getDataSource());
         assertEquals("CUST-001", record.getRecordId());
         assertTrue(record.getFlags().isEmpty(),
-                "Flags should be empty when key is absent");
+                   "Flags should be empty when key is absent");
     }
 
     /**
      * Tests parsing camelCase JSON with absent flags key.
      */
     @Test
-    public void fromJsonWithFlagsAbsentTest() {
+    public void fromJsonWithFlagsAbsentTest()
+    {
         JsonObjectBuilder job = Json.createObjectBuilder();
         JsonUtilities.add(job, SzSampleRecord.DATA_SOURCE_KEY, "EMPLOYEES");
         JsonUtilities.add(job, SzSampleRecord.RECORD_ID_KEY, "EMP-001");
@@ -365,14 +451,15 @@ public class SzSampleRecordTest {
         assertEquals("EMPLOYEES", record.getDataSource());
         assertEquals("EMP-001", record.getRecordId());
         assertTrue(record.getFlags().isEmpty(),
-                "Flags should be empty when key is absent");
+                   "Flags should be empty when key is absent");
     }
 
     /**
      * Tests parsing raw JSON text with absent FLAGS key.
      */
     @Test
-    public void fromRawJsonTextWithFlagsAbsentTest() {
+    public void fromRawJsonTextWithFlagsAbsentTest()
+    {
         JsonObjectBuilder job = Json.createObjectBuilder();
         job.add(SzSampleRecord.RAW_DATA_SOURCE_KEY, "VENDORS");
         job.add(SzSampleRecord.RAW_RECORD_ID_KEY, "V-100");
@@ -383,14 +470,15 @@ public class SzSampleRecordTest {
         assertEquals("VENDORS", record.getDataSource());
         assertEquals("V-100", record.getRecordId());
         assertTrue(record.getFlags().isEmpty(),
-                "Flags should be empty when key is absent");
+                   "Flags should be empty when key is absent");
     }
 
     /**
      * Tests parsing camelCase JSON text with absent flags key.
      */
     @Test
-    public void fromJsonTextWithFlagsAbsentTest() {
+    public void fromJsonTextWithFlagsAbsentTest()
+    {
         JsonObjectBuilder job = Json.createObjectBuilder();
         JsonUtilities.add(job, SzSampleRecord.DATA_SOURCE_KEY, "WATCHLIST");
         JsonUtilities.add(job, SzSampleRecord.RECORD_ID_KEY, "WL-001");
@@ -401,6 +489,6 @@ public class SzSampleRecordTest {
         assertEquals("WATCHLIST", record.getDataSource());
         assertEquals("WL-001", record.getRecordId());
         assertTrue(record.getFlags().isEmpty(),
-                "Flags should be empty when key is absent");
+                   "Flags should be empty when key is absent");
     }
 }

@@ -7,10 +7,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.SortedMap;
 import java.util.TreeMap;
-
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.senzing.sdk.SzRecordKey;
-
 import static com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL;
 import static com.fasterxml.jackson.annotation.JsonInclude.Include.NON_EMPTY;
 
@@ -43,8 +41,7 @@ public class SzReportEntity implements Serializable
      * The {@link SortedMap} of {@link Long} entity ID's identifying the
      * entities on this page.
      */
-    private SortedMap<SzRecordKey, SzReportRecord> records
-        = null;
+    private SortedMap<SzRecordKey, SzReportRecord> records = null;
 
     /**
      * Default constructor.
@@ -67,7 +64,7 @@ public class SzReportEntity implements Serializable
     /**
      * Constructs with the specified entity ID.
      *
-     * @param entityId   The entity ID for the entity.
+     * @param entityId The entity ID for the entity.
      * @param entityName The best name for the entity.
      */
     public SzReportEntity(long entityId, String entityName)
@@ -169,13 +166,12 @@ public class SzReportEntity implements Serializable
      * records in the entity.
      *
      * @return The {@link List} of {@link SzReportRecord} instances describing
-     *             the records in the entity.
+     *         the records in the entity.
      */
     @JsonInclude(NON_EMPTY)
     public List<SzReportRecord> getRecords()
     {
-        List<SzReportRecord> records
-            = new ArrayList<>(this.records.values());
+        List<SzReportRecord> records = new ArrayList<>(this.records.values());
         return records;
     }
 
@@ -195,9 +191,8 @@ public class SzReportEntity implements Serializable
         if (records != null) {
             records.forEach(record -> {
                 if (record != null) {
-                    SzRecordKey key = SzRecordKey.of(
-                        record.getDataSource(),
-                        record.getRecordId());
+                    SzRecordKey key = SzRecordKey.of(record.getDataSource(),
+                                                     record.getRecordId());
                     this.records.put(key, record);
                 }
             });
@@ -215,8 +210,8 @@ public class SzReportEntity implements Serializable
      */
     public void addRecord(SzReportRecord record)
     {
-        SzRecordKey key = SzRecordKey.of(
-            record.getDataSource(), record.getRecordId());
+        SzRecordKey key
+            = SzRecordKey.of(record.getDataSource(), record.getRecordId());
         this.records.put(key, record);
     }
 
@@ -226,13 +221,12 @@ public class SzReportEntity implements Serializable
      * has no effect.
      *
      * @param dataSourceCode The data source code for the record to remove.
-     * @param recordId       The record ID for the record to remove.
+     * @param recordId The record ID for the record to remove.
      */
     public void removeRecord(String dataSourceCode,
                              String recordId)
     {
-        SzRecordKey key
-            = SzRecordKey.of(dataSourceCode, recordId);
+        SzRecordKey key = SzRecordKey.of(dataSourceCode, recordId);
         this.records.remove(key);
     }
 
@@ -256,9 +250,9 @@ public class SzReportEntity implements Serializable
         return "entityId=[ " + this.getEntityId()
             + " ], entityName=[ " + this.getEntityName()
             + " ], recordCount=[ " + this.getRecordCount()
-            + " ], relationCount=[ "
-            + this.getRelationCount()
-            + " ], records=[ " + this.getRecords() + " ]";
+            + " ], relationCount=[ " + this.getRelationCount()
+            + " ], records=[ " + this.getRecords()
+            + " ]";
     }
 
     /**
@@ -270,9 +264,8 @@ public class SzReportEntity implements Serializable
     @Override
     public int hashCode()
     {
-        return Objects.hash(entityId, entityName,
-                            recordCount, relationCount,
-                            records);
+        return Objects.hash(entityId, entityName, recordCount,
+                            relationCount, records);
     }
 
     /**
@@ -281,26 +274,19 @@ public class SzReportEntity implements Serializable
      *
      * @param obj The object to compare with.
      * @return <code>true</code> if the specified parameter is an instance of
-     *                           the same class with equivalent properties,
-     *                           otherwise <code>false</code>.
+     *         the same class with equivalent
+     *         properties, otherwise <code>false</code>.
      */
     @Override
     public boolean equals(Object obj)
     {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null || getClass() != obj.getClass()) {
-            return false;
-        }
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
         SzReportEntity other = (SzReportEntity) obj;
         return entityId == other.entityId
-            && Objects.equals(entityName,
-                other.entityName)
-            && Objects.equals(recordCount,
-                other.recordCount)
-            && Objects.equals(relationCount,
-                other.relationCount)
+            && Objects.equals(entityName, other.entityName)
+            && Objects.equals(recordCount, other.recordCount)
+            && Objects.equals(relationCount, other.relationCount)
             && Objects.equals(records, other.records);
     }
 }

@@ -1,8 +1,10 @@
 package com.senzing.listener.communication;
 
 import com.senzing.listener.communication.exception.MessageConsumerException;
+
 // CSOFF
 import com.senzing.listener.communication.exception.MessageConsumerSetupException;
+
 // CSON
 import com.senzing.listener.service.MessageProcessor;
 import com.senzing.listener.service.locking.LockingService;
@@ -10,12 +12,10 @@ import com.senzing.listener.service.locking.ProcessScopeLockingService;
 import com.senzing.util.AsyncWorkerPool;
 import com.senzing.util.AsyncWorkerPool.AsyncResult;
 import com.senzing.util.Timers;
-
 import javax.json.JsonArray;
 import javax.json.JsonObject;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
-
 import static java.util.Collections.*;
 import static com.senzing.util.JsonUtilities.parseJsonObject;
 import static com.senzing.util.JsonUtilities.parseJsonArray;
@@ -249,7 +249,7 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
          */
         enqueue(MILLISECOND_UNITS),
 
-        /***
+        /**
          * The number of milliseconds spent waiting for the pending queue to
          * shrink so more messages can be added to it when calling {@link
          * #enqueueMessages(MessageProcessor, Object)}.
@@ -445,7 +445,7 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
      * pulled from the queue.
      */
     private AtomicLong lastMessageNanoTime = new AtomicLong(-1L);
-         
+
     /**
      * The processing {@link Timers}.
      */
@@ -456,14 +456,14 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
      * message processing. Initialized to
      * {@link Boolean#FALSE} by default.
      */
-    private static final ThreadLocal<Boolean>
-            SUPPRESS_PROCESSING_CHECK = new ThreadLocal<>() {
-        @Override
-        protected Boolean initialValue()
-        {
-            return Boolean.FALSE;
-        }
-    };
+    private static final ThreadLocal<Boolean> SUPPRESS_PROCESSING_CHECK
+        = new ThreadLocal<>() {
+            @Override
+            protected Boolean initialValue()
+            {
+                return Boolean.FALSE;
+            }
+        };
 
     /**
      * Default constructor.
@@ -501,7 +501,7 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
      * Once this instance has transferred to the {@link State#DESTROYING} state,
      * this method can be called to wait until we have transitioned to the
      * {@link State#DESTROYED} state.
-     * 
+     *
      * @throws IllegalStateException If this method is called when <b>NOT</b> in
      *                               the {@link State#DESTROYED} or {@link
      *                               State#DESTROYING} state.
@@ -509,16 +509,13 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
     protected synchronized void waitUntilDestroyed()
     {
         // check if already destroyed
-        if (this.getState() == State.DESTROYED) {
-            return;
-        }
+        if (this.getState() == State.DESTROYED) return;
 
         // check if NOT destroying
         if (this.getState() != State.DESTROYING) {
             throw new IllegalStateException(
-                    "Cannot call waitUntilDestroyed() if NOT"
-                            + " currently destroying: "
-                            + this.getState());
+                "Cannot call waitUntilDestroyed() if NOT"
+                + " currently destroying: " + this.getState());
         }
 
         // wait until notified
@@ -550,10 +547,9 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
      * <p>
      * The default implementation of this method simply returns
      * <code>null</code>.
-     * 
+     *
      * @return The exact or approximate number of messages still on the message
-     *             queue, or <code>null</code> if the count could not be
-     *             determined.
+     *         queue, or <code>null</code> if the count could not be determined.
      */
     protected Long getQueueMessageCount()
     {
@@ -580,14 +576,14 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
      * If {@link #getPendingMessageCount()} returns zero then the result from
      * {@link #getQueueMessageCount()} is returned.
      * {@inheritDoc}
-     * 
+     *
      */
     public Long getMessageCount()
     {
         int pending = this.getPendingMessageCount();
         Long queued = this.getQueueMessageCount();
-        return (pending == 0) ? queued 
-            : (pending + ((queued == null) ? 0 : queued));
+        return (pending == 0)
+            ? queued : (pending + ((queued == null) ? 0 : queued));
     }
 
     /**
@@ -596,7 +592,7 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
      * until the queue reduces in size.
      *
      * @return The maximum number of messages allowed in the pending queue
-     *             before throttling consumption.
+     *         before throttling consumption.
      */
     protected synchronized int getMaximumPendingCount()
     {
@@ -609,7 +605,7 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
      * until processing ceases.
      *
      * @return <code>true</code> if this instance is still processing messages,
-     *                           otherwise <code>false</code>.
+     *         otherwise <code>false</code>.
      */
     protected synchronized boolean isProcessing()
     {
@@ -621,7 +617,7 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
      * statistics in a thread-safe manner.
      *
      * @return The {@link Object} to synchronize on when computing and recording
-     *             statistics in a thread-safe manner.
+     *         statistics in a thread-safe manner.
      */
     protected final Object getStatisticsMonitor()
     {
@@ -657,9 +653,9 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
      * a message.
      *
      * @return The "hit ratio" of attempts to dequeue a message and finding one
-     *             ready to the total number of attempts to dequeue a message,
-     *             or <code>null</code> if no attempts have been made to dequeue
-     *             a message.
+     *         ready to the total number of attempts to
+     *         dequeue a message, or <code>null</code> if no
+     *         attempts have been made to dequeue a message.
      */
     public Double getDequeueHitRatio()
     {
@@ -676,7 +672,7 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
      * {@link Number} values in an atomic thread-safe manner.
      *
      * @return The {@link Map} of {@link Stat} keys to their {@link Number}
-     *             values.
+     *         values.
      */
     @Override
     public Map<Statistic, Number> getStatistics()
@@ -694,11 +690,11 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
             statsMap.put(messageRetryCount, this.getMessageRetryCount());
             statsMap.put(processCount, this.getProcessedInfoMessageCount());
             statsMap.put(Stat.processSuccessCount,
-                    this.getInfoMessageSuccessCount());
+                         this.getInfoMessageSuccessCount());
             statsMap.put(Stat.processFailureCount,
-                    this.getInfoMessageFailureCount());
+                         this.getInfoMessageFailureCount());
             statsMap.put(Stat.processRetryCount,
-                    this.getInfoMessageRetryCount());
+                         this.getInfoMessageRetryCount());
             statsMap.put(parallelism, this.getParallelism());
             statsMap.put(dequeueHitRatio, this.getDequeueHitRatio());
 
@@ -729,9 +725,8 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
         synchronized (this) {
             if (this.getState() != UNINITIALIZED) {
                 throw new IllegalStateException(
-                        "Cannot initialize if not in the "
-                                + UNINITIALIZED + " state: "
-                                + this.getState());
+                    "Cannot initialize if not in the " + UNINITIALIZED
+                    + " state: " + this.getState());
             }
             this.timerStart(initialize);
             this.setState(INITIALIZING);
@@ -743,14 +738,12 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
                 this.lockingService = new ProcessScopeLockingService();
                 this.lockingService.init(null);
 
-                this.concurrency = getConfigInteger(
-                        config, CONCURRENCY_KEY,
-                        1, DEFAULT_CONCURRENCY);
+                this.concurrency = getConfigInteger(config, CONCURRENCY_KEY,
+                                                    1, DEFAULT_CONCURRENCY);
 
                 // get the standard timeout
-                this.timeout = getConfigLong(
-                        config, TIMEOUT_KEY,
-                        0L, DEFAULT_TIMEOUT);
+                this.timeout = getConfigLong(config, TIMEOUT_KEY,
+                                             0L, DEFAULT_TIMEOUT);
 
                 // create the list of pending messages
                 this.pendingMessages = new LinkedList<>();
@@ -758,13 +751,10 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
 
             // defer additional configuration
             this.doInit(config);
-
         } catch (MessageConsumerSetupException e) {
             throw e;
-
         } catch (Exception e) {
             throw new MessageConsumerSetupException(e);
-
         } finally {
             this.setState(INITIALIZED);
             this.timerPause(initialize);
@@ -801,12 +791,11 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
     {
         synchronized (this) {
             if (this.getState() != State.INITIALIZED) {
-                throw new IllegalStateException(
-                        "Can only transition to "
-                                + CONSUMING + " state from "
-                                + INITIALIZED
-                                + " state.  Current state: "
-                                + this.getState());
+                throw new IllegalStateException("Can only transition to "
+                                                + CONSUMING + " state from "
+                                                + INITIALIZED
+                                                + " state.  Current state: "
+                                                + this.getState());
             }
 
             // set the state
@@ -848,9 +837,7 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
             }
 
             // check if already destroyed
-            if (this.getState() == State.DESTROYED) {
-                return;
-            }
+            if (this.getState() == State.DESTROYED) return;
             this.setState(DESTROYING);
 
             // wait until no longer processing
@@ -870,9 +857,9 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
         }
 
         try {
-            if (thread != null 
+            if (thread != null
                 && Thread.currentThread() != thread
-                && thread.isAlive()) 
+                && thread.isAlive())
             {
                 thread.join();
             }
@@ -889,9 +876,8 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
         try {
             // now complete the destruction / cleanup
             this.doDestroy();
-
         } finally {
-            this.setState(DESTROYED); // this should notify all as well
+            this.setState(DESTROYED);  // this should notify all as well
             this.timerPause(destroy);
         }
     }
@@ -919,8 +905,8 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
      * postponed messages due to contention.
      *
      * @return The number of milliseconds to sleep between checking to see if
-     *             message processing should cease. This timeout is used when
-     *             there are no postponed messages due to contention.
+     *         message processing should cease. This timeout is used when there
+     *         are no postponed messages due to contention.
      */
     protected long getTimeout()
     {
@@ -935,18 +921,16 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
      * returns <code>null</code> if no batches have been completed.
      *
      * @return The average number of milliseconds required for the round trip of
-     *             a message from the time it is dequeued from the vendor
-     *             message queue and its info messages are enqueued for
-     *             processing until they have all been processed (for non-batch
-     *             messages then consider it a batch of one), or
-     *             <code>null</code> if no batches have been completed.
+     *         a message from the time it is dequeued from the vendor
+     *         message queue and its info messages are enqueued for
+     *         processing until they have all been processed (for
+     *         non-batch messages then consider it a batch of one),
+     *         or <code>null</code> if no batches have been completed.
      */
     public Long getAverageRoundTripMillis()
     {
         synchronized (this.getStatisticsMonitor()) {
-            if (this.processedBatchCount == 0L) {
-                return null;
-            }
+            if (this.processedBatchCount == 0L) return null;
             return this.totalRoundTripMillis / this.processedBatchCount;
         }
     }
@@ -959,18 +943,16 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
      * one). This returns <code>null</code> if no batches have been completed.
      *
      * @return longest number of milliseconds required for the round trip of a
-     *                 single message from the time it is dequeued from the
-     *                 vendor message queue and its info messages are enqueued
-     *                 for processing until they have all been processed (for
-     *                 non-batch messages then consider it a batch of one), or
-     *                 <code>null</code> if no batches have been completed.
+     *         single message from the time it is dequeued from the
+     *         vendor message queue and its info messages are enqueued
+     *         for processing until they have all been processed (for
+     *         non-batch messages then consider it a batch of one),
+     *         or <code>null</code> if no batches have been completed.
      */
     public Long getLongestRoundTripMillis()
     {
         synchronized (this.getStatisticsMonitor()) {
-            if (this.processedBatchCount == 0L) {
-                return null;
-            }
+            if (this.processedBatchCount == 0L) return null;
             return this.longestRoundTripMillis;
         }
     }
@@ -982,8 +964,8 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
      * info messages contained in the batch must have been processed.
      *
      * @return The number of MQ-vendor messages (i.e.: batches) that have been
-     *             dequeued from the messaging service and have completed
-     *             processing.
+     *         dequeued from the messaging service and have completed
+     *         processing.
      */
     public long getCompletedMessageCount()
     {
@@ -1002,8 +984,8 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
      * contained in the batch must have be processed without a failure.
      *
      * @return The number of MQ-vendor messages (i.e.: batches) that have been
-     *             dequeued from the messaging service and have had at least one
-     *             failure during the processing of the contained info messages.
+     *         dequeued from the messaging service and have had at least one
+     *         failure during the processing of the contained info messages.
      */
     public long getMessageRetryCount()
     {
@@ -1023,8 +1005,8 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
      * being acknowledged to or deleted from the MQ-vendor message queue.
      *
      * @return The number of info messages that will be have been dequeued from
-     *             the messaging service and have had at least one failure
-     *             during the processing of the contained info messages.
+     *         the messaging service and have had at least one failure during
+     *         the processing of the contained info messages.
      */
     public long getInfoMessageRetryCount()
     {
@@ -1039,15 +1021,13 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
      * processed.
      *
      * @return The average number of milliseconds required to process the info
-     *             messages, or <code>null</code> if no messages have been
-     *             processed.
+     *         messages, or <code>null</code> if no messages have been
+     *         processed.
      */
     public Long getAverageProcessMillis()
     {
         synchronized (this.getStatisticsMonitor()) {
-            if (this.processedMessageCount == 0L) {
-                return null;
-            }
+            if (this.processedMessageCount == 0L) return null;
             return this.totalProcessMillis / this.processedMessageCount;
         }
     }
@@ -1059,16 +1039,14 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
      * processing time is zero.
      *
      * @return The ratio of the total processing time across all threads to the
-     *             total active processing of the message scheduler.
+     *         total active processing of the message scheduler.
      */
     public Double getParallelism()
     {
         synchronized (this.getStatisticsMonitor()) {
             String timerKey = activelyProcessing.toString();
             Long activeTime = this.timers.getElapsedTime(timerKey);
-            if (activeTime == 0L) {
-                return null;
-            }
+            if (activeTime == 0L) return null;
             return (((double) this.totalProcessMillis) / ((double) activeTime));
         }
     }
@@ -1095,7 +1073,7 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
      * success because they belong to a batch that gets retried.
      *
      * @return The number of info messages that have been processed
-     *             successfully.
+     *         successfully.
      */
     public long getInfoMessageSuccessCount()
     {
@@ -1112,7 +1090,7 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
      * messages will get retried eventually.
      *
      * @return The number of info messages that experienced a failure during
-     *             processing.
+     *         processing.
      */
     public long getInfoMessageFailureCount()
     {
@@ -1129,16 +1107,14 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
      * logged and no messages are enqueued.
      *
      * @param processor The {@link MessageProcessor} to enqueue with.
-     * @param message   The framework-specific message that was received.
+     * @param message The framework-specific message that was received.
      */
     protected void enqueueMessages(MessageProcessor processor, M message)
     {
         if (this.getState() != CONSUMING) {
             throw new IllegalStateException(
-                    "Cannot enqueue messages in not in the "
-                            + CONSUMING + " state.  "
-                            + "Current state is "
-                            + this.getState());
+                "Cannot enqueue messages in not in the " + CONSUMING
+                + " state.  " + "Current state is " + this.getState());
         }
         this.timerStart(enqueue);
         try {
@@ -1147,34 +1123,29 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
 
             logDebug("RECEIVED MESSAGE: ", messageText);
 
-            if (messageText == null) {
-                return;
-            }
+            if (messageText == null) return;
             messageText = messageText.trim();
-            if (messageText.length() == 0) {
-                return;
-            }
+            if (messageText.length() == 0) return;
 
             List<InfoMessage<M>> infoMessages = null;
             try {
                 // construct the batch
                 MessageBatch<M> batch
-                        = new MessageBatch<>(message, messageText);
+                    = new MessageBatch<>(message, messageText);
 
                 // get the info messages
                 infoMessages = batch.getInfoMessages();
-
             } catch (Exception e) {
                 logWarning(e,
-                    "Ignoring unrecognized message body:",
-                    messageText);
+                           "Ignoring unrecognized message body:",
+                           messageText);
                 return;
             }
 
             // add to the queue
             synchronized (this) {
-                int totalCount = this.pendingMessages.size()
-                        + infoMessages.size();
+                int totalCount
+                    = this.pendingMessages.size() + infoMessages.size();
                 this.lastMessageNanoTime.set(System.nanoTime());
                 this.pendingMessages.addAll(infoMessages);
                 this.notifyAll();
@@ -1201,9 +1172,8 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
             try {
                 long timeout = this.getTimeout();
                 this.timerStart(throttleWait);
-                this.wait(timeout); // wait at most the timeout milliseconds
+                this.wait(timeout);  // wait at most the timeout milliseconds
                 this.timerPause(throttleWait);
-
             } catch (InterruptedException ignore) {
                 // ignore the interruption
             }
@@ -1224,20 +1194,18 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
         synchronized (this) {
             // check if not consuming messages
             if (this.getState() != CONSUMING) {
-                throw new IllegalStateException(
-                        "Cannot call processMessages()"
-                                + " if not in the " + CONSUMING
-                                + " state.  Current state is "
-                                + this.getState());
+                throw new IllegalStateException("Cannot call processMessages()"
+                                                + " if not in the " + CONSUMING
+                                                + " state.  Current state is "
+                                                + this.getState());
             }
 
             // check if already processing
             if (this.processing) {
-                throw new IllegalStateException(
-                        "Cannot call processMessages()"
-                                + " when it has already been"
-                                + " called and is still"
-                                + " processing messages.");
+                throw new IllegalStateException("Cannot call processMessages()"
+                                                + " when it has already been"
+                                                + " called and is still"
+                                                + " processing messages.");
             }
 
             // set the processing flag
@@ -1245,9 +1213,8 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
 
             // verify the processing thread is null
             if (this.processingThread != null) {
-                throw new IllegalStateException(
-                        "Processing thread seems to"
-                                + " already exist.");
+                throw new IllegalStateException("Processing thread seems to"
+                                                + " already exist.");
             }
 
             // create the thread
@@ -1282,22 +1249,17 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
                 // check if not consuming messages
                 if (this.getState() != CONSUMING) {
                     throw new IllegalStateException(
-                            "Cannot call processMessages()"
-                                    + " if not in the "
-                                    + CONSUMING
-                                    + " state.  Current state"
-                                    + " is "
-                                    + this.getState());
+                        "Cannot call processMessages()" + " if not in the "
+                        + CONSUMING + " state.  Current state" + " is "
+                        + this.getState());
                 }
 
                 // check if already processing
                 if (this.processing) {
                     throw new IllegalStateException(
-                            "Cannot call processMessages()"
-                                    + " when it has already"
-                                    + " been called and is"
-                                    + " still processing"
-                                    + " messages.");
+                        "Cannot call processMessages()"
+                        + " when it has already" + " been called and is"
+                        + " still processing" + " messages.");
                 }
 
                 // set the processing flag
@@ -1333,46 +1295,45 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
                     final Timers timers = new Timers();
                     timers.start(waitForWorker.toString());
                     AsyncResult<ProcessResult<M>> result
-                            = this.workerPool.execute(() -> {
-                        timers.pause(waitForWorker.toString());
-                        try {
-                            // process the message
-                            timers.start(serviceProcess.toString());
-                            processor.process(infoMsg.getMessage());
-                            timers.pause(serviceProcess.toString());
+                        = this.workerPool.execute(() -> {
+                            timers.pause(waitForWorker.toString());
+                            try {
+                                // process the message
+                                timers.start(serviceProcess.toString());
+                                processor.process(infoMsg.getMessage());
+                                timers.pause(serviceProcess.toString());
 
-                            // in case of success mark it as processed and
-                            // disposable
-                            timers.start(markProcessed.toString());
-                            infoMsg.markProcessed(true);
-                            timers.pause(markProcessed.toString());
+                                // in case of success mark it as processed and
+                                // disposable
+                                timers.start(markProcessed.toString());
+                                infoMsg.markProcessed(true);
+                                timers.pause(markProcessed.toString());
+                            } catch (Exception e) {
+                                logWarning(e, "Failure detected, will retry");
 
-                        } catch (Exception e) {
-                            logWarning(e, "Failure detected, will retry");
-                            
-                            // in case of exception mark it as processed and
-                            // non-disposable
-                            timers.start(markProcessed.toString());
-                            infoMsg.markProcessed(false);
-                            timers.pause(markProcessed.toString());
+                                // in case of exception mark it as processed and
+                                // non-disposable
+                                timers.start(markProcessed.toString());
+                                infoMsg.markProcessed(false);
+                                timers.pause(markProcessed.toString());
+                            } finally {
+                                // get the associated message batch
+                                MessageBatch<M> batch = infoMsg.getBatch();
 
-                        } finally {
-                            // get the associated message batch
-                            MessageBatch<M> batch = infoMsg.getBatch();
+                                // check if disposable
+                                if (batch.isDisposable()) {
+                                    // dispose the message
+                                    // associated with the batch
+                                    timers.start(disposeMessage.toString());
+                                    this.disposeMessage(batch.getMessage());
+                                    timers.pause(disposeMessage.toString());
+                                }
 
-                            // check if disposable
-                            if (batch.isDisposable()) {
-                                // dispose the message associated with the batch
-                                timers.start(disposeMessage.toString());
-                                this.disposeMessage(batch.getMessage());
-                                timers.pause(disposeMessage.toString());
+                                this.recordStatistics(infoMsg, timers);
                             }
 
-                            this.recordStatistics(infoMsg, timers);
-                        }
-
-                        return new ProcessResult<>(infoMsg, timers);
-                    });
+                            return new ProcessResult<>(infoMsg, timers);
+                        });
 
                     // handle any result that was received
                     this.handleAsyncResult(result);
@@ -1389,15 +1350,14 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
                 // completion of in-flight messages so they
                 // can be disposed
                 List<AsyncResult<ProcessResult<M>>> results
-                        = this.workerPool.close();
+                    = this.workerPool.close();
                 for (AsyncResult<ProcessResult<M>> result : results) {
                     this.handleAsyncResult(result);
                 }
-
             } finally {
                 this.timerPause(processMessages,
-                        activelyProcessing,
-                        waitingForMessages);
+                                activelyProcessing,
+                                waitingForMessages);
 
                 synchronized (this) {
                     this.processing = false;
@@ -1405,7 +1365,6 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
                     this.notifyAll();
                 }
             }
-
         } catch (Exception e) {
             logWarning(e, "Processing failure");
         }
@@ -1436,9 +1395,8 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
             hit = false;
 
             // toggle the timers
-            this.toggleActiveAndWaitingTimers(
-                    this.pendingMessages.size(),
-                    this.workerPool.isBusy());
+            this.toggleActiveAndWaitingTimers(this.pendingMessages.size(),
+                                              this.workerPool.isBusy());
 
             // determine how long to wait
             long timeout = this.getTimeout();
@@ -1447,7 +1405,6 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
             this.timerStart(dequeueMessageWait);
             try {
                 this.wait(timeout);
-
             } catch (InterruptedException ignore) {
                 // ignore the interruption
             } finally {
@@ -1474,9 +1431,8 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
         }
 
         // toggle the timers
-        this.toggleActiveAndWaitingTimers(
-                this.pendingMessages.size(),
-                this.workerPool.isBusy());
+        this.toggleActiveAndWaitingTimers(this.pendingMessages.size(),
+                                          this.workerPool.isBusy());
 
         this.updateDequeueHitRatio(false);
 
@@ -1537,13 +1493,10 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
     protected void handleAsyncResult(
             AsyncResult<ProcessResult<M>> result)
     {
-        if (result == null) {
-            return;
-        }
+        if (result == null) return;
         ProcessResult<M> processResult = null;
         try {
             processResult = result.getValue();
-
         } catch (Exception cannotHappen) {
             // exceptions should be logged and consumed during processing and
             // used
@@ -1632,7 +1585,7 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
          * Constructs with the framework-specific message object and the text of
          * the message body.
          *
-         * @param message     The framework-specific message object.
+         * @param message The framework-specific message object.
          * @param messageText The text of the message body.
          */
         public MessageBatch(M message, String messageText)
@@ -1645,19 +1598,17 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
                     // we have an object -- parse it
                     JsonObject jsonObject = parseJsonObject(messageText);
                     InfoMessage<M> pending
-                            = new InfoMessage<>(this, jsonObject);
+                        = new InfoMessage<>(this, jsonObject);
                     this.infoMessages = List.of(pending);
-
                 } else {
                     // assume we have a JSON array of JSON objects
                     JsonArray jsonArray = parseJsonArray(messageText);
                     this.infoMessages = new ArrayList<>(jsonArray.size());
                     for (JsonObject jsonObject
-                             : jsonArray.getValuesAs(
-                                     JsonObject.class))
+                            : jsonArray.getValuesAs(JsonObject.class))
                     {
                         InfoMessage<M> pending
-                                = new InfoMessage<>(this, jsonObject);
+                            = new InfoMessage<>(this, jsonObject);
                         this.infoMessages.add(pending);
                     }
                     this.infoMessages = unmodifiableList(this.infoMessages);
@@ -1667,7 +1618,6 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
                 this.enqueueTimeNanos = System.nanoTime();
                 this.pendingCount = this.infoMessages.size();
                 this.completedTimeNanos = -1L;
-
             } catch (RuntimeException e) {
                 throw e;
             } catch (Exception e) {
@@ -1680,7 +1630,7 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
          * {@link MessageBatch} instance.
          *
          * @return The framework-specific message object associated with this
-         *             {@link MessageBatch} instance.
+         *         {@link MessageBatch} instance.
          */
         public M getMessage()
         {
@@ -1693,7 +1643,7 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
          * message.
          *
          * @return The <b>unmodifiable</b> {@link List} of associated {@link
-         *             InfoMessage} instances. }
+         *         InfoMessage} instances. }
          */
         public List<InfoMessage<M>> getInfoMessages()
         {
@@ -1705,14 +1655,12 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
          * flagged disposable.
          *
          * @return <code>true</code> if the entire batch of messages is
-         *                           disposable, otherwise <code>false</code>.
+         *         disposable, otherwise <code>false</code>.
          */
         public synchronized boolean isDisposable()
         {
             for (InfoMessage msg : this.infoMessages) {
-                if (!msg.isDisposable()) {
-                    return false;
-                }
+                if (!msg.isDisposable()) return false;
             }
             return true;
         }
@@ -1721,8 +1669,8 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
          * Checks if any of the messages in the have not yet been processed.
          *
          * @return <code>true</code> if any message in the batch has not yet
-         *                           been processed, and <code>false</code> if
-         *                           the entire batch has been processed.
+         *         been processed, and <code>false</code>
+         *         if the entire batch has been processed.
          */
         public synchronized boolean isPending()
         {
@@ -1739,8 +1687,7 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
         public synchronized long getLifespanNanos()
         {
             long end = (this.completedTimeNanos < 0L)
-                    ? System.nanoTime()
-                    : this.completedTimeNanos;
+                ? System.nanoTime() : this.completedTimeNanos;
             return (end - this.enqueueTimeNanos);
         }
 
@@ -1774,7 +1721,7 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
             boolean firstFailure = (!failed0 && this.failed);
             if (firstFailure) {
                 return (this.pendingCount != 0)
-                        ? (-1 * this.pendingCount) : null;
+                    ? (-1 * this.pendingCount) : null;
             }
             return this.pendingCount;
         }
@@ -1820,11 +1767,10 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
         /**
          * Constructs a pending message.
          *
-         * @param batch   The {@link MessageBatch} to associate.
+         * @param batch The {@link MessageBatch} to associate.
          * @param message The {@link JsonObject} for the sub-message.
          */
         public InfoMessage(MessageBatch<M> batch, JsonObject message)
-
         {
             this.batch = batch;
             this.message = message;
@@ -1857,8 +1803,8 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
          * completed in the batch to which it belongs.
          *
          * @return <code>true</code> if this info message is the last one
-         *                           completed in the batch to which it belongs,
-         *                           and <code>false</code> if not.
+         *         completed in the batch to which it
+         *         belongs, and <code>false</code> if not.
          */
         public synchronized boolean isLastInBatch()
         {
@@ -1871,9 +1817,8 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
          * batch to fail.
          *
          * @return <code>true</code> if this info message failed processing
-         *                           <b>and</b> was the first one within the
-         *                           associated batch to fail, otherwise
-         *                           <code>false</code>.
+         *         <b>and</b> was the first one within the
+         *         associated batch to fail, otherwise <code>false</code>.
          */
         public synchronized boolean isFirstFailure()
         {
@@ -1885,7 +1830,7 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
          * succeeded or failed).
          *
          * @return <code>true</code> if the message has been processed,
-         *                           otherwise <code>false</code>.
+         *         otherwise <code>false</code>.
          */
         public synchronized boolean isPending()
         {
@@ -1899,9 +1844,8 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
          * <code>null</code>.
          *
          * @return <code>true</code> if this message has been processed and can
-         *                           be disposed, and <code>false</code> if not
-         *                           yet processed or processed and should be
-         *                           retried.
+         *         be disposed, and <code>false</code> if not yet processed or
+         *         processed and should be retried.
          */
         public synchronized boolean isDisposable()
         {
@@ -1938,23 +1882,22 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
         public String toString()
         {
             return "disposable=[ " + this.isDisposable()
-                    + " ]: " + toJsonText(this.getMessage());
+                + " ]: " + toJsonText(this.getMessage());
         }
     }
 
     /**
      * Converts the specified {@link Stat} instances to an array of {@link
      * String} instances.
-     * 
+     *
      * @param statistics The {@link Stat} instances to convert.
      * @return The array of {@link String} instances describing the specified
-     *             {@link Stat} instances.
+     *         {@link Stat} instances.
      */
     private String[] convertTimerKeys(Stat... statistics)
     {
-        String[] names = (statistics == null
-                || statistics.length == 0)
-                ? null : new String[statistics.length];
+        String[] names = (statistics == null || statistics.length == 0)
+            ? null : new String[statistics.length];
         if (names != null) {
             for (int index = 0; index < statistics.length; index++) {
                 names[index] = statistics[index].toString();
@@ -1966,7 +1909,7 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
     /**
      * Merges the specified {@link Timers} with this instances
      * {@link Timers} in a thread safe manner.
-     * 
+     *
      * @param timers The {@link Timers} to merge.
      */
     protected void timerMerge(Timers timers)
@@ -1978,7 +1921,7 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
 
     /**
      * Toggles the active and waiting timers.
-     * 
+     *
      * @param pendingCount The number of pending messages.
      * @param busy <code>true</code> if the worker pool is busy, otherwise
      *             <code>false</code>.
@@ -1992,12 +1935,10 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
             if (busy) {
                 this.timerPause(waitingForMessages);
                 this.timerStart(activelyProcessing);
-
             } else if (pendingCount == 0) {
                 // no messages pending
                 this.timerPause(activelyProcessing);
                 this.timerStart(waitingForMessages);
-
             } else if (pendingCount > 0) {
                 // messages pending
                 this.timerPause(waitingForMessages);
@@ -2008,8 +1949,8 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
 
     /**
      * Resumes the associated {@link Timers} in a thread-safe manner.
-     * 
-     * @param statistic  The {@link Stat} to resume.
+     *
+     * @param statistic The {@link Stat} to resume.
      * @param addlTimers The additional {@link Stat} instances to resume.
      */
     protected void timerResume(Stat statistic, Stat... addlTimers)
@@ -2026,8 +1967,8 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
 
     /**
      * Starts the associated {@link Timers} in a thread-safe manner.
-     * 
-     * @param statistic  The {@link Stat} to start.
+     *
+     * @param statistic The {@link Stat} to start.
      * @param addlTimers The additional {@link Stat} instances to start.
      */
     protected void timerStart(Stat statistic, Stat... addlTimers)
@@ -2044,8 +1985,8 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
 
     /**
      * Pauses the associated {@link Timers} in a thread-safe manner.
-     * 
-     * @param statistic  The {@link Stat} to pause.
+     *
+     * @param statistic The {@link Stat} to pause.
      * @param addlTimers The additional {@link Stat} instances to pause.
      */
     protected void timerPause(Stat statistic, Stat... addlTimers)
@@ -2062,7 +2003,7 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
 
     /**
      * The encapsulation of the result from the async workers.
-     * 
+     *
      * @param <M> The vendor-specific message type.
      */
     protected static class ProcessResult<M>
@@ -2079,10 +2020,10 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
 
         /**
          * Constructs with the specified parameters.
-         * 
+         *
          * @param infoMessage The {@link InfoMessage} to associate with the
          *                    result.
-         * @param timers      The {@link Timers} to associate with the result.
+         * @param timers The {@link Timers} to associate with the result.
          */
         public ProcessResult(InfoMessage<M> infoMessage, Timers timers)
         {
@@ -2092,7 +2033,7 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
 
         /**
          * Gets the associated {@link InfoMessage}.
-         * 
+         *
          * @return The associated {@link InfoMessage}.
          */
         public InfoMessage<M> getInfoMessage()
@@ -2102,7 +2043,7 @@ public abstract class AbstractMessageConsumer<M> implements MessageConsumer
 
         /**
          * Gets the associated {@link Timers}.
-         * 
+         *
          * @return The associated {@link Timers}.
          */
         public Timers getTimers()

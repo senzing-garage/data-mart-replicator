@@ -2,18 +2,17 @@ package com.senzing.listener.communication.rabbitmq;
 
 import com.rabbitmq.client.Connection;
 import com.rabbitmq.client.ConnectionFactory;
-
 import java.io.IOException;
 import java.util.concurrent.TimeoutException;
 
 /**
- * A mock implementation of {@link ConnectionFactory} that tracks configuration calls
- * and returns a {@link MockRabbitMQConnection}. This allows testing the full
- * {@link RabbitMQConsumer#createConnection()} method without requiring an actual
- * RabbitMQ connection.
+ * A mock implementation of {@link ConnectionFactory} that tracks
+ * configuration calls and returns a {@link MockRabbitMQConnection}. This
+ * allows testing the full {@link RabbitMQConsumer#createConnection()}
+ * method without requiring an actual RabbitMQ connection.
  */
-public class MockConnectionFactory extends ConnectionFactory {
-
+public class MockConnectionFactory extends ConnectionFactory
+{
     private final MockRabbitMQChannel mockChannel;
     private final MockRabbitMQConnection mockConnection;
 
@@ -27,7 +26,9 @@ public class MockConnectionFactory extends ConnectionFactory {
     /**
      * Creates a new MockConnectionFactory with a new MockRabbitMQChannel.
      */
-    public MockConnectionFactory() throws Exception {
+    public MockConnectionFactory()
+        throws Exception
+    {
         this(new MockRabbitMQChannel());
     }
 
@@ -36,7 +37,8 @@ public class MockConnectionFactory extends ConnectionFactory {
      *
      * @param channel The {@link MockRabbitMQChannel} to use.
      */
-    public MockConnectionFactory(MockRabbitMQChannel channel) {
+    public MockConnectionFactory(MockRabbitMQChannel channel)
+    {
         this.mockChannel = channel;
         this.mockConnection = new MockRabbitMQConnection(channel);
     }
@@ -46,7 +48,8 @@ public class MockConnectionFactory extends ConnectionFactory {
      *
      * @return The {@link MockRabbitMQChannel}.
      */
-    public MockRabbitMQChannel getMockChannel() {
+    public MockRabbitMQChannel getMockChannel()
+    {
         return this.mockChannel;
     }
 
@@ -55,42 +58,50 @@ public class MockConnectionFactory extends ConnectionFactory {
      *
      * @return The {@link MockRabbitMQConnection}.
      */
-    public MockRabbitMQConnection getMockConnection() {
+    public MockRabbitMQConnection getMockConnection()
+    {
         return this.mockConnection;
     }
 
     @Override
-    public void setHost(String host) {
+    public void setHost(String host)
+    {
         this.configuredHost = host;
         super.setHost(host);
     }
 
     @Override
-    public void setPort(int port) {
+    public void setPort(int port)
+    {
         this.configuredPort = port;
         super.setPort(port);
     }
 
     @Override
-    public void setVirtualHost(String virtualHost) {
+    public void setVirtualHost(String virtualHost)
+    {
         this.configuredVirtualHost = virtualHost;
         super.setVirtualHost(virtualHost);
     }
 
     @Override
-    public void setUsername(String username) {
+    public void setUsername(String username)
+    {
         this.configuredUsername = username;
         super.setUsername(username);
     }
 
     @Override
-    public void setPassword(String password) {
+    public void setPassword(String password)
+    {
         this.configuredPassword = password;
         super.setPassword(password);
     }
 
     @Override
-    public Connection newConnection() throws IOException, TimeoutException {
+    public Connection newConnection()
+        throws IOException, TimeoutException
+    {
         newConnectionCallCount++;
         return mockConnection;
     }
@@ -100,7 +111,8 @@ public class MockConnectionFactory extends ConnectionFactory {
      *
      * @return The configured host, or null if not set.
      */
-    public String getConfiguredHost() {
+    public String getConfiguredHost()
+    {
         return this.configuredHost;
     }
 
@@ -109,7 +121,8 @@ public class MockConnectionFactory extends ConnectionFactory {
      *
      * @return The configured port, or null if not set.
      */
-    public Integer getConfiguredPort() {
+    public Integer getConfiguredPort()
+    {
         return this.configuredPort;
     }
 
@@ -118,7 +131,8 @@ public class MockConnectionFactory extends ConnectionFactory {
      *
      * @return The configured virtual host, or null if not set.
      */
-    public String getConfiguredVirtualHost() {
+    public String getConfiguredVirtualHost()
+    {
         return this.configuredVirtualHost;
     }
 
@@ -127,7 +141,8 @@ public class MockConnectionFactory extends ConnectionFactory {
      *
      * @return The configured username, or null if not set.
      */
-    public String getConfiguredUsername() {
+    public String getConfiguredUsername()
+    {
         return this.configuredUsername;
     }
 
@@ -136,7 +151,8 @@ public class MockConnectionFactory extends ConnectionFactory {
      *
      * @return The configured password, or null if not set.
      */
-    public String getConfiguredPassword() {
+    public String getConfiguredPassword()
+    {
         return this.configuredPassword;
     }
 
@@ -145,7 +161,8 @@ public class MockConnectionFactory extends ConnectionFactory {
      *
      * @return The call count.
      */
-    public int getNewConnectionCallCount() {
+    public int getNewConnectionCallCount()
+    {
         return this.newConnectionCallCount;
     }
 }

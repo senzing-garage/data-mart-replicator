@@ -88,8 +88,8 @@ public class SzCrossSourceSummary implements Serializable
 
     /**
      * Constructs with the primary and "versus" data source codes.
-     * 
-     * @param dataSource   The data source code for the primary data source.
+     *
+     * @param dataSource The data source code for the primary data source.
      * @param vsDataSource The data source code for the "versus" data source.
      */
     public SzCrossSourceSummary(String dataSource, String vsDataSource)
@@ -118,7 +118,7 @@ public class SzCrossSourceSummary implements Serializable
      *
      * @param dataSource The non-null primary data source in the cross
      *                   comparison.
-     * 
+     *
      * @throws NullPointerException If the specified data source code is
      *                              <code>null</code>.
      */
@@ -142,7 +142,7 @@ public class SzCrossSourceSummary implements Serializable
      *
      * @param dataSource The non-null versus data source in the cross
      *                   comparison.
-     * 
+     *
      * @throws NullPointerException If the specified data source code is
      *                              <code>null</code>.
      */
@@ -158,8 +158,8 @@ public class SzCrossSourceSummary implements Serializable
      * source to at least one record from the "versus" data source.
      *
      * @return The {@link List} of {@link SzMatchCounts} instances for each
-     *             requested match key and principle combination that describe
-     *             the entity and record counts for matches for this instance.
+     *         requested match key and principle combination that describe the
+     *         entity and record counts for matches for this instance.
      */
     public List<SzMatchCounts> getMatches()
     {
@@ -173,7 +173,7 @@ public class SzCrossSourceSummary implements Serializable
      * instances. If any of the {@link SzMatchCounts} instances have the same
      * match-key/principle pairs then the last one wins out replacing any
      * previously added ones.
-     * 
+     *
      * @param matchCounts The {@link Collection} of {@link SzMatchCounts}
      *                    instances to set.
      */
@@ -183,7 +183,7 @@ public class SzCrossSourceSummary implements Serializable
         if (matchCounts != null) {
             matchCounts.forEach(counts -> {
                 SzCountsKey key = new SzCountsKey(counts.getMatchKey(),
-                        counts.getPrinciple());
+                                                  counts.getPrinciple());
                 this.matches.put(key, counts);
             });
         }
@@ -194,23 +194,21 @@ public class SzCrossSourceSummary implements Serializable
      * {@link SzMatchCounts} instances describing the match counts for this
      * instance, replacing any existing instance with the same match key and
      * principle combination.
-     * 
+     *
      * @param matchCounts The {@link SzMatchCounts} instance to add.
      */
     public void addMatches(SzMatchCounts matchCounts)
     {
-        if (matchCounts == null) {
-            return;
-        }
+        if (matchCounts == null) return;
         SzCountsKey key = new SzCountsKey(matchCounts.getMatchKey(),
-                matchCounts.getPrinciple());
+                                          matchCounts.getPrinciple());
         this.matches.put(key, matchCounts);
     }
 
     /**
      * Removes the {@link SzMatchCounts} describing the match statistics
      * associated with the optionally specified match key and principle.
-     * 
+     *
      * @param matchKey The match key for the {@link SzMatchCounts} to remove, or
      *                 <code>null</code> if removing the statistics associated
      *                 with any match key.
@@ -240,9 +238,9 @@ public class SzCrossSourceSummary implements Serializable
      * entities having at least one record from the "versus" data source.
      *
      * @return The {@link List} of {@link SzRelationCounts} instances for each
-     *             requested match key and principle combination describing the
-     *             ambiguous-match entity, record and relationship counts for
-     *             this instance.
+     *         requested match key and principle combination
+     *         describing the ambiguous-match entity, record
+     *         and relationship counts for this instance.
      */
     public List<SzRelationCounts> getAmbiguousMatches()
     {
@@ -258,7 +256,7 @@ public class SzCrossSourceSummary implements Serializable
      * instances. If any of the {@link SzRelationCounts} instances have the same
      * match-key/principle pairs then the last one wins out replacing any
      * previously added ones.
-     * 
+     *
      * @param relationCounts The {@link Collection} of {@link SzRelationCounts}
      *                       instances to set.
      */
@@ -269,7 +267,7 @@ public class SzCrossSourceSummary implements Serializable
         if (relationCounts != null) {
             relationCounts.forEach(counts -> {
                 SzCountsKey key = new SzCountsKey(counts.getMatchKey(),
-                        counts.getPrinciple());
+                                                  counts.getPrinciple());
                 this.ambiguousMatches.put(key, counts);
             });
         }
@@ -280,16 +278,14 @@ public class SzCrossSourceSummary implements Serializable
      * {@link SzRelationCounts} instances describing the ambiguous-match
      * relationship counts for this instance, replacing any existing instance
      * with the same match key and principle combination.
-     * 
+     *
      * @param relationCounts The {@link SzRelationCounts} instance to add.
      */
     public void addAmbiguousMatches(SzRelationCounts relationCounts)
     {
-        if (relationCounts == null) {
-            return;
-        }
+        if (relationCounts == null) return;
         SzCountsKey key = new SzCountsKey(relationCounts.getMatchKey(),
-                relationCounts.getPrinciple());
+                                          relationCounts.getPrinciple());
         this.ambiguousMatches.put(key, relationCounts);
     }
 
@@ -297,10 +293,10 @@ public class SzCrossSourceSummary implements Serializable
      * Removes the {@link SzRelationCounts} describing the ambiguous match
      * statistics associated with the optionally specified match key and
      * principle.
-     * 
-     * @param matchKey  The match key for the ambiguous match {@link
-     *                  SzRelationCounts} to remove, or <code>null</code> if
-     *                  removing the statistics associated with any match key.
+     *
+     * @param matchKey The match key for the ambiguous match {@link
+     *                 SzRelationCounts} to remove, or <code>null</code> if
+     *                 removing the statistics associated with any match key.
      * @param principle The principle for the ambiguous match {@link
      *                  SzRelationCounts} to remove, or <code>null</code> if
      *                  removing the statistics associated with any principle.
@@ -328,9 +324,9 @@ public class SzCrossSourceSummary implements Serializable
      * entities having at least one record from the "versus" data source.
      *
      * @return The {@link List} of {@link SzRelationCounts} instances for each
-     *             requested match key and principle combination describing the
-     *             possible-match entity, record and relationship counts for
-     *             this instance.
+     *         requested match key and principle combination
+     *         describing the possible-match entity, record
+     *         and relationship counts for this instance.
      */
     public List<SzRelationCounts> getPossibleMatches()
     {
@@ -345,7 +341,7 @@ public class SzCrossSourceSummary implements Serializable
      * instances. If any of the {@link SzRelationCounts} instances have the same
      * match-key/principle pairs then the last one wins out replacing any
      * previously added ones.
-     * 
+     *
      * @param relationCounts The {@link Collection} of {@link SzRelationCounts}
      *                       instances to set.
      */
@@ -356,7 +352,7 @@ public class SzCrossSourceSummary implements Serializable
         if (relationCounts != null) {
             relationCounts.forEach(counts -> {
                 SzCountsKey key = new SzCountsKey(counts.getMatchKey(),
-                        counts.getPrinciple());
+                                                  counts.getPrinciple());
                 this.possibleMatches.put(key, counts);
             });
         }
@@ -367,16 +363,14 @@ public class SzCrossSourceSummary implements Serializable
      * {@link SzRelationCounts} instances describing the possible-match
      * relationship counts for this instance, replacing any existing instance
      * with the same match key and principle combination.
-     * 
+     *
      * @param relationCounts The {@link SzRelationCounts} instance to add.
      */
     public void addPossibleMatches(SzRelationCounts relationCounts)
     {
-        if (relationCounts == null) {
-            return;
-        }
+        if (relationCounts == null) return;
         SzCountsKey key = new SzCountsKey(relationCounts.getMatchKey(),
-                relationCounts.getPrinciple());
+                                          relationCounts.getPrinciple());
         this.possibleMatches.put(key, relationCounts);
     }
 
@@ -384,10 +378,10 @@ public class SzCrossSourceSummary implements Serializable
      * Removes the {@link SzRelationCounts} describing the possible match
      * statistics associated with the optionally specified match key and
      * principle.
-     * 
-     * @param matchKey  The match key for the possible match {@link
-     *                  SzRelationCounts} to remove, or <code>null</code> if
-     *                  removing the statistics associated with any match key.
+     *
+     * @param matchKey The match key for the possible match {@link
+     *                 SzRelationCounts} to remove, or <code>null</code> if
+     *                 removing the statistics associated with any match key.
      * @param principle The principle for the possible match {@link
      *                  SzRelationCounts} to remove, or <code>null</code> if
      *                  removing the statistics associated with any principle.
@@ -415,9 +409,9 @@ public class SzCrossSourceSummary implements Serializable
      * and entities having at least one record from the "versus" data source.
      *
      * @return The {@link List} of {@link SzRelationCounts} instances for each
-     *             requested match key and principle combination describing the
-     *             possible-relation entity, record and relationship counts for
-     *             this instance.
+     *         requested match key and principle combination
+     *         describing the possible-relation entity, record
+     *         and relationship counts for this instance.
      */
     public List<SzRelationCounts> getPossibleRelations()
     {
@@ -433,7 +427,7 @@ public class SzCrossSourceSummary implements Serializable
      * instances. If any of the {@link SzRelationCounts} instances have the same
      * match-key/principle pairs then the last one wins out replacing any
      * previously added ones.
-     * 
+     *
      * @param relationCounts The {@link Collection} of {@link SzRelationCounts}
      *                       instances to set.
      */
@@ -444,7 +438,7 @@ public class SzCrossSourceSummary implements Serializable
         if (relationCounts != null) {
             relationCounts.forEach(counts -> {
                 SzCountsKey key = new SzCountsKey(counts.getMatchKey(),
-                        counts.getPrinciple());
+                                                  counts.getPrinciple());
                 this.possibleRelations.put(key, counts);
             });
         }
@@ -455,16 +449,14 @@ public class SzCrossSourceSummary implements Serializable
      * {@link SzRelationCounts} instances describing the possible-relation
      * relationship counts for this instance, replacing any existing instance
      * with the same match key and principle combination.
-     * 
+     *
      * @param relationCounts The {@link SzRelationCounts} instance to add.
      */
     public void addPossibleRelations(SzRelationCounts relationCounts)
     {
-        if (relationCounts == null) {
-            return;
-        }
+        if (relationCounts == null) return;
         SzCountsKey key = new SzCountsKey(relationCounts.getMatchKey(),
-                relationCounts.getPrinciple());
+                                          relationCounts.getPrinciple());
         this.possibleRelations.put(key, relationCounts);
     }
 
@@ -472,10 +464,10 @@ public class SzCrossSourceSummary implements Serializable
      * Removes the {@link SzRelationCounts} describing the possible relation
      * statistics associated with the optionally specified match key and
      * principle.
-     * 
-     * @param matchKey  The match key for the possible relations {@link
-     *                  SzRelationCounts} to remove, or <code>null</code> if
-     *                  removing the statistics associated with any match key.
+     *
+     * @param matchKey The match key for the possible relations {@link
+     *                 SzRelationCounts} to remove, or <code>null</code> if
+     *                 removing the statistics associated with any match key.
      * @param principle The principle for the possible relations {@link
      *                  SzRelationCounts} to remove, or <code>null</code> if
      *                  removing the statistics associated with any principle.
@@ -503,9 +495,9 @@ public class SzCrossSourceSummary implements Serializable
      * and entities having at least one record from the "versus" data source.
      *
      * @return The {@link List} of {@link SzRelationCounts} instances for each
-     *             requested match key and principle combination describing the
-     *             disclosed-relation entity, record and relationship counts for
-     *             this instance.
+     *         requested match key and principle combination describing the
+     *         disclosed-relation entity, record and relationship counts for
+     *         this instance.
      */
     public List<SzRelationCounts> getDisclosedRelations()
     {
@@ -521,7 +513,7 @@ public class SzCrossSourceSummary implements Serializable
      * instances. If any of the {@link SzRelationCounts} instances have the same
      * match-key/principle pairs then the last one wins out replacing any
      * previously added ones.
-     * 
+     *
      * @param relationCounts The {@link Collection} of {@link SzRelationCounts}
      *                       instances to set.
      */
@@ -532,7 +524,7 @@ public class SzCrossSourceSummary implements Serializable
         if (relationCounts != null) {
             relationCounts.forEach(counts -> {
                 SzCountsKey key = new SzCountsKey(counts.getMatchKey(),
-                        counts.getPrinciple());
+                                                  counts.getPrinciple());
                 this.disclosedRelations.put(key, counts);
             });
         }
@@ -543,16 +535,14 @@ public class SzCrossSourceSummary implements Serializable
      * {@link SzRelationCounts} instances describing the disclosed-relation
      * relationship counts for this instance, replacing any existing instance
      * with the same match key and principle combination.
-     * 
+     *
      * @param relationCounts The {@link SzRelationCounts} instance to add.
      */
     public void addDisclosedRelations(SzRelationCounts relationCounts)
     {
-        if (relationCounts == null) {
-            return;
-        }
+        if (relationCounts == null) return;
         SzCountsKey key = new SzCountsKey(relationCounts.getMatchKey(),
-                relationCounts.getPrinciple());
+                                          relationCounts.getPrinciple());
         this.disclosedRelations.put(key, relationCounts);
     }
 
@@ -560,10 +550,10 @@ public class SzCrossSourceSummary implements Serializable
      * Removes the {@link SzRelationCounts} describing the disclosed relation
      * statistics associated with the optionally specified match key and
      * principle.
-     * 
-     * @param matchKey  The match key for the disclosed relations {@link
-     *                  SzRelationCounts} to remove, or <code>null</code> if
-     *                  removing the statistics associated with any match key.
+     *
+     * @param matchKey The match key for the disclosed relations {@link
+     *                 SzRelationCounts} to remove, or <code>null</code> if
+     *                 removing the statistics associated with any match key.
      * @param principle The principle for the disclosed relations {@link
      *                  SzRelationCounts} to remove, or <code>null</code> if
      *                  removing the statistics associated with any principle.
@@ -586,63 +576,61 @@ public class SzCrossSourceSummary implements Serializable
     /**
      * Overridden to return a diagnostic {@link String} describing this
      * instance.
-     * 
+     *
      * @return A diagnostic {@link String} describing this instance.
      */
     @Override
     public String toString()
     {
-        return "dataSource=[ " + this.getDataSource() 
-                + " ], versusDataSource=[ " + this.getVersusDataSource()
-                + " ], matches=[ " + this.getMatches()
-                + " ], ambiguousMatches=[ " + this.getAmbiguousMatches()
-                + " ], possibleMatches=[ " + this.getPossibleMatches()
-                + " ], possibleRelations=[ " + this.getPossibleRelations()
-                + " ], disclosedRelations=[ " + this.getDisclosedRelations()
-                        + " ]";
+        return "dataSource=[ " + this.getDataSource()
+            + " ], versusDataSource=[ " + this.getVersusDataSource()
+            + " ], matches=[ " + this.getMatches()
+            + " ], ambiguousMatches=[ " + this.getAmbiguousMatches()
+            + " ], possibleMatches=[ " + this.getPossibleMatches()
+            + " ], possibleRelations=[ " + this.getPossibleRelations()
+            + " ], disclosedRelations=[ " + this.getDisclosedRelations()
+            + " ]";
     }
 
     /**
      * Overridden to return a hash code consistent with the {@link
      * #equals(Object)} implementation.
-     * 
+     *
      * @return The hash code for this instance.
      */
     @Override
     public int hashCode()
     {
-        return Objects.hash(dataSource, versusDataSource, matches,
-                ambiguousMatches, possibleMatches, possibleRelations,
-                disclosedRelations);
+        return Objects.hash(dataSource,
+                            versusDataSource,
+                            matches,
+                            ambiguousMatches,
+                            possibleMatches,
+                            possibleRelations,
+                            disclosedRelations);
     }
 
     /**
      * Overridden to return <code>true</code> if and only if the specified
      * parameter is an instance of the same class with equivalent properties.
-     * 
+     *
      * @param obj The object to compare with.
      * @return <code>true</code> if the specified parameter is an instance of
-     *                           the same class with equivalent properties,
-     *                           otherwise <code>false</code>.
+     *         the same class with equivalent
+     *         properties, otherwise <code>false</code>.
      */
     @Override
     public boolean equals(Object obj)
     {
-        if (this == obj) {
-            return true;
-        }
-        if (!(obj instanceof SzCrossSourceSummary)) {
-            return false;
-        }
+        if (this == obj) return true;
+        if (!(obj instanceof SzCrossSourceSummary)) return false;
         SzCrossSourceSummary other = (SzCrossSourceSummary) obj;
-        return Objects.equals(dataSource,
-                other.dataSource) && Objects.equals(versusDataSource,
-                        other.versusDataSource)
-                && Objects.equals(matches,
-                        other.matches) && Objects.equals(ambiguousMatches,
-                                other.ambiguousMatches)
-                && Objects.equals(possibleMatches, other.possibleMatches)
-                && Objects.equals(possibleRelations, other.possibleRelations)
-                && Objects.equals(disclosedRelations, other.disclosedRelations);
+        return Objects.equals(dataSource, other.dataSource)
+            && Objects.equals(versusDataSource, other.versusDataSource)
+            && Objects.equals(matches, other.matches)
+            && Objects.equals(ambiguousMatches, other.ambiguousMatches)
+            && Objects.equals(possibleMatches, other.possibleMatches)
+            && Objects.equals(possibleRelations, other.possibleRelations)
+            && Objects.equals(disclosedRelations, other.disclosedRelations);
     }
 }

@@ -53,8 +53,8 @@ public class SzReportRecord implements Serializable
      *
      * @param dataSourceCode The data source code identifying the data source
      *                       from which the record was loaded.
-     * @param recordId       The record ID that uniquely identifies the record
-     *                       within the data source from which it was loaded.
+     * @param recordId The record ID that uniquely identifies the record within
+     *                 the data source from which it was loaded.
      */
     public SzReportRecord(String dataSourceCode, String recordId)
     {
@@ -67,7 +67,7 @@ public class SzReportRecord implements Serializable
      * record was loaded.
      *
      * @return The data source code identifying the data source from which the
-     *             record was loaded.
+     *         record was loaded.
      */
     public String getDataSource()
     {
@@ -91,7 +91,7 @@ public class SzReportRecord implements Serializable
      * source from which it was loaded.
      *
      * @return The record ID that uniquely identifies the record within the data
-     *             source from which it was loaded.
+     *         source from which it was loaded.
      */
     public String getRecordId()
     {
@@ -119,10 +119,9 @@ public class SzReportRecord implements Serializable
      * into a larger entity).
      *
      * @return The optional match key describing why the record merged into the
-     *             entity to which it belongs, or <code>null</code> if this
-     *             record belongs to a single-record entity or if it was the
-     *             initial record of the first multi-record entity to which it
-     *             belonged.
+     *         entity to which it belongs, or <code>null</code> if this record
+     *         belongs to a single-record entity or if it was the initial record
+     *         of the first multi-record entity to which it belonged.
      */
     public String getMatchKey()
     {
@@ -157,10 +156,9 @@ public class SzReportRecord implements Serializable
      * into a larger entity).
      *
      * @return The optional principle describing why the record merged into the
-     *             entity to which it belongs, or <code>null</code> if this
-     *             record belongs to a single-record entity or if it was the
-     *             initial record of the first multi-record entity to which it
-     *             belonged.
+     *         entity to which it belongs, or <code>null</code> if this record
+     *         belongs to a single-record entity or if it was the initial record
+     *         of the first multi-record entity to which it belonged.
      */
     public String getPrinciple()
     {
@@ -196,10 +194,10 @@ public class SzReportRecord implements Serializable
     public String toString()
     {
         return "dataSource=[ " + this.getDataSource()
-                + " ], recordId=[ " + this.getRecordId()
-                + " ], matchKey=[ " + this.getMatchKey()
-                + " ], principle=[ " + this.getPrinciple()
-                + " ]";
+            + " ], recordId=[ " + this.getRecordId()
+            + " ], matchKey=[ " + this.getMatchKey()
+            + " ], principle=[ " + this.getPrinciple()
+            + " ]";
     }
 
     /**
@@ -211,8 +209,7 @@ public class SzReportRecord implements Serializable
     @Override
     public int hashCode()
     {
-        return Objects.hash(dataSource, recordId,
-                            matchKey, principle);
+        return Objects.hash(dataSource, recordId, matchKey, principle);
     }
 
     /**
@@ -221,23 +218,18 @@ public class SzReportRecord implements Serializable
      *
      * @param obj The object to compare with.
      * @return <code>true</code> if the specified parameter is an instance of
-     *                           the same class with equivalent properties,
-     *                           otherwise <code>false</code>.
+     *         the same class with equivalent
+     *         properties, otherwise <code>false</code>.
      */
     @Override
     public boolean equals(Object obj)
     {
-        if (this == obj) {
-            return true;
-        }
-        if (!(obj instanceof SzReportRecord)) {
-            return false;
-        }
+        if (this == obj) return true;
+        if (!(obj instanceof SzReportRecord)) return false;
         SzReportRecord other = (SzReportRecord) obj;
         return Objects.equals(dataSource, other.dataSource)
-                && Objects.equals(recordId, other.recordId)
-                && Objects.equals(matchKey, other.matchKey)
-                && Objects.equals(principle,
-                    other.principle);
+            && Objects.equals(recordId, other.recordId)
+            && Objects.equals(matchKey, other.matchKey)
+            && Objects.equals(principle, other.principle);
     }
 }

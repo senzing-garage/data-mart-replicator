@@ -4,7 +4,6 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.ArrayList;
-
 import com.senzing.sql.DatabaseType;
 
 /**
@@ -38,27 +37,25 @@ public class SQLiteClient implements SQLClient
      * Implemented to create the schema for the SQLite database.
      */
     @Override
-    public void ensureSchema(Connection conn, boolean recreate) 
-        throws SQLException 
+    public void ensureSchema(Connection conn, boolean recreate)
+        throws SQLException
     {
         String createTableSql = "CREATE TABLE IF NOT EXISTS sz_message_queue ( "
-            + "message_id INTEGER PRIMARY KEY, "
-            + "lease_id TEXT, "
-            + "expire_lease_at TIMESTAMP,"
-            + "message_text TEXT NOT NULL,"
+            + "message_id INTEGER PRIMARY KEY, " + "lease_id TEXT, "
+            + "expire_lease_at TIMESTAMP," + "message_text TEXT NOT NULL,"
             + "created_on TIMESTAMP NOT NULL "
             + "DEFAULT (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')), "
             + "modified_on TIMESTAMP NOT NULL "
             + "DEFAULT (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')))";
-    
-       String dropTableSql = "DROP TABLE IF EXISTS sz_message_queue";
 
-       String createIndexSql = "CREATE INDEX IF NOT EXISTS sz_msg_queue_lease "
+        String dropTableSql = "DROP TABLE IF EXISTS sz_message_queue";
+
+        String createIndexSql = "CREATE INDEX IF NOT EXISTS sz_msg_queue_lease "
             + "ON sz_message_queue (lease_id)";
 
-       String dropIndexSql = "DROP INDEX IF EXISTS sz_msg_queue_lease";
+        String dropIndexSql = "DROP INDEX IF EXISTS sz_msg_queue_lease";
 
-       String createUpdateTriggerSql = "CREATE TRIGGER IF NOT EXISTS "
+        String createUpdateTriggerSql = "CREATE TRIGGER IF NOT EXISTS "
             + "sz_msg_queue_mod AFTER UPDATE "
             + "ON sz_message_queue FOR EACH ROW "
             + "BEGIN UPDATE sz_message_queue "
@@ -66,9 +63,9 @@ public class SQLiteClient implements SQLClient
             + " modified_on = (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')) "
             + " WHERE message_id = old.message_id; END;";
 
-       String dropUpdateTriggerSql = "DROP TRIGGER IF EXISTS sz_msg_queue_mod";
+        String dropUpdateTriggerSql = "DROP TRIGGER IF EXISTS sz_msg_queue_mod";
 
-       String createInsertTriggerSql = "CREATE TRIGGER IF NOT EXISTS "
+        String createInsertTriggerSql = "CREATE TRIGGER IF NOT EXISTS "
             + "sz_msg_queue_create AFTER INSERT "
             + "ON sz_message_queue FOR EACH ROW "
             + "BEGIN UPDATE sz_message_queue "
@@ -76,23 +73,23 @@ public class SQLiteClient implements SQLClient
             + " modified_on = (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')) "
             + " WHERE message_id = new.message_id; END;";
 
-       String dropInsertTriggerSql
-               = "DROP TRIGGER IF EXISTS sz_msg_queue_create";
+        String dropInsertTriggerSql
+            = "DROP TRIGGER IF EXISTS sz_msg_queue_create";
 
-       List<String> sqlList = new ArrayList<>();
+        List<String> sqlList = new ArrayList<>();
 
-       if (recreate) {
-           sqlList.add(dropInsertTriggerSql);
-           sqlList.add(dropUpdateTriggerSql);
-           sqlList.add(dropIndexSql);
-           sqlList.add(dropTableSql);
-       }
-       sqlList.add(createTableSql);
-       sqlList.add(createIndexSql);
-       sqlList.add(createUpdateTriggerSql);
-       sqlList.add(createInsertTriggerSql);
+        if (recreate) {
+            sqlList.add(dropInsertTriggerSql);
+            sqlList.add(dropUpdateTriggerSql);
+            sqlList.add(dropIndexSql);
+            sqlList.add(dropTableSql);
+        }
+        sqlList.add(createTableSql);
+        sqlList.add(createIndexSql);
+        sqlList.add(createUpdateTriggerSql);
+        sqlList.add(createInsertTriggerSql);
 
-       // execute the statements
-       this.executeSqlStatements(conn, sqlList);
+        // execute the statements
+        this.executeSqlStatements(conn, sqlList);
     }
 }

@@ -2,13 +2,11 @@ package com.senzing.datamart.reports;
 
 import static com.senzing.datamart.reports.model.SzBoundType.INCLUSIVE_LOWER;
 import static org.junit.jupiter.api.Assertions.fail;
-
 import java.sql.Connection;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
@@ -16,7 +14,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-
 import com.senzing.datamart.DataMartTestExtension;
 import com.senzing.datamart.DataMartTestExtension.RepositoryType;
 import com.senzing.datamart.reports.model.SzBoundType;
@@ -28,25 +25,36 @@ import com.senzing.sql.SQLUtilities;
 
 @TestInstance(Lifecycle.PER_CLASS)
 @ExtendWith(DataMartTestExtension.class)
-public class EntitySizeReportsTest extends AbstractReportsTest {
-    
+public class EntitySizeReportsTest extends AbstractReportsTest
+{
     private Map<RepositoryType, SzEntitySizeBreakdown> breakdownMap = null;
 
     @Override
     @BeforeAll
-    public void setup() throws Exception {
+    public void setup()
+        throws Exception
+    {
         super.setup();
         this.breakdownMap = this.getEntitySizeBreakdowns();
     }
 
-    public List<Arguments> getBreakdownParameters() {
+    public List<Arguments> getBreakdownParameters()
+    {
         List<Arguments> result = new ArrayList<>(this.breakdownMap.size());
-        
+
         this.breakdownMap.forEach((repoType, breakdown) -> {
             FAILING_CONNECTION_PROVIDERS.forEach(connProv -> {
-                result.add(Arguments.of(repoType, connProv, null, connProv.getThrowType()));
+                result.add(
+                    Arguments.of(repoType,
+                                 connProv,
+                                 null,
+                                 connProv.getThrowType()));
             });
-            result.add(Arguments.of(repoType, this.getConnectionProvider(repoType), breakdown, null));
+            result.add(
+                Arguments.of(repoType,
+                             this.getConnectionProvider(repoType),
+                             breakdown,
+                             null));
         });
 
         return result;
@@ -72,23 +80,24 @@ public class EntitySizeReportsTest extends AbstractReportsTest {
 
                 validateReport(expected, actual, testInfo);
             });
-
         } catch (Exception e) {
             validateException(testInfo, e, exceptionType);
         }
     }
 
     /**
-     * Gets the {@link SzEntitySizeBreakdown} for the specified repository type.
-     * This method can be overridden by subclasses to obtain the result differently.
+     * Gets the {@link SzEntitySizeBreakdown} for the
+     * specified repository type. This method can be overridden
+     * by subclasses to obtain the result differently.
      *
      * @param repoType The {@link RepositoryType} for the test.
      * @param connProvider The {@link ConnectionProvider} to use.
      * @return The {@link SzEntitySizeBreakdown} result.
      * @throws Exception If an error occurs.
      */
-    protected SzEntitySizeBreakdown getEntitySizeBreakdown(RepositoryType     repoType,
-                                                           ConnectionProvider connProvider)
+    protected SzEntitySizeBreakdown getEntitySizeBreakdown(
+            RepositoryType      repoType,
+            ConnectionProvider  connProvider)
         throws Exception
     {
         Connection conn = null;
@@ -100,39 +109,49 @@ public class EntitySizeReportsTest extends AbstractReportsTest {
         }
     }
 
-    public List<Arguments> getSizeCountParameters() {
+    public List<Arguments> getSizeCountParameters()
+    {
         List<Arguments> result = new LinkedList<>();
-        
+
         this.breakdownMap.forEach((repoType, breakdown) -> {
             FAILING_CONNECTION_PROVIDERS.forEach(connProv -> {
-                result.add(Arguments.of(
-                    repoType, connProv, 1, null, connProv.getThrowType()));
+                result.add(
+                    Arguments.of(repoType,
+                                 connProv,
+                                 1,
+                                 null,
+                                 connProv.getThrowType()));
             });
 
-            int greatestSize = breakdown.getEntitySizeCounts().get(0).getEntitySize();
+            int greatestSize = breakdown.getEntitySizeCounts()
+                                        .get(0)
+                                        .getEntitySize();
 
             breakdown.getEntitySizeCounts().forEach((sizeCount) -> {
-                result.add(Arguments.of(repoType, 
-                                        this.getConnectionProvider(repoType),
-                                        sizeCount.getEntitySize(),
-                                        sizeCount,
-                                        null));
+                result.add(
+                    Arguments.of(repoType,
+                                 this.getConnectionProvider(repoType),
+                                 sizeCount.getEntitySize(),
+                                 sizeCount,
+                                 null));
             });
 
             SzEntitySizeCount zeroCount = new SzEntitySizeCount();
             zeroCount.setEntitySize(greatestSize + 1);
             zeroCount.setEntityCount(0);
-            result.add(Arguments.of(repoType, 
-                                    this.getConnectionProvider(repoType),
-                                    zeroCount.getEntitySize(),
-                                    zeroCount,
-                                    null));
+            result.add(
+                Arguments.of(repoType,
+                             this.getConnectionProvider(repoType),
+                             zeroCount.getEntitySize(),
+                             zeroCount,
+                             null));
 
-            result.add(Arguments.of(repoType, 
-                                    this.getConnectionProvider(repoType),
-                                    -1,
-                                    null,
-                                    IllegalArgumentException.class));
+            result.add(
+                Arguments.of(repoType,
+                             this.getConnectionProvider(repoType),
+                             -1,
+                             null,
+                             IllegalArgumentException.class));
         });
 
         return result;
@@ -147,20 +166,22 @@ public class EntitySizeReportsTest extends AbstractReportsTest {
                                     Class<?>            exceptionType)
         throws Exception
     {
-        String testInfo = "repoType=[ " + repoType + " ], entitySize=[ "
-            + entitySize + " ], expectedException=[ " + exceptionType + " ]";
+        String testInfo = "repoType=[ " + repoType
+            + " ], entitySize=[ " + entitySize
+            + " ], expectedException=[ " + exceptionType
+            + " ]";
 
-        withConditionalSuppression(exceptionType != null, () -> {
+        withConditionalSuppression(exceptionType != null,
+                                   () -> {
             try {
-                SzEntitySizeCount actual
-                    = this.getEntitySizeCount(repoType, connProvider, entitySize);
+                SzEntitySizeCount actual = this.getEntitySizeCount(
+                    repoType, connProvider, entitySize);
 
                 if (exceptionType != null) {
                     fail("Method unexpectedly succeeded.  " + testInfo);
                 }
 
                 validateReport(expected, actual, testInfo);
-
             } catch (Exception e) {
                 validateException(testInfo, e, exceptionType);
             }
@@ -168,8 +189,8 @@ public class EntitySizeReportsTest extends AbstractReportsTest {
     }
 
     /**
-     * Gets the {@link SzEntitySizeCount} for the specified entity size.
-     * This method can be overridden by subclasses to obtain the result differently.
+     * Gets the {@link SzEntitySizeCount} for the specified entity size. This
+     * method can be overridden by subclasses to obtain the result differently.
      *
      * @param repoType The {@link RepositoryType} for the test.
      * @param connProvider The {@link ConnectionProvider} to use.
@@ -177,9 +198,10 @@ public class EntitySizeReportsTest extends AbstractReportsTest {
      * @return The {@link SzEntitySizeCount} result.
      * @throws Exception If an error occurs.
      */
-    protected SzEntitySizeCount getEntitySizeCount(RepositoryType     repoType,
-                                                   ConnectionProvider connProvider,
-                                                   int                entitySize)
+    protected SzEntitySizeCount getEntitySizeCount(
+            RepositoryType      repoType,
+            ConnectionProvider  connProvider,
+            int                 entitySize)
         throws Exception
     {
         Connection conn = null;
@@ -191,89 +213,99 @@ public class EntitySizeReportsTest extends AbstractReportsTest {
         }
     }
 
-    public List<Arguments> getEntitiesForSizeParameters() {
+    public List<Arguments> getEntitiesForSizeParameters()
+    {
         List<Arguments> result = new LinkedList<>();
 
         this.breakdownMap.forEach((repoType, breakdown) -> {
             FAILING_CONNECTION_PROVIDERS.forEach(connProv -> {
-                result.add(Arguments.of(repoType, 
-                                        connProv,
-                                        1,
-                                        "0",
-                                        INCLUSIVE_LOWER,
-                                        5000,
-                                        null,
-                                        null,
-                                        connProv.getThrowType()));
+                result.add(
+                    Arguments.of(repoType,
+                                 connProv,
+                                 1,
+                                 "0",
+                                 INCLUSIVE_LOWER,
+                                 5000,
+                                 null,
+                                 null,
+                                 connProv.getThrowType()));
             });
 
-            result.add(Arguments.of(repoType, 
-                                    this.getConnectionProvider(repoType),
-                                    -1,
-                                    "0",
-                                    INCLUSIVE_LOWER,
-                                    5000,
-                                    null,
-                                    null,
-                                    IllegalArgumentException.class));
-            
-            result.add(Arguments.of(repoType, 
-                                    this.getConnectionProvider(repoType),
-                                    2,
-                                    "0",
-                                    INCLUSIVE_LOWER,
-                                    -1,
-                                    null,
-                                    null,
-                                    IllegalArgumentException.class));
+            result.add(
+                Arguments.of(repoType,
+                             this.getConnectionProvider(repoType),
+                             -1,
+                             "0",
+                             INCLUSIVE_LOWER,
+                             5000,
+                             null,
+                             null,
+                             IllegalArgumentException.class));
 
-            result.add(Arguments.of(repoType, 
-                                    this.getConnectionProvider(repoType),
-                                    2,
-                                    "0",
-                                    INCLUSIVE_LOWER,
-                                    5000,
-                                    -10,
-                                    null,
-                                    IllegalArgumentException.class));
+            result.add(
+                Arguments.of(repoType,
+                             this.getConnectionProvider(repoType),
+                             2,
+                             "0",
+                             INCLUSIVE_LOWER,
+                             -1,
+                             null,
+                             null,
+                             IllegalArgumentException.class));
 
-            result.add(Arguments.of(repoType, 
-                                    this.getConnectionProvider(repoType),
-                                    2,
-                                    "0",
-                                    INCLUSIVE_LOWER,
-                                    50,
-                                    100,
-                                    null,
-                                    IllegalArgumentException.class));
-            
-            result.add(Arguments.of(repoType, 
-                                    this.getConnectionProvider(repoType),
-                                    2,
-                                    "NOT A NUMBER",
-                                    INCLUSIVE_LOWER,
-                                    500,
-                                    null,
-                                    null,
-                                    IllegalArgumentException.class));
-            
-            for (SzEntitySizeCount sizeCount : breakdown.getEntitySizeCounts()) {
+            result.add(
+                Arguments.of(repoType,
+                             this.getConnectionProvider(repoType),
+                             2,
+                             "0",
+                             INCLUSIVE_LOWER,
+                             5000,
+                             -10,
+                             null,
+                             IllegalArgumentException.class));
+
+            result.add(
+                Arguments.of(repoType,
+                             this.getConnectionProvider(repoType),
+                             2,
+                             "0",
+                             INCLUSIVE_LOWER,
+                             50,
+                             100,
+                             null,
+                             IllegalArgumentException.class));
+
+            result.add(
+                Arguments.of(repoType,
+                             this.getConnectionProvider(repoType),
+                             2,
+                             "NOT A NUMBER",
+                             INCLUSIVE_LOWER,
+                             500,
+                             null,
+                             null,
+                             IllegalArgumentException.class));
+
+            for (SzEntitySizeCount sizeCount
+                    : breakdown.getEntitySizeCounts())
+            {
                 int entitySize = sizeCount.getEntitySize();
 
-                List<SzEntitiesPageParameters> params 
+                List<SzEntitiesPageParameters> params
                     = this.generateEntitiesPageParameters(
                         repoType, (e) -> e.getRecords().size() == entitySize);
 
                 for (SzEntitiesPageParameters p : params) {
-                    result.add(Arguments.of(repoType,
-                                            this.getConnectionProvider(repoType),
-                                            entitySize,
-                                            p.getEntityIdBound(),
-                                            p.getBoundType(),
-                                            p.getPageSize(),
-                                            p.getSampleSize(),
-                                            p.getExpectedPage(),
-                                            null));
+                    result.add(
+                        Arguments.of(repoType,
+                                     this.getConnectionProvider(repoType),
+                                     entitySize,
+                                     p.getEntityIdBound(),
+                                     p.getBoundType(),
+                                     p.getPageSize(),
+                                     p.getSampleSize(),
+                                     p.getExpectedPage(),
+                                     null));
                 }
             }
         });
@@ -293,12 +325,16 @@ public class EntitySizeReportsTest extends AbstractReportsTest {
                                     Class<?>            exceptionType)
         throws Exception
     {
-        String testInfo = "repoType=[ " + repoType + " ], entitySize=[ "
-            + entitySize + " ], entityIdBound=[ " + entityIdBound
-            + " ], boundType=[ " + boundType + " ], pageSize=[ "
-            + pageSize + " ], sampleSize=[ " + sampleSize + " ]";
+        String testInfo = "repoType=[ " + repoType
+            + " ], entitySize=[ " + entitySize
+            + " ], entityIdBound=[ " + entityIdBound
+            + " ], boundType=[ " + boundType
+            + " ], pageSize=[ " + pageSize
+            + " ], sampleSize=[ " + sampleSize
+            + " ]";
 
-        withConditionalSuppression(exceptionType != null, () -> {
+        withConditionalSuppression(exceptionType != null,
+                                   () -> {
             try {
                 SzEntitiesPage actual = this.getEntityIdsForEntitySize(
                     repoType,
@@ -321,7 +357,6 @@ public class EntitySizeReportsTest extends AbstractReportsTest {
                                           sampleSize,
                                           expected,
                                           actual);
-
             } catch (Exception e) {
                 validateException(testInfo, e, exceptionType);
             }
@@ -329,39 +364,40 @@ public class EntitySizeReportsTest extends AbstractReportsTest {
     }
 
     /**
-     * Gets the {@link SzEntitiesPage} for the specified entity size.
-     * This method can be overridden by subclasses to obtain the result differently.
+     * Gets the {@link SzEntitiesPage} for the specified entity size. This
+     * method can be overridden by subclasses to obtain the result differently.
      *
      * @param repoType The {@link RepositoryType} for the test.
      * @param connProvider The {@link ConnectionProvider} to use.
      * @param entitySize The entity size for which entities are being requested.
      * @param entityIdBound The bound value for the entity ID's.
-     * @param boundType The {@link SzBoundType} describing how to apply the bound.
+     * @param boundType The {@link SzBoundType} describing how to apply the
+     *                  bound.
      * @param pageSize The maximum number of entity ID's to return.
      * @param sampleSize The optional sample size.
      * @return The {@link SzEntitiesPage} result.
      * @throws Exception If an error occurs.
      */
-    protected SzEntitiesPage getEntityIdsForEntitySize(RepositoryType     repoType,
-                                                       ConnectionProvider connProvider,
-                                                       int                entitySize,
-                                                       String             entityIdBound,
-                                                       SzBoundType        boundType,
-                                                       Integer            pageSize,
-                                                       Integer            sampleSize)
+    protected SzEntitiesPage getEntityIdsForEntitySize(
+            RepositoryType      repoType,
+            ConnectionProvider  connProvider,
+            int                 entitySize,
+            String              entityIdBound,
+            SzBoundType         boundType,
+            Integer             pageSize,
+            Integer             sampleSize)
         throws Exception
     {
         Connection conn = null;
         try {
             conn = connProvider.getConnection();
-            return EntitySizeReports.getEntityIdsForEntitySize(
-                conn,
-                entitySize,
-                entityIdBound,
-                boundType,
-                pageSize,
-                sampleSize,
-                null);
+            return EntitySizeReports.getEntityIdsForEntitySize(conn,
+                                                               entitySize,
+                                                               entityIdBound,
+                                                               boundType,
+                                                               pageSize,
+                                                               sampleSize,
+                                                               null);
         } finally {
             SQLUtilities.close(conn);
         }

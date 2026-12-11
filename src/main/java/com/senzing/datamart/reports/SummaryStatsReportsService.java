@@ -16,10 +16,8 @@ import com.senzing.datamart.reports.model.SzSourceSummary;
 import com.senzing.datamart.reports.model.SzSummaryStats;
 import com.senzing.sdk.SzException;
 import com.senzing.util.Timers;
-
 import static com.senzing.sql.SQLUtilities.close;
 import static com.senzing.util.LoggingUtilities.formatStackTrace;
-
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Set;
@@ -42,159 +40,149 @@ public interface SummaryStatsReportsService extends ReportsService
     /**
      * The endpoint for the source summary report.
      */
-    String SOURCE_SUMMARY_ENDPOINT = SUMMARY_STATS_PREFIX
-            + "/data-sources/{dataSourceCode}";
+    String SOURCE_SUMMARY_ENDPOINT
+        = SUMMARY_STATS_PREFIX + "/data-sources/{dataSourceCode}";
 
     /**
      * The endpoint for the cross-source summary report.
      */
-    String CROSS_SOURCE_SUMMARY_ENDPOINT = SOURCE_SUMMARY_ENDPOINT
-            + "/vs/{vsDataSourceCode}";
+    String CROSS_SOURCE_SUMMARY_ENDPOINT
+        = SOURCE_SUMMARY_ENDPOINT + "/vs/{vsDataSourceCode}";
 
     /**
      * The endpoint for the cross-source summary matches report.
      */
-    String CROSS_SOURCE_MATCH_SUMMARY_ENDPOINT = CROSS_SOURCE_SUMMARY_ENDPOINT
-            + "/matches";
+    String CROSS_SOURCE_MATCH_SUMMARY_ENDPOINT
+        = CROSS_SOURCE_SUMMARY_ENDPOINT + "/matches";
 
     /**
      * The endpoint for the cross-source summary ambiguous matches report.
      */
-    String CROSS_SOURCE_AMBIGUOUS_MATCH_SUMMARY_ENDPOINT =
-            CROSS_SOURCE_SUMMARY_ENDPOINT + "/ambiguous-matches";
+    String CROSS_SOURCE_AMBIGUOUS_MATCH_SUMMARY_ENDPOINT
+        = CROSS_SOURCE_SUMMARY_ENDPOINT + "/ambiguous-matches";
 
     /**
      * The endpoint for the cross-source summary possible matches report.
      */
-    String CROSS_SOURCE_POSSIBLE_MATCH_SUMMARY_ENDPOINT =
-            CROSS_SOURCE_SUMMARY_ENDPOINT + "/possible-matches";
+    String CROSS_SOURCE_POSSIBLE_MATCH_SUMMARY_ENDPOINT
+        = CROSS_SOURCE_SUMMARY_ENDPOINT + "/possible-matches";
 
     /**
      * The endpoint for the cross-source summary possible relations report.
      */
-    String CROSS_SOURCE_POSSIBLE_RELATION_SUMMARY_ENDPOINT =
-            CROSS_SOURCE_SUMMARY_ENDPOINT + "/possible-relations";
+    String CROSS_SOURCE_POSSIBLE_RELATION_SUMMARY_ENDPOINT
+        = CROSS_SOURCE_SUMMARY_ENDPOINT + "/possible-relations";
 
     /**
      * The endpoint for the cross-source summary disclosed relations report.
      */
-    String CROSS_SOURCE_DISCLOSED_RELATION_SUMMARY_ENDPOINT =
-            CROSS_SOURCE_SUMMARY_ENDPOINT + "/disclosed-relations";
+    String CROSS_SOURCE_DISCLOSED_RELATION_SUMMARY_ENDPOINT
+        = CROSS_SOURCE_SUMMARY_ENDPOINT + "/disclosed-relations";
 
     /**
      * The endpoint for the report of entities contributing to the source
      * summary report matches.
      */
-    String SOURCE_SUMMARY_MATCH_ENTITIES_ENDPOINT = SOURCE_SUMMARY_ENDPOINT
-            + "/matches/entities";
+    String SOURCE_SUMMARY_MATCH_ENTITIES_ENDPOINT
+        = SOURCE_SUMMARY_ENDPOINT + "/matches/entities";
 
     /**
      * The endpoint for the report of entities contributing to the source
      * summary report ambiguous matches.
      */
-    String SOURCE_SUMMARY_AMBIGUOUS_MATCH_ENTITIES_ENDPOINT =
-            SOURCE_SUMMARY_ENDPOINT + "/ambiguous-matches/entities";
+    String SOURCE_SUMMARY_AMBIGUOUS_MATCH_ENTITIES_ENDPOINT
+        = SOURCE_SUMMARY_ENDPOINT + "/ambiguous-matches/entities";
 
     /**
      * The endpoint for the report of entities contributing to the source
      * summary report possible matches.
      */
-    String SOURCE_SUMMARY_POSSIBLE_MATCH_ENTITIES_ENDPOINT =
-            SOURCE_SUMMARY_ENDPOINT + "/possible-matches/entities";
+    String SOURCE_SUMMARY_POSSIBLE_MATCH_ENTITIES_ENDPOINT
+        = SOURCE_SUMMARY_ENDPOINT + "/possible-matches/entities";
 
     /**
      * The endpoint for the report of entities contributing to the source
      * summary report possible relations.
      */
-    String SOURCE_SUMMARY_POSSIBLE_RELATION_ENTITIES_ENDPOINT =
-            SOURCE_SUMMARY_ENDPOINT
-            + "/possible-relations/entities";
+    String SOURCE_SUMMARY_POSSIBLE_RELATION_ENTITIES_ENDPOINT
+        = SOURCE_SUMMARY_ENDPOINT + "/possible-relations/entities";
 
     /**
      * The endpoint for the report of entities contributing to the source
      * summary report disclosed relations.
      */
-    String SOURCE_SUMMARY_DISCLOSED_RELATION_ENTITIES_ENDPOINT =
-            SOURCE_SUMMARY_ENDPOINT
-            + "/disclosed-relations/entities";
+    String SOURCE_SUMMARY_DISCLOSED_RELATION_ENTITIES_ENDPOINT
+        = SOURCE_SUMMARY_ENDPOINT + "/disclosed-relations/entities";
 
     /**
      * The endpoint for the report of entities contributing to the cross-source
      * summary report matches.
      */
-    String CROSS_SOURCE_SUMMARY_MATCH_ENTITIES_ENDPOINT =
-            CROSS_SOURCE_SUMMARY_ENDPOINT + "/matches/entities";
+    String CROSS_SOURCE_SUMMARY_MATCH_ENTITIES_ENDPOINT
+        = CROSS_SOURCE_SUMMARY_ENDPOINT + "/matches/entities";
 
     /**
      * The endpoint for the report of entities contributing to the cross-source
      * summary report ambiguous matches.
      */
-    String CROSS_SOURCE_SUMMARY_AMBIGUOUS_MATCH_ENTITIES_ENDPOINT =
-            CROSS_SOURCE_SUMMARY_ENDPOINT
-            + "/ambiguous-matches/entities";
+    String CROSS_SOURCE_SUMMARY_AMBIGUOUS_MATCH_ENTITIES_ENDPOINT
+        = CROSS_SOURCE_SUMMARY_ENDPOINT + "/ambiguous-matches/entities";
 
     /**
      * The endpoint for the report of entities contributing to the cross-source
      * summary report possible matches.
      */
-    String CROSS_SOURCE_SUMMARY_POSSIBLE_MATCH_ENTITIES_ENDPOINT =
-            CROSS_SOURCE_SUMMARY_ENDPOINT
-            + "/possible-matches/entities";
+    String CROSS_SOURCE_SUMMARY_POSSIBLE_MATCH_ENTITIES_ENDPOINT
+        = CROSS_SOURCE_SUMMARY_ENDPOINT + "/possible-matches/entities";
 
     /**
      * The endpoint for the report of entities contributing to the cross-source
      * summary report possible relations.
      */
-    String CROSS_SOURCE_SUMMARY_POSSIBLE_RELATION_ENTITIES_ENDPOINT =
-            CROSS_SOURCE_SUMMARY_ENDPOINT
-            + "/possible-relations/entities";
+    String CROSS_SOURCE_SUMMARY_POSSIBLE_RELATION_ENTITIES_ENDPOINT
+        = CROSS_SOURCE_SUMMARY_ENDPOINT + "/possible-relations/entities";
 
     /**
      * The endpoint for the report of entities contributing to the cross-source
      * summary report disclosed relations.
      */
-    String CROSS_SOURCE_SUMMARY_DISCLOSED_RELATION_ENTITIES_ENDPOINT =
-            CROSS_SOURCE_SUMMARY_ENDPOINT
-            + "/disclosed-relations/entities";
+    String CROSS_SOURCE_SUMMARY_DISCLOSED_RELATION_ENTITIES_ENDPOINT
+        = CROSS_SOURCE_SUMMARY_ENDPOINT + "/disclosed-relations/entities";
 
     /**
      * The endpoint for the report of relations contributing to the cross-source
      * summary report ambiguous matches.
      */
-    String CROSS_SOURCE_SUMMARY_AMBIGUOUS_MATCH_RELATIONS_ENDPOINT =
-            CROSS_SOURCE_SUMMARY_ENDPOINT
-            + "/ambiguous-matches/relations";
+    String CROSS_SOURCE_SUMMARY_AMBIGUOUS_MATCH_RELATIONS_ENDPOINT
+        = CROSS_SOURCE_SUMMARY_ENDPOINT + "/ambiguous-matches/relations";
 
     /**
      * The endpoint for the report of relations contributing to the cross-source
      * summary report possible matches.
      */
-    String CROSS_SOURCE_SUMMARY_POSSIBLE_MATCH_RELATIONS_ENDPOINT =
-            CROSS_SOURCE_SUMMARY_ENDPOINT
-            + "/possible-matches/relations";
+    String CROSS_SOURCE_SUMMARY_POSSIBLE_MATCH_RELATIONS_ENDPOINT
+        = CROSS_SOURCE_SUMMARY_ENDPOINT + "/possible-matches/relations";
 
     /**
      * The endpoint for the report of relations contributing to the cross-source
      * summary report possible relations.
      */
-    String CROSS_SOURCE_SUMMARY_POSSIBLE_RELATIONS_ENDPOINT =
-            CROSS_SOURCE_SUMMARY_ENDPOINT
-            + "/possible-relations/relations";
+    String CROSS_SOURCE_SUMMARY_POSSIBLE_RELATIONS_ENDPOINT
+        = CROSS_SOURCE_SUMMARY_ENDPOINT + "/possible-relations/relations";
 
     /**
      * The endpoint for the report of relations contributing to the cross-source
      * summary report disclosed relations.
      */
-    String CROSS_SOURCE_SUMMARY_DISCLOSED_RELATIONS_ENDPOINT =
-            CROSS_SOURCE_SUMMARY_ENDPOINT
-            + "/disclosed-relations/relations";
+    String CROSS_SOURCE_SUMMARY_DISCLOSED_RELATIONS_ENDPOINT
+        = CROSS_SOURCE_SUMMARY_ENDPOINT + "/disclosed-relations/relations";
 
     /**
      * Exposes
      * {@link SummaryStatsReports#getSummaryStatistics(Connection, String,
      * String, Set, Timers)} as a REST/JSON service at {@link
      * #SUMMARY_STATS_ENDPOINT}.
-     * 
+     *
      * @param matchKey The optional match key for retrieving statistics specific
      *                 to a match key, or asterisk (<code>"*"</code>) for all
      *                 match keys, or <code>null</code> for only retrieving
@@ -207,9 +195,9 @@ public interface SummaryStatsReportsService extends ReportsService
      * @param onlyLoaded Set to <code>true</code> to only consider data sources
      *                   that have loaded record, otherwise set this to
      *                   <code>false</code> to consider all data sources.
-     * 
+     *
      * @return The {@link SzSummaryStats} describing the report.
-     * 
+     *
      * @throws ReportsServiceException If a failure occurs.
      */
     @Get
@@ -217,9 +205,9 @@ public interface SummaryStatsReportsService extends ReportsService
     @Path(SUMMARY_STATS_ENDPOINT)
     @ProducesJson
     default SzSummaryStats getSummaryStats(
-            @Param("matchKey") @Nullable                    String  matchKey, 
-            @Param("principle") @Nullable                   String  principle, 
-            @Param("onlyLoadedSources") @Default("true")    boolean onlyLoaded) 
+            @Param("matchKey") @Nullable                    String  matchKey,
+            @Param("principle") @Nullable                   String  principle,
+            @Param("onlyLoadedSources") @Default("true")    boolean onlyLoaded)
         throws ReportsServiceException
     {
         Connection conn = null;
@@ -228,22 +216,19 @@ public interface SummaryStatsReportsService extends ReportsService
 
             Timers timers = this.getTimers();
 
-            Set<String> dataSources =
-                    (onlyLoaded) ? null : this.getConfiguredDataSources(true);
+            Set<String> dataSources
+                = (onlyLoaded) ? null : this.getConfiguredDataSources(true);
 
-            return SummaryStatsReports.getSummaryStatistics(conn, matchKey,
-                    principle, dataSources, timers);
-
+            return SummaryStatsReports.getSummaryStatistics(
+                conn, matchKey, principle, dataSources, timers);
         } catch (SzException | SQLException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw new ReportsServiceException(e);
-
         } catch (RuntimeException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw e;
-        
         } finally {
             conn = close(conn);
         }
@@ -254,7 +239,7 @@ public interface SummaryStatsReportsService extends ReportsService
      * {@link SummaryStatsReports#getSourceSummary(Connection, String, String,
      * String, Set, Timers)} as a REST/JSON service at {@link
      * #SOURCE_SUMMARY_ENDPOINT}.
-     * 
+     *
      * @param dataSource The data source code for which the report is being
      *                   requested.
      * @param matchKey The optional match key for retrieving statistics specific
@@ -269,9 +254,9 @@ public interface SummaryStatsReportsService extends ReportsService
      * @param onlyLoaded Set to <code>true</code> to only consider data sources
      *                   that have loaded record, otherwise set this to
      *                   <code>false</code> to consider all data sources.
-     * 
+     *
      * @return The {@link SzSourceSummary} describing the report.
-     * 
+     *
      * @throws ReportsServiceException If a failure occurs.
      */
     @Get(SOURCE_SUMMARY_ENDPOINT)
@@ -281,7 +266,7 @@ public interface SummaryStatsReportsService extends ReportsService
             @Param("matchKey") @Nullable                    String  matchKey,
             @Param("principle") @Nullable                   String  principle,
             @Param("onlyLoadedSources") @Default("true")    boolean onlyLoaded)
-        throws ReportsServiceException 
+        throws ReportsServiceException
     {
         Connection conn = null;
         try {
@@ -289,22 +274,19 @@ public interface SummaryStatsReportsService extends ReportsService
 
             Timers timers = this.getTimers();
 
-            Set<String> dataSources =
-                    (onlyLoaded) ? null : this.getConfiguredDataSources(true);
+            Set<String> dataSources
+                = (onlyLoaded) ? null : this.getConfiguredDataSources(true);
 
-            return SummaryStatsReports.getSourceSummary(conn, dataSource,
-                    matchKey, principle, dataSources, timers);
-
+            return SummaryStatsReports.getSourceSummary(
+                conn, dataSource, matchKey, principle, dataSources, timers);
         } catch (SzException | SQLException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw new ReportsServiceException(e);
-
         } catch (RuntimeException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw e;
-
         } finally {
             conn = close(conn);
         }
@@ -344,7 +326,7 @@ public interface SummaryStatsReportsService extends ReportsService
             @Param("vsDataSourceCode")      String  vsDataSource,
             @Param("matchKey") @Nullable    String  matchKey,
             @Param("principle") @Nullable   String  principle)
-        throws ReportsServiceException 
+        throws ReportsServiceException
     {
         Connection conn = null;
         try {
@@ -352,20 +334,16 @@ public interface SummaryStatsReportsService extends ReportsService
 
             Timers timers = this.getTimers();
 
-            return SummaryStatsReports.getCrossSourceSummary(conn, dataSource,
-                    vsDataSource, matchKey, principle,
-                    timers);
-
+            return SummaryStatsReports.getCrossSourceSummary(
+                conn, dataSource, vsDataSource, matchKey, principle, timers);
         } catch (SQLException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw new ReportsServiceException(e);
-
         } catch (RuntimeException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw e;
-
         } finally {
             conn = close(conn);
         }
@@ -413,20 +391,16 @@ public interface SummaryStatsReportsService extends ReportsService
 
             Timers timers = this.getTimers();
 
-            return SummaryStatsReports.getCrossSourceMatchSummary(conn,
-                    dataSource, vsDataSource, matchKey, principle,
-                    timers);
-
+            return SummaryStatsReports.getCrossSourceMatchSummary(
+                conn, dataSource, vsDataSource, matchKey, principle, timers);
         } catch (SQLException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw new ReportsServiceException(e);
-
         } catch (RuntimeException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw e;
-
         } finally {
             conn = close(conn);
         }
@@ -438,10 +412,10 @@ public interface SummaryStatsReportsService extends ReportsService
      * Connection, String, String, String, String, Timers)} as a REST/JSON
      * service at
      * {@link #CROSS_SOURCE_AMBIGUOUS_MATCH_SUMMARY_ENDPOINT}.
-     * 
+     *
      * @param dataSource The data source code identifying the data source for
      *                   the cross-source report being requested.
-     * 
+     *
      * @param vsDataSource The data source code identifying the "versus" data
      *                     source for which the cross-source report being
      *                     requested.
@@ -455,7 +429,7 @@ public interface SummaryStatsReportsService extends ReportsService
      *                  retrieving statistics that are not specific to a
      *                  principle.
      * @return The {@link SzCrossSourceRelationCounts} describing the report.
-     * 
+     *
      * @throws ReportsServiceException If a failure occurs.
      */
     @Get(CROSS_SOURCE_AMBIGUOUS_MATCH_SUMMARY_ENDPOINT)
@@ -465,7 +439,7 @@ public interface SummaryStatsReportsService extends ReportsService
             @Param("vsDataSourceCode")      String  vsDataSource,
             @Param("matchKey") @Nullable    String  matchKey,
             @Param("principle") @Nullable   String  principle)
-        throws ReportsServiceException 
+        throws ReportsServiceException
     {
         Connection conn = null;
         try {
@@ -475,17 +449,14 @@ public interface SummaryStatsReportsService extends ReportsService
 
             return SummaryStatsReports.getCrossSourceAmbiguousMatchSummary(
                 conn, dataSource, vsDataSource, matchKey, principle, timers);
-
         } catch (SQLException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw new ReportsServiceException(e);
-
         } catch (RuntimeException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw e;
-
         } finally {
             conn = close(conn);
         }
@@ -535,20 +506,16 @@ public interface SummaryStatsReportsService extends ReportsService
 
             Timers timers = this.getTimers();
 
-            return SummaryStatsReports.getCrossSourcePossibleMatchSummary(conn,
-                    dataSource, vsDataSource, matchKey,
-                    principle, timers);
-
+            return SummaryStatsReports.getCrossSourcePossibleMatchSummary(
+                conn, dataSource, vsDataSource, matchKey, principle, timers);
         } catch (SQLException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw new ReportsServiceException(e);
-
         } catch (RuntimeException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw e;
-
         } finally {
             conn = close(conn);
         }
@@ -599,19 +566,15 @@ public interface SummaryStatsReportsService extends ReportsService
             Timers timers = this.getTimers();
 
             return SummaryStatsReports.getCrossSourcePossibleRelationSummary(
-                    conn, dataSource, vsDataSource, matchKey,
-                    principle, timers);
-
+                conn, dataSource, vsDataSource, matchKey, principle, timers);
         } catch (SQLException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw new ReportsServiceException(e);
-
         } catch (RuntimeException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw e;
-
         } finally {
             conn = close(conn);
         }
@@ -662,19 +625,15 @@ public interface SummaryStatsReportsService extends ReportsService
             Timers timers = this.getTimers();
 
             return SummaryStatsReports.getCrossSourceDisclosedRelationSummary(
-                    conn, dataSource, vsDataSource, matchKey,
-                    principle, timers);
-
+                conn, dataSource, vsDataSource, matchKey, principle, timers);
         } catch (SQLException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw new ReportsServiceException(e);
-
         } catch (RuntimeException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw e;
-
         } finally {
             conn = close(conn);
         }
@@ -685,32 +644,31 @@ public interface SummaryStatsReportsService extends ReportsService
      * {@link SummaryStatsReports#getSummaryMatchEntityIds(Connection, String,
      * String, String, String, SzBoundType, Integer, Integer, Timers)} as a
      * REST/JSON service at {@link #SOURCE_SUMMARY_MATCH_ENTITIES_ENDPOINT}.
-     * 
+     *
      * @param dataSource The data source code identifying the data source for
      *                   the report being requested.
-     * @param matchKey      The optional match key for retrieving statistics
-     *                      specific to a match key, or asterisk
-     *                      (<code>"*"</code>) for all match keys, or
-     *                      <code>null</code> for only retrieving statistics
-     *                      that are not specific to a match key.
-     * @param principle     The optional principle for retrieving statistics
-     *                      specific to a principle, or asterisk
-     *                      (<code>"*"</code>) for all principles, or
-     *                      <code>null</code> for only retrieving statistics
-     *                      that are not specific to a principle.
-     * 
+     * @param matchKey The optional match key for retrieving statistics specific
+     *                 to a match key, or asterisk (<code>"*"</code>) for all
+     *                 match keys, or <code>null</code> for only retrieving
+     *                 statistics that are not specific to a match key.
+     * @param principle The optional principle for retrieving statistics
+     *                  specific to a principle, or asterisk
+     *                  (<code>"*"</code>) for all principles,
+     *                  or <code>null</code> for only retrieving
+     *                  statistics that are not specific to a principle.
+     *
      * @param entityIdBound The bound value for the entity ID's that will be
      *                      returned.
      * @param boundType The {@link SzBoundType} that describes how to apply the
      *                  specified entity ID bound.
-     * @param pageSize      The maximum number of entity ID's to return.
-     * 
+     * @param pageSize The maximum number of entity ID's to return.
+     *
      * @param sampleSize The optional number of results to randomly sample from
      *                   the page, which, if specified, must be strictly
      *                   less-than the page size.
-     * 
+     *
      * @return The {@link SzEntitiesPage} describing the report.
-     * 
+     *
      * @throws ReportsServiceException If a failure occurs.
      */
     @Get
@@ -727,7 +685,7 @@ public interface SummaryStatsReportsService extends ReportsService
                     SzBoundType boundType,
             @Param("pageSize") @Nullable Integer pageSize,
             @Param("sampleSize") @Nullable Integer sampleSize)
-            throws ReportsServiceException
+        throws ReportsServiceException
     {
         Connection conn = null;
         try {
@@ -736,19 +694,22 @@ public interface SummaryStatsReportsService extends ReportsService
             Timers timers = this.getTimers();
 
             return SummaryStatsReports.getSummaryMatchEntityIds(conn,
-                    dataSource, matchKey, principle, entityIdBound,
-                    boundType, pageSize, sampleSize, timers);
-
+                                                                dataSource,
+                                                                matchKey,
+                                                                principle,
+                                                                entityIdBound,
+                                                                boundType,
+                                                                pageSize,
+                                                                sampleSize,
+                                                                timers);
         } catch (SQLException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw new ReportsServiceException(e);
-
         } catch (RuntimeException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw e;
-
         } finally {
             conn = close(conn);
         }
@@ -760,32 +721,31 @@ public interface SummaryStatsReportsService extends ReportsService
      * String, String, String, String, SzBoundType, Integer, Integer, Timers)}
      * as a REST/JSON service at
      * {@link #SOURCE_SUMMARY_AMBIGUOUS_MATCH_ENTITIES_ENDPOINT}.
-     * 
+     *
      * @param dataSource The data source code identifying the data source for
      *                   the report being requested.
-     * @param matchKey      The optional match key for retrieving statistics
-     *                      specific to a match key, or asterisk
-     *                      (<code>"*"</code>) for all match keys, or
-     *                      <code>null</code> for only retrieving statistics
-     *                      that are not specific to a match key.
-     * @param principle     The optional principle for retrieving statistics
-     *                      specific to a principle, or asterisk
-     *                      (<code>"*"</code>) for all principles, or
-     *                      <code>null</code> for only retrieving statistics
-     *                      that are not specific to a principle.
-     * 
+     * @param matchKey The optional match key for retrieving statistics specific
+     *                 to a match key, or asterisk (<code>"*"</code>) for all
+     *                 match keys, or <code>null</code> for only retrieving
+     *                 statistics that are not specific to a match key.
+     * @param principle The optional principle for retrieving statistics
+     *                  specific to a principle, or asterisk
+     *                  (<code>"*"</code>) for all principles,
+     *                  or <code>null</code> for only retrieving
+     *                  statistics that are not specific to a principle.
+     *
      * @param entityIdBound The bound value for the entity ID's that will be
      *                      returned.
      * @param boundType The {@link SzBoundType} that describes how to apply the
      *                  specified entity ID bound.
-     * @param pageSize      The maximum number of entity ID's to return.
-     * 
+     * @param pageSize The maximum number of entity ID's to return.
+     *
      * @param sampleSize The optional number of results to randomly sample from
      *                   the page, which, if specified, must be strictly
      *                   less-than the page size.
-     * 
+     *
      * @return The {@link SzEntitiesPage} describing the report.
-     * 
+     *
      * @throws ReportsServiceException If a failure occurs.
      */
     @Get
@@ -802,7 +762,7 @@ public interface SummaryStatsReportsService extends ReportsService
                     SzBoundType boundType,
             @Param("pageSize") @Nullable Integer pageSize,
             @Param("sampleSize") @Nullable Integer sampleSize)
-            throws ReportsServiceException
+        throws ReportsServiceException
     {
         Connection conn = null;
         try {
@@ -810,20 +770,24 @@ public interface SummaryStatsReportsService extends ReportsService
 
             Timers timers = this.getTimers();
 
-            return SummaryStatsReports.getSummaryAmbiguousMatchEntityIds(conn,
-                    dataSource, matchKey, principle,
-                    entityIdBound, boundType, pageSize, sampleSize, timers);
-
+            return SummaryStatsReports.getSummaryAmbiguousMatchEntityIds(
+                conn,
+                dataSource,
+                matchKey,
+                principle,
+                entityIdBound,
+                boundType,
+                pageSize,
+                sampleSize,
+                timers);
         } catch (SQLException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw new ReportsServiceException(e);
-
         } catch (RuntimeException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw e;
-
         } finally {
             conn = close(conn);
         }
@@ -835,33 +799,32 @@ public interface SummaryStatsReportsService extends ReportsService
      * String, String, String, String, SzBoundType, Integer, Integer, Timers)}
      * as a REST/JSON service at
      * {@link #SOURCE_SUMMARY_POSSIBLE_MATCH_ENTITIES_ENDPOINT}.
-     * 
+     *
      * @param dataSource The data source code identifying the data source for
      *                   the report being requested.
-     * 
-     * @param matchKey      The optional match key for retrieving statistics
-     *                      specific to a match key, or asterisk
-     *                      (<code>"*"</code>) for all match keys, or
-     *                      <code>null</code> for only retrieving statistics
-     *                      that are not specific to a match key.
-     * @param principle     The optional principle for retrieving statistics
-     *                      specific to a principle, or asterisk
-     *                      (<code>"*"</code>) for all principles, or
-     *                      <code>null</code> for only retrieving statistics
-     *                      that are not specific to a principle.
-     * 
+     *
+     * @param matchKey The optional match key for retrieving statistics specific
+     *                 to a match key, or asterisk (<code>"*"</code>) for all
+     *                 match keys, or <code>null</code> for only retrieving
+     *                 statistics that are not specific to a match key.
+     * @param principle The optional principle for retrieving statistics
+     *                  specific to a principle, or asterisk
+     *                  (<code>"*"</code>) for all principles,
+     *                  or <code>null</code> for only retrieving
+     *                  statistics that are not specific to a principle.
+     *
      * @param entityIdBound The bound value for the entity ID's that will be
      *                      returned.
      * @param boundType The {@link SzBoundType} that describes how to apply the
      *                  specified entity ID bound.
-     * @param pageSize      The maximum number of entity ID's to return.
-     * 
+     * @param pageSize The maximum number of entity ID's to return.
+     *
      * @param sampleSize The optional number of results to randomly sample from
      *                   the page, which, if specified, must be strictly
      *                   less-than the page size.
-     * 
+     *
      * @return The {@link SzEntitiesPage} describing the report.
-     * 
+     *
      * @throws ReportsServiceException If a failure occurs.
      */
     @Get
@@ -878,7 +841,7 @@ public interface SummaryStatsReportsService extends ReportsService
                     SzBoundType boundType,
             @Param("pageSize") @Nullable Integer pageSize,
             @Param("sampleSize") @Nullable Integer sampleSize)
-            throws ReportsServiceException
+        throws ReportsServiceException
     {
         Connection conn = null;
         try {
@@ -886,20 +849,24 @@ public interface SummaryStatsReportsService extends ReportsService
 
             Timers timers = this.getTimers();
 
-            return SummaryStatsReports.getSummaryPossibleMatchEntityIds(conn,
-                    dataSource, matchKey, principle,
-                    entityIdBound, boundType, pageSize, sampleSize, timers);
-
+            return SummaryStatsReports.getSummaryPossibleMatchEntityIds(
+                conn,
+                dataSource,
+                matchKey,
+                principle,
+                entityIdBound,
+                boundType,
+                pageSize,
+                sampleSize,
+                timers);
         } catch (SQLException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw new ReportsServiceException(e);
-
         } catch (RuntimeException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw e;
-
         } finally {
             conn = close(conn);
         }
@@ -912,33 +879,32 @@ public interface SummaryStatsReportsService extends ReportsService
      * String, String, String, String, SzBoundType, Integer, Integer, Timers)}
      * as a REST/JSON service at
      * {@link #SOURCE_SUMMARY_POSSIBLE_RELATION_ENTITIES_ENDPOINT}.
-     * 
+     *
      * @param dataSource The data source code identifying the data source for
      *                   the report being requested.
-     * 
-     * @param matchKey      The optional match key for retrieving statistics
-     *                      specific to a match key, or asterisk
-     *                      (<code>"*"</code>) for all match keys, or
-     *                      <code>null</code> for only retrieving statistics
-     *                      that are not specific to a match key.
-     * @param principle     The optional principle for retrieving statistics
-     *                      specific to a principle, or asterisk
-     *                      (<code>"*"</code>) for all principles, or
-     *                      <code>null</code> for only retrieving statistics
-     *                      that are not specific to a principle.
-     * 
+     *
+     * @param matchKey The optional match key for retrieving statistics specific
+     *                 to a match key, or asterisk (<code>"*"</code>) for all
+     *                 match keys, or <code>null</code> for only retrieving
+     *                 statistics that are not specific to a match key.
+     * @param principle The optional principle for retrieving statistics
+     *                  specific to a principle, or asterisk
+     *                  (<code>"*"</code>) for all principles,
+     *                  or <code>null</code> for only retrieving
+     *                  statistics that are not specific to a principle.
+     *
      * @param entityIdBound The bound value for the entity ID's that will be
      *                      returned.
      * @param boundType The {@link SzBoundType} that describes how to apply the
      *                  specified entity ID bound.
-     * @param pageSize      The maximum number of entity ID's to return.
-     * 
+     * @param pageSize The maximum number of entity ID's to return.
+     *
      * @param sampleSize The optional number of results to randomly sample from
      *                   the page, which, if specified, must be strictly
      *                   less-than the page size.
-     * 
+     *
      * @return The {@link SzEntitiesPage} describing the report.
-     * 
+     *
      * @throws ReportsServiceException If a failure occurs.
      */
     @Get
@@ -955,7 +921,7 @@ public interface SummaryStatsReportsService extends ReportsService
                     SzBoundType boundType,
             @Param("pageSize") @Nullable Integer pageSize,
             @Param("sampleSize") @Nullable Integer sampleSize)
-            throws ReportsServiceException
+        throws ReportsServiceException
     {
         Connection conn = null;
         try {
@@ -963,20 +929,24 @@ public interface SummaryStatsReportsService extends ReportsService
 
             Timers timers = this.getTimers();
 
-            return SummaryStatsReports.getSummaryPossibleRelationEntityIds(conn,
-                    dataSource, matchKey, principle,
-                    entityIdBound, boundType, pageSize, sampleSize, timers);
-
+            return SummaryStatsReports.getSummaryPossibleRelationEntityIds(
+                conn,
+                dataSource,
+                matchKey,
+                principle,
+                entityIdBound,
+                boundType,
+                pageSize,
+                sampleSize,
+                timers);
         } catch (SQLException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw new ReportsServiceException(e);
-
         } catch (RuntimeException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw e;
-
         } finally {
             conn = close(conn);
         }
@@ -989,33 +959,32 @@ public interface SummaryStatsReportsService extends ReportsService
      * String, String, String, String, SzBoundType, Integer, Integer, Timers)}
      * as a REST/JSON service at
      * {@link #SOURCE_SUMMARY_DISCLOSED_RELATION_ENTITIES_ENDPOINT}.
-     * 
+     *
      * @param dataSource The data source code identifying the data source for
      *                   the report being requested.
-     * 
-     * @param matchKey      The optional match key for retrieving statistics
-     *                      specific to a match key, or asterisk
-     *                      (<code>"*"</code>) for all match keys, or
-     *                      <code>null</code> for only retrieving statistics
-     *                      that are not specific to a match key.
-     * @param principle     The optional principle for retrieving statistics
-     *                      specific to a principle, or asterisk
-     *                      (<code>"*"</code>) for all principles, or
-     *                      <code>null</code> for only retrieving statistics
-     *                      that are not specific to a principle.
-     * 
+     *
+     * @param matchKey The optional match key for retrieving statistics specific
+     *                 to a match key, or asterisk (<code>"*"</code>) for all
+     *                 match keys, or <code>null</code> for only retrieving
+     *                 statistics that are not specific to a match key.
+     * @param principle The optional principle for retrieving statistics
+     *                  specific to a principle, or asterisk
+     *                  (<code>"*"</code>) for all principles,
+     *                  or <code>null</code> for only retrieving
+     *                  statistics that are not specific to a principle.
+     *
      * @param entityIdBound The bound value for the entity ID's that will be
      *                      returned.
      * @param boundType The {@link SzBoundType} that describes how to apply the
      *                  specified entity ID bound.
-     * @param pageSize      The maximum number of entity ID's to return.
-     * 
+     * @param pageSize The maximum number of entity ID's to return.
+     *
      * @param sampleSize The optional number of results to randomly sample from
      *                   the page, which, if specified, must be strictly
      *                   less-than the page size.
-     * 
+     *
      * @return The {@link SzEntitiesPage} describing the report.
-     * 
+     *
      * @throws ReportsServiceException If a failure occurs.
      */
     @Get
@@ -1032,7 +1001,7 @@ public interface SummaryStatsReportsService extends ReportsService
                     SzBoundType boundType,
             @Param("pageSize") @Nullable Integer pageSize,
             @Param("sampleSize") @Nullable Integer sampleSize)
-            throws ReportsServiceException
+        throws ReportsServiceException
     {
         Connection conn = null;
         try {
@@ -1041,19 +1010,23 @@ public interface SummaryStatsReportsService extends ReportsService
             Timers timers = this.getTimers();
 
             return SummaryStatsReports.getSummaryDisclosedRelationEntityIds(
-                    conn, dataSource, matchKey, principle,
-                    entityIdBound, boundType, pageSize, sampleSize, timers);
-
+                conn,
+                dataSource,
+                matchKey,
+                principle,
+                entityIdBound,
+                boundType,
+                pageSize,
+                sampleSize,
+                timers);
         } catch (SQLException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw new ReportsServiceException(e);
-
         } catch (RuntimeException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw e;
-
         } finally {
             conn = close(conn);
         }
@@ -1065,37 +1038,36 @@ public interface SummaryStatsReportsService extends ReportsService
      * String, String, String, String, SzBoundType, Integer, Integer, Timers)}
      * as a REST/JSON service at
      * {@link #CROSS_SOURCE_SUMMARY_MATCH_ENTITIES_ENDPOINT}.
-     * 
+     *
      * @param dataSource The data source code identifying the data source for
      *                   the cross-source report being requested.
-     * 
-     * @param vsDataSource  The data source code identifying the "versus" data
-     *                      source for which the cross-source report being
-     *                      requested.
-     * 
-     * @param matchKey      The optional match key for retrieving statistics
-     *                      specific to a match key, or asterisk
-     *                      (<code>"*"</code>) for all match keys, or
-     *                      <code>null</code> for only retrieving statistics
-     *                      that are not specific to a match key.
-     * @param principle     The optional principle for retrieving statistics
-     *                      specific to a principle, or asterisk
-     *                      (<code>"*"</code>) for all principles, or
-     *                      <code>null</code> for only retrieving statistics
-     *                      that are not specific to a principle.
-     * 
+     *
+     * @param vsDataSource The data source code identifying the "versus" data
+     *                     source for which the cross-source report being
+     *                     requested.
+     *
+     * @param matchKey The optional match key for retrieving statistics specific
+     *                 to a match key, or asterisk (<code>"*"</code>) for all
+     *                 match keys, or <code>null</code> for only retrieving
+     *                 statistics that are not specific to a match key.
+     * @param principle The optional principle for retrieving statistics
+     *                  specific to a principle, or asterisk
+     *                  (<code>"*"</code>) for all principles,
+     *                  or <code>null</code> for only retrieving
+     *                  statistics that are not specific to a principle.
+     *
      * @param entityIdBound The bound value for the entity ID's that will be
      *                      returned.
      * @param boundType The {@link SzBoundType} that describes how to apply the
      *                  specified entity ID bound.
-     * @param pageSize      The maximum number of entity ID's to return.
-     * 
+     * @param pageSize The maximum number of entity ID's to return.
+     *
      * @param sampleSize The optional number of results to randomly sample from
      *                   the page, which, if specified, must be strictly
      *                   less-than the page size.
-     * 
+     *
      * @return The {@link SzEntitiesPage} describing the report.
-     * 
+     *
      * @throws ReportsServiceException If a failure occurs.
      */
     @Get
@@ -1113,7 +1085,7 @@ public interface SummaryStatsReportsService extends ReportsService
                     SzBoundType boundType,
             @Param("pageSize") @Nullable Integer pageSize,
             @Param("sampleSize") @Nullable Integer sampleSize)
-            throws ReportsServiceException
+        throws ReportsServiceException
     {
         Connection conn = null;
         try {
@@ -1121,20 +1093,24 @@ public interface SummaryStatsReportsService extends ReportsService
 
             Timers timers = this.getTimers();
 
-            return SummaryStatsReports.getCrossMatchEntityIds(conn, dataSource,
-                    vsDataSource, matchKey, principle,
-                    entityIdBound, boundType, pageSize, sampleSize, timers);
-
+            return SummaryStatsReports.getCrossMatchEntityIds(conn,
+                                                              dataSource,
+                                                              vsDataSource,
+                                                              matchKey,
+                                                              principle,
+                                                              entityIdBound,
+                                                              boundType,
+                                                              pageSize,
+                                                              sampleSize,
+                                                              timers);
         } catch (SQLException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw new ReportsServiceException(e);
-
         } catch (RuntimeException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw e;
-
         } finally {
             conn = close(conn);
         }
@@ -1146,37 +1122,36 @@ public interface SummaryStatsReportsService extends ReportsService
      * String, String, String, String, String, SzBoundType, Integer, Integer,
      * Timers)} as a REST/JSON service at
      * {@link #CROSS_SOURCE_SUMMARY_AMBIGUOUS_MATCH_ENTITIES_ENDPOINT}.
-     * 
-     * @param dataSource    The data source code identifying the data source for
-     *                      which the statistics are being requested.
-     * 
-     * @param vsDataSource  The data source code identifying the "versus" data
-     *                      source for which the cross-source report being
-     *                      requested.
-     * 
-     * @param matchKey      The optional match key for retrieving statistics
-     *                      specific to a match key, or asterisk
-     *                      (<code>"*"</code>) for all match keys, or
-     *                      <code>null</code> for only retrieving statistics
-     *                      that are not specific to a match key.
-     * @param principle     The optional principle for retrieving statistics
-     *                      specific to a principle, or asterisk
-     *                      (<code>"*"</code>) for all principles, or
-     *                      <code>null</code> for only retrieving statistics
-     *                      that are not specific to a principle.
-     * 
+     *
+     * @param dataSource The data source code identifying the data source for
+     *                   which the statistics are being requested.
+     *
+     * @param vsDataSource The data source code identifying the "versus" data
+     *                     source for which the cross-source report being
+     *                     requested.
+     *
+     * @param matchKey The optional match key for retrieving statistics specific
+     *                 to a match key, or asterisk (<code>"*"</code>) for all
+     *                 match keys, or <code>null</code> for only retrieving
+     *                 statistics that are not specific to a match key.
+     * @param principle The optional principle for retrieving statistics
+     *                  specific to a principle, or asterisk
+     *                  (<code>"*"</code>) for all principles,
+     *                  or <code>null</code> for only retrieving
+     *                  statistics that are not specific to a principle.
+     *
      * @param entityIdBound The bound value for the entity ID's that will be
      *                      returned.
      * @param boundType The {@link SzBoundType} that describes how to apply the
      *                  specified entity ID bound.
-     * @param pageSize      The maximum number of entity ID's to return.
-     * 
+     * @param pageSize The maximum number of entity ID's to return.
+     *
      * @param sampleSize The optional number of results to randomly sample from
      *                   the page, which, if specified, must be strictly
      *                   less-than the page size.
-     * 
+     *
      * @return The {@link SzEntitiesPage} describing the report.
-     * 
+     *
      * @throws ReportsServiceException If a failure occurs.
      */
     @Get
@@ -1194,7 +1169,7 @@ public interface SummaryStatsReportsService extends ReportsService
                     SzBoundType boundType,
             @Param("pageSize") @Nullable Integer pageSize,
             @Param("sampleSize") @Nullable Integer sampleSize)
-            throws ReportsServiceException
+        throws ReportsServiceException
     {
         Connection conn = null;
         try {
@@ -1202,21 +1177,25 @@ public interface SummaryStatsReportsService extends ReportsService
 
             Timers timers = this.getTimers();
 
-            return SummaryStatsReports.getCrossAmbiguousMatchEntityIds(conn,
-                    dataSource, vsDataSource, matchKey,
-                    principle, entityIdBound, boundType, pageSize, sampleSize,
-                            timers);
-
+            return SummaryStatsReports.getCrossAmbiguousMatchEntityIds(
+                conn,
+                dataSource,
+                vsDataSource,
+                matchKey,
+                principle,
+                entityIdBound,
+                boundType,
+                pageSize,
+                sampleSize,
+                timers);
         } catch (SQLException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw new ReportsServiceException(e);
-
         } catch (RuntimeException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw e;
-
         } finally {
             conn = close(conn);
         }
@@ -1228,37 +1207,36 @@ public interface SummaryStatsReportsService extends ReportsService
      * String, String, String, String, String, SzBoundType, Integer, Integer,
      * Timers)} as a REST/JSON service at
      * {@link #CROSS_SOURCE_SUMMARY_POSSIBLE_MATCH_ENTITIES_ENDPOINT}.
-     * 
-     * @param dataSource    The data source code identifying the data source for
-     *                      which the statistics are being requested.
-     * 
-     * @param vsDataSource  The data source code identifying the "versus" data
-     *                      source for which the cross-source report being
-     *                      requested.
-     * 
-     * @param matchKey      The optional match key for retrieving statistics
-     *                      specific to a match key, or asterisk
-     *                      (<code>"*"</code>) for all match keys, or
-     *                      <code>null</code> for only retrieving statistics
-     *                      that are not specific to a match key.
-     * @param principle     The optional principle for retrieving statistics
-     *                      specific to a principle, or asterisk
-     *                      (<code>"*"</code>) for all principles, or
-     *                      <code>null</code> for only retrieving statistics
-     *                      that are not specific to a principle.
-     * 
+     *
+     * @param dataSource The data source code identifying the data source for
+     *                   which the statistics are being requested.
+     *
+     * @param vsDataSource The data source code identifying the "versus" data
+     *                     source for which the cross-source report being
+     *                     requested.
+     *
+     * @param matchKey The optional match key for retrieving statistics specific
+     *                 to a match key, or asterisk (<code>"*"</code>) for all
+     *                 match keys, or <code>null</code> for only retrieving
+     *                 statistics that are not specific to a match key.
+     * @param principle The optional principle for retrieving statistics
+     *                  specific to a principle, or asterisk
+     *                  (<code>"*"</code>) for all principles,
+     *                  or <code>null</code> for only retrieving
+     *                  statistics that are not specific to a principle.
+     *
      * @param entityIdBound The bound value for the entity ID's that will be
      *                      returned.
      * @param boundType The {@link SzBoundType} that describes how to apply the
      *                  specified entity ID bound.
-     * @param pageSize      The maximum number of entity ID's to return.
-     * 
+     * @param pageSize The maximum number of entity ID's to return.
+     *
      * @param sampleSize The optional number of results to randomly sample from
      *                   the page, which, if specified, must be strictly
      *                   less-than the page size.
-     * 
+     *
      * @return The {@link SzEntitiesPage} describing the report.
-     * 
+     *
      * @throws ReportsServiceException If a failure occurs.
      */
     @Get
@@ -1276,7 +1254,7 @@ public interface SummaryStatsReportsService extends ReportsService
                     SzBoundType boundType,
             @Param("pageSize") @Nullable Integer pageSize,
             @Param("sampleSize") @Nullable Integer sampleSize)
-            throws ReportsServiceException
+        throws ReportsServiceException
     {
         Connection conn = null;
         try {
@@ -1284,21 +1262,25 @@ public interface SummaryStatsReportsService extends ReportsService
 
             Timers timers = this.getTimers();
 
-            return SummaryStatsReports.getCrossPossibleMatchEntityIds(conn,
-                    dataSource, vsDataSource, matchKey,
-                    principle, entityIdBound, boundType, pageSize, sampleSize,
-                            timers);
-
+            return SummaryStatsReports.getCrossPossibleMatchEntityIds(
+                conn,
+                dataSource,
+                vsDataSource,
+                matchKey,
+                principle,
+                entityIdBound,
+                boundType,
+                pageSize,
+                sampleSize,
+                timers);
         } catch (SQLException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw new ReportsServiceException(e);
-
         } catch (RuntimeException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw e;
-
         } finally {
             conn = close(conn);
         }
@@ -1310,37 +1292,36 @@ public interface SummaryStatsReportsService extends ReportsService
      * String, String, String, String, String, SzBoundType, Integer, Integer,
      * Timers)} as a REST/JSON service at
      * {@link #CROSS_SOURCE_SUMMARY_POSSIBLE_RELATION_ENTITIES_ENDPOINT}.
-     * 
-     * @param dataSource    The data source code identifying the data source for
-     *                      which the statistics are being requested.
-     * 
-     * @param vsDataSource  The data source code identifying the "versus" data
-     *                      source for which the cross-source report being
-     *                      requested.
-     * 
-     * @param matchKey      The optional match key for retrieving statistics
-     *                      specific to a match key, or asterisk
-     *                      (<code>"*"</code>) for all match keys, or
-     *                      <code>null</code> for only retrieving statistics
-     *                      that are not specific to a match key.
-     * @param principle     The optional principle for retrieving statistics
-     *                      specific to a principle, or asterisk
-     *                      (<code>"*"</code>) for all principles, or
-     *                      <code>null</code> for only retrieving statistics
-     *                      that are not specific to a principle.
-     * 
+     *
+     * @param dataSource The data source code identifying the data source for
+     *                   which the statistics are being requested.
+     *
+     * @param vsDataSource The data source code identifying the "versus" data
+     *                     source for which the cross-source report being
+     *                     requested.
+     *
+     * @param matchKey The optional match key for retrieving statistics specific
+     *                 to a match key, or asterisk (<code>"*"</code>) for all
+     *                 match keys, or <code>null</code> for only retrieving
+     *                 statistics that are not specific to a match key.
+     * @param principle The optional principle for retrieving statistics
+     *                  specific to a principle, or asterisk
+     *                  (<code>"*"</code>) for all principles,
+     *                  or <code>null</code> for only retrieving
+     *                  statistics that are not specific to a principle.
+     *
      * @param entityIdBound The bound value for the entity ID's that will be
      *                      returned.
      * @param boundType The {@link SzBoundType} that describes how to apply the
      *                  specified entity ID bound.
-     * @param pageSize      The maximum number of entity ID's to return.
-     * 
+     * @param pageSize The maximum number of entity ID's to return.
+     *
      * @param sampleSize The optional number of results to randomly sample from
      *                   the page, which, if specified, must be strictly
      *                   less-than the page size.
-     * 
+     *
      * @return The {@link SzEntitiesPage} describing the report.
-     * 
+     *
      * @throws ReportsServiceException If a failure occurs.
      */
     @Get
@@ -1358,7 +1339,7 @@ public interface SummaryStatsReportsService extends ReportsService
                     SzBoundType boundType,
             @Param("pageSize") @Nullable Integer pageSize,
             @Param("sampleSize") @Nullable Integer sampleSize)
-            throws ReportsServiceException
+        throws ReportsServiceException
     {
         Connection conn = null;
         try {
@@ -1366,21 +1347,25 @@ public interface SummaryStatsReportsService extends ReportsService
 
             Timers timers = this.getTimers();
 
-            return SummaryStatsReports.getCrossPossibleRelationEntityIds(conn,
-                    dataSource, vsDataSource, matchKey,
-                    principle, entityIdBound, boundType, pageSize, sampleSize,
-                            timers);
-
+            return SummaryStatsReports.getCrossPossibleRelationEntityIds(
+                conn,
+                dataSource,
+                vsDataSource,
+                matchKey,
+                principle,
+                entityIdBound,
+                boundType,
+                pageSize,
+                sampleSize,
+                timers);
         } catch (SQLException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw new ReportsServiceException(e);
-
         } catch (RuntimeException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw e;
-
         } finally {
             conn = close(conn);
         }
@@ -1392,37 +1377,36 @@ public interface SummaryStatsReportsService extends ReportsService
      * String, String, String, String, String, SzBoundType, Integer, Integer,
      * Timers)} as a REST/JSON service at
      * {@link #CROSS_SOURCE_SUMMARY_DISCLOSED_RELATION_ENTITIES_ENDPOINT}.
-     * 
-     * @param dataSource    The data source code identifying the data source for
-     *                      which the statistics are being requested.
-     * 
-     * @param vsDataSource  The data source code identifying the "versus" data
-     *                      source for which the cross-source report being
-     *                      requested.
-     * 
-     * @param matchKey      The optional match key for retrieving statistics
-     *                      specific to a match key, or asterisk
-     *                      (<code>"*"</code>) for all match keys, or
-     *                      <code>null</code> for only retrieving statistics
-     *                      that are not specific to a match key.
-     * @param principle     The optional principle for retrieving statistics
-     *                      specific to a principle, or asterisk
-     *                      (<code>"*"</code>) for all principles, or
-     *                      <code>null</code> for only retrieving statistics
-     *                      that are not specific to a principle.
-     * 
+     *
+     * @param dataSource The data source code identifying the data source for
+     *                   which the statistics are being requested.
+     *
+     * @param vsDataSource The data source code identifying the "versus" data
+     *                     source for which the cross-source report being
+     *                     requested.
+     *
+     * @param matchKey The optional match key for retrieving statistics specific
+     *                 to a match key, or asterisk (<code>"*"</code>) for all
+     *                 match keys, or <code>null</code> for only retrieving
+     *                 statistics that are not specific to a match key.
+     * @param principle The optional principle for retrieving statistics
+     *                  specific to a principle, or asterisk
+     *                  (<code>"*"</code>) for all principles,
+     *                  or <code>null</code> for only retrieving
+     *                  statistics that are not specific to a principle.
+     *
      * @param entityIdBound The bound value for the entity ID's that will be
      *                      returned.
      * @param boundType The {@link SzBoundType} that describes how to apply the
      *                  specified entity ID bound.
-     * @param pageSize      The maximum number of entity ID's to return.
-     * 
+     * @param pageSize The maximum number of entity ID's to return.
+     *
      * @param sampleSize The optional number of results to randomly sample from
      *                   the page, which, if specified, must be strictly
      *                   less-than the page size.
-     * 
+     *
      * @return The {@link SzEntitiesPage} describing the report.
-     * 
+     *
      * @throws ReportsServiceException If a failure occurs.
      */
     @Get
@@ -1440,7 +1424,7 @@ public interface SummaryStatsReportsService extends ReportsService
                     SzBoundType boundType,
             @Param("pageSize") @Nullable Integer pageSize,
             @Param("sampleSize") @Nullable Integer sampleSize)
-            throws ReportsServiceException
+        throws ReportsServiceException
     {
         Connection conn = null;
         try {
@@ -1448,21 +1432,25 @@ public interface SummaryStatsReportsService extends ReportsService
 
             Timers timers = this.getTimers();
 
-            return SummaryStatsReports.getCrossDisclosedRelationEntityIds(conn,
-                    dataSource, vsDataSource, matchKey,
-                    principle, entityIdBound, boundType, pageSize, sampleSize,
-                            timers);
-
+            return SummaryStatsReports.getCrossDisclosedRelationEntityIds(
+                conn,
+                dataSource,
+                vsDataSource,
+                matchKey,
+                principle,
+                entityIdBound,
+                boundType,
+                pageSize,
+                sampleSize,
+                timers);
         } catch (SQLException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw new ReportsServiceException(e);
-
         } catch (RuntimeException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw e;
-
         } finally {
             conn = close(conn);
         }
@@ -1474,37 +1462,36 @@ public interface SummaryStatsReportsService extends ReportsService
      * String, String, String, String, SzBoundType, Integer, Integer, Timers)}
      * as a REST/JSON service at
      * {@link #CROSS_SOURCE_SUMMARY_AMBIGUOUS_MATCH_RELATIONS_ENDPOINT}.
-     * 
-     * @param dataSource    The data source code identifying the data source for
-     *                      which the statistics are being requested.
-     * 
-     * @param vsDataSource  The data source code identifying the "versus" data
-     *                      source for which the cross-source report being
-     *                      requested.
-     * 
-     * @param matchKey      The optional match key for retrieving statistics
-     *                      specific to a match key, or asterisk
-     *                      (<code>"*"</code>) for all match keys, or
-     *                      <code>null</code> for only retrieving statistics
-     *                      that are not specific to a match key.
-     * @param principle     The optional principle for retrieving statistics
-     *                      specific to a principle, or asterisk
-     *                      (<code>"*"</code>) for all principles, or
-     *                      <code>null</code> for only retrieving statistics
-     *                      that are not specific to a principle.
-     * 
+     *
+     * @param dataSource The data source code identifying the data source for
+     *                   which the statistics are being requested.
+     *
+     * @param vsDataSource The data source code identifying the "versus" data
+     *                     source for which the cross-source report being
+     *                     requested.
+     *
+     * @param matchKey The optional match key for retrieving statistics specific
+     *                 to a match key, or asterisk (<code>"*"</code>) for all
+     *                 match keys, or <code>null</code> for only retrieving
+     *                 statistics that are not specific to a match key.
+     * @param principle The optional principle for retrieving statistics
+     *                  specific to a principle, or asterisk
+     *                  (<code>"*"</code>) for all principles,
+     *                  or <code>null</code> for only retrieving
+     *                  statistics that are not specific to a principle.
+     *
      * @param entityIdBound The bound value for the entity ID's that will be
      *                      returned.
      * @param boundType The {@link SzBoundType} that describes how to apply the
      *                  specified entity ID bound.
-     * @param pageSize      The maximum number of entity ID's to return.
-     * 
+     * @param pageSize The maximum number of entity ID's to return.
+     *
      * @param sampleSize The optional number of results to randomly sample from
      *                   the page, which, if specified, must be strictly
      *                   less-than the page size.
-     * 
+     *
      * @return The {@link SzRelationsPage} describing the report.
-     * 
+     *
      * @throws ReportsServiceException If a failure occurs.
      */
     @Get
@@ -1522,7 +1509,7 @@ public interface SummaryStatsReportsService extends ReportsService
                     SzBoundType boundType,
             @Param("pageSize") @Nullable Integer pageSize,
             @Param("sampleSize") @Nullable Integer sampleSize)
-            throws ReportsServiceException
+        throws ReportsServiceException
     {
         Connection conn = null;
         try {
@@ -1530,21 +1517,25 @@ public interface SummaryStatsReportsService extends ReportsService
 
             Timers timers = this.getTimers();
 
-            return SummaryStatsReports.getSummaryAmbiguousMatches(conn,
-                    dataSource, vsDataSource, matchKey,
-                    principle, entityIdBound, boundType, pageSize, sampleSize,
-                            timers);
-
+            return SummaryStatsReports.getSummaryAmbiguousMatches(
+                conn,
+                dataSource,
+                vsDataSource,
+                matchKey,
+                principle,
+                entityIdBound,
+                boundType,
+                pageSize,
+                sampleSize,
+                timers);
         } catch (SQLException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw new ReportsServiceException(e);
-
         } catch (RuntimeException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw e;
-
         } finally {
             conn = close(conn);
         }
@@ -1556,37 +1547,36 @@ public interface SummaryStatsReportsService extends ReportsService
      * String, String, String, String, SzBoundType, Integer, Integer, Timers)}
      * as a REST/JSON service at
      * {@link #CROSS_SOURCE_SUMMARY_POSSIBLE_MATCH_RELATIONS_ENDPOINT}.
-     * 
-     * @param dataSource    The data source code identifying the data source for
-     *                      which the statistics are being requested.
-     * 
-     * @param vsDataSource  The data source code identifying the "versus" data
-     *                      source for which the cross-source report being
-     *                      requested.
-     * 
-     * @param matchKey      The optional match key for retrieving statistics
-     *                      specific to a match key, or asterisk
-     *                      (<code>"*"</code>) for all match keys, or
-     *                      <code>null</code> for only retrieving statistics
-     *                      that are not specific to a match key.
-     * @param principle     The optional principle for retrieving statistics
-     *                      specific to a principle, or asterisk
-     *                      (<code>"*"</code>) for all principles, or
-     *                      <code>null</code> for only retrieving statistics
-     *                      that are not specific to a principle.
-     * 
+     *
+     * @param dataSource The data source code identifying the data source for
+     *                   which the statistics are being requested.
+     *
+     * @param vsDataSource The data source code identifying the "versus" data
+     *                     source for which the cross-source report being
+     *                     requested.
+     *
+     * @param matchKey The optional match key for retrieving statistics specific
+     *                 to a match key, or asterisk (<code>"*"</code>) for all
+     *                 match keys, or <code>null</code> for only retrieving
+     *                 statistics that are not specific to a match key.
+     * @param principle The optional principle for retrieving statistics
+     *                  specific to a principle, or asterisk
+     *                  (<code>"*"</code>) for all principles,
+     *                  or <code>null</code> for only retrieving
+     *                  statistics that are not specific to a principle.
+     *
      * @param entityIdBound The bound value for the entity ID's that will be
      *                      returned.
      * @param boundType The {@link SzBoundType} that describes how to apply the
      *                  specified entity ID bound.
-     * @param pageSize      The maximum number of entity ID's to return.
-     * 
+     * @param pageSize The maximum number of entity ID's to return.
+     *
      * @param sampleSize The optional number of results to randomly sample from
      *                   the page, which, if specified, must be strictly
      *                   less-than the page size.
-     * 
+     *
      * @return The {@link SzRelationsPage} describing the report.
-     * 
+     *
      * @throws ReportsServiceException If a failure occurs.
      */
     @Get
@@ -1604,7 +1594,7 @@ public interface SummaryStatsReportsService extends ReportsService
                     SzBoundType boundType,
             @Param("pageSize") @Nullable Integer pageSize,
             @Param("sampleSize") @Nullable Integer sampleSize)
-            throws ReportsServiceException
+        throws ReportsServiceException
     {
         Connection conn = null;
         try {
@@ -1613,20 +1603,23 @@ public interface SummaryStatsReportsService extends ReportsService
             Timers timers = this.getTimers();
 
             return SummaryStatsReports.getSummaryPossibleMatches(conn,
-                    dataSource, vsDataSource, matchKey,
-                    principle, entityIdBound, boundType, pageSize, sampleSize,
-                            timers);
-
+                                                                 dataSource,
+                                                                 vsDataSource,
+                                                                 matchKey,
+                                                                 principle,
+                                                                 entityIdBound,
+                                                                 boundType,
+                                                                 pageSize,
+                                                                 sampleSize,
+                                                                 timers);
         } catch (SQLException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw new ReportsServiceException(e);
-
         } catch (RuntimeException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw e;
-
         } finally {
             conn = close(conn);
         }
@@ -1638,37 +1631,36 @@ public interface SummaryStatsReportsService extends ReportsService
      * String, String, String, String, String, SzBoundType, Integer, Integer,
      * Timers)} as a REST/JSON service at
      * {@link #CROSS_SOURCE_SUMMARY_POSSIBLE_RELATIONS_ENDPOINT}.
-     * 
-     * @param dataSource    The data source code identifying the data source for
-     *                      which the statistics are being requested.
-     * 
-     * @param vsDataSource  The data source code identifying the "versus" data
-     *                      source for which the cross-source report being
-     *                      requested.
-     * 
-     * @param matchKey      The optional match key for retrieving statistics
-     *                      specific to a match key, or asterisk
-     *                      (<code>"*"</code>) for all match keys, or
-     *                      <code>null</code> for only retrieving statistics
-     *                      that are not specific to a match key.
-     * @param principle     The optional principle for retrieving statistics
-     *                      specific to a principle, or asterisk
-     *                      (<code>"*"</code>) for all principles, or
-     *                      <code>null</code> for only retrieving statistics
-     *                      that are not specific to a principle.
-     * 
+     *
+     * @param dataSource The data source code identifying the data source for
+     *                   which the statistics are being requested.
+     *
+     * @param vsDataSource The data source code identifying the "versus" data
+     *                     source for which the cross-source report being
+     *                     requested.
+     *
+     * @param matchKey The optional match key for retrieving statistics specific
+     *                 to a match key, or asterisk (<code>"*"</code>) for all
+     *                 match keys, or <code>null</code> for only retrieving
+     *                 statistics that are not specific to a match key.
+     * @param principle The optional principle for retrieving statistics
+     *                  specific to a principle, or asterisk
+     *                  (<code>"*"</code>) for all principles,
+     *                  or <code>null</code> for only retrieving
+     *                  statistics that are not specific to a principle.
+     *
      * @param entityIdBound The bound value for the entity ID's that will be
      *                      returned.
      * @param boundType The {@link SzBoundType} that describes how to apply the
      *                  specified entity ID bound.
-     * @param pageSize      The maximum number of entity ID's to return.
-     * 
+     * @param pageSize The maximum number of entity ID's to return.
+     *
      * @param sampleSize The optional number of results to randomly sample from
      *                   the page, which, if specified, must be strictly
      *                   less-than the page size.
-     * 
+     *
      * @return The {@link SzRelationsPage} describing the report.
-     * 
+     *
      * @throws ReportsServiceException If a failure occurs.
      */
     @Get
@@ -1686,7 +1678,7 @@ public interface SummaryStatsReportsService extends ReportsService
                     SzBoundType boundType,
             @Param("pageSize") @Nullable Integer pageSize,
             @Param("sampleSize") @Nullable Integer sampleSize)
-            throws ReportsServiceException
+        throws ReportsServiceException
     {
         Connection conn = null;
         try {
@@ -1694,20 +1686,25 @@ public interface SummaryStatsReportsService extends ReportsService
 
             Timers timers = this.getTimers();
 
-            return SummaryStatsReports.getSummaryPossibleRelations(conn,
-                    dataSource, vsDataSource, matchKey, principle,
-                    entityIdBound, boundType, pageSize, sampleSize, timers);
-
+            return SummaryStatsReports.getSummaryPossibleRelations(
+                conn,
+                dataSource,
+                vsDataSource,
+                matchKey,
+                principle,
+                entityIdBound,
+                boundType,
+                pageSize,
+                sampleSize,
+                timers);
         } catch (SQLException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw new ReportsServiceException(e);
-
         } catch (RuntimeException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw e;
-
         } finally {
             conn = close(conn);
         }
@@ -1719,37 +1716,36 @@ public interface SummaryStatsReportsService extends ReportsService
      * String, String, String, String, String, SzBoundType, Integer, Integer,
      * Timers)} as a REST/JSON service at
      * {@link #CROSS_SOURCE_SUMMARY_DISCLOSED_RELATIONS_ENDPOINT}.
-     * 
-     * @param dataSource    The data source code identifying the data source for
-     *                      which the statistics are being requested.
-     * 
-     * @param vsDataSource  The data source code identifying the "versus" data
-     *                      source for which the cross-source report being
-     *                      requested.
-     * 
-     * @param matchKey      The optional match key for retrieving statistics
-     *                      specific to a match key, or asterisk
-     *                      (<code>"*"</code>) for all match keys, or
-     *                      <code>null</code> for only retrieving statistics
-     *                      that are not specific to a match key.
-     * @param principle     The optional principle for retrieving statistics
-     *                      specific to a principle, or asterisk
-     *                      (<code>"*"</code>) for all principles, or
-     *                      <code>null</code> for only retrieving statistics
-     *                      that are not specific to a principle.
-     * 
+     *
+     * @param dataSource The data source code identifying the data source for
+     *                   which the statistics are being requested.
+     *
+     * @param vsDataSource The data source code identifying the "versus" data
+     *                     source for which the cross-source report being
+     *                     requested.
+     *
+     * @param matchKey The optional match key for retrieving statistics specific
+     *                 to a match key, or asterisk (<code>"*"</code>) for all
+     *                 match keys, or <code>null</code> for only retrieving
+     *                 statistics that are not specific to a match key.
+     * @param principle The optional principle for retrieving statistics
+     *                  specific to a principle, or asterisk
+     *                  (<code>"*"</code>) for all principles,
+     *                  or <code>null</code> for only retrieving
+     *                  statistics that are not specific to a principle.
+     *
      * @param entityIdBound The bound value for the entity ID's that will be
      *                      returned.
      * @param boundType The {@link SzBoundType} that describes how to apply the
      *                  specified entity ID bound.
-     * @param pageSize      The maximum number of entity ID's to return.
-     * 
+     * @param pageSize The maximum number of entity ID's to return.
+     *
      * @param sampleSize The optional number of results to randomly sample from
      *                   the page, which, if specified, must be strictly
      *                   less-than the page size.
-     * 
+     *
      * @return The {@link SzRelationsPage} describing the report.
-     * 
+     *
      * @throws ReportsServiceException If a failure occurs.
      */
     @Get
@@ -1767,7 +1763,7 @@ public interface SummaryStatsReportsService extends ReportsService
                     SzBoundType boundType,
             @Param("pageSize") @Nullable Integer pageSize,
             @Param("sampleSize") @Nullable Integer sampleSize)
-            throws ReportsServiceException
+        throws ReportsServiceException
     {
         Connection conn = null;
         try {
@@ -1775,23 +1771,27 @@ public interface SummaryStatsReportsService extends ReportsService
 
             Timers timers = this.getTimers();
 
-            return SummaryStatsReports.getSummaryDisclosedRelations(conn,
-                    dataSource, vsDataSource, matchKey, principle,
-                    entityIdBound, boundType, pageSize, sampleSize, timers);
-
+            return SummaryStatsReports.getSummaryDisclosedRelations(
+                conn,
+                dataSource,
+                vsDataSource,
+                matchKey,
+                principle,
+                entityIdBound,
+                boundType,
+                pageSize,
+                sampleSize,
+                timers);
         } catch (SQLException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw new ReportsServiceException(e);
-
         } catch (RuntimeException e) {
             System.err.println(e.getMessage());
             System.err.println(formatStackTrace(e.getStackTrace()));
             throw e;
-            
         } finally {
             conn = close(conn);
         }
     }
-
 }

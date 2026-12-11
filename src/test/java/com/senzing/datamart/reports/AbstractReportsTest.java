@@ -7,7 +7,6 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
-
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStreamWriter;
@@ -27,12 +26,10 @@ import java.util.SortedSet;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Predicate;
-
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
-
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.senzing.datamart.DataMartTestExtension;
 import com.senzing.datamart.DataMartTestExtension.Repository;
@@ -72,18 +69,17 @@ import com.senzing.sql.ConnectionProvider;
 import com.senzing.sql.Connector;
 import com.senzing.sql.PoolConnectionProvider;
 import uk.org.webcompere.systemstubs.stream.SystemErrAndOut;
-
 import static com.senzing.util.JsonUtilities.*;
 
 /**
  * Provides a base class for reports tests.
  */
 @Execution(ExecutionMode.SAME_THREAD)
-public abstract class AbstractReportsTest {
-
+public abstract class AbstractReportsTest
+{
     /**
      * A list of {@link ThrowingConnectionProvider} instances to test with.
-     * 
+     *
      */
     public static final List<ThrowingConnectionProvider> FAILING_CONNECTION_PROVIDERS
         = List.of(new ThrowingConnectionProvider(SQLException.class),
@@ -100,22 +96,24 @@ public abstract class AbstractReportsTest {
      * {@link ConnectionPool} instances for connecting to that
      * data mart database.
      */
-    private Map<RepositoryType, ConnectionPool> connPoolMap 
+    private Map<RepositoryType, ConnectionPool> connPoolMap
         = Collections.synchronizedMap(new HashMap<>());
 
     /**
      * A {@link Map} of {@link RepositoryType} keys to
      * {@link ConnectionProvider} instances for connecting to that
      * data mart database.
-     * 
-     * The {@link ConnectionProvider} instances are backed by the
-     * respective {@link ConnectionPool} from {@link #connPoolMap}.
+     *
+     * The {@link ConnectionProvider} instances are backed by the respective
+     * {@link ConnectionPool} from {@link #connPoolMap}.
      */
-    private Map<RepositoryType, ConnectionProvider> connProviderMap 
+    private Map<RepositoryType, ConnectionProvider> connProviderMap
         = Collections.synchronizedMap(new HashMap<>());
 
     @BeforeAll
-    public void setup() throws Exception {
+    public void setup()
+        throws Exception
+    {
         RepositoryType[] repoTypes = RepositoryType.values();
         for (RepositoryType repoType : repoTypes) {
             Repository repo = DataMartTestExtension.getRepository(repoType);
@@ -128,7 +126,8 @@ public abstract class AbstractReportsTest {
     }
 
     @AfterAll
-    public void teardown() {
+    public void teardown()
+    {
         for (ConnectionPool connPool : connPoolMap.values()) {
             connPool.shutdown();
         }
@@ -140,17 +139,18 @@ public abstract class AbstractReportsTest {
      * Gets the {@link ConnectionPool} associated with the specified
      * {@link RepositoryType} for connecting to the test data mart of
      * that type.
-     * 
+     *
      * @param repoType The {@link RepositoryType} for which the {@link
      *                 ConnectionPool} is being requested.
-     * 
-     * @return The {@link ConnectionPool} for the specified 
-     *         {@link RepositoryType}.
-     * 
-     * @throws NullPointerException If the specified parameter is 
+     *
+     * @return The {@link ConnectionPool} for the specified {@link
+     *         RepositoryType}.
+     *
+     * @throws NullPointerException If the specified parameter is
      *                              <code>null</code>.
      */
-    protected ConnectionPool getConnectionPool(RepositoryType repoType) {
+    protected ConnectionPool getConnectionPool(RepositoryType repoType)
+    {
         Objects.requireNonNull(repoType, "Repository type cannot be null");
         return this.connPoolMap.get(repoType);
     }
@@ -159,40 +159,43 @@ public abstract class AbstractReportsTest {
      * Gets the {@link ConnectionProvider} associated with the specified
      * {@link RepositoryType} for connecting to the test data mart of
      * that type.
-     * 
+     *
      * @param repoType The {@link RepositoryType} for which the {@link
      *                 ConnectionProvider} is being requested.
-     * 
-     * @return The {@link ConnectionProvider} for the specified 
-     *         {@link RepositoryType}.
-     * 
-     * @throws NullPointerException If the specified parameter is 
+     *
+     * @return The {@link ConnectionProvider} for the specified {@link
+     *         RepositoryType}.
+     *
+     * @throws NullPointerException If the specified parameter is
      *                              <code>null</code>.
      */
-    protected ConnectionProvider getConnectionProvider(RepositoryType repoType) {
+    protected ConnectionProvider getConnectionProvider(RepositoryType repoType)
+    {
         Objects.requireNonNull(repoType, "Repository type cannot be null");
         return this.connProviderMap.get(repoType);
     }
 
     /**
-     * Functional interface for code that can throw exceptions.
-     * Used with {@link #withConditionalSuppression(boolean, ThrowingRunnable)}.
+     * Functional interface for code that can throw exceptions. Used
+     * with {@link #withConditionalSuppression(boolean, ThrowingRunnable)}.
      */
     @FunctionalInterface
-    protected interface ThrowingRunnable {
+    protected interface ThrowingRunnable
+    {
         /**
          * Runs the code that may throw an exception.
          *
          * @throws Exception If an error occurs.
          */
-        void run() throws Exception;
+        void run()
+            throws Exception;
     }
 
     /**
-     * Executes the specified runnable, conditionally suppressing System.err
-     * and System.out if the condition is true. This is useful for parameterized
-     * tests where some test cases expect exceptions (which produce console output)
-     * while others expect normal execution.
+     * Executes the specified runnable, conditionally suppressing System.err and
+     * System.out if the condition is true. This is useful for parameterized
+     * tests where some test cases expect exceptions (which produce console
+     * output) while others expect normal execution.
      *
      * @param suppress Whether to suppress console output.
      * @param runnable The code to execute.
@@ -213,30 +216,28 @@ public abstract class AbstractReportsTest {
     }
 
     /**
-     * Creates a {@link Map} of {@link RepositoryType} keys to 
+     * Creates a {@link Map} of {@link RepositoryType} keys to
      * {@link SzEntitySizeBreakdown} values describing the expected
      * entity size breakdown reports for the respective repository.
-     * 
-     * @return A {@link Map} of {@link RepositoryType} keys to 
-     *         {@link SzEntitySizeBreakdown} values describing the
-     *         expected entity size breakdown reports for the 
-     *         respective repository.
+     *
+     * @return A {@link Map} of {@link RepositoryType} keys to {@link
+     *         SzEntitySizeBreakdown} values describing the expected entity size
+     *         breakdown reports for the respective repository.
      */
-    public Map<RepositoryType, SzEntitySizeBreakdown> getEntitySizeBreakdowns() 
+    public Map<RepositoryType, SzEntitySizeBreakdown> getEntitySizeBreakdowns()
     {
         RepositoryType[] repoTypes = RepositoryType.values();
 
-        Map<RepositoryType, SzEntitySizeBreakdown> result 
-            = new TreeMap<>();
+        Map<RepositoryType, SzEntitySizeBreakdown> result = new TreeMap<>();
 
         for (RepositoryType repoType : repoTypes) {
             Repository repo = DataMartTestExtension.getRepository(repoType);
 
             Map<Long, SzResolvedEntity> entities = repo.getLoadedEntities();
 
-            SortedMap<Integer, SzEntitySizeCount> sizeCounts = new TreeMap<>(
-                (c1, c2) -> c2.intValue() - c1.intValue());
-        
+            SortedMap<Integer, SzEntitySizeCount> sizeCounts
+                = new TreeMap<>((c1, c2) -> c2.intValue() - c1.intValue());
+
             // loop through the entities and size them up
             for (SzResolvedEntity entity : entities.values()) {
                 // get the entity size
@@ -256,7 +257,8 @@ public abstract class AbstractReportsTest {
                 sizeCount.setEntityCount(sizeCount.getEntityCount() + 1);
             }
 
-            List<SzEntitySizeCount> countList = new ArrayList<>(sizeCounts.values());
+            List<SzEntitySizeCount> countList
+                = new ArrayList<>(sizeCounts.values());
             SzEntitySizeBreakdown breakdown = new SzEntitySizeBreakdown();
             breakdown.setEntitySizeCounts(countList);
 
@@ -267,20 +269,20 @@ public abstract class AbstractReportsTest {
     }
 
     /**
-     * Creates a {@link Map} of {@link RepositoryType} keys to 
+     * Creates a {@link Map} of {@link RepositoryType} keys to
      * {@link SzEntityRelationsBreakdown} values describing the expected
      * entity relations breakdown reports for the respective repository.
-     * 
-     * @return A {@link Map} of {@link RepositoryType} keys to 
-     *         {@link SzEntityRelationsBreakdown} values describing the
-     *         expected entity size breakdown reports for the 
-     *         respective repository.
+     *
+     * @return A {@link Map} of {@link RepositoryType} keys to {@link
+     *         SzEntityRelationsBreakdown} values describing the expected entity
+     *         size breakdown reports for the respective repository.
      */
-    public Map<RepositoryType, SzEntityRelationsBreakdown> getEntityRelationsBreakdowns() 
+    public Map<RepositoryType, SzEntityRelationsBreakdown>
+        getEntityRelationsBreakdowns()
     {
         RepositoryType[] repoTypes = RepositoryType.values();
 
-        Map<RepositoryType, SzEntityRelationsBreakdown> result 
+        Map<RepositoryType, SzEntityRelationsBreakdown> result
             = new TreeMap<>();
 
         for (RepositoryType repoType : repoTypes) {
@@ -288,9 +290,9 @@ public abstract class AbstractReportsTest {
 
             Map<Long, SzResolvedEntity> entities = repo.getLoadedEntities();
 
-            SortedMap<Integer, SzEntityRelationsCount> relCounts = new TreeMap<>(
-                (c1, c2) -> c2.intValue() - c1.intValue());
-        
+            SortedMap<Integer, SzEntityRelationsCount> relCounts
+                = new TreeMap<>((c1, c2) -> c2.intValue() - c1.intValue());
+
             // loop through the entities and count relations
             for (SzResolvedEntity entity : entities.values()) {
                 // get the entity relation count
@@ -310,8 +312,10 @@ public abstract class AbstractReportsTest {
                 relCount.setEntityCount(relCount.getEntityCount() + 1);
             }
 
-            List<SzEntityRelationsCount> countList = new ArrayList<>(relCounts.values());
-            SzEntityRelationsBreakdown breakdown = new SzEntityRelationsBreakdown();
+            List<SzEntityRelationsCount> countList
+                = new ArrayList<>(relCounts.values());
+            SzEntityRelationsBreakdown breakdown
+                = new SzEntityRelationsBreakdown();
             breakdown.setEntityRelationsCounts(countList);
 
             result.put(repoType, breakdown);
@@ -321,106 +325,126 @@ public abstract class AbstractReportsTest {
     }
 
     /**
-     * Clones the specified {@link SzLoadedStates} parameter into a new instance.
-     * 
+     * Clones the specified {@link SzLoadedStates}
+     * parameter into a new instance.
+     *
      * @param loadedStats The {@link SzLoadedStats} to clone.
-     * 
+     *
      * @return The new instance of of {@link SzLoadedStats}, identical to the
      *         specified {@link SzLoadedStats} instance.
      */
-    public static SzLoadedStats clone(SzLoadedStats loadedStats) {
+    public static SzLoadedStats clone(SzLoadedStats loadedStats)
+    {
         SzLoadedStats result = new SzLoadedStats();
         result.setTotalEntityCount(loadedStats.getTotalEntityCount());
         result.setTotalRecordCount(loadedStats.getTotalRecordCount());
-        result.setTotalUnmatchedRecordCount(loadedStats.getTotalUnmatchedRecordCount());
-        
-        for (SzSourceLoadedStats sourceStats : loadedStats.getDataSourceCounts()) {
+        result.setTotalUnmatchedRecordCount(
+            loadedStats.getTotalUnmatchedRecordCount());
+
+        for (SzSourceLoadedStats sourceStats
+                : loadedStats.getDataSourceCounts())
+        {
             result.addDataSourceCount(sourceStats);
         }
         return result;
     }
 
     /**
-     * Creates a filtered clone the specified {@link SzSummaryStats} based
-     * on the specified parameters.
-     * 
-     * @param summaryStats The original instance from which to create the filtered clone.
-     * 
+     * Creates a filtered clone the specified
+     * {@link SzSummaryStats} based on the specified parameters.
+     *
+     * @param summaryStats The original instance from which to create the
+     *                     filtered clone.
+     *
      * @param loadedSources The {@link Set} of data sources with loaded records.
-     * 
-     * @param extraSources The {@link Set} of data sources that do not have loaded
-     *                     records, but should be included.
-     * 
-     * @param matchKey The match key to filter on which can be <code>null</code> to
-     *                 indicate only the counts not associated with a specific match 
-     *                 key should be included, or <code>"*"</code> to indicate no 
-     *                 filtering, or a specific match key.
-     * 
-     * @param principle The principle to filter on which can be <code>null</code> to
-     *                  indicate only the counts not associated with a specific 
-     *                  principle should be included, or <code>"*"</code> to indicate
-     *                  no filtering, or a specific principle.
-     * 
-     * @return The new instance of of {@link SzSummaryStats}, which is a filtered
-     *         clone of the specified instance.
+     *
+     * @param extraSources The {@link Set} of data sources that do not have
+     *                     loaded records, but should be included.
+     *
+     * @param matchKey The match key to filter on which can be <code>null</code>
+     *                 to indicate only the counts not associated
+     *                 with a specific match key should be
+     *                 included, or <code>"*"</code> to indicate
+     *                 no filtering, or a specific match key.
+     *
+     * @param principle The principle to filter on which can be
+     *                  <code>null</code> to indicate only the counts
+     *                  not associated with a specific principle
+     *                  should be included, or <code>"*"</code> to
+     *                  indicate no filtering, or a specific principle.
+     *
+     * @return The new instance of of {@link SzSummaryStats}, which is a
+     *         filtered clone of the specified instance.
      */
     public static SzSummaryStats filter(SzSummaryStats  summaryStats,
                                         Set<String>     loadedSources,
                                         Set<String>     extraSources,
-                                        String          matchKey, 
-                                        String          principle) 
+                                        String          matchKey,
+                                        String          principle)
     {
         SzSummaryStats result = new SzSummaryStats();
-        
+
         for (SzSourceSummary summary : summaryStats.getSourceSummaries()) {
             if (loadedSources.contains(summary.getDataSource())
-                || (extraSources != null && extraSources.contains(summary.getDataSource())))
+                || (extraSources != null
+                    && extraSources.contains(summary.getDataSource())))
             {
                 result.addSourceSummary(
-                    filter(summary, loadedSources, extraSources, matchKey, principle));
+                    filter(summary,
+                           loadedSources,
+                           extraSources,
+                           matchKey,
+                           principle));
             }
         }
         return result;
     }
 
     /**
-     * Creates a filtered clone the specified {@link SzSourceSummary} based
-     * on the specified parameters.
-     * 
-     * @param sourceSummary The original instance from which to create the filtered clone.
-     * 
+     * Creates a filtered clone the specified
+     * {@link SzSourceSummary} based on the specified parameters.
+     *
+     * @param sourceSummary The original instance from which to create the
+     *                      filtered clone.
+     *
      * @param loadedSources The {@link Set} of data sources with loaded records.
-     * 
-     * @param extraSources The {@link Set} of data sources that do not have loaded
-     *                     records, but should be included.
-     * 
-     * @param matchKey The match key to filter on which can be <code>null</code> to
-     *                 indicate only the counts not associated with a specific match 
-     *                 key should be included, or <code>"*"</code> to indicate no 
-     *                 filtering, or a specific match key.
-     * 
-     * @param principle The principle to filter on which can be <code>null</code> to
-     *                  indicate only the counts not associated with a specific 
-     *                  principle should be included, or <code>"*"</code> to indicate
-     *                  no filtering, or a specific principle.
-     * 
-     * @return The new instance of of {@link SzSourceSummary}, which is a filtered
-     *         clone of the specified instance.
+     *
+     * @param extraSources The {@link Set} of data sources that do not have
+     *                     loaded records, but should be included.
+     *
+     * @param matchKey The match key to filter on which can be <code>null</code>
+     *                 to indicate only the counts not associated
+     *                 with a specific match key should be
+     *                 included, or <code>"*"</code> to indicate
+     *                 no filtering, or a specific match key.
+     *
+     * @param principle The principle to filter on which can be
+     *                  <code>null</code> to indicate only the counts
+     *                  not associated with a specific principle
+     *                  should be included, or <code>"*"</code> to
+     *                  indicate no filtering, or a specific principle.
+     *
+     * @return The new instance of of {@link SzSourceSummary}, which is a
+     *         filtered clone of the specified instance.
      */
     public static SzSourceSummary filter(SzSourceSummary sourceSummary,
                                          Set<String>     loadedSources,
                                          Set<String>     extraSources,
-                                         String          matchKey, 
-                                         String          principle) 
+                                         String          matchKey,
+                                         String          principle)
     {
-        SzSourceSummary result = new SzSourceSummary(sourceSummary.getDataSource());
+        SzSourceSummary result
+            = new SzSourceSummary(sourceSummary.getDataSource());
         result.setEntityCount(sourceSummary.getEntityCount());
         result.setRecordCount(sourceSummary.getRecordCount());
         result.setUnmatchedRecordCount(sourceSummary.getUnmatchedRecordCount());
-        
-        for (SzCrossSourceSummary cross : sourceSummary.getCrossSourceSummaries()) {
+
+        for (SzCrossSourceSummary cross
+                : sourceSummary.getCrossSourceSummaries())
+        {
             if (loadedSources.contains(cross.getVersusDataSource())
-                || (extraSources != null && extraSources.contains(cross.getVersusDataSource())))
+                || (extraSources != null
+                    && extraSources.contains(cross.getVersusDataSource())))
             {
                 result.addCrossSourceSummary(
                     filter(cross, matchKey, principle));
@@ -432,73 +456,87 @@ public abstract class AbstractReportsTest {
     /**
      * Creates a filtered clone the specified {@link SzCrossSourceSummary} based
      * on the specified parameters.
-     * 
-     * @param crossSummary The original instance from which to create the filtered clone.
-     * 
-     * @param matchKey The match key to filter on which can be <code>null</code> to
-     *                 indicate only the counts not associated with a specific match 
-     *                 key should be included, or <code>"*"</code> to indicate no 
-     *                 filtering, or a specific match key.
-     * 
-     * @param principle The principle to filter on which can be <code>null</code> to
-     *                  indicate only the counts not associated with a specific 
-     *                  principle should be included, or <code>"*"</code> to indicate
-     *                  no filtering, or a specific principle.
-     * 
-     * @return The new instance of of {@link SzCrossSourceSummary}, which is a 
+     *
+     * @param crossSummary The original instance from which to create the
+     *                     filtered clone.
+     *
+     * @param matchKey The match key to filter on which can be <code>null</code>
+     *                 to indicate only the counts not associated
+     *                 with a specific match key should be
+     *                 included, or <code>"*"</code> to indicate
+     *                 no filtering, or a specific match key.
+     *
+     * @param principle The principle to filter on which can be
+     *                  <code>null</code> to indicate only the counts
+     *                  not associated with a specific principle
+     *                  should be included, or <code>"*"</code> to
+     *                  indicate no filtering, or a specific principle.
+     *
+     * @return The new instance of of {@link SzCrossSourceSummary}, which is a
      *         filtered clone of the specified instance.
      */
-    public static SzCrossSourceSummary filter(SzCrossSourceSummary  crossSummary, 
-                                              String                matchKey,
-                                              String                principle) 
+    public static SzCrossSourceSummary filter(
+            SzCrossSourceSummary    crossSummary,
+            String                  matchKey,
+            String                  principle)
     {
         SzCrossSourceSummary result = new SzCrossSourceSummary(
             crossSummary.getDataSource(), crossSummary.getVersusDataSource());
 
         for (SzMatchCounts counts : crossSummary.getMatches()) {
-            if (("*".equals(matchKey) || Objects.equals(matchKey, counts.getMatchKey()))
-                && ("*".equals(principle) || Objects.equals(principle, counts.getPrinciple()))) 
+            if (("*".equals(matchKey)
+                 || Objects.equals(matchKey, counts.getMatchKey()))
+                && ("*".equals(principle)
+                    || Objects.equals(principle, counts.getPrinciple())))
             {
                 result.addMatches(counts);
             }
         }
         for (SzRelationCounts counts : crossSummary.getAmbiguousMatches()) {
-            if (("*".equals(matchKey) || Objects.equals(matchKey, counts.getMatchKey()))
-                && ("*".equals(principle) || Objects.equals(principle, counts.getPrinciple()))) 
+            if (("*".equals(matchKey)
+                 || Objects.equals(matchKey, counts.getMatchKey()))
+                && ("*".equals(principle)
+                    || Objects.equals(principle, counts.getPrinciple())))
             {
                 result.addAmbiguousMatches(counts);
             }
         }
         for (SzRelationCounts counts : crossSummary.getPossibleMatches()) {
-            if (("*".equals(matchKey) || Objects.equals(matchKey, counts.getMatchKey()))
-                && ("*".equals(principle) || Objects.equals(principle, counts.getPrinciple()))) 
+            if (("*".equals(matchKey)
+                 || Objects.equals(matchKey, counts.getMatchKey()))
+                && ("*".equals(principle)
+                    || Objects.equals(principle, counts.getPrinciple())))
             {
                 result.addPossibleMatches(counts);
             }
         }
         for (SzRelationCounts counts : crossSummary.getPossibleRelations()) {
-            if (("*".equals(matchKey) || Objects.equals(matchKey, counts.getMatchKey()))
-                && ("*".equals(principle) || Objects.equals(principle, counts.getPrinciple()))) 
+            if (("*".equals(matchKey)
+                 || Objects.equals(matchKey, counts.getMatchKey()))
+                && ("*".equals(principle)
+                    || Objects.equals(principle, counts.getPrinciple())))
             {
                 result.addPossibleRelations(counts);
             }
         }
         for (SzRelationCounts counts : crossSummary.getDisclosedRelations()) {
-            if (("*".equals(matchKey) || Objects.equals(matchKey, counts.getMatchKey()))
-                && ("*".equals(principle) || Objects.equals(principle, counts.getPrinciple()))) 
+            if (("*".equals(matchKey)
+                 || Objects.equals(matchKey, counts.getMatchKey()))
+                && ("*".equals(principle)
+                    || Objects.equals(principle, counts.getPrinciple())))
             {
                 result.addDisclosedRelations(counts);
             }
         }
 
         SzMatchCounts zeroMatches = new SzMatchCounts(
-            "*".equals(matchKey) ? null : matchKey, 
+            "*".equals(matchKey) ? null : matchKey,
             "*".equals(principle) ? null : principle);
-        
+
         SzRelationCounts zeroRelations = new SzRelationCounts(
-            "*".equals(matchKey) ? null : matchKey, 
+            "*".equals(matchKey) ? null : matchKey,
             "*".equals(principle) ? null : principle);
-        
+
         if (result.getMatches().size() == 0) {
             result.addMatches(zeroMatches);
         }
@@ -519,15 +557,16 @@ public abstract class AbstractReportsTest {
     }
 
     /**
-     * Creates a {@link Map} of {@link RepositoryType} keys to 
+     * Creates a {@link Map} of {@link RepositoryType} keys to
      * {@link SzLoadedStats} values describing the expected
      * loaded stats reports for the respective repository.
-     * 
-     * @return A {@link Map} of {@link RepositoryType} keys to 
-     *         {@link SzLoadedStats} values describing the expected
-     *         loaded stats reports for the respective repository.
+     *
+     * @return A {@link Map} of {@link RepositoryType} keys to {@link
+     *         SzLoadedStats} values describing the expected loaded stats
+     *         reports for the respective repository.
      */
-    public Map<RepositoryType, SzLoadedStats> getLoadedStats() {
+    public Map<RepositoryType, SzLoadedStats> getLoadedStats()
+    {
         Map<RepositoryType, SzLoadedStats> result = new TreeMap<>();
 
         RepositoryType[] repoTypes = RepositoryType.values();
@@ -538,14 +577,16 @@ public abstract class AbstractReportsTest {
             Map<Long, SzResolvedEntity> entities = repo.getLoadedEntities();
 
             SzLoadedStats loadedStats = new SzLoadedStats();
-            SortedMap<String, SzSourceLoadedStats> sourceStatMap = new TreeMap<>();
+            SortedMap<String, SzSourceLoadedStats> sourceStatMap
+                = new TreeMap<>();
 
             // loop through the entities and tally statistics
             for (SzResolvedEntity entity : entities.values()) {
                 // get the records
                 Map<SzRecordKey, SzRecord> records = entity.getRecords();
 
-                loadedStats.setTotalEntityCount(loadedStats.getTotalEntityCount() + 1);
+                loadedStats.setTotalEntityCount(
+                    loadedStats.getTotalEntityCount() + 1);
                 if (records.size() == 1) {
                     loadedStats.setTotalUnmatchedRecordCount(
                         loadedStats.getTotalUnmatchedRecordCount() + 1);
@@ -559,7 +600,8 @@ public abstract class AbstractReportsTest {
                 // iterate over the data sources
                 sourceSummary.forEach((dataSource, recordCount) -> {
                     // find the source counts for the data source
-                    SzSourceLoadedStats sourceStats = sourceStatMap.get(dataSource);
+                    SzSourceLoadedStats sourceStats
+                        = sourceStatMap.get(dataSource);
 
                     // if none, create and cache the SzEntitySizeCount instance
                     if (sourceStats == null) {
@@ -568,18 +610,21 @@ public abstract class AbstractReportsTest {
                     }
 
                     // increment the entity count by 1
-                    sourceStats.setEntityCount(sourceStats.getEntityCount() + 1);
+                    sourceStats.setEntityCount(sourceStats.getEntityCount()
+                                               + 1);
 
                     // increment the record count by the summary record count
-                    sourceStats.setRecordCount(sourceStats.getRecordCount() + recordCount);
+                    sourceStats.setRecordCount(sourceStats.getRecordCount()
+                                               + recordCount);
 
-                    // if this is a singleton entity then increment the singleton count
+                    // if this is a singleton entity
+                    // then increment the singleton count
                     if (records.size() == 1) {
                         sourceStats.setUnmatchedRecordCount(
                             sourceStats.getUnmatchedRecordCount() + 1);
                     }
                 });
-                
+
                 // set the source loaded stats
                 loadedStats.setDataSourceCounts(sourceStatMap.values());
 
@@ -593,17 +638,17 @@ public abstract class AbstractReportsTest {
     }
 
     /**
-     * Generates various entity page parameter combinations for the
-     * specified {@link RepositoryType}, using the specified 
+     * Generates various entity page parameter combinations for the specified
+     * {@link RepositoryType}, using the specified
      * {@link Predicate} to qualify entities from the repository.
-     * 
+     *
      * @param repoType The respective {@link RepositoryType}.
-     * 
+     *
      * @param predicate The {@link Predicate} for qualifying loaded entities
      *                  from the repository.
-     * 
-     * @return The {@link List} of {@link SzEntitiesPageParameters} to aid
-     *         in testing the entities page retrieval.
+     *
+     * @return The {@link List} of {@link SzEntitiesPageParameters} to aid in
+     *         testing the entities page retrieval.
      */
     public List<SzEntitiesPageParameters> generateEntitiesPageParameters(
         RepositoryType              repoType,
@@ -621,16 +666,14 @@ public abstract class AbstractReportsTest {
         long maxEntityId = -1L;
         // loop over the entities
         for (Map.Entry<Long, SzResolvedEntity> entry : entities.entrySet()) {
-            SzResolvedEntity    entity      = entry.getValue();
-            long                entityId    = entry.getKey();
+            SzResolvedEntity entity = entry.getValue();
+            long entityId = entry.getKey();
             if (predicate.test(entity)) {
                 // track the minimum and maximum entity ID
-                if (minEntityId < 0L || entityId < minEntityId) 
-                {
+                if (minEntityId < 0L || entityId < minEntityId) {
                     minEntityId = entityId;
                 }
-                if (maxEntityId < 0L || entityId > maxEntityId) 
-                {
+                if (maxEntityId < 0L || entityId > maxEntityId) {
                     maxEntityId = entityId;
                 }
             } else {
@@ -646,14 +689,13 @@ public abstract class AbstractReportsTest {
         params.setEntityIdBound("0");
         params.setPageSize(null);
         params.setSampleSize(null);
-        
-        SzEntitiesPage expected = getEntitiesPage(
-            repoType,
-            params.getEntityIdBound(),
-            params.getBoundType(),
-            params.getPageSize(),
-            params.getSampleSize(),
-            predicate);
+
+        SzEntitiesPage expected = getEntitiesPage(repoType,
+                                                  params.getEntityIdBound(),
+                                                  params.getBoundType(),
+                                                  params.getPageSize(),
+                                                  params.getSampleSize(),
+                                                  predicate);
 
         params.setExpectedPage(expected);
         result.add(params);
@@ -666,7 +708,7 @@ public abstract class AbstractReportsTest {
         params.setEntityIdBound("max");
         params.setPageSize(null);
         params.setSampleSize(100);
-        
+
         expected = getEntitiesPage(repoType,
                                    params.getEntityIdBound(),
                                    params.getBoundType(),
@@ -684,7 +726,7 @@ public abstract class AbstractReportsTest {
         params.setEntityIdBound(null);
         params.setPageSize(5000);
         params.setSampleSize(null);
-        
+
         expected = getEntitiesPage(repoType,
                                    params.getEntityIdBound(),
                                    params.getBoundType(),
@@ -702,7 +744,7 @@ public abstract class AbstractReportsTest {
         params.setEntityIdBound(null);
         params.setPageSize(5000);
         params.setSampleSize(null);
-        
+
         expected = getEntitiesPage(repoType,
                                    params.getEntityIdBound(),
                                    params.getBoundType(),
@@ -718,11 +760,11 @@ public abstract class AbstractReportsTest {
             params = new SzEntitiesPageParameters();
             params.setRepositoryType(repoType);
             params.setBoundType(boundType);
-            params.setEntityIdBound(String.valueOf(
-                boundType.isLower() ? 0L : Long.MAX_VALUE));
+            params.setEntityIdBound(
+                String.valueOf(boundType.isLower() ? 0L : Long.MAX_VALUE));
             params.setPageSize(5000);
             params.setSampleSize(null);
-            
+
             expected = getEntitiesPage(repoType,
                                        params.getEntityIdBound(),
                                        params.getBoundType(),
@@ -747,54 +789,59 @@ public abstract class AbstractReportsTest {
                 pageSize++;
             }
 
-            Integer[] sampleSizes = new Integer[(pageSize > 4) ? 2 : 1 ];
+            Integer[] sampleSizes = new Integer[(pageSize > 4) ? 2 : 1];
             sampleSizes[0] = null;
             if (sampleSizes.length > 1) {
                 sampleSizes[1] = pageSize / 2;
             }
 
-            for (SzBoundType boundType: SzBoundType.values()) {
+            for (SzBoundType boundType : SzBoundType.values()) {
                 for (Integer sampleSize : sampleSizes) {
                     SzEntitiesPage lastExpected = null;
-                    while (lastExpected == null 
-                           || (boundType.isLower() && lastExpected.getPageMaximumValue() < maxEntityId)
-                           || (boundType.isUpper() && lastExpected.getPageMinimumValue() > minEntityId))
+                    while (lastExpected == null
+                           || (boundType.isLower()
+                               && lastExpected.getPageMaximumValue()
+                                  < maxEntityId)
+                           || (boundType.isUpper()
+                               && lastExpected.getPageMinimumValue()
+                                  > minEntityId))
                     {
                         params = new SzEntitiesPageParameters();
                         params.setRepositoryType(repoType);
                         params.setBoundType(boundType);
 
                         long newBound = (lastExpected == null)
-                                ? (boundType.isLower() ? minEntityId : maxEntityId)
-                                : (boundType.isLower() ? lastExpected.getPageMaximumValue() 
-                                                       : lastExpected.getPageMinimumValue());
+                            ? (boundType.isLower() ? minEntityId : maxEntityId)
+                            : (boundType.isLower()
+                               ? lastExpected.getPageMaximumValue()
+                               : lastExpected.getPageMinimumValue());
 
                         if (newBound < 0L) {
                             System.err.println();
-                            System.err.println("ENTITY BOUND NEGATIVE: " 
-                                + ((lastExpected == null) ? String.valueOf(newBound) 
-                                : (lastExpected.getPageMinimumValue()
-                                   + " / " + lastExpected.getPageMaximumValue())));
+                            System.err.println("ENTITY BOUND NEGATIVE: "
+                                + ((lastExpected == null)
+                                   ? String.valueOf(newBound)
+                                   : (lastExpected.getPageMinimumValue()
+                                      + " / "
+                                      + lastExpected.getPageMaximumValue())));
                         }
-                        
-                        params.setEntityIdBound(newBound < 0L ? null : String.valueOf(newBound));
+
+                        params.setEntityIdBound(
+                            newBound < 0L ? null : String.valueOf(newBound));
                         params.setPageSize(pageSize);
                         params.setSampleSize(sampleSize);
-            
-                        expected = getEntitiesPage(
-                            repoType,
-                            params.getEntityIdBound(),
-                            params.getBoundType(),
-                            params.getPageSize(),
-                            params.getSampleSize(),
-                            predicate);
+
+                        expected = getEntitiesPage(repoType,
+                                                   params.getEntityIdBound(),
+                                                   params.getBoundType(),
+                                                   params.getPageSize(),
+                                                   params.getSampleSize(),
+                                                   predicate);
 
                         params.setExpectedPage(expected);
                         result.add(params);
                         lastExpected = expected;
-                        if (lastExpected.getEntities().size() == 0) {
-                            break;
-                        }
+                        if (lastExpected.getEntities().size() == 0) break;
                     }
                 }
             }
@@ -803,25 +850,25 @@ public abstract class AbstractReportsTest {
         return result;
     }
 
-    public static record RelationPair(SzResolvedEntity  entity, 
-                                      SzRelatedEntity   related,
-                                      SzResolvedEntity  resolvedRelated)
+    public static record RelationPair(SzResolvedEntity    entity,
+                                      SzRelatedEntity     related,
+                                      SzResolvedEntity    resolvedRelated)
     {
         // nothing to add
     }
 
     /**
-     * Generates various relations page parameter combinations for the
-     * specified {@link RepositoryType}, using the specified 
+     * Generates various relations page parameter combinations for the specified
+     * {@link RepositoryType}, using the specified
      * {@link Predicate} to qualify entities from the repository.
-     * 
+     *
      * @param repoType The respective {@link RepositoryType}.
-     * 
-     * @param predicate The {@link Predicate} for qualifying related
-     *                  entities from the repository.
-     * 
-     * @return The {@link List} of {@link SzRelationsPageParameters}
-     *         to aid in testing the relations page retrieval.
+     *
+     * @param predicate The {@link Predicate} for qualifying related entities
+     *                  from the repository.
+     *
+     * @return The {@link List} of {@link SzRelationsPageParameters} to aid in
+     *         testing the relations page retrieval.
      */
     public List<SzRelationsPageParameters> generateRelationsPageParameters(
         RepositoryType          repoType,
@@ -840,34 +887,41 @@ public abstract class AbstractReportsTest {
         // loop over the entities
         for (SzResolvedEntity entity : entities.values()) {
             long entityId = entity.getEntityId();
-            
+
             // loop over the related entities
-            for (SzRelatedEntity related : entity.getRelatedEntities().values()) {
+            for (SzRelatedEntity related
+                    : entity.getRelatedEntities().values())
+            {
                 // get the related entity ID
                 long relatedId = related.getEntityId();
 
                 // create the relation key
                 SzRelationKey key = new SzRelationKey(entityId, relatedId);
-                
+
                 RelationPair pair = new RelationPair(
                     entity, related, entities.get(related.getEntityId()));
-                
+
                 if (predicate.test(pair)) {
                     // track the minimum and maximum entity ID
-                    if (minRelationKey == null || key.compareTo(minRelationKey) < 0) 
+                    if (minRelationKey == null
+                        || key.compareTo(minRelationKey) < 0)
                     {
                         minRelationKey = key;
                     }
-                    if (maxRelationKey == null || key.compareTo(maxRelationKey) > 0)
+                    if (maxRelationKey == null
+                        || key.compareTo(maxRelationKey) > 0)
                     {
                         maxRelationKey = key;
                     }
 
                     SzReportRelation relation = new SzReportRelation();
-                    
+
                     relation.setEntity(toReportEntity(entity));
-                    relation.setRelatedEntity(toReportEntity(entities.get(relatedId)));
-                    relation.setRelationType(SzRelationType.valueOf(related.getMatchType().toString()));
+                    relation.setRelatedEntity(
+                        toReportEntity(entities.get(relatedId)));
+                    relation.setRelationType(
+                        SzRelationType.valueOf(
+                            related.getMatchType().toString()));
                     relation.setMatchKey(related.getMatchKey());
                     relation.setPrinciple(related.getPrinciple());
 
@@ -884,14 +938,13 @@ public abstract class AbstractReportsTest {
         params.setRelationBound("0:0");
         params.setPageSize(null);
         params.setSampleSize(null);
-        
-        SzRelationsPage expected = getRelationsPage(
-            repoType,
-            params.getRelationBound(),
-            params.getBoundType(),
-            params.getPageSize(),
-            params.getSampleSize(),
-            predicate);
+
+        SzRelationsPage expected = getRelationsPage(repoType,
+                                                    params.getRelationBound(),
+                                                    params.getBoundType(),
+                                                    params.getPageSize(),
+                                                    params.getSampleSize(),
+                                                    predicate);
 
         params.setExpectedPage(expected);
         result.add(params);
@@ -904,7 +957,7 @@ public abstract class AbstractReportsTest {
         params.setRelationBound("max:max");
         params.setPageSize(null);
         params.setSampleSize(100);
-        
+
         expected = getRelationsPage(repoType,
                                     params.getRelationBound(),
                                     params.getBoundType(),
@@ -922,13 +975,13 @@ public abstract class AbstractReportsTest {
         params.setRelationBound(null);
         params.setPageSize(5000);
         params.setSampleSize(null);
-        
+
         expected = getRelationsPage(repoType,
-                                   params.getRelationBound(),
-                                   params.getBoundType(),
-                                   params.getPageSize(),
-                                   params.getSampleSize(),
-                                   predicate);
+                                    params.getRelationBound(),
+                                    params.getBoundType(),
+                                    params.getPageSize(),
+                                    params.getSampleSize(),
+                                    predicate);
 
         params.setExpectedPage(expected);
         result.add(params);
@@ -940,7 +993,7 @@ public abstract class AbstractReportsTest {
         params.setRelationBound(null);
         params.setPageSize(5000);
         params.setSampleSize(null);
-        
+
         expected = getRelationsPage(repoType,
                                     params.getRelationBound(),
                                     params.getBoundType(),
@@ -959,7 +1012,7 @@ public abstract class AbstractReportsTest {
             params.setRelationBound(boundType.isLower() ? "0:0" : "max:max");
             params.setPageSize(5000);
             params.setSampleSize(null);
-            
+
             expected = getRelationsPage(repoType,
                                         params.getRelationBound(),
                                         params.getBoundType(),
@@ -984,58 +1037,64 @@ public abstract class AbstractReportsTest {
                 pageSize++;
             }
 
-            Integer[] sampleSizes = new Integer[(pageSize > 4) ? 2 : 1 ];
+            Integer[] sampleSizes = new Integer[(pageSize > 4) ? 2 : 1];
             sampleSizes[0] = null;
             if (sampleSizes.length > 1) {
                 sampleSizes[1] = pageSize / 2;
             }
 
-            for (SzBoundType boundType: SzBoundType.values()) {
+            for (SzBoundType boundType : SzBoundType.values()) {
                 for (Integer sampleSize : sampleSizes) {
                     SzRelationsPage lastExpected = null;
 
-                    while (lastExpected == null 
-                           || (boundType.isLower() && maxRelationKey.compareTo(
-                                    SzRelationKey.parse(lastExpected.getPageMaximumValue())) > 0)
-                           || (boundType.isUpper() && minRelationKey.compareTo(
-                                    SzRelationKey.parse(lastExpected.getPageMinimumValue())) < 0))
+                    while (lastExpected == null
+                        || (boundType.isLower()
+                            && maxRelationKey.compareTo(
+                                SzRelationKey.parse(
+                                    lastExpected.getPageMaximumValue()))
+                                > 0)
+                        || (boundType.isUpper()
+                            && minRelationKey.compareTo(
+                                SzRelationKey.parse(
+                                    lastExpected.getPageMinimumValue()))
+                                < 0))
                     {
                         params = new SzRelationsPageParameters();
                         params.setRepositoryType(repoType);
                         params.setBoundType(boundType);
 
                         SzRelationKey newBound = (lastExpected == null)
-                                ? (boundType.isLower() ? minRelationKey : maxRelationKey)
-                                : SzRelationKey.parse(
-                                    (boundType.isLower() 
-                                        ? lastExpected.getPageMaximumValue()
-                                        : lastExpected.getPageMinimumValue()));
+                            ? (boundType.isLower()
+                               ? minRelationKey : maxRelationKey)
+                            : SzRelationKey.parse(
+                                (boundType.isLower()
+                                 ? lastExpected.getPageMaximumValue()
+                                 : lastExpected.getPageMinimumValue()));
                         if (newBound == null) {
                             System.err.println();
-                            System.err.println("RELATION BOUND NULL: " 
-                                + ((lastExpected == null) ? "NULL" 
-                                : (lastExpected.getPageMinimumValue()
-                                   + " / " + lastExpected.getPageMaximumValue())));
+                            System.err.println("RELATION BOUND NULL: "
+                                + ((lastExpected == null)
+                                   ? "NULL"
+                                   : (lastExpected.getPageMinimumValue()
+                                      + " / "
+                                      + lastExpected.getPageMaximumValue())));
                         }
                         params.setRelationBound(
                             newBound == null ? null : newBound.toString());
                         params.setPageSize(pageSize);
                         params.setSampleSize(sampleSize);
-            
-                        expected = getRelationsPage(
-                            repoType,
-                            params.getRelationBound(),
-                            params.getBoundType(),
-                            params.getPageSize(),
-                            params.getSampleSize(),
-                            predicate);
+
+                        expected = getRelationsPage(repoType,
+                                                    params.getRelationBound(),
+                                                    params.getBoundType(),
+                                                    params.getPageSize(),
+                                                    params.getSampleSize(),
+                                                    predicate);
 
                         params.setExpectedPage(expected);
                         result.add(params);
                         lastExpected = expected;
-                        if (lastExpected.getRelations().size() == 0) {
-                            break;
-                        }
+                        if (lastExpected.getRelations().size() == 0) break;
                     }
                 }
             }
@@ -1046,7 +1105,7 @@ public abstract class AbstractReportsTest {
 
     /**
      * Validates an entities page.
-     * 
+     *
      * @param testInfo
      * @param entityIdBound
      * @param boundType
@@ -1067,13 +1126,15 @@ public abstract class AbstractReportsTest {
     {
         if (!checkExpected(expected, actual)) {
             Repository repo = DataMartTestExtension.getRepository(repoType);
-            Map<Long, SzResolvedEntity> loadedEntities = repo.getLoadedEntities();
+            Map<Long, SzResolvedEntity> loadedEntities
+                = repo.getLoadedEntities();
 
             StringWriter sw = new StringWriter();
             PrintWriter pw = new PrintWriter(sw);
 
             if (sampleSize == null) {
-                List<SzReportEntity> missing = new ArrayList<>(expected.getEntities());
+                List<SzReportEntity> missing
+                    = new ArrayList<>(expected.getEntities());
                 missing.removeAll(actual.getEntities());
                 if (missing.size() > 0) {
                     pw.println();
@@ -1082,11 +1143,18 @@ public abstract class AbstractReportsTest {
                         pw.println(" - - - - - - - - - - - - - - - - ");
                         pw.println("ENTITY ID: " + entity.getEntityId());
                         pw.println("--> REPORT ENTITY: ");
-                        pw.println(toJsonText(parseValue(OBJECT_MAPPER.writeValueAsString(entity)), true));
+                        pw.println(
+                            toJsonText(
+                                parseValue(
+                                    OBJECT_MAPPER.writeValueAsString(entity)),
+                                true));
                         pw.println();
                         pw.println("--> RESOLVED ENTITY: ");
-                        SzResolvedEntity resolved = loadedEntities.get(entity.getEntityId());
-                        pw.println(toJsonText(parseValue(resolved.toJsonText()), true));
+                        SzResolvedEntity resolved
+                            = loadedEntities.get(entity.getEntityId());
+                        pw.println(
+                            toJsonText(parseValue(resolved.toJsonText()),
+                                       true));
                     }
                 }
             }
@@ -1099,72 +1167,87 @@ public abstract class AbstractReportsTest {
                     pw.println(" - - - - - - - - - - - - - - - - ");
                     pw.println("ENTITY ID: " + entity.getEntityId());
                     pw.println("--> REPORT ENTITY: ");
-                    pw.println(toJsonText(parseValue(OBJECT_MAPPER.writeValueAsString(entity)), true));
+                    pw.println(
+                        toJsonText(
+                            parseValue(
+                                OBJECT_MAPPER.writeValueAsString(entity)),
+                            true));
                     pw.println();
                     pw.println("--> RESOLVED ENTITY: ");
-                    SzResolvedEntity resolved = loadedEntities.get(entity.getEntityId());
-                    pw.println(toJsonText(parseValue(resolved.toJsonText()), true));
+                    SzResolvedEntity resolved
+                        = loadedEntities.get(entity.getEntityId());
+                    pw.println(
+                        toJsonText(parseValue(resolved.toJsonText()), true));
                 }
             }
             pw.flush();
-            testInfo = validateReport(expected, actual, testInfo, false) + sw.toString();
+            testInfo = validateReport(expected, actual, testInfo, false)
+                + sw.toString();
         }
 
         assertEquals(expected.getBound(), actual.getBound(),
-                    "Bound does not match: " + testInfo);
+                     "Bound does not match: " + testInfo);
         assertEquals(expected.getBoundType(), actual.getBoundType(),
-                        "Bound type does match: " + testInfo);
+                     "Bound type does match: " + testInfo);
         assertEquals(expected.getPageSize(), actual.getPageSize(),
-                        "Page size does not match: " + testInfo);
+                     "Page size does not match: " + testInfo);
         assertEquals(expected.getSampleSize(), actual.getSampleSize(),
-                        "Sample size does not match: " + testInfo);
+                     "Sample size does not match: " + testInfo);
         if (sampleSize == null) {
             assertEquals(expected.getMinimumValue(), actual.getMinimumValue(),
-                            "Minimum values do not match: " + testInfo);
+                         "Minimum values do not match: " + testInfo);
             assertEquals(expected.getMaximumValue(), actual.getMaximumValue(),
-                            "Maximum values do not match: " + testInfo);
-
-        } else if (expected.getEntities().size() > 0 
-                   && actual.getEntities().size() > 0) 
+                         "Maximum values do not match: " + testInfo);
+        } else if (expected.getEntities().size() > 0
+                   && actual.getEntities().size() > 0)
         {
-            assertTrue(expected.getMinimumValue() <= actual.getMinimumValue(),
-                       "Actual minimum (" + actual.getMinimumValue() 
-                       + ") is less than expected minimum (" 
-                       + expected.getMinimumValue() + "): " + testInfo);
-            
-            assertTrue(expected.getMaximumValue() >= actual.getMaximumValue(),
-                       "Actual maximum (" + actual.getMaximumValue() 
-                       + ") is greater than expected maximum (" 
-                       + expected.getMaximumValue() + "): " + testInfo);
+            assertTrue(
+                expected.getMinimumValue() <= actual.getMinimumValue(),
+                "Actual minimum (" + actual.getMinimumValue()
+                + ") is less than expected minimum ("
+                + expected.getMinimumValue() + "): " + testInfo);
+
+            assertTrue(
+                expected.getMaximumValue() >= actual.getMaximumValue(),
+                "Actual maximum (" + actual.getMaximumValue()
+                + ") is greater than expected maximum ("
+                + expected.getMaximumValue() + "): " + testInfo);
         }
 
-        assertEquals(expected.getPageMinimumValue(), actual.getPageMinimumValue(),
-                        "Page minimum values do not match: " + testInfo);
-        assertEquals(expected.getPageMaximumValue(), actual.getPageMaximumValue(),
-                        "Page maximum values do not match: " + testInfo);
+        assertEquals(expected.getPageMinimumValue(),
+                     actual.getPageMinimumValue(),
+                     "Page minimum values do not match: " + testInfo);
+        assertEquals(expected.getPageMaximumValue(),
+                     actual.getPageMaximumValue(),
+                     "Page maximum values do not match: " + testInfo);
         assertEquals(expected.getAfterPageCount(), actual.getAfterPageCount(),
-                        "After page counts do not match: " + testInfo);
+                     "After page counts do not match: " + testInfo);
         assertEquals(expected.getBeforePageCount(), actual.getBeforePageCount(),
-                        "Before page counts do not match: " + testInfo);
-        
+                     "Before page counts do not match: " + testInfo);
+
         if (sampleSize == null) {
-            List<SzReportEntity> missing = new ArrayList<>(expected.getEntities());
+            List<SzReportEntity> missing
+                = new ArrayList<>(expected.getEntities());
             missing.removeAll(actual.getEntities());
-            assertEquals(0, missing.size(), 
-                            "Some entities expected in page were missing: missing=[ "
-                            + missing + " ], " + testInfo);
+            assertEquals(
+                0,
+                missing.size(),
+                "Some entities expected in page were missing: missing=[ "
+                + missing + " ], " + testInfo);
         }
         List<SzReportEntity> extra = new ArrayList<>(actual.getEntities());
         extra.removeAll(expected.getEntities());
 
-        assertEquals(0, extra.size(),
+        assertEquals(
+            0,
+            extra.size(),
             "Some entities retrieved in were not in expected "
             + "page: extra=[ " + extra + " ], " + testInfo);
     }
 
     /**
      * Validates an entities page.
-     * 
+     *
      * @param testInfo
      * @param entityIdBound
      * @param boundType
@@ -1188,96 +1271,119 @@ public abstract class AbstractReportsTest {
             PrintWriter pw = new PrintWriter(sw);
 
             if (sampleSize == null) {
-                List<SzReportRelation> missing = new ArrayList<>(expected.getRelations());
+                List<SzReportRelation> missing
+                    = new ArrayList<>(expected.getRelations());
                 missing.removeAll(actual.getRelations());
                 if (missing.size() > 0) {
                     pw.println();
                     pw.println("MISSING RELATIONS:");
                     for (SzReportRelation relation : missing) {
                         pw.println(" - - - - - - - - - - - - - - - - ");
-                        pw.println("ENTITY ID: " + relation.getEntity().getEntityId());
-                        pw.println("RELATED ID: " + relation.getRelatedEntity().getEntityId());
+                        pw.println("ENTITY ID: "
+                                   + relation.getEntity().getEntityId());
+                        pw.println("RELATED ID: "
+                                   + relation.getRelatedEntity().getEntityId());
                         pw.println("--> REPORT RELATION: ");
-                        pw.println(toJsonText(
-                            parseValue(
-                                OBJECT_MAPPER.writeValueAsString(relation)), true));
+                        pw.println(
+                            toJsonText(
+                                parseValue(
+                                    OBJECT_MAPPER.writeValueAsString(relation)),
+                                true));
                     }
                 }
             }
 
-            List<SzReportRelation> extra = new ArrayList<>(actual.getRelations());
+            List<SzReportRelation> extra
+                = new ArrayList<>(actual.getRelations());
             extra.removeAll(expected.getRelations());
             if (extra.size() > 0) {
                 pw.println();
                 pw.println("EXTRA RELATIONS:");
                 for (SzReportRelation relation : extra) {
                     pw.println(" - - - - - - - - - - - - - - - - ");
-                    pw.println("ENTITY ID: " + relation.getEntity().getEntityId());
-                    pw.println("RELATED ID: " + relation.getRelatedEntity().getEntityId());
+                    pw.println("ENTITY ID: "
+                               + relation.getEntity().getEntityId());
+                    pw.println("RELATED ID: "
+                               + relation.getRelatedEntity().getEntityId());
                     pw.println("--> REPORT RELATION: ");
-                    pw.println(toJsonText(
-                        parseValue(
-                            OBJECT_MAPPER.writeValueAsString(relation)), true));
+                    pw.println(
+                        toJsonText(
+                            parseValue(
+                                OBJECT_MAPPER.writeValueAsString(relation)),
+                            true));
                 }
             }
             pw.flush();
-            testInfo = validateReport(expected, actual, testInfo, false) + sw.toString();
+            testInfo = validateReport(expected, actual, testInfo, false)
+                + sw.toString();
         }
 
         assertEquals(expected.getBound(), actual.getBound(),
-                    "Bound does not match: " + testInfo);
+                     "Bound does not match: " + testInfo);
         assertEquals(expected.getBoundType(), actual.getBoundType(),
-                        "Bound type does match: " + testInfo);
+                     "Bound type does match: " + testInfo);
         assertEquals(expected.getPageSize(), actual.getPageSize(),
-                        "Page size does not match: " + testInfo);
+                     "Page size does not match: " + testInfo);
         assertEquals(expected.getSampleSize(), actual.getSampleSize(),
-                        "Sample size does not match: " + testInfo);
+                     "Sample size does not match: " + testInfo);
         if (sampleSize == null) {
             assertEquals(expected.getMinimumValue(), actual.getMinimumValue(),
-                            "Minimum values do not match: " + testInfo);
+                         "Minimum values do not match: " + testInfo);
             assertEquals(expected.getMaximumValue(), actual.getMaximumValue(),
-                            "Maximum values do not match: " + testInfo);
-
-        } else if (expected.getRelations().size() > 0 
-                   && actual.getRelations().size() > 0) 
+                         "Maximum values do not match: " + testInfo);
+        } else if (expected.getRelations().size() > 0
+                   && actual.getRelations().size() > 0)
         {
-            SzRelationKey expectedMinKey = SzRelationKey.parse(expected.getMinimumValue());
-            SzRelationKey actualMinKey   = SzRelationKey.parse(actual.getMinimumValue());
+            SzRelationKey expectedMinKey
+                = SzRelationKey.parse(expected.getMinimumValue());
+            SzRelationKey actualMinKey
+                = SzRelationKey.parse(actual.getMinimumValue());
 
-            assertTrue(expectedMinKey.compareTo(actualMinKey) <= 0, 
-                       "Actual minimum (" + actual.getMinimumValue() 
-                       + ") is less than expected minimum (" 
-                       + expected.getMinimumValue() + "): " + testInfo);
-            
-            SzRelationKey expectedMaxKey = SzRelationKey.parse(expected.getMaximumValue());
-            SzRelationKey actualMaxKey   = SzRelationKey.parse(actual.getMaximumValue());
+            assertTrue(
+                expectedMinKey.compareTo(actualMinKey) <= 0,
+                "Actual minimum (" + actual.getMinimumValue()
+                + ") is less than expected minimum ("
+                + expected.getMinimumValue() + "): " + testInfo);
 
-            assertTrue(expectedMaxKey.compareTo(actualMaxKey) >= 0, 
-                       "Actual maximum (" + actual.getMaximumValue() 
-                       + ") is greater than expected maximum (" 
-                       + expected.getMaximumValue() + "): " + testInfo);
+            SzRelationKey expectedMaxKey
+                = SzRelationKey.parse(expected.getMaximumValue());
+            SzRelationKey actualMaxKey
+                = SzRelationKey.parse(actual.getMaximumValue());
+
+            assertTrue(
+                expectedMaxKey.compareTo(actualMaxKey) >= 0,
+                "Actual maximum (" + actual.getMaximumValue()
+                + ") is greater than expected maximum ("
+                + expected.getMaximumValue() + "): " + testInfo);
         }
 
-        assertEquals(expected.getPageMinimumValue(), actual.getPageMinimumValue(),
-                        "Page minimum values do not match: " + testInfo);
-        assertEquals(expected.getPageMaximumValue(), actual.getPageMaximumValue(),
-                        "Page maximum values do not match: " + testInfo);
+        assertEquals(expected.getPageMinimumValue(),
+                     actual.getPageMinimumValue(),
+                     "Page minimum values do not match: " + testInfo);
+        assertEquals(expected.getPageMaximumValue(),
+                     actual.getPageMaximumValue(),
+                     "Page maximum values do not match: " + testInfo);
         assertEquals(expected.getAfterPageCount(), actual.getAfterPageCount(),
-                        "After page counts do not match: " + testInfo);
+                     "After page counts do not match: " + testInfo);
         assertEquals(expected.getBeforePageCount(), actual.getBeforePageCount(),
-                        "Before page counts do not match: " + testInfo);
-        
+                     "Before page counts do not match: " + testInfo);
+
         if (sampleSize == null) {
-            List<SzReportRelation> missing = new ArrayList<>(expected.getRelations());
+            List<SzReportRelation> missing
+                = new ArrayList<>(expected.getRelations());
             missing.removeAll(actual.getRelations());
-            assertEquals(0, missing.size(), 
-                            "Some relations expected in page were missing: missing=[ "
-                            + missing + " ], " + testInfo);
+            assertEquals(
+                0,
+                missing.size(),
+                "Some relations expected in page were missing: missing=[ "
+                + missing + " ], " + testInfo);
         }
         List<SzReportRelation> extra = new ArrayList<>(actual.getRelations());
         extra.removeAll(expected.getRelations());
 
-        assertEquals(0, extra.size(),
+        assertEquals(
+            0,
+            extra.size(),
             "Some relations retrieved in were not in expected "
             + "page: extra=[ " + extra + " ], " + testInfo);
     }
@@ -1285,31 +1391,35 @@ public abstract class AbstractReportsTest {
     /**
      * Gets an {@link SzEntitiesPage} for entities matching the specified
      * predicate from the respective repository.
-     * 
-     * @param repoType The {@link RepositoryType} to get the expected page result.
+     *
+     * @param repoType The {@link RepositoryType} to get the expected page
+     *                 result.
      * @param entityIdBound The bounded value for the returned entity ID's,
-     *                      formatted as an integer or the word <code>"max"</code>.
-     * @param boundType     The {@link SzBoundType} describing how the entity ID
-     *                      bound value is applied in retrieving the page.
-     * @param pageSize      The optional maximum number of entity ID's to return.
-     * @param sampleSize    The optional number of results to randomly sample from
-     *                      the page, which, if specified, must be strictly
-     *                      less-than the page size.
-     * @param predicate     The {@link Predicate} to qualify entities.
-     * 
+     *                      formatted as an integer or
+     *                      the word <code>"max"</code>.
+     * @param boundType The {@link SzBoundType} describing how the entity ID
+     *                  bound value is applied in retrieving the page.
+     * @param pageSize The optional maximum number of entity ID's to return.
+     * @param sampleSize The optional number of results to randomly sample from
+     *                   the page, which, if specified, must be strictly
+     *                   less-than the page size.
+     * @param predicate The {@link Predicate} to qualify entities.
+     *
      * @return The expected {@link SzEntitiesPage} result (except containing all
      *         entities if a sample size is specified).
      */
-    public SzEntitiesPage getEntitiesPage(RepositoryType                repoType,
-                                          String                        entityIdBound,
-                                          SzBoundType                   boundType,
-                                          Integer                       pageSize,
-                                          Integer                       sampleSize,
-                                          Predicate<SzResolvedEntity>   predicate)
+    public SzEntitiesPage getEntitiesPage(
+            RepositoryType              repoType,
+            String                      entityIdBound,
+            SzBoundType                 boundType,
+            Integer                     pageSize,
+            Integer                     sampleSize,
+            Predicate<SzResolvedEntity> predicate)
     {
         // default the bound type
         if (boundType == null) {
-            boundType = ("max".equals(entityIdBound)) ? EXCLUSIVE_UPPER : EXCLUSIVE_LOWER;
+            boundType = ("max".equals(entityIdBound))
+                ? EXCLUSIVE_UPPER : EXCLUSIVE_LOWER;
         }
 
         long boundValue = 0L;
@@ -1317,11 +1427,9 @@ public abstract class AbstractReportsTest {
         if (entityIdBound == null) {
             boundValue = (boundType.isLower()) ? 0L : Long.MAX_VALUE;
             entityIdBound = (boundType.isLower()) ? "0" : "max";
-
         } else if ("max".equals(entityIdBound.trim().toLowerCase())) {
             boundValue = Long.MAX_VALUE;
             entityIdBound = entityIdBound.trim().toLowerCase();
-
         } else {
             try {
                 boundValue = Long.parseLong(entityIdBound.trim());
@@ -1360,11 +1468,11 @@ public abstract class AbstractReportsTest {
         }
 
         // track the min and max tracking and result count
-        long minEntityId        = -1L;
-        long maxEntityId        = -1L;
-        long afterPageCount     = 0;
-        long beforePageCount    = 0;
-        long totalCount         = 0;
+        long minEntityId = -1L;
+        long maxEntityId = -1L;
+        long afterPageCount = 0;
+        long beforePageCount = 0;
+        long totalCount = 0;
 
         // iterate over the entities
         for (SzResolvedEntity entity : entityList) {
@@ -1372,16 +1480,13 @@ public abstract class AbstractReportsTest {
             long entityId = entity.getEntityId();
 
             // skip any entities failing the predicate
-            if (!predicate.test(entity)) {
-                continue;
-            }
+            if (!predicate.test(entity)) continue;
 
             // increment the total count of matching predicate
             totalCount++;
 
             // check the bound
-            if (!boundType.checkSatisfies(entityId, boundValue))
-            {
+            if (!boundType.checkSatisfies(entityId, boundValue)) {
                 if (boundType.isUpper()) {
                     afterPageCount++;
                 } else {
@@ -1391,8 +1496,7 @@ public abstract class AbstractReportsTest {
             }
 
             // check if we have filled the page
-            if (reportEntities.size() >= pageSize)
-            {
+            if (reportEntities.size() >= pageSize) {
                 if (boundType.isLower()) {
                     afterPageCount++;
                 } else {
@@ -1414,12 +1518,10 @@ public abstract class AbstractReportsTest {
             }
 
             // track the minimum and maximum entity ID
-            if (minEntityId < 0L || entityId < minEntityId) 
-            {
+            if (minEntityId < 0L || entityId < minEntityId) {
                 minEntityId = entityId;
             }
-            if (maxEntityId < 0L || entityId > maxEntityId) 
-            {
+            if (maxEntityId < 0L || entityId > maxEntityId) {
                 maxEntityId = entityId;
             }
         }
@@ -1432,7 +1534,7 @@ public abstract class AbstractReportsTest {
         }
 
         // even if we have a sample size, we are using all entities
-        // samples are random and we cannot use equality check to 
+        // samples are random and we cannot use equality check to
         // ensure correctness
         page.setEntities(reportEntities);
 
@@ -1447,19 +1549,20 @@ public abstract class AbstractReportsTest {
     /**
      * Gets an {@link SzEntitiesPage} for entities matching the specified
      * predicate from the respective repository.
-     * 
-     * @param repoType The {@link RepositoryType} to get the expected page result.
+     *
+     * @param repoType The {@link RepositoryType} to get the expected page
+     *                 result.
      * @param relationBound The bounded value for the returned relations.
-     * @param boundType     The {@link SzBoundType} describing how the entity ID
-     *                      bound value is applied in retrieving the page.
-     * @param pageSize      The optional maximum number of entity ID's to return.
-     * @param sampleSize    The optional number of results to randomly sample from
-     *                      the page, which, if specified, must be strictly
-     *                      less-than the page size.
-     * @param predicate     The {@link Predicate} to qualify entities.
-     * 
-     * @return The expected {@link SzRelationsPage} result (except containing all
-     *         relations even if a sample size is specified).
+     * @param boundType The {@link SzBoundType} describing how the entity ID
+     *                  bound value is applied in retrieving the page.
+     * @param pageSize The optional maximum number of entity ID's to return.
+     * @param sampleSize The optional number of results to randomly sample from
+     *                   the page, which, if specified, must be strictly
+     *                   less-than the page size.
+     * @param predicate The {@link Predicate} to qualify entities.
+     *
+     * @return The expected {@link SzRelationsPage} result (except containing
+     *         all relations even if a sample size is specified).
      */
     public SzRelationsPage getRelationsPage(
         RepositoryType          repoType,
@@ -1471,23 +1574,21 @@ public abstract class AbstractReportsTest {
     {
         // default the bound type
         if (boundType == null) {
-            boundType = ("max:max".equals(relationBound)) 
+            boundType = ("max:max".equals(relationBound))
                 ? EXCLUSIVE_UPPER : EXCLUSIVE_LOWER;
         }
 
         SzRelationKey boundValue = null;
         // default the bound if not specified
         if (relationBound == null) {
-            boundValue = (boundType.isLower()) 
-                ? new SzRelationKey(0L, 0L)
-                : new SzRelationKey(Long.MAX_VALUE, Long.MAX_VALUE);
-            
-            relationBound = (boundType.isLower()) ? "0:0" : "max:max";
+            boundValue = (boundType.isLower())
+                ? new SzRelationKey(0L, 0L) : new SzRelationKey(Long.MAX_VALUE,
+                                                                Long.MAX_VALUE);
 
+            relationBound = (boundType.isLower()) ? "0:0" : "max:max";
         } else if ("max:max".equals(relationBound.trim().toLowerCase())) {
             boundValue = new SzRelationKey(Long.MAX_VALUE, Long.MAX_VALUE);
             relationBound = "max:max";
-
         } else {
             boundValue = SzRelationKey.parse(relationBound);
         }
@@ -1511,12 +1612,16 @@ public abstract class AbstractReportsTest {
         // get the entities
         SortedMap<Long, SzResolvedEntity> entities = repo.getLoadedEntities();
 
-        List<RelationPair> relationPairs  = new LinkedList<>();
+        List<RelationPair> relationPairs = new LinkedList<>();
 
         for (SzResolvedEntity entity : entities.values()) {
-            for (SzRelatedEntity related : entity.getRelatedEntities().values()) {
-                relationPairs.add(new RelationPair(
-                    entity, related, entities.get(related.getEntityId())));
+            for (SzRelatedEntity related
+                    : entity.getRelatedEntities().values())
+            {
+                relationPairs.add(
+                    new RelationPair(entity,
+                                     related,
+                                     entities.get(related.getEntityId())));
             }
         }
 
@@ -1528,35 +1633,32 @@ public abstract class AbstractReportsTest {
         }
 
         // track the min and max tracking and result count
-        SzRelationKey   minRelationKey  = null;
-        SzRelationKey   maxRelationKey  = null;
-        long            afterPageCount  = 0;
-        long            beforePageCount = 0;
-        long            totalCount      = 0;
+        SzRelationKey minRelationKey = null;
+        SzRelationKey maxRelationKey = null;
+        long afterPageCount = 0;
+        long beforePageCount = 0;
+        long totalCount = 0;
 
         // iterate over the entities
         for (RelationPair pair : relationPairs) {
             // skip any entities failing the predicate
-            if (!predicate.test(pair)) {
-                continue;
-            }
+            if (!predicate.test(pair)) continue;
 
             // get the entity and related entity
-            SzResolvedEntity    entity  = pair.entity();
-            SzRelatedEntity     related = pair.related();
+            SzResolvedEntity entity = pair.entity();
+            SzRelatedEntity related = pair.related();
 
             // get the entity ID
-            long entityId   = entity.getEntityId();
-            long relatedId  = related.getEntityId();
-            
+            long entityId = entity.getEntityId();
+            long relatedId = related.getEntityId();
+
             SzRelationKey key = new SzRelationKey(entityId, relatedId);
 
             // increment the total count of matching predicate
             totalCount++;
 
             // check the bound
-            if (!boundType.checkSatisfies(key, boundValue))
-            {
+            if (!boundType.checkSatisfies(key, boundValue)) {
                 if (boundType.isUpper()) {
                     afterPageCount++;
                 } else {
@@ -1566,8 +1668,7 @@ public abstract class AbstractReportsTest {
             }
 
             // check if we have filled the page
-            if (reportRelations.size() >= pageSize)
-            {
+            if (reportRelations.size() >= pageSize) {
                 if (boundType.isLower()) {
                     afterPageCount++;
                 } else {
@@ -1577,13 +1678,15 @@ public abstract class AbstractReportsTest {
             }
 
             // convert the entities to report entities and to a report relation
-            SzReportEntity      reportEntity    = toReportEntity(entity);
-            SzReportEntity      reportRelated   = toReportEntity(entities.get(relatedId));
-            SzReportRelation    reportRelation  = new SzReportRelation();
-            
+            SzReportEntity reportEntity = toReportEntity(entity);
+            SzReportEntity reportRelated
+                = toReportEntity(entities.get(relatedId));
+            SzReportRelation reportRelation = new SzReportRelation();
+
             reportRelation.setEntity(reportEntity);
             reportRelation.setRelatedEntity(reportRelated);
-            reportRelation.setRelationType(SzRelationType.valueOf(related.getMatchType().toString()));
+            reportRelation.setRelationType(
+                SzRelationType.valueOf(related.getMatchType().toString()));
             reportRelation.setMatchKey(related.getMatchKey());
             reportRelation.setPrinciple(related.getPrinciple());
 
@@ -1597,12 +1700,10 @@ public abstract class AbstractReportsTest {
             }
 
             // track the minimum and maximum entity ID
-            if (minRelationKey == null || key.compareTo(minRelationKey) < 0) 
-            {
+            if (minRelationKey == null || key.compareTo(minRelationKey) < 0) {
                 minRelationKey = key;
             }
-            if (maxRelationKey == null || key.compareTo(maxRelationKey) > 0)
-            {
+            if (maxRelationKey == null || key.compareTo(maxRelationKey) > 0) {
                 maxRelationKey = key;
             }
         }
@@ -1610,12 +1711,14 @@ public abstract class AbstractReportsTest {
         // if sampling, set the page min and max (otherwise these should
         // automatically use the standard min and max for the page)
         if (sampleSize != null && reportRelations.size() > sampleSize) {
-            page.setPageMinimumValue(minRelationKey != null ? minRelationKey.toString() : null);
-            page.setPageMaximumValue(maxRelationKey != null ? maxRelationKey.toString() : null);
+            page.setPageMinimumValue(
+                minRelationKey != null ? minRelationKey.toString() : null);
+            page.setPageMaximumValue(
+                maxRelationKey != null ? maxRelationKey.toString() : null);
         }
 
         // even if we have a sample size, we are using all entities
-        // samples are random and we cannot use equality check to 
+        // samples are random and we cannot use equality check to
         // ensure correctness
         page.setRelations(reportRelations);
 
@@ -1625,25 +1728,26 @@ public abstract class AbstractReportsTest {
         page.setAfterPageCount(afterPageCount);
 
         return page;
-    }    
+    }
 
     /**
      * Creates an {@link SzReportEntity} from an {@link SzResolvedEntity}.
-     * 
+     *
      * @param resolvedEntity The source {@link SzResolvedEntity}.
-     * 
+     *
      * @return The created {@link SzReportEntity}.
      */
     public static SzReportEntity toReportEntity(SzResolvedEntity resolvedEntity)
     {
         SzReportEntity reportEntity = new SzReportEntity();
-        
+
         int recordCount = resolvedEntity.getRecords().size();
 
         reportEntity.setEntityId(resolvedEntity.getEntityId());
         reportEntity.setEntityName(resolvedEntity.getEntityName());
         reportEntity.setRecordCount(recordCount);
-        reportEntity.setRelationCount(resolvedEntity.getRelatedEntities().size());
+        reportEntity.setRelationCount(
+            resolvedEntity.getRelatedEntities().size());
 
         List<SzReportRecord> reportRecords = new ArrayList<>(recordCount);
 
@@ -1662,32 +1766,34 @@ public abstract class AbstractReportsTest {
 
     /**
      * Creates an {@link SzReportRecord} from an {@link SzRecord}.
-     * 
+     *
      * @param record The source {@link SzRecord}.
-     * 
+     *
      * @return The created {@link SzReportRecord}.
      */
-    public static SzReportRecord toReportRecord(SzRecord record) {
+    public static SzReportRecord toReportRecord(SzRecord record)
+    {
         SzReportRecord reportRecord = new SzReportRecord();
 
         reportRecord.setDataSource(record.getDataSource());
         reportRecord.setRecordId(record.getRecordId());
         reportRecord.setMatchKey(record.getMatchKey());
         reportRecord.setPrinciple(record.getPrinciple());
-        
+
         return reportRecord;
     }
 
     /**
-     * Creates a {@link Map} of {@link RepositoryType} keys to 
+     * Creates a {@link Map} of {@link RepositoryType} keys to
      * {@link SzSummaryStats} values describing the expected
      * summary stats reports for the respective repository.
-     * 
-     * @return A {@link Map} of {@link RepositoryType} keys to 
-     *         {@link SzSummaryStats} values describing the expected
-     *         summary stats reports for the respective repository.
+     *
+     * @return A {@link Map} of {@link RepositoryType} keys to {@link
+     *         SzSummaryStats} values describing the expected summary stats
+     *         reports for the respective repository.
      */
-    public Map<RepositoryType, SzSummaryStats> getSummaryStats() {
+    public Map<RepositoryType, SzSummaryStats> getSummaryStats()
+    {
         Map<RepositoryType, SzSummaryStats> result = new TreeMap<>();
 
         RepositoryType[] repoTypes = RepositoryType.values();
@@ -1703,20 +1809,22 @@ public abstract class AbstractReportsTest {
 
     /**
      * Calculates the summary stats for the specified repository type.
-     * 
+     *
      * @param repoType The {@link RepositoryType} for the repository.
-     * 
+     *
      * @return The {@link SzSummaryStats} for the repository.
      */
-    public SzSummaryStats getSummaryStats(RepositoryType repoType) {
+    public SzSummaryStats getSummaryStats(RepositoryType repoType)
+    {
         Repository repo = DataMartTestExtension.getRepository(repoType);
-        
+
         Map<Long, SzResolvedEntity> loadedEntities = repo.getLoadedEntities();
 
         Map<String, SzSourceSummary> sourceSummaries = new TreeMap<>();
-        Map<CrossSourceKey, SzCrossSourceSummary> crossSummaries = new TreeMap<>();
+        Map<CrossSourceKey, SzCrossSourceSummary> crossSummaries
+            = new TreeMap<>();
 
-        Map<CrossMatchKey, SzMatchCounts>       matchMap    = new TreeMap<>();
+        Map<CrossMatchKey, SzMatchCounts> matchMap = new TreeMap<>();
         Map<CrossRelationKey, SzRelationCounts> relationMap = new TreeMap<>();
 
         // iterate over the entities
@@ -1733,9 +1841,7 @@ public abstract class AbstractReportsTest {
             for (SzRecord record : records.values()) {
                 String matchKey = record.getMatchKey();
                 String principle = record.getPrinciple();
-                if (matchKey == null || principle == null) {
-                    continue;
-                }
+                if (matchKey == null || principle == null) continue;
                 matchPairs.add(new MatchPairKey(matchKey, principle));
                 matchPairs.add(new MatchPairKey(matchKey, null));
                 matchPairs.add(new MatchPairKey(null, principle));
@@ -1750,9 +1856,10 @@ public abstract class AbstractReportsTest {
                     srcSummary.setDataSource(source1);
                     sourceSummaries.put(source1, srcSummary);
                 }
-            
+
                 srcSummary.setEntityCount(srcSummary.getEntityCount() + 1);
-                srcSummary.setRecordCount(srcSummary.getRecordCount() + recordCount1);
+                srcSummary.setRecordCount(srcSummary.getRecordCount()
+                                          + recordCount1);
                 if (records.size() == 1) {
                     srcSummary.setUnmatchedRecordCount(
                         srcSummary.getUnmatchedRecordCount() + 1);
@@ -1767,16 +1874,18 @@ public abstract class AbstractReportsTest {
                         CrossMatchKey crossKey = new CrossMatchKey(
                             source1, source2, matchKey, principle);
 
-                        // check if we have different data sources OR two 
+                        // check if we have different data sources OR two
                         // or more records from the same data source
                         if (!source1.equals(source2) || recordCount1 > 1) {
                             SzMatchCounts matchCounts = matchMap.get(crossKey);
                             if (matchCounts == null) {
-                                matchCounts = new SzMatchCounts(matchKey, principle);
+                                matchCounts
+                                    = new SzMatchCounts(matchKey, principle);
                                 matchMap.put(crossKey, matchCounts);
                             }
 
-                            matchCounts.setEntityCount(matchCounts.getEntityCount() + 1);
+                            matchCounts.setEntityCount(
+                                matchCounts.getEntityCount() + 1);
                             matchCounts.setRecordCount(
                                 matchCounts.getRecordCount() + recordCount1);
                         }
@@ -1786,41 +1895,50 @@ public abstract class AbstractReportsTest {
 
             // determine the cross relation keys for this entity
             Set<CrossRelationKey> crossRelationKeys = new TreeSet<>();
-            for (SzRelatedEntity related : entity.getRelatedEntities().values()) {
+            for (SzRelatedEntity related
+                    : entity.getRelatedEntities().values())
+            {
                 // get the match key and principle
-                String              matchKey    = related.getMatchKey();
-                String              principle   = related.getPrinciple();
-                SzMatchType         matchType   = related.getMatchType();
-                SzResolvedEntity    resolvedRel = loadedEntities.get(related.getEntityId());
+                String matchKey = related.getMatchKey();
+                String principle = related.getPrinciple();
+                SzMatchType matchType = related.getMatchType();
+                SzResolvedEntity resolvedRel
+                    = loadedEntities.get(related.getEntityId());
 
-                String revMatchKey = resolvedRel.getRelatedEntities().get(
-                    entity.getEntityId()).getMatchKey();
+                String revMatchKey = resolvedRel.getRelatedEntities()
+                                                .get(entity.getEntityId())
+                                                .getMatchKey();
 
-                Map<String, Integer> relatedSummary = related.getSourceSummary();
+                Map<String, Integer> relatedSummary
+                    = related.getSourceSummary();
 
                 recordSummary.forEach((source1, recordCount1) -> {
                     relatedSummary.forEach((source2, relatedCount2) -> {
-                        SourceRelationKey.variants(
-                            matchType, matchKey, revMatchKey,principle).forEach(srk -> 
-                        {
-                            CrossRelationKey crossKey 
-                                = new CrossRelationKey(source1, 
-                                                       source2,
-                                                       matchType,
-                                                       srk.getMatchKey(),
-                                                       srk.getPrinciple());
+                        SourceRelationKey
+                            .variants(matchType,
+                                      matchKey,
+                                      revMatchKey,
+                                      principle)
+                            .forEach(srk -> {
+                                CrossRelationKey crossKey
+                                    = new CrossRelationKey(source1,
+                                                           source2,
+                                                           matchType,
+                                                           srk.getMatchKey(),
+                                                           srk.getPrinciple());
 
-                            crossRelationKeys.add(crossKey);
+                                crossRelationKeys.add(crossKey);
 
-                            SzRelationCounts relCounts = relationMap.get(crossKey);
-                            if (relCounts == null) {
-                                relCounts = new SzRelationCounts(
-                                    srk.getMatchKey(), srk.getPrinciple());
-                                relationMap.put(crossKey, relCounts);
-                            }
+                                SzRelationCounts relCounts
+                                    = relationMap.get(crossKey);
+                                if (relCounts == null) {
+                                    relCounts = new SzRelationCounts(
+                                        srk.getMatchKey(), srk.getPrinciple());
+                                    relationMap.put(crossKey, relCounts);
+                                }
 
-                            relCounts.setRelationCount(
-                                relCounts.getRelationCount() + 1);
+                                relCounts.setRelationCount(
+                                    relCounts.getRelationCount() + 1);
                             });
                     });
                 });
@@ -1835,7 +1953,8 @@ public abstract class AbstractReportsTest {
                 // increment the entity and record counts just once per
                 // cross relation key -- NOT once per related entity
                 relCounts.setEntityCount(relCounts.getEntityCount() + 1);
-                relCounts.setRecordCount(relCounts.getRecordCount() + recordCount);
+                relCounts.setRecordCount(relCounts.getRecordCount()
+                                         + recordCount);
             }
         }
 
@@ -1850,15 +1969,15 @@ public abstract class AbstractReportsTest {
                 crossSummary = new SzCrossSourceSummary(source1, source2);
                 crossSummaries.put(csk, crossSummary);
             }
-            
+
             crossSummary.addMatches(matchCount);
         });
 
         // add the relation counts to the cross summaries
         relationMap.forEach((crossKey, relationCount) -> {
-            String      source1     = crossKey.getSource1();
-            String      source2     = crossKey.getSource2();
-            SzMatchType matchType   = crossKey.getMatchType();
+            String source1 = crossKey.getSource1();
+            String source2 = crossKey.getSource2();
+            SzMatchType matchType = crossKey.getMatchType();
 
             CrossSourceKey csk = new CrossSourceKey(source1, source2);
             SzCrossSourceSummary crossSummary = crossSummaries.get(csk);
@@ -1866,7 +1985,7 @@ public abstract class AbstractReportsTest {
                 crossSummary = new SzCrossSourceSummary(source1, source2);
                 crossSummaries.put(csk, crossSummary);
             }
-            
+
             switch (matchType) {
                 case AMBIGUOUS_MATCH:
                     crossSummary.addAmbiguousMatches(relationCount);
@@ -1885,8 +2004,8 @@ public abstract class AbstractReportsTest {
                     break;
 
                 default:
-                    throw new IllegalStateException(
-                        "Unrecognized match type; " + matchType);
+                    throw new IllegalStateException("Unrecognized match type; "
+                                                    + matchType);
             }
         });
 
@@ -1904,9 +2023,9 @@ public abstract class AbstractReportsTest {
             if (crossSummary.getDisclosedRelations().size() == 0) {
                 crossSummary.addDisclosedRelations(new SzRelationCounts());
             }
-            
+
             String source1 = crossKey.getSource1();
-            
+
             SzSourceSummary sourceSummary = sourceSummaries.get(source1);
 
             sourceSummary.addCrossSourceSummary(crossSummary);
@@ -1921,22 +2040,19 @@ public abstract class AbstractReportsTest {
     }
 
     /**
-     * Checks if the specified actual value matches the specified expected value.
-     * 
-     * @param expected  The expected report value.
-     * @param actual    The actual report value.
+     * Checks if the specified actual value
+     * matches the specified expected value.
+     *
+     * @param expected The expected report value.
+     * @param actual The actual report value.
      * @return <code>true</code> if the specified actual value is functionally
-     *         equivalent to the specified expected value, otherwise 
+     *         equivalent to the specified expected value, otherwise
      *         <code>false</code>.
      */
     public static <R> boolean checkExpected(R expected, R actual)
     {
-        if (expected == actual) {
-            return true;
-        }
-        if (expected == null || actual == null) {
-            return false;
-        }
+        if (expected == actual) return true;
+        if (expected == null || actual == null) return false;
         if (expected instanceof SzEntitiesPage) {
             SzEntitiesPage exp = (SzEntitiesPage) expected;
             SzEntitiesPage act = (SzEntitiesPage) actual;
@@ -1945,7 +2061,7 @@ public abstract class AbstractReportsTest {
         if (expected instanceof SzRelationsPage) {
             SzRelationsPage exp = (SzRelationsPage) expected;
             SzRelationsPage act = (SzRelationsPage) actual;
-            return checkExpected(exp, act);            
+            return checkExpected(exp, act);
         }
         return expected.equals(actual);
     }
@@ -1957,19 +2073,40 @@ public abstract class AbstractReportsTest {
      *
      * @param expected The expected {@link SzEntitiesPage}.
      * @param actual The actual {@link SzEntitiesPage}.
-     * @return {@code true} if the actual page matches expectations, {@code false} otherwise.
+     * @return {@code true} if the actual page matches expectations, {@code
+     *         false} otherwise.
      */
-    public static boolean checkExpected(SzEntitiesPage expected, SzEntitiesPage actual) {
+    public static boolean checkExpected(SzEntitiesPage  expected,
+                                        SzEntitiesPage  actual)
+    {
         // Check scalar fields for equality
-        if (!Objects.equals(expected.getBound(), actual.getBound())) return false;
+        if (!Objects.equals(expected.getBound(), actual.getBound())) {
+            return false;
+        }
         if (expected.getBoundType() != actual.getBoundType()) return false;
         if (expected.getPageSize() != actual.getPageSize()) return false;
-        if (!Objects.equals(expected.getSampleSize(), actual.getSampleSize())) return false;
-        if (!Objects.equals(expected.getPageMinimumValue(), actual.getPageMinimumValue())) return false;
-        if (!Objects.equals(expected.getPageMaximumValue(), actual.getPageMaximumValue())) return false;
-        if (expected.getTotalEntityCount() != actual.getTotalEntityCount()) return false;
-        if (expected.getBeforePageCount() != actual.getBeforePageCount()) return false;
-        if (expected.getAfterPageCount() != actual.getAfterPageCount()) return false;
+        if (!Objects.equals(expected.getSampleSize(), actual.getSampleSize())) {
+            return false;
+        }
+        if (!Objects.equals(expected.getPageMinimumValue(),
+                            actual.getPageMinimumValue()))
+        {
+            return false;
+        }
+        if (!Objects.equals(expected.getPageMaximumValue(),
+                            actual.getPageMaximumValue()))
+        {
+            return false;
+        }
+        if (expected.getTotalEntityCount() != actual.getTotalEntityCount()) {
+            return false;
+        }
+        if (expected.getBeforePageCount() != actual.getBeforePageCount()) {
+            return false;
+        }
+        if (expected.getAfterPageCount() != actual.getAfterPageCount()) {
+            return false;
+        }
 
         // Handle entities comparison based on sampling
         Integer sampleSize = expected.getSampleSize();
@@ -1996,25 +2133,49 @@ public abstract class AbstractReportsTest {
      *
      * @param expected The expected {@link SzRelationsPage}.
      * @param actual The actual {@link SzRelationsPage}.
-     * @return {@code true} if the actual page matches expectations, {@code false} otherwise.
+     * @return {@code true} if the actual page matches expectations, {@code
+     *         false} otherwise.
      */
-    public static boolean checkExpected(SzRelationsPage expected, SzRelationsPage actual) {
+    public static boolean checkExpected(SzRelationsPage expected,
+                                        SzRelationsPage actual)
+    {
         // Check scalar fields for equality
-        if (!Objects.equals(expected.getBound(), actual.getBound())) return false;
+        if (!Objects.equals(expected.getBound(), actual.getBound())) {
+            return false;
+        }
         if (expected.getBoundType() != actual.getBoundType()) return false;
         if (expected.getPageSize() != actual.getPageSize()) return false;
-        if (!Objects.equals(expected.getSampleSize(), actual.getSampleSize())) return false;
-        if (!Objects.equals(expected.getPageMinimumValue(), actual.getPageMinimumValue())) return false;
-        if (!Objects.equals(expected.getPageMaximumValue(), actual.getPageMaximumValue())) return false;
-        if (expected.getTotalRelationCount() != actual.getTotalRelationCount()) return false;
-        if (expected.getBeforePageCount() != actual.getBeforePageCount()) return false;
-        if (expected.getAfterPageCount() != actual.getAfterPageCount()) return false;
+        if (!Objects.equals(expected.getSampleSize(), actual.getSampleSize())) {
+            return false;
+        }
+        if (!Objects.equals(expected.getPageMinimumValue(),
+                            actual.getPageMinimumValue()))
+        {
+            return false;
+        }
+        if (!Objects.equals(expected.getPageMaximumValue(),
+                            actual.getPageMaximumValue()))
+        {
+            return false;
+        }
+        if (expected.getTotalRelationCount()
+            != actual.getTotalRelationCount())
+        {
+            return false;
+        }
+        if (expected.getBeforePageCount() != actual.getBeforePageCount()) {
+            return false;
+        }
+        if (expected.getAfterPageCount() != actual.getAfterPageCount()) {
+            return false;
+        }
 
         // Handle relations comparison based on sampling
         Integer sampleSize = expected.getSampleSize();
         if (sampleSize == null) {
             // No sampling - expect exact match
-            return Objects.equals(expected.getRelations(), actual.getRelations());
+            return Objects.equals(expected.getRelations(),
+                                  actual.getRelations());
         } else {
             // Sampling - check that actual is subset of expected
             List<SzReportRelation> expectedRelations = expected.getRelations();
@@ -2029,37 +2190,35 @@ public abstract class AbstractReportsTest {
     }
 
     /**
-     * Validates the specified actual report object matches the
-     * specified expected report object.
-     * 
-     * @param <R>       The report type.
-     * @param expected  The expected report value.
-     * @param actual    The actual report value.
-     * @param testInfo  The diagnostic {@link String} describing the test.
+     * Validates the specified actual report object
+     * matches the specified expected report object.
+     *
+     * @param <R> The report type.
+     * @param expected The expected report value.
+     * @param actual The actual report value.
+     * @param testInfo The diagnostic {@link String} describing the test.
      */
-    public static <R> void validateReport(R         expected, 
+    public static <R> void validateReport(R         expected,
                                           R         actual,
-                                          String    testInfo) 
+                                          String    testInfo)
         throws Exception
     {
-        validateReport(expected,
-                       actual,
-                       expected.getClass().getSimpleName(),
-                       testInfo);
+        validateReport(expected, actual,
+                       expected.getClass().getSimpleName(), testInfo);
     }
 
     /**
-     * Validates the specified actual report object matches the
-     * specified expected report object.
-     * 
-     * @param <R>       The report type.
-     * @param expected  The expected report value.
-     * @param actual    The actual report value.
-     * @param testInfo  The diagnostic {@link String} describing the test.
-     * @param triggerFail   <code>true</code> if a failure should be triggered
-     *                      if the validation fails, otherwise false.
+     * Validates the specified actual report object
+     * matches the specified expected report object.
+     *
+     * @param <R> The report type.
+     * @param expected The expected report value.
+     * @param actual The actual report value.
+     * @param testInfo The diagnostic {@link String} describing the test.
+     * @param triggerFail <code>true</code> if a failure should be triggered if
+     *                    the validation fails, otherwise false.
      */
-    public static <R> String validateReport(R       expected, 
+    public static <R> String validateReport(R       expected,
                                             R       actual,
                                             String  testInfo,
                                             boolean triggerFail)
@@ -2073,40 +2232,40 @@ public abstract class AbstractReportsTest {
     }
 
     /**
-     * Validates the specified actual report object matches the
-     * specified expected report object.
-     * 
-     * @param <R>           The report type.
-     * @param expected      The expected report value.
-     * @param actual        The actual report value.
-     * @param reportType    The types of the report for messaging.
-     * @param testInfo      The diagnostic {@link String} describing the test.
+     * Validates the specified actual report object
+     * matches the specified expected report object.
+     *
+     * @param <R> The report type.
+     * @param expected The expected report value.
+     * @param actual The actual report value.
+     * @param reportType The types of the report for messaging.
+     * @param testInfo The diagnostic {@link String} describing the test.
      */
-    public static <R> void validateReport(R         expected, 
+    public static <R> void validateReport(R         expected,
                                           R         actual,
                                           String    reportType,
-                                          String    testInfo) 
+                                          String    testInfo)
         throws Exception
     {
         validateReport(expected, actual, reportType, testInfo, true);
     }
 
     /**
-     * Validates the specified actual report object matches the
-     * specified expected report object.
-     * 
-     * @param <R>           The report type.
-     * @param expected      The expected report value.
-     * @param actual        The actual report value.
-     * @param reportType    The types of the report for messaging.
-     * @param testInfo      The diagnostic {@link String} describing the test.
-     * @param triggerFail   <code>true</code> if a failure should be triggered
-     *                      if the validation fails, otherwise false.
-     * 
-     * @return <code>null</code> if validated successfully, otherwise 
-     *         the failure info indicating where the JSON was logged.
+     * Validates the specified actual report object
+     * matches the specified expected report object.
+     *
+     * @param <R> The report type.
+     * @param expected The expected report value.
+     * @param actual The actual report value.
+     * @param reportType The types of the report for messaging.
+     * @param testInfo The diagnostic {@link String} describing the test.
+     * @param triggerFail <code>true</code> if a failure should be triggered if
+     *                    the validation fails, otherwise false.
+     *
+     * @return <code>null</code> if validated successfully, otherwise the
+     *         failure info indicating where the JSON was logged.
      */
-    public static <R> String validateReport(R       expected, 
+    public static <R> String validateReport(R       expected,
                                             R       actual,
                                             String  reportType,
                                             String  testInfo,
@@ -2120,67 +2279,78 @@ public abstract class AbstractReportsTest {
                 expectedFile.getName().replace("expected-", "actual-"));
 
             try (FileOutputStream fos = new FileOutputStream(expectedFile);
-                    OutputStreamWriter osw = new OutputStreamWriter(fos, UTF_8);
-                    PrintWriter pw = new PrintWriter(osw))
+                 OutputStreamWriter osw = new OutputStreamWriter(fos, UTF_8);
+                 PrintWriter pw = new PrintWriter(osw))
             {
-                pw.println(toJsonText(parseValue(
-                    OBJECT_MAPPER.writeValueAsString(expected)), true));
+                pw.println(
+                    toJsonText(
+                        parseValue(OBJECT_MAPPER.writeValueAsString(expected)),
+                        true));
                 pw.flush();
             }
 
             try (FileOutputStream fos = new FileOutputStream(actualFile);
-                    OutputStreamWriter osw = new OutputStreamWriter(fos, UTF_8);
-                    PrintWriter pw = new PrintWriter(osw))
+                 OutputStreamWriter osw = new OutputStreamWriter(fos, UTF_8);
+                 PrintWriter pw = new PrintWriter(osw))
             {
-                pw.println(toJsonText(parseValue(
-                    OBJECT_MAPPER.writeValueAsString(actual)), true));
+                pw.println(
+                    toJsonText(
+                        parseValue(OBJECT_MAPPER.writeValueAsString(actual)),
+                        true));
                 pw.flush();
             }
 
-            testInfo = testInfo + ", expectedFile=[ " + expectedFile.getAbsolutePath()
-                    + " ], actualFile=[ " + actualFile.getAbsolutePath() + " ]";
+            testInfo = testInfo + ", expectedFile=[ "
+                + expectedFile.getAbsolutePath() + " ], actualFile=[ "
+                + actualFile.getAbsolutePath() + " ]";
             if (triggerFail) {
-                fail("The " + reportType + " report does not match the expected report: "
-                    + testInfo);
+                fail("The " + reportType
+                     + " report does not match the expected report: "
+                     + testInfo);
             } else {
                 return testInfo;
             }
-        }    
-        return null;        
+        }
+        return null;
     }
 
     /**
-     * Validates the specified {@link Throwable} was expected and 
-     * is of the expected type (or its cause is of the expected type).
-     * 
+     * Validates the specified {@link Throwable} was expected and is of the
+     * expected type (or its cause is of the expected type).
+     *
      * @param testInfo The test info for logging.
      * @param t The {@link Throwable} to validate.
-     * @param exceptionType The expected exception type or <code>null</code>
-     *                      if none expected.
+     * @param exceptionType The expected exception type or <code>null</code> if
+     *                      none expected.
      */
-    public static void validateException(String testInfo, Throwable t, Class<?> exceptionType) {
+    public static void validateException(String      testInfo,
+                                         Throwable   t,
+                                         Class<?>    exceptionType)
+    {
         if ((exceptionType == null) || !checkExceptionChain(t, exceptionType)) {
-            fail("Unexpected exception (" + t.getClass().getName()
-                 + ") when expecting "
-                 + (exceptionType == null ? "none" : exceptionType.getName())
-                 + ": " + testInfo, t);
+            fail(
+                "Unexpected exception (" + t.getClass().getName()
+                + ") when expecting " + (exceptionType == null
+                                         ? "none" : exceptionType.getName())
+                + ": " + testInfo,
+                t);
         }
     }
 
     /**
      * Checks the exception recursively to see if one cause in its chain matches
      * the specified type.
-     * 
+     *
      * @param t The {@link Throwable} to check.
      * @param exceptionType The non-null exception type
-     * 
+     *
      * @return <code>true</code> if expected, and <code>false</code> if not.
      */
-    public static boolean checkExceptionChain(Throwable t, Class<?> exceptionType) {
+    public static boolean checkExceptionChain(Throwable   t,
+                                              Class<?>    exceptionType)
+    {
         while (t != null) {
-            if (exceptionType.isInstance(t)) {
-                return true;
-            }
+            if (exceptionType.isInstance(t)) return true;
             t = t.getCause();
         }
 

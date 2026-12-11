@@ -4,9 +4,7 @@ import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.util.Map;
 import java.util.concurrent.TimeoutException;
-
 import javax.json.JsonObject;
-
 import com.rabbitmq.client.Channel;
 import com.rabbitmq.client.Connection;
 import com.rabbitmq.client.ConnectionFactory;
@@ -14,8 +12,10 @@ import com.rabbitmq.client.DeliverCallback;
 import com.rabbitmq.client.Delivery;
 import com.senzing.listener.communication.AbstractMessageConsumer;
 import com.senzing.listener.communication.exception.MessageConsumerException;
+
 // CSOFF
 import com.senzing.listener.communication.exception.MessageConsumerSetupException;
+
 // CSON
 import com.senzing.listener.service.MessageProcessor;
 import static com.senzing.util.LoggingUtilities.*;
@@ -123,7 +123,7 @@ public class RabbitMQConsumer extends AbstractMessageConsumer<Delivery>
 
     /**
      * Generates a Rabbit MQ consumer.
-     * 
+     *
      * @return The created {@link RabbitMQConsumer}.
      */
     public static RabbitMQConsumer generateRabbitMQConsumer()
@@ -144,7 +144,7 @@ public class RabbitMQConsumer extends AbstractMessageConsumer<Delivery>
      * passed in.
      * <p>
      * The configuration is in JSON format:
-     * 
+     *
      * <pre>
      * {
      *   "mqQueue": "&lt;queue name&gt;",              # required value
@@ -154,7 +154,7 @@ public class RabbitMQConsumer extends AbstractMessageConsumer<Delivery>
      *   "mqUser": "&lt;user name&gt;",                # not required
      * "mqPassword": "&lt;password&gt;" # not required }
      * </pre>
-     * 
+     *
      * @param config Configuration string containing the needed information to
      *               connect to RabbitMQ.
      *
@@ -175,8 +175,8 @@ public class RabbitMQConsumer extends AbstractMessageConsumer<Delivery>
             this.queuePort = getConfigInteger(config, MQ_PORT_KEY, false, 1);
 
             // get the virtual host
-            this.virtualHost = getConfigString(
-                    config, MQ_VIRTUAL_HOST_KEY, false);
+            this.virtualHost
+                = getConfigString(config, MQ_VIRTUAL_HOST_KEY, false);
 
             // get the user name (optional)
             this.userName = getConfigString(config, MQ_USER_KEY, false);
@@ -192,20 +192,15 @@ public class RabbitMQConsumer extends AbstractMessageConsumer<Delivery>
 
             // check if the user name and password are not consistent
             if ((this.userName != null && this.password == null)
-                || (this.userName == null
-                    && this.password != null))
+                || (this.userName == null && this.password != null))
             {
                 throw new MessageConsumerSetupException(
-                        "Either both or neither of the "
-                                + MQ_USER_KEY + " and "
-                                + MQ_PASSWORD_KEY
-                                + " configuration parameters"
-                                + " must be provided.");
+                    "Either both or neither of the " + MQ_USER_KEY + " and "
+                    + MQ_PASSWORD_KEY + " configuration parameters"
+                    + " must be provided.");
             }
-
         } catch (MessageConsumerSetupException e) {
             throw e;
-
         } catch (Exception e) {
             throw new MessageConsumerSetupException(e);
         }
@@ -216,7 +211,7 @@ public class RabbitMQConsumer extends AbstractMessageConsumer<Delivery>
      * Channel#messageCount(String)} while passing the result from
      * {@link #getQueueName()} on the internal
      * RabbitMQ channel.
-     * 
+     *
      * <p>
      * {@inheritDoc}
      */
@@ -225,7 +220,6 @@ public class RabbitMQConsumer extends AbstractMessageConsumer<Delivery>
     {
         try {
             return this.channel.messageCount(this.getQueueName());
-
         } catch (Exception e) {
             logWarning(e, "Failed to get queue message count");
             return null;
@@ -316,10 +310,11 @@ public class RabbitMQConsumer extends AbstractMessageConsumer<Delivery>
 
             // this call will run in the background until
             // basicCancel() is called
-            this.consumerTag = this.channel.basicConsume(
-                    queueName, AUTO_ACK,
-                    deliverCallback, consumerTag -> { });
-
+            this.consumerTag = this.channel.basicConsume(queueName,
+                                                         AUTO_ACK,
+                                                         deliverCallback,
+                                                         consumerTag -> {
+            });
         } catch (IOException | TimeoutException e) {
             throw new MessageConsumerSetupException(e);
         }
@@ -327,9 +322,9 @@ public class RabbitMQConsumer extends AbstractMessageConsumer<Delivery>
 
     /**
      * Extracts the message body from the specified {@link Delivery}.
-     * 
+     *
      * @param message The message from which to extract the ody.
-     * 
+     *
      * @return The message body from the specified {@link Delivery}.
      */
     @Override
@@ -337,11 +332,9 @@ public class RabbitMQConsumer extends AbstractMessageConsumer<Delivery>
     {
         try {
             return new String(message.getBody(), UTF_8);
-
         } catch (UnsupportedEncodingException cannotHappen) {
-            throw new IllegalStateException(
-                    "UTF-8 encoding should always be"
-                            + " supported, but is not.");
+            throw new IllegalStateException("UTF-8 encoding should always be"
+                                            + " supported, but is not.");
         }
     }
 
@@ -356,19 +349,15 @@ public class RabbitMQConsumer extends AbstractMessageConsumer<Delivery>
     protected synchronized void throttleConsumption()
     {
         // check if currently consuming
-        if (this.consumerTag == null) {
-            return;
-        }
+        if (this.consumerTag == null) return;
 
         // cancel consumption temporarily
         if (this.channel != null && this.consumerTag != null) {
             try {
                 this.channel.basicCancel(this.consumerTag);
-
             } catch (IOException e) {
-                logWarning(e,
-                        "Ignoring exception while"
-                                + " cancelling consumption.");
+                logWarning(
+                    e, "Ignoring exception while" + " cancelling consumption.");
             } finally {
                 this.consumerTag = null;
             }
@@ -388,16 +377,16 @@ public class RabbitMQConsumer extends AbstractMessageConsumer<Delivery>
             synchronized (RabbitMQConsumer.this) {
                 try {
                     // now reinstate consumption
-                    this.consumerTag
-                            = this.channel.basicConsume(
-                                    queueName, AUTO_ACK,
-                                    deliverCallback,
-                                    consumerTag -> { });
-
+                    this.consumerTag = this.channel.basicConsume(
+                        queueName,
+                        AUTO_ACK,
+                        deliverCallback,
+                        consumerTag -> {
+                        });
                 } catch (IOException e) {
-                    logError(e,
-                            "Failure to resume consumption"
-                                    + " after throttling.");
+                    logError(
+                        e,
+                        "Failure to resume consumption" + " after throttling.");
                 }
             }
         });
@@ -407,21 +396,18 @@ public class RabbitMQConsumer extends AbstractMessageConsumer<Delivery>
 
     /**
      * Disposes of the specified {@link Delivery}.
-     * 
+     *
      */
     @Override
     protected void disposeMessage(Delivery message)
     {
         try {
-            this.channel.basicAck(
-                    message.getEnvelope().getDeliveryTag(),
-                    MULTI_ACK);
-
+            this.channel.basicAck(message.getEnvelope().getDeliveryTag(),
+                                  MULTI_ACK);
         } catch (IOException e) {
             logWarning(e,
-                    "Ignoring exception while"
-                            + " acknowledging message:",
-                    message);
+                       "Ignoring exception while" + " acknowledging message:",
+                       message);
         }
     }
 
@@ -434,7 +420,6 @@ public class RabbitMQConsumer extends AbstractMessageConsumer<Delivery>
         if (this.channel != null && this.consumerTag != null) {
             try {
                 this.channel.basicCancel(this.consumerTag);
-
             } catch (IOException e) {
                 logWarning(e, "Ignoring exception while destroying:");
             } finally {
@@ -448,16 +433,13 @@ public class RabbitMQConsumer extends AbstractMessageConsumer<Delivery>
         throws IOException
     {
         try {
-            return this.declareQueue(
-                    connection, queueName,
-                    true, false, false, null);
-
+            return this.declareQueue(connection, queueName,
+                                     true, false, false, null);
         } catch (IOException e) {
             // Possibly the queue is already declared and as non-durable.
             // Retry with durable = false.
-            return this.declareQueue(
-                    connection, queueName,
-                    false, false, false, null);
+            return this.declareQueue(connection, queueName,
+                                     false, false, false, null);
         }
     }
 
@@ -471,9 +453,8 @@ public class RabbitMQConsumer extends AbstractMessageConsumer<Delivery>
         throws IOException
     {
         Channel channel = connection.createChannel();
-        channel.queueDeclare(
-                queueName, durable, exclusive,
-                autoDelete, arguments);
+        channel.queueDeclare(queueName, durable, exclusive,
+                             autoDelete, arguments);
         return channel;
     }
 }

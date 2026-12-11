@@ -2,7 +2,6 @@ package com.senzing.datamart;
 
 import com.senzing.cmdline.CommandLineOption;
 import com.senzing.util.JsonUtilities;
-
 import javax.json.Json;
 import javax.json.JsonObject;
 import javax.json.JsonObjectBuilder;
@@ -12,7 +11,6 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 import java.lang.reflect.Method;
 import java.util.*;
-
 import static com.senzing.datamart.SzReplicatorConstants.*;
 import static com.senzing.datamart.SzReplicatorOption.*;
 import static com.senzing.util.JsonUtilities.*;
@@ -36,7 +34,7 @@ public class SzReplicatorOptions
          * it annotates.
          *
          * @return The {@link SzReplicatorOption} associated with the method
-         *             that it annotates.
+         *         that it annotates.
          */
         SzReplicatorOption value();
     }
@@ -54,13 +52,13 @@ public class SzReplicatorOptions
     private static final Map<SzReplicatorOption, Method> SETTER_METHODS;
 
     /**
-     * The {@link Map} of {@link String} property name keys to 
+     * The {@link Map} of {@link String} property name keys to
      * {@link Method} values for getting the associated value.
      */
     private static final Map<String, Method> GETTERS_BY_NAME;
 
     /**
-     * The {@link Map} of {@link String} property name keys to 
+     * The {@link Map} of {@link String} property name keys to
      * {@link Method} values for setting the associated value.
      */
     private static final Map<String, Method> SETTERS_BY_NAME;
@@ -129,7 +127,7 @@ public class SzReplicatorOptions
     /**
      * Constructs with the {@link Map} of {@link CommandLineOption} keys to
      * {@link Object} values.
-     * 
+     *
      * @param optionsMap The {@link Map} of {@link CommandLineOption} keys to
      *                   {@link Object} values.
      */
@@ -137,7 +135,7 @@ public class SzReplicatorOptions
     protected SzReplicatorOptions(Map<CommandLineOption, Object> optionsMap)
     {
         setOptions(this, optionsMap);
-    }   
+    }
 
     /**
      * Default constructor.
@@ -148,7 +146,7 @@ public class SzReplicatorOptions
     }
 
     /**
-     * Constructs with the settings (as a {@link JsonObject}) with which to 
+     * Constructs with the settings (as a {@link JsonObject}) with which to
      * initialize the Senzing Core SDK.
      *
      * @param settings The settings with which to initialize the Senzing Core
@@ -156,8 +154,7 @@ public class SzReplicatorOptions
      */
     public SzReplicatorOptions(JsonObject settings)
     {
-        Objects.requireNonNull(
-            settings, "JSON init parameters cannot be null");
+        Objects.requireNonNull(settings, "JSON init parameters cannot be null");
         this.coreSettings = settings;
     }
 
@@ -177,7 +174,7 @@ public class SzReplicatorOptions
      * Returns the {@link JsonObject} describing the Senzing Core SDK settings.
      *
      * @return The {@link JsonObject} describing the Senzing SDK initialization
-     *             settings.
+     *         settings.
      */
     @Option(CORE_SETTINGS)
     public JsonObject getCoreSettings()
@@ -191,7 +188,7 @@ public class SzReplicatorOptions
      *
      * @param settings The settings with which to initialize the Senzing Core
      *                 SDK.
-     * 
+     *
      * @return A reference to this instance.
      */
     @Option(CORE_SETTINGS)
@@ -208,7 +205,7 @@ public class SzReplicatorOptions
      * SzReplicatorConstants#DEFAULT_CORE_CONCURRENCY} is returned.
      *
      * @return The number of threads that the server will create for Senzing
-     *             Core SDK operations.
+     *         Core SDK operations.
      */
     @Option(CORE_CONCURRENCY)
     public int getCoreConcurrency()
@@ -231,9 +228,8 @@ public class SzReplicatorOptions
     @Option(CORE_CONCURRENCY)
     public SzReplicatorOptions setCoreConcurrency(Integer concurrency)
     {
-        this.coreConcurrency = (concurrency != null)
-                ? concurrency
-                : DEFAULT_CORE_CONCURRENCY;
+        this.coreConcurrency
+            = (concurrency != null) ? concurrency : DEFAULT_CORE_CONCURRENCY;
         return this;
     }
 
@@ -245,8 +241,8 @@ public class SzReplicatorOptions
      * SzReplicatorConstants#DEFAULT_INSTANCE_NAME} is used.
      *
      * @return The instance name with which to initialize the core Senzing SDK,
-     *             or <code>null</code> if {@link
-     *             SzReplicatorConstants#DEFAULT_INSTANCE_NAME} should be used.
+     *         or <code>null</code> if {@link
+     *         SzReplicatorConstants#DEFAULT_INSTANCE_NAME} should be used.
      */
     @Option(CORE_INSTANCE_NAME)
     public String getCoreInstanceName()
@@ -265,7 +261,7 @@ public class SzReplicatorOptions
      *                     Senzing SDK, or <code>null</code> then the {@link
      *                     SzReplicatorConstants#DEFAULT_INSTANCE_NAME} should
      *                     be used.
-     * 
+     *
      * @return A reference to this instance.
      */
     @Option(CORE_INSTANCE_NAME)
@@ -285,7 +281,7 @@ public class SzReplicatorOptions
      * <code>false</code> is returned.
      *
      * @return Gets the log level to determine how to set the verbosity for the
-     *              core Senzing SDK.
+     *         core Senzing SDK.
      */
     @Option(CORE_LOG_LEVEL)
     public int getCoreLogLevel()
@@ -322,9 +318,9 @@ public class SzReplicatorOptions
      * #setCoreConfigurationId(Long) explicitly set}.
      *
      * @return The explicit configuration ID with which to initialize the
-     *             Senzing native engine API, or <code>null</code> if the data
-     *             mart should use the current default configuration ID from the
-     *             repository.
+     *         Senzing native engine API, or <code>null</code>
+     *         if the data mart should use the current
+     *         default configuration ID from the repository.
      */
     @Option(CORE_CONFIG_ID)
     public Long getCoreConfigurationId()
@@ -384,11 +380,10 @@ public class SzReplicatorOptions
     @Option(REFRESH_CONFIG_SECONDS)
     public SzReplicatorOptions setRefreshConfigSeconds(Long seconds)
     {
-        this.refreshConfigSeconds = (seconds == null)
-            ? DEFAULT_REFRESH_CONFIG_SECONDS : seconds;
+        this.refreshConfigSeconds
+            = (seconds == null) ? DEFAULT_REFRESH_CONFIG_SECONDS : seconds;
         return this;
     }
-
 
     /**
      * Gets the {@link ProcessingRate} that the {@link SzReplicator} would use
@@ -405,7 +400,7 @@ public class SzReplicatorOptions
     }
 
     /**
-     * Sets the {@link ProcessingRate} to determine how the 
+     * Sets the {@link ProcessingRate} to determine how the
      * {@link SzReplicator} should balance between quickly
      * processing messages in order to stay closely in sync with the entity
      * repository and delaying in order to batch a larger number of messages and
@@ -418,10 +413,9 @@ public class SzReplicatorOptions
      * @return A reference to this instance.
      */
     @Option(PROCESSING_RATE)
-    public SzReplicatorOptions setProcessingRate(ProcessingRate rate) 
+    public SzReplicatorOptions setProcessingRate(ProcessingRate rate)
     {
-        this.processingRate = (rate == null) 
-            ? ProcessingRate.STANDARD : rate;
+        this.processingRate = (rate == null) ? ProcessingRate.STANDARD : rate;
         return this;
     }
 
@@ -431,8 +425,7 @@ public class SzReplicatorOptions
      * SQS.
      *
      * @return <code>true</code> if the configured database should be used for
-     *                           the info message queue, otherwise
-     *                           <code>false</code>
+     *         the info message queue, otherwise <code>false</code>
      */
     @Option(DATABASE_INFO_QUEUE)
     public boolean isUsingDatabaseQueue()
@@ -449,7 +442,7 @@ public class SzReplicatorOptions
      * @param useDatabaseQueue <code>true</code> if the configured database
      *                         should be used for the info message queue,
      *                         otherwise <code>false</code>.
-     * 
+     *
      * @return A reference to this instance.
      */
     @Option(DATABASE_INFO_QUEUE)
@@ -461,8 +454,8 @@ public class SzReplicatorOptions
                     "Cannot use a database info queue if "
                     + "using an SQS info queue.");
             }
-            if (this.getRabbitMqUri() != null 
-                || this.getRabbitMqInfoQueue() != null) 
+            if (this.getRabbitMqUri() != null
+                || this.getRabbitMqInfoQueue() != null)
             {
                 throw new IllegalStateException(
                     "Cannot use a database info queue if "
@@ -476,9 +469,9 @@ public class SzReplicatorOptions
 
     /**
      * Gets the RabbitMqUri for the RabbitMQ connection.
-     * 
+     *
      * @return The RabbitMqUri for the RabbitMQ connection, or <code>null</code>
-     *             if not using RabbitMQ.
+     *         if not using RabbitMQ.
      */
     @Option(RABBITMQ_URI)
     public RabbitMqUri getRabbitMqUri()
@@ -577,8 +570,8 @@ public class SzReplicatorOptions
                     "Cannot specify an SQS URI if using "
                     + "a database info queue");
             }
-            if (this.getRabbitMqUri() != null 
-                || this.getRabbitMqInfoQueue() != null) 
+            if (this.getRabbitMqUri() != null
+                || this.getRabbitMqInfoQueue() != null)
             {
                 throw new IllegalStateException(
                     "Cannot specify an SQS URI if using "
@@ -609,13 +602,14 @@ public class SzReplicatorOptions
      *            database.
      *
      * @return A reference to this instance.
-     * 
+     *
      * @see SzReplicatorOption#DATABASE_URI
      */
     @Option(DATABASE_URI)
-    public SzReplicatorOptions setDatabaseUri(ConnectionUri uri) 
+    public SzReplicatorOptions setDatabaseUri(ConnectionUri uri)
     {
-        if ((uri != null) && (!(uri instanceof PostgreSqlUri))
+        if ((uri != null)
+            && (!(uri instanceof PostgreSqlUri))
             && (!(uri instanceof SQLiteUri))
             && (!(uri instanceof SzCoreSettingsUri)))
         {
@@ -645,9 +639,9 @@ public class SzReplicatorOptions
      * Gets a property name from a method name by stripping the the first
      * lower-case portion and then converting the first letter to lower case
      * thereafter.
-     * 
+     *
      * @param method The method from which to get the property name.
-     * 
+     *
      * @return The property name.
      */
     private static String getPropertyName(Method method)
@@ -662,7 +656,7 @@ public class SzReplicatorOptions
         }
         return name.substring(firstUpper, firstUpper + 1).toLowerCase()
             + ((firstUpper < name.length() - 1)
-                ? name.substring(firstUpper + 1) : "");
+               ? name.substring(firstUpper + 1) : "");
     }
 
     /**
@@ -675,16 +669,15 @@ public class SzReplicatorOptions
      */
     public JsonObjectBuilder buildJson(JsonObjectBuilder builder)
     {
-        JsonObjectBuilder job = (builder == null)
-            ? Json.createObjectBuilder() : builder;
+        JsonObjectBuilder job
+            = (builder == null) ? Json.createObjectBuilder() : builder;
 
         GETTERS_BY_NAME.forEach((propertyName, getter) -> {
             Object value = null;
             try {
                 value = getter.invoke(this);
             } catch (ReflectiveOperationException e) {
-                Throwable cause = (e.getCause() == null)
-                        ? e : e.getCause();
+                Throwable cause = (e.getCause() == null) ? e : e.getCause();
                 if (cause instanceof RuntimeException) {
                     throw (RuntimeException) cause;
                 }
@@ -694,8 +687,7 @@ public class SzReplicatorOptions
             // add the value if not null
             if (value != null) {
                 // add the value to the builder with the property name
-                JsonUtilities.addProperty(
-                        job, propertyName, value);
+                JsonUtilities.addProperty(job, propertyName, value);
             }
         });
 
@@ -710,7 +702,7 @@ public class SzReplicatorOptions
      * @param jsonText The JSON text describing the {@link SzReplicatorOptions}.
      *
      * @return The {@link SzReplicatorOptions} created from the specified JSON
-     *             text.
+     *         text.
      */
     public static SzReplicatorOptions parse(String jsonText)
     {
@@ -727,7 +719,7 @@ public class SzReplicatorOptions
      * @param jsonText The JSON text describing the {@link SzReplicatorOptions}.
      *
      * @return The {@link SzReplicatorOptions} instance (either the target or a
-     *             new instance).
+     *         new instance).
      */
     public static SzReplicatorOptions parse(
             SzReplicatorOptions target,
@@ -745,7 +737,7 @@ public class SzReplicatorOptions
      *                   SzReplicatorOptions}.
      *
      * @return The {@link SzReplicatorOptions} created from the specified {@link
-     *             JsonObject}.
+     *         JsonObject}.
      */
     public static SzReplicatorOptions parse(JsonObject jsonObject)
     {
@@ -762,29 +754,25 @@ public class SzReplicatorOptions
      *                   SzReplicatorOptions}.
      *
      * @return The {@link SzReplicatorOptions} instance (either the target or a
-     *             new instance).
+     *         new instance).
      */
     public static SzReplicatorOptions parse(
             SzReplicatorOptions target,
             JsonObject          jsonObject)
     {
         final JsonObject obj = jsonObject;
-        SzReplicatorOptions opts = (target != null)
-                ? target : new SzReplicatorOptions();
+        SzReplicatorOptions opts
+            = (target != null) ? target : new SzReplicatorOptions();
 
         SETTERS_BY_NAME.forEach((propertyName, setter) -> {
             // skip any property that is missing a value
-            if (!obj.containsKey(propertyName)) {
-                return;
-            }
+            if (!obj.containsKey(propertyName)) return;
 
             // get the parameter type
             Class<?> paramType = setter.getParameterTypes()[0];
-            Object value = getValue(
-                    paramType, obj, propertyName);
+            Object value = getValue(paramType, obj, propertyName);
             try {
                 setter.invoke(opts, value);
-
             } catch (ReflectiveOperationException e) {
                 Throwable cause = e.getCause() == null ? e : e.getCause();
                 if (cause instanceof RuntimeException) {
@@ -802,17 +790,15 @@ public class SzReplicatorOptions
      * {@link SzReplicator} instance.
      *
      * @return The {@link Map} of {@link CommandLineOption} keys to {@link
-     *             Object} values for initializing an {@link SzReplicator}
-     *             instance
+     *         Object} values for initializing an {@link SzReplicator} instance
      */
     @SuppressWarnings("rawtypes")
-    protected Map<CommandLineOption, Object> buildOptionsMap() 
+    protected Map<CommandLineOption, Object> buildOptionsMap()
     {
         Map<CommandLineOption, Object> map = new HashMap<>();
         GETTER_METHODS.forEach((option, method) -> {
             try {
                 put(map, option, method.invoke(this));
-
             } catch (ReflectiveOperationException e) {
                 Throwable cause = e.getCause() == null ? e : e.getCause();
                 if (cause instanceof RuntimeException) {
@@ -827,7 +813,7 @@ public class SzReplicatorOptions
     /**
      * Sets the options on the specified instance using the specified {@link
      * Map} of options to values.
-     * 
+     *
      * @param options The {@link SzReplicatorOptions} on which to set the option
      *                values.
      * @param optionsMap The {@link Map} of {@link SzReplicatorOptions} keys to
@@ -836,7 +822,7 @@ public class SzReplicatorOptions
     @SuppressWarnings("rawtypes")
     protected static void setOptions(
         SzReplicatorOptions             options,
-        Map<CommandLineOption, Object>  optionsMap) 
+        Map<CommandLineOption, Object>  optionsMap)
     {
         optionsMap.forEach((option, value) -> {
             Method method = SETTER_METHODS.get(option);
@@ -844,9 +830,8 @@ public class SzReplicatorOptions
                 try {
                     // value = coerceValue(
                     //     value, method.getParameterTypes()[0]);
-                    
-                    method.invoke(options, value);
 
+                    method.invoke(options, value);
                 } catch (ReflectiveOperationException e) {
                     Throwable cause = e.getCause() == null ? e : e.getCause();
                     if (cause instanceof RuntimeException) {
@@ -854,9 +839,8 @@ public class SzReplicatorOptions
                     }
                     throw new RuntimeException(
                         "Failed to call " + method
-                            + " with "
-                            + value.getClass().getName()
-                            + " value: " + value,
+                        + " with " + value.getClass().getName()
+                        + " value: " + value,
                         cause);
                 }
             }
@@ -868,42 +852,37 @@ public class SzReplicatorOptions
      * {@link Map} with
      * the specified {@link SzReplicatorOption} key and {@link Object} value.
      *
-     * @param map    The {@link Map} to put the key-value pair into.
+     * @param map The {@link Map} to put the key-value pair into.
      * @param option The {@link SzReplicatorOption} key.
-     * @param value  The {@link Object} value.
+     * @param value The {@link Object} value.
      */
     @SuppressWarnings("rawtypes")
     private static void put(Map<CommandLineOption, Object>  map,
                             SzReplicatorOption              option,
-                            Object                          value) 
+                            Object                          value)
     {
         if (value != null) {
             map.put(option, value);
         }
     }
 
-    static {
+    static
+    {
         Map<SzReplicatorOption, Method> getterMap = new LinkedHashMap<>();
         Map<SzReplicatorOption, Method> setterMap = new LinkedHashMap<>();
 
         Class<SzReplicatorOptions> cls = SzReplicatorOptions.class;
         Method[] methods = cls.getMethods();
         for (Method method : methods) {
-            Option option
-                = method.getAnnotation(Option.class);
-            if (option == null) {
-                continue;
-            }
+            Option option = method.getAnnotation(Option.class);
+            if (option == null) continue;
             // check if the setter or getter
-            if ((method.getReturnType()
-                    == SzReplicatorOptions.class)
+            if ((method.getReturnType() == SzReplicatorOptions.class)
                 && (method.getParameterTypes().length == 1))
             {
                 setterMap.put(option.value(), method);
-
-            } else if ((method.getReturnType()
-                    != Void.class)
-                && (method.getParameterTypes().length == 0))
+            } else if ((method.getReturnType() != Void.class)
+                       && (method.getParameterTypes().length == 0))
             {
                 getterMap.put(option.value(), method);
             } else {
@@ -933,14 +912,11 @@ public class SzReplicatorOptions
 
             throw new IllegalStateException(
                 "Setters and getter methods are not "
-                + "consistent.  missingGetters=[ "
-                + missingGetters + " ], missingSetters=[ "
-                + missingSetters + " ]");
+                + "consistent.  missingGetters=[ " + missingGetters
+                + " ], missingSetters=[ " + missingSetters + " ]");
         }
-        GETTERS_BY_NAME
-            = Collections.unmodifiableMap(getByName);
-        SETTERS_BY_NAME
-            = Collections.unmodifiableMap(setByName);
+        GETTERS_BY_NAME = Collections.unmodifiableMap(getByName);
+        SETTERS_BY_NAME = Collections.unmodifiableMap(setByName);
     }
 
     /**
@@ -950,25 +926,19 @@ public class SzReplicatorOptions
      *
      * @param obj The object to compare with this instance.
      * @return {@code true} if the specified object is equal to this instance,
-     *                {@code false} otherwise.
+     *         {@code false} otherwise.
      */
     @Override
     public boolean equals(Object obj)
     {
         // Check for same reference
-        if (this == obj) {
-            return true;
-        }
+        if (this == obj) return true;
 
         // Check for null
-        if (obj == null) {
-            return false;
-        }
+        if (obj == null) return false;
 
         // Check for same class
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
+        if (getClass() != obj.getClass()) return false;
 
         // Cast to SzReplicatorOptions
         SzReplicatorOptions that = (SzReplicatorOptions) obj;
@@ -977,21 +947,19 @@ public class SzReplicatorOptions
         return this.getCoreLogLevel() == that.getCoreLogLevel()
             && this.getCoreConcurrency() == that.getCoreConcurrency()
             && this.isUsingDatabaseQueue() == that.isUsingDatabaseQueue()
-            && this.getRefreshConfigSeconds()
-                == that.getRefreshConfigSeconds()
+            && this.getRefreshConfigSeconds() == that.getRefreshConfigSeconds()
             && Objects.equals(this.getCoreInstanceName(),
-                that.getCoreInstanceName())
-            && Objects.equals(this.getCoreSettings(),
-                that.getCoreSettings())
+                              that.getCoreInstanceName())
+            && Objects.equals(this.getCoreSettings(), that.getCoreSettings())
             && Objects.equals(this.getCoreConfigurationId(),
-                that.getCoreConfigurationId())
+                              that.getCoreConfigurationId())
             && Objects.equals(this.getDatabaseUri(), that.getDatabaseUri())
             && Objects.equals(this.getSQSInfoUri(), that.getSQSInfoUri())
             && Objects.equals(this.getRabbitMqUri(), that.getRabbitMqUri())
             && Objects.equals(this.getRabbitMqInfoQueue(),
-                that.getRabbitMqInfoQueue())
+                              that.getRabbitMqInfoQueue())
             && Objects.equals(this.getProcessingRate(),
-                that.getProcessingRate());
+                              that.getProcessingRate());
     }
 
     /**
@@ -1003,20 +971,17 @@ public class SzReplicatorOptions
     @Override
     public int hashCode()
     {
-        return Objects.hash(
-            this.getCoreInstanceName(),
-            this.getCoreSettings(),
-            this.getCoreConfigurationId(),
-            this.getCoreLogLevel(),
-            this.getCoreConcurrency(),
-            this.getDatabaseUri(),
-            this.getSQSInfoUri(),
-            this.isUsingDatabaseQueue(),
-            this.getRabbitMqUri(),
-            this.getRabbitMqInfoQueue(),
-            this.getRefreshConfigSeconds(),
-            this.getProcessingRate()
-        );
+        return Objects.hash(this.getCoreInstanceName(),
+                            this.getCoreSettings(),
+                            this.getCoreConfigurationId(),
+                            this.getCoreLogLevel(),
+                            this.getCoreConcurrency(),
+                            this.getDatabaseUri(),
+                            this.getSQSInfoUri(),
+                            this.isUsingDatabaseQueue(),
+                            this.getRabbitMqUri(),
+                            this.getRabbitMqInfoQueue(),
+                            this.getRefreshConfigSeconds(),
+                            this.getProcessingRate());
     }
-
 }

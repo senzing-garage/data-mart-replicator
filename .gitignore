@@ -33,7 +33,8 @@ target
 .vscode/*
 !.vscode/cspell.json
 !.vscode/settings.json
-!.vscode/java-formatter.xml
+!.vscode/extensions.json
+!.vscode/tasks.json
 !.vscode/jdt-prefs.epf
 *.code-workspace
 .history

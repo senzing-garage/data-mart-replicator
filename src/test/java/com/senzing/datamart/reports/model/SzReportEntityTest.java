@@ -1,16 +1,15 @@
 package com.senzing.datamart.reports.model;
 
 import org.junit.jupiter.api.Test;
-
 import java.util.Arrays;
 import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.*;
 
-class SzReportEntityTest {
-
+class SzReportEntityTest
+{
     @Test
-    void testDefaultConstructor() {
+    void testDefaultConstructor()
+    {
         SzReportEntity entity = new SzReportEntity();
 
         assertEquals(0L, entity.getEntityId());
@@ -22,7 +21,8 @@ class SzReportEntityTest {
     }
 
     @Test
-    void testConstructorWithEntityId() {
+    void testConstructorWithEntityId()
+    {
         SzReportEntity entity = new SzReportEntity(100L);
 
         assertEquals(100L, entity.getEntityId());
@@ -30,7 +30,8 @@ class SzReportEntityTest {
     }
 
     @Test
-    void testConstructorWithEntityIdAndName() {
+    void testConstructorWithEntityIdAndName()
+    {
         SzReportEntity entity = new SzReportEntity(100L, "John Doe");
 
         assertEquals(100L, entity.getEntityId());
@@ -38,7 +39,8 @@ class SzReportEntityTest {
     }
 
     @Test
-    void testSetAndGetEntityId() {
+    void testSetAndGetEntityId()
+    {
         SzReportEntity entity = new SzReportEntity();
         entity.setEntityId(200L);
 
@@ -46,7 +48,8 @@ class SzReportEntityTest {
     }
 
     @Test
-    void testSetAndGetEntityName() {
+    void testSetAndGetEntityName()
+    {
         SzReportEntity entity = new SzReportEntity();
         entity.setEntityName("Jane Doe");
 
@@ -54,7 +57,8 @@ class SzReportEntityTest {
     }
 
     @Test
-    void testSetAndGetRecordCount() {
+    void testSetAndGetRecordCount()
+    {
         SzReportEntity entity = new SzReportEntity();
         entity.setRecordCount(5);
 
@@ -62,7 +66,8 @@ class SzReportEntityTest {
     }
 
     @Test
-    void testSetAndGetRelationCount() {
+    void testSetAndGetRelationCount()
+    {
         SzReportEntity entity = new SzReportEntity();
         entity.setRelationCount(3);
 
@@ -70,7 +75,8 @@ class SzReportEntityTest {
     }
 
     @Test
-    void testAddRecord() {
+    void testAddRecord()
+    {
         SzReportEntity entity = new SzReportEntity(100L);
         SzReportRecord record = new SzReportRecord("CUSTOMERS", "REC-001");
 
@@ -83,7 +89,8 @@ class SzReportEntityTest {
     }
 
     @Test
-    void testAddRecordReplacesExisting() {
+    void testAddRecordReplacesExisting()
+    {
         SzReportEntity entity = new SzReportEntity(100L);
 
         SzReportRecord record1 = new SzReportRecord("CUSTOMERS", "REC-001");
@@ -100,7 +107,8 @@ class SzReportEntityTest {
     }
 
     @Test
-    void testSetRecords() {
+    void testSetRecords()
+    {
         SzReportEntity entity = new SzReportEntity(100L);
 
         SzReportRecord record1 = new SzReportRecord("CUSTOMERS", "REC-001");
@@ -112,7 +120,8 @@ class SzReportEntityTest {
     }
 
     @Test
-    void testSetRecordsWithNull() {
+    void testSetRecordsWithNull()
+    {
         SzReportEntity entity = new SzReportEntity(100L);
         entity.addRecord(new SzReportRecord("CUSTOMERS", "REC-001"));
 
@@ -122,7 +131,8 @@ class SzReportEntityTest {
     }
 
     @Test
-    void testRemoveRecord() {
+    void testRemoveRecord()
+    {
         SzReportEntity entity = new SzReportEntity(100L);
         entity.addRecord(new SzReportRecord("CUSTOMERS", "REC-001"));
         entity.addRecord(new SzReportRecord("VENDORS", "REC-002"));
@@ -135,7 +145,8 @@ class SzReportEntityTest {
     }
 
     @Test
-    void testRemoveAllRecords() {
+    void testRemoveAllRecords()
+    {
         SzReportEntity entity = new SzReportEntity(100L);
         entity.addRecord(new SzReportRecord("CUSTOMERS", "REC-001"));
         entity.addRecord(new SzReportRecord("VENDORS", "REC-002"));
@@ -146,13 +157,15 @@ class SzReportEntityTest {
     }
 
     @Test
-    void testEqualsWithSameReference() {
+    void testEqualsWithSameReference()
+    {
         SzReportEntity entity = new SzReportEntity(100L, "Test");
         assertEquals(entity, entity);
     }
 
     @Test
-    void testEqualsWithEqualObjects() {
+    void testEqualsWithEqualObjects()
+    {
         SzReportEntity entity1 = new SzReportEntity(100L, "Test");
         entity1.setRecordCount(5);
         entity1.setRelationCount(3);
@@ -166,7 +179,8 @@ class SzReportEntityTest {
     }
 
     @Test
-    void testEqualsWithDifferentEntityId() {
+    void testEqualsWithDifferentEntityId()
+    {
         SzReportEntity entity1 = new SzReportEntity(100L, "Test");
         SzReportEntity entity2 = new SzReportEntity(200L, "Test");
 
@@ -174,7 +188,8 @@ class SzReportEntityTest {
     }
 
     @Test
-    void testEqualsWithDifferentEntityName() {
+    void testEqualsWithDifferentEntityName()
+    {
         SzReportEntity entity1 = new SzReportEntity(100L, "Name1");
         SzReportEntity entity2 = new SzReportEntity(100L, "Name2");
 
@@ -182,7 +197,8 @@ class SzReportEntityTest {
     }
 
     @Test
-    void testEqualsWithDifferentRecordCount() {
+    void testEqualsWithDifferentRecordCount()
+    {
         SzReportEntity entity1 = new SzReportEntity(100L);
         entity1.setRecordCount(5);
 
@@ -193,7 +209,8 @@ class SzReportEntityTest {
     }
 
     @Test
-    void testEqualsWithDifferentRelationCount() {
+    void testEqualsWithDifferentRelationCount()
+    {
         SzReportEntity entity1 = new SzReportEntity(100L);
         entity1.setRelationCount(3);
 
@@ -204,7 +221,8 @@ class SzReportEntityTest {
     }
 
     @Test
-    void testEqualsWithDifferentRecords() {
+    void testEqualsWithDifferentRecords()
+    {
         SzReportEntity entity1 = new SzReportEntity(100L);
         entity1.addRecord(new SzReportRecord("CUSTOMERS", "REC-001"));
 
@@ -215,19 +233,22 @@ class SzReportEntityTest {
     }
 
     @Test
-    void testEqualsWithNull() {
+    void testEqualsWithNull()
+    {
         SzReportEntity entity = new SzReportEntity(100L);
         assertNotEquals(null, entity);
     }
 
     @Test
-    void testEqualsWithDifferentClass() {
+    void testEqualsWithDifferentClass()
+    {
         SzReportEntity entity = new SzReportEntity(100L);
         assertNotEquals(entity, "not an entity");
     }
 
     @Test
-    void testHashCodeConsistency() {
+    void testHashCodeConsistency()
+    {
         SzReportEntity entity1 = new SzReportEntity(100L, "Test");
         entity1.setRecordCount(5);
         entity1.setRelationCount(3);
@@ -240,7 +261,8 @@ class SzReportEntityTest {
     }
 
     @Test
-    void testToString() {
+    void testToString()
+    {
         SzReportEntity entity = new SzReportEntity(100L, "John Doe");
         entity.setRecordCount(5);
         entity.setRelationCount(3);
@@ -255,14 +277,16 @@ class SzReportEntityTest {
     }
 
     @Test
-    void testToStringWithNullValues() {
+    void testToStringWithNullValues()
+    {
         SzReportEntity entity = new SzReportEntity();
 
         assertDoesNotThrow(() -> entity.toString());
     }
 
     @Test
-    void testSerializable() {
+    void testSerializable()
+    {
         SzReportEntity entity = new SzReportEntity(100L);
         assertTrue(entity instanceof java.io.Serializable);
     }
