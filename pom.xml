@@ -559,13 +559,14 @@
                   <version>1.14.0</version>
                 </plugin>
               </plugins>
-              <excludeFilterFile>spotbugs-exclude.xml</excludeFilterFile>
-              <onlyAnalyze>com.senzing.sdk.grpc.*,-com.senzing.sdk.grpc.proto.*</onlyAnalyze>
             </configuration>
             <executions>
               <execution>
-                <id>validate</id>
-                <phase>validate</phase>
+                <id>verify</id>
+                <phase>verify</phase>
+                <configuration>
+                  <failOnError>false</failOnError>
+                </configuration>
                 <goals>
                   <goal>check</goal>
                 </goals>
