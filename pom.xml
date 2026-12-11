@@ -552,6 +552,7 @@
             <artifactId>spotbugs-maven-plugin</artifactId>
             <version>4.10.5.0</version>
             <configuration>
+              <failThreshold>High</failThreshold>
               <plugins>
                 <plugin>
                   <groupId>com.h3xstream.findsecbugs</groupId>
@@ -559,13 +560,11 @@
                   <version>1.14.0</version>
                 </plugin>
               </plugins>
-              <excludeFilterFile>spotbugs-exclude.xml</excludeFilterFile>
-              <onlyAnalyze>com.senzing.sdk.grpc.*,-com.senzing.sdk.grpc.proto.*</onlyAnalyze>
             </configuration>
             <executions>
               <execution>
-                <id>validate</id>
-                <phase>validate</phase>
+                <id>verify</id>
+                <phase>verify</phase>
                 <goals>
                   <goal>check</goal>
                 </goals>
